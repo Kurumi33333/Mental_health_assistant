@@ -18,8 +18,8 @@ export interface ConversationsListRef {
   refresh: () => Promise<void>;
 }
 
-const ConversationsList = forwardRef<ConversationsListRef, ConversationsListProps>(({  
-  currentConversation, 
+const ConversationsList = forwardRef<ConversationsListRef, ConversationsListProps>(({
+  currentConversation,
   onSelectConversation,
   onConversationsChange,
   onCreateConversation
@@ -32,12 +32,12 @@ const ConversationsList = forwardRef<ConversationsListRef, ConversationsListProp
     try {
       const data = await api.getConversations();
       setConversations(data);
-      
+
       // 如果没有当前会话且有会话列表，自动选择第一个
       if (data.length > 0 && !currentConversation) {
         onSelectConversation(data[0]);
       }
-      
+
       // 确保在选择会话后再通知父组件
       onConversationsChange?.(data);
     } catch (error) {
@@ -74,10 +74,10 @@ const ConversationsList = forwardRef<ConversationsListRef, ConversationsListProp
         if (updatedConversations.length > 0) {
           onSelectConversation(updatedConversations[0]);
         } else {
-          onSelectConversation(null as any);
+          onSelectConversation(null as unknown as Conversation);
         }
       }
-    } catch (error: any) {
+    } catch (error) {
       console.error('删除会话失败:', error);
     }
   };
@@ -87,8 +87,8 @@ const ConversationsList = forwardRef<ConversationsListRef, ConversationsListProp
       <Header />
 
       <div className="px-2 pb-3">
-        <Button 
-          onClick={handleCreateConversation} 
+        <Button
+          onClick={handleCreateConversation}
           variant="secondary"
           className="w-full justify-start"
         >

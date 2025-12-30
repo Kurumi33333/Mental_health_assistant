@@ -18,17 +18,32 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
+    let isMounted = true;
     const token = localStorage.getItem('token');
     if (token) {
       api.getCurrentUser()
-        .then(setUser)
-        .catch(() => {
-          localStorage.removeItem('token');
+        .then(user => {
+          if (isMounted) {
+            setUser(user);
+          }
         })
-        .finally(() => setIsLoading(false));
+        .catch(() => {
+          if (isMounted) {
+            localStorage.removeItem('token');
+          }
+        })
+        .finally(() => {
+          if (isMounted) {
+            setIsLoading(false);
+          }
+        });
     } else {
       setIsLoading(false);
     }
+
+    return () => {
+      isMounted = false;
+    };
   }, []);
 
   const login = async (email: string, password: string) => {

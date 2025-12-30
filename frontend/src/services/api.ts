@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:8000/api/v1';
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
 
 export interface LoginRequest {
   email: string;
@@ -188,7 +188,7 @@ class ApiClient {
         if (error.detail) {
           if (Array.isArray(error.detail)) {
             // Pydantic 验证错误
-            const messages = error.detail.map((err: any) => 
+            const messages = error.detail.map((err: any) =>
               `${err.loc.join('.')}: ${err.msg}`
             ).join(', ');
             throw new Error(messages);
@@ -206,16 +206,51 @@ class ApiClient {
 
   async getCurrentUser(): Promise<User> {
     const response = await fetch(`${API_BASE_URL}/auth/me`, {
-      headers: {
-        ...this.getAuthHeader(),
-      },
+      method: 'GET',
+      headers: this.getAuthHeader(),
     });
 
     if (!response.ok) {
-      throw new Error('获取用户信息失败');
+      throw new Error('无法获取用户信息');
     }
 
     return response.json();
+  }
+
+  // 更新用户资料
+  async updateProfile(data: { name?: string }): Promise<User> {
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...this.getAuthHeader(),
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || '更新资料失败');
+    }
+
+    return response.json();
+  }
+
+  // 修改密码
+  async changePassword(data: { old_password: string; new_password: string }): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...this.getAuthHeader(),
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || '修改密码失败');
+    }
   }
 
   async createConversation(): Promise<Conversation> {
@@ -284,7 +319,8 @@ class ApiClient {
   async sendMessageStream(
     data: SendMessageRequest,
     onMessage: (event: StreamMessageEvent) => void,
-    onError?: (error: string) => void
+    onError?: (error: string) => void,
+    signal?: AbortSignal
   ): Promise<void> {
     const response = await fetch(`${API_BASE_URL}/chat/messages`, {
       method: 'POST',
@@ -293,6 +329,7 @@ class ApiClient {
         ...this.getAuthHeader(),
       },
       body: JSON.stringify(data),
+      signal,
     });
 
     if (!response.ok) {
@@ -320,7 +357,7 @@ class ApiClient {
           if (line.startsWith('data: ')) {
             try {
               const data = JSON.parse(line.slice(6));
-              
+
               if (data.event === 'error') {
                 onError?.(data.message || '未知错误');
               } else {
@@ -380,7 +417,7 @@ class ApiClient {
     if (category) {
       params.append('category', category);
     }
-    
+
     const url = `${API_BASE_URL}/assessments/templates${params.toString() ? `?${params}` : ''}`;
     const response = await fetch(url, {
       headers: {

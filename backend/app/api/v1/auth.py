@@ -2,9 +2,11 @@
 认证相关 API 路由
 包括：注册、登录、获取当前用户信息
 """
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, status, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 
 from app.core.deps import get_db, get_current_user
 from app.models.user import User
@@ -12,11 +14,17 @@ from app.schemas.auth import UserRegister, Token
 from app.schemas.user import UserResponse
 from app.services.auth_service import AuthService
 
+
 router = APIRouter(prefix="/auth", tags=["认证"])
+
+# 初始化速率限制器
+limiter = Limiter(key_func=get_remote_address)
 
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
-def register(
+@limiter.limit("5/minute")  # 每分钟最多5次注册
+async def register(
+    request: Request,
     user_data: UserRegister,
     db: Session = Depends(get_db)
 ):
@@ -32,7 +40,9 @@ def register(
 
 
 @router.post("/login", response_model=Token)
-def login(
+@limiter.limit("10/minute")  # 每分钟最多10次登录尝试
+async def login(
+    request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
 ):
@@ -75,3 +85,42 @@ def get_current_user_info(
     Authorization: Bearer <token>
     """
     return current_user
+
+
+@router.patch("/me", response_model=UserResponse)
+async def update_profile(
+    user_data: 'UserUpdate',
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    更新用户资料
+    
+    - **name**: 用户昵称（可选）
+    """
+    from app.schemas.user import UserUpdate
+    from app.services.auth_service import AuthService
+    
+    updated_user = AuthService.update_user_profile(db, current_user, user_data)
+    return updated_user
+
+
+@router.post("/change-password", status_code=status.HTTP_200_OK)
+@limiter.limit("5/minute")  # 防止暴力修改
+async def change_password(
+    request: Request,
+    password_data: 'PasswordChange',
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db)
+):
+    """
+    修改密码
+    
+    - **old_password**: 旧密码
+    - **new_password**: 新密码
+    """
+    from app.schemas.user import PasswordChange
+    from app.services.auth_service import AuthService
+    
+    AuthService.change_password(db, current_user, password_data)
+    return {"message": "密码修改成功"}

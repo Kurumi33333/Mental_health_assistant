@@ -3,6 +3,7 @@
 从环境变量加载所有敏感配置（数据库、JWT、Dify API Key 等）
 """
 from pydantic_settings import BaseSettings
+from pydantic import field_validator
 from functools import lru_cache
 
 
@@ -33,6 +34,27 @@ class Settings(BaseSettings):
         "http://localhost:5173",  # Vite 默认端口
         "http://localhost:3000",
     ]
+    
+    @field_validator('SECRET_KEY')
+    @classmethod
+    def validate_secret_key(cls, v: str) -> str:
+        """验证 SECRET_KEY 强度"""
+        if v == "YOUR_SECRET_KEY_CHANGE_THIS_IN_PRODUCTION":
+            import warnings
+            warnings.warn(
+                "⚠️  警告: 正在使用默认 SECRET_KEY！请在 .env 文件中设置安全的密钥。"
+                "生成密钥: openssl rand -hex 32",
+                UserWarning,
+                stacklevel=2
+            )
+        if len(v) < 32:
+            import warnings
+            warnings.warn(
+                f"⚠️  警告: SECRET_KEY 长度仅 {len(v)} 字符，建议至少 32 字符以提高安全性。",
+                UserWarning,
+                stacklevel=2
+            )
+        return v
     
     class Config:
         env_file = ".env"

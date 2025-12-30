@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef, useLayoutEffect } from 'react';
+import { useState, useEffect, useRef, useLayoutEffect, memo } from 'react';
 import { api } from '@/services/api';
 import type { Conversation, Message } from '@/services/api';
+import type { ConversationsListRef } from '@/components/chat/ConversationList';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { ArrowDown, Send, StopCircle } from 'lucide-react';
@@ -8,8 +9,8 @@ import MainLayout from '@/components/layout/MainLayout';
 import ConversationList from '@/components/chat/ConversationList';
 import { MarkdownRenderer } from '@/components/chat/MarkdownRenderer';
 
-// 提取消息气泡组件
-const MessageBubble = ({ message }: { message: Message }) => {
+// 提取消息气泡组件 - 使用 memo 优化性能
+const MessageBubble = memo(({ message }: { message: Message }) => {
   const isUser = message.sender === 'user';
 
   if (isUser) {
@@ -28,7 +29,7 @@ const MessageBubble = ({ message }: { message: Message }) => {
   }
 
   return (
-    <div className="flex justify-start"> {/* 助手消息左对齐 */}
+    <div className="flex justify-center"> {/* 助手消息居中 */}
       <div className="max-w-[80%]">
         <MarkdownRenderer
           content={message.content}
@@ -37,7 +38,9 @@ const MessageBubble = ({ message }: { message: Message }) => {
       </div>
     </div>
   );
-};
+});
+
+MessageBubble.displayName = 'MessageBubble';
 
 export default function ChatPage() {
   const [currentConversation, setCurrentConversation] = useState<Conversation | null>(null);
@@ -46,6 +49,7 @@ export default function ChatPage() {
   const [isSending, setIsSending] = useState(false);
   const [showScrollToBottom, setShowScrollToBottom] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
+  const abortControllerRef = useRef<AbortController | null>(null);
   const streamingMessageIdRef = useRef<number | null>(null);
   const streamingConversationIdRef = useRef<number | null>(null);
   const streamingContentRef = useRef<string>(''); // 用 ref 存储流式内容，确保获取最新值
@@ -53,7 +57,7 @@ export default function ChatPage() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const scrollAreaRef = useRef<HTMLDivElement>(null);
   const isUserScrollingRef = useRef(false);
-  const conversationListRef = useRef<any>(null);
+  const conversationListRef = useRef<ConversationsListRef>(null);
 
   // 修复 currentMsgs 的类型问题
   const currentMsgs: Message[] = currentConversation && Array.isArray(allMessages[currentConversation.id])
@@ -61,6 +65,7 @@ export default function ChatPage() {
     : [];
 
   useEffect(() => {
+    let isMounted = true;
     const id = currentConversation?.id;
     if (!id) return;
 
@@ -68,14 +73,24 @@ export default function ChatPage() {
     if (allMessages[id] !== undefined) return;
 
     api.getMessages(id).then(data => {
-      setAllMessages(prev => {
-        // 如果在请求过程中，本地已经先有了消息（比如用户手动发了一条），就不要用历史覆盖
-        if (prev[id] && prev[id].length > 0) {
-          return prev;
-        }
-        return { ...prev, [id]: data };
-      });
+      if (isMounted) {
+        setAllMessages(prev => {
+          // 如果在请求过程中，本地已经先有了消息（比如用户手动发了一条），就不要用历史覆盖
+          if (prev[id] && prev[id].length > 0) {
+            return prev;
+          }
+          return { ...prev, [id]: data };
+        });
+      }
+    }).catch(error => {
+      if (isMounted) {
+        console.error('加载消息失败:', error);
+      }
     });
+
+    return () => {
+      isMounted = false;
+    };
   }, [currentConversation?.id]);
 
   // 使用 useLayoutEffect 避免闪烁，并且只在真正需要时滚动
@@ -122,6 +137,16 @@ export default function ChatPage() {
     isUserScrollingRef.current = false;
     setShowScrollToBottom(false);
     scrollContainer.scrollTo({ top: scrollContainer.scrollHeight, behavior: 'smooth' });
+  };
+
+  const handleStopGeneration = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort();
+      abortControllerRef.current = null;
+      setIsSending(false);
+      streamingMessageIdRef.current = null;
+      streamingConversationIdRef.current = null;
+    }
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {
@@ -172,6 +197,9 @@ export default function ChatPage() {
     streamingMessageIdRef.current = tempAssistantMessageId;
     streamingConversationIdRef.current = cid;
 
+    // 创建新的 AbortController 用于取消请求
+    abortControllerRef.current = new AbortController();
+
     await api.sendMessageStream(
       { conversation_id: cid, message: userMessage },
       (event) => {
@@ -194,6 +222,7 @@ export default function ChatPage() {
           setIsSending(false);
           streamingMessageIdRef.current = null;
           streamingConversationIdRef.current = null;
+          abortControllerRef.current = null;
         }
       },
       (error) => {
@@ -202,7 +231,9 @@ export default function ChatPage() {
         streamingMessageIdRef.current = null;
         streamingConversationIdRef.current = null;
         streamingContentRef.current = '';
-      }
+        abortControllerRef.current = null;
+      },
+      abortControllerRef.current.signal
     );
   };
 
@@ -265,9 +296,8 @@ export default function ChatPage() {
         </div>
 
         <div
-          className={`absolute right-6 bottom-36 transition-opacity duration-300 ${
-            showScrollToBottom ? 'opacity-100' : 'opacity-0 pointer-events-none'
-          }`}
+          className={`absolute right-6 bottom-36 transition-opacity duration-300 ${showScrollToBottom ? 'opacity-100' : 'opacity-0 pointer-events-none'
+            }`}
         >
           <Button
             type="button"
@@ -308,8 +338,9 @@ export default function ChatPage() {
                     type="button"
                     variant="ghost"
                     size="lg"
-                    disabled
-                    className="h-[52px] px-5"
+                    onClick={handleStopGeneration}
+                    className="h-[52px] px-5 hover:bg-destructive/10 hover:text-destructive"
+                    title="停止生成"
                   >
                     <StopCircle className="w-4 h-4" />
                   </Button>

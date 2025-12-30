@@ -1,13 +1,19 @@
 """
 FastAPI 主应用入口
 """
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi.util import get_remote_address
+from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
 from app.api.v1.router import api_router
 
 settings = get_settings()
+
+# 初始化速率限制器
+limiter = Limiter(key_func=get_remote_address, default_limits=["200/minute"])
 
 # 创建 FastAPI 应用
 app = FastAPI(
@@ -17,6 +23,10 @@ app = FastAPI(
     docs_url="/docs",
     redoc_url="/redoc"
 )
+
+# 绑定速率限制器到应用
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # 配置 CORS（跨域资源共享）
 app.add_middleware(
@@ -29,6 +39,35 @@ app.add_middleware(
 
 # 注册 API 路由
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
+
+
+# 健康检查端点
+@app.get("/health")
+async def health_check():
+    """
+    健康检查接口
+    用于监控服务状态
+    """
+    from app.db.session import engine
+    from sqlalchemy import text
+    
+    try:
+        # 检查数据库连接
+        with engine.connect() as conn:
+            conn.execute(text("SELECT 1"))
+        
+        return {
+            "status": "healthy",
+            "service": "ok",
+            "database": "ok"
+        }
+    except Exception as e:
+        return {
+            "status": "unhealthy",
+            "service": "ok",
+            "database": "error",
+            "error": str(e)
+        }
 
 
 # 启动时的数据库初始化（可选）

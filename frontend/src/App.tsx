@@ -1,6 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import PageTransition from './components/layout/PageTransition';
+import ErrorBoundary from './components/ErrorBoundary';
 import AuthPage from './pages/AuthPage';
 import ChatPage from './pages/ChatPage';
 import AssessmentListPage from './pages/AssessmentListPage';
@@ -24,58 +25,61 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
 
 function App() {
   return (
-    <BrowserRouter>
-      <AuthProvider>
-        <PageTransition>
-          <Routes>
-            <Route path="/auth" element={<AuthPage />} />
-            <Route
-              path="/chat"
-              element={
-                <ProtectedRoute>
-                  <ChatPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/assessment"
-              element={
-                <ProtectedRoute>
-                  <AssessmentListPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/assessment/:templateId"
-              element={
-                <ProtectedRoute>
-                  <AssessmentTestPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/assessment/result/:resultId"
-              element={
-                <ProtectedRoute>
-                  <AssessmentResultPage />
-                </ProtectedRoute>
-              }
-            />
-            <Route
-              path="/profile"
-              element={
-                <ProtectedRoute>
-                  <ProfilePage />
-                </ProtectedRoute>
-              }
-            />
-            <Route path="/" element={<Navigate to="/chat" />} />
-          </Routes>
-        </PageTransition>
-      </AuthProvider>
-    </BrowserRouter>
+    <ErrorBoundary>
+      <BrowserRouter>
+        <AuthProvider>
+          <PageTransition>
+            <Routes>
+              <Route path="/auth" element={<AuthPage />} />
+              <Route
+                path="/chat"
+                element={
+                  <ProtectedRoute>
+                    <ChatPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/assessment"
+                element={
+                  <ProtectedRoute>
+                    <AssessmentListPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/assessment/:templateId"
+                element={
+                  <ProtectedRoute>
+                    <AssessmentTestPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/assessment/result/:resultId"
+                element={
+                  <ProtectedRoute>
+                    <AssessmentResultPage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route
+                path="/profile"
+                element={
+                  <ProtectedRoute>
+                    <ProfilePage />
+                  </ProtectedRoute>
+                }
+              />
+              <Route path="/" element={<Navigate to="/chat" />} />
+            </Routes>
+          </PageTransition>
+        </AuthProvider>
+      </BrowserRouter>
+    </ErrorBoundary>
   );
 }
 
 export default App;
+
 

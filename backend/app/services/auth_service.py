@@ -8,6 +8,7 @@ from fastapi import HTTPException, status
 from app.models.user import User
 from app.schemas.auth import UserRegister, UserLogin
 from app.core.security import hash_password, verify_password, create_access_token
+from app.core.validators import validate_password_strength, validate_email
 from app.services.repository import get_by_id, create, update, delete
 
 
@@ -27,8 +28,14 @@ class AuthService:
             创建的用户对象
         
         Raises:
-            HTTPException: 如果邮箱已存在
+            HTTPException: 如果邮箱已存在或密码不符合要求
         """
+        # 验证邮箱格式
+        validate_email(user_data.email)
+        
+        # 验证密码强度
+        validate_password_strength(user_data.password)
+        
         # 检查邮箱是否已存在
         existing_user = db.query(User).filter(User.email == user_data.email).first()
         if existing_user:
@@ -127,3 +134,53 @@ class AuthService:
         """
         token_data = {"sub": str(user.id)}
         return create_access_token(token_data)
+    
+    @staticmethod
+    def update_user_profile(db: Session, user: User, update_data) -> User:
+        """
+        更新用户资料
+        
+        Args:
+            db: 数据库会话
+            user: 当前用户对象
+            update_data: 更新数据（UserUpdate schema）
+        
+        Returns:
+            更新后的用户对象
+        """
+        # 只更新提供的字段
+        if update_data.name is not None:
+            user.name = update_data.name
+        
+        db.commit()
+        db.refresh(user)
+        return user
+    
+    @staticmethod
+    def change_password(db: Session, user: User, password_data) -> None:
+        """
+        修改用户密码
+        
+        Args:
+            db: 数据库会话
+            user: 当前用户对象
+            password_data: 密码数据（PasswordChange schema）
+        
+        Raises:
+            HTTPException: 如果旧密码错误或新密码不符合要求
+        """
+        from app.core.validators import validate_password_strength
+        
+        # 验证旧密码
+        if not verify_password(password_data.old_password, user.password_hash):
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="旧密码错误"
+            )
+        
+        # 验证新密码强度
+        validate_password_strength(password_data.new_password)
+        
+        # 更新密码
+        user.password_hash = hash_password(password_data.new_password)
+        db.commit()

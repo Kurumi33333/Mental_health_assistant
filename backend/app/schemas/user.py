@@ -1,8 +1,9 @@
 """
 用户相关的 Pydantic Schemas
 """
-from pydantic import BaseModel, EmailStr
+from pydantic import BaseModel, EmailStr, Field
 from datetime import datetime
+from typing import Optional
 
 
 class UserBase(BaseModel):
@@ -16,14 +17,27 @@ class UserCreate(UserBase):
     password: str
 
 
-class UserResponse(UserBase):
-    """用户响应（公开信息）"""
+class UserResponse(BaseModel):
+    """用户信息响应"""
     id: int
+    email: str
+    name: Optional[str] = None
     is_active: bool
     created_at: datetime
     
     class Config:
-        from_attributes = True  # SQLAlchemy 2.x 使用 from_attributes
+        from_attributes = True
+
+
+class UserUpdate(BaseModel):
+    """更新用户资料"""
+    name: Optional[str] = Field(None, min_length=1, max_length=100, description="用户昵称")
+
+
+class PasswordChange(BaseModel):
+    """修改密码"""
+    old_password: str = Field(..., min_length=6, description="旧密码")
+    new_password: str = Field(..., min_length=6, description="新密码")
 
 
 class UserInDB(UserBase):
