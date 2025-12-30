@@ -1,0 +1,496 @@
+const API_BASE_URL = 'http://localhost:8000/api/v1';
+
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface RegisterRequest {
+  email: string;
+  password: string;
+  name: string;
+}
+
+export interface AuthResponse {
+  access_token: string;
+  token_type: string;
+}
+
+export interface User {
+  id: number;
+  email: string;
+  name: string;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface Conversation {
+  id: number;
+  user_id: number;
+  title: string;
+  dify_conversation_id: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface Message {
+  id: number;
+  conversation_id: number;
+  sender: 'user' | 'assistant';
+  content: string;
+  created_at: string;
+}
+
+export interface SendMessageRequest {
+  conversation_id?: number;
+  message: string;
+}
+
+export interface StreamMessageEvent {
+  event: string;
+  conversation_id?: number;
+  title?: string;
+  answer?: string;
+  message?: string;
+}
+
+// ============== 量表相关类型 ==============
+
+export interface AssessmentOption {
+  value: number;
+  label: string;
+}
+
+export interface AssessmentQuestion {
+  id: number;
+  template_id: number;
+  question_number: number;
+  question_text: string;
+  options: AssessmentOption[];
+  created_at: string;
+}
+
+export interface AssessmentTemplate {
+  id: number;
+  name: string;
+  description: string;
+  category: string;
+  total_questions: number;
+  is_active: boolean;
+  created_at: string;
+}
+
+export interface AssessmentTemplateDetail extends AssessmentTemplate {
+  questions: AssessmentQuestion[];
+  scoring_rules?: any;
+  interpretation_rules?: any;
+}
+
+export interface UserAnswer {
+  question_id: number;
+  answer_value: number;
+}
+
+export interface AssessmentSubmit {
+  template_id: number;
+  answers: UserAnswer[];
+}
+
+export interface AssessmentResult {
+  id: number;
+  user_id: number;
+  template_id: number;
+  template_name: string;
+  total_score: number;
+  result_level: string;
+  interpretation: string;
+  recommendations: string[];
+  completed_at: string;
+}
+
+export interface AssessmentResultDetail extends AssessmentResult {
+  answers: Array<{
+    question_id: number;
+    question_number: number;
+    question_text: string;
+    answer_value: number;
+    answer_label: string;
+  }>;
+}
+
+export interface AssessmentHistory {
+  id: number;
+  template_id: number;
+  template_name: string;
+  category: string;
+  total_score: number;
+  result_level: string;
+  completed_at: string;
+  date: string; // 添加 date 属性
+  result: string; // 添加 result 属性
+}
+
+export interface AssessmentStatistics {
+  total_assessments: number;
+  by_category: Record<string, number>;
+  latest_results: Array<{
+    template_name: string;
+    total_score: number;
+    result_level: string;
+    completed_at: string;
+  }>;
+}
+
+class ApiClient {
+  private getAuthHeader(): Record<string, string> {
+    const token = localStorage.getItem('token');
+    if (token) {
+      return { Authorization: `Bearer ${token}` };
+    }
+    return {};
+  }
+
+  async login(data: LoginRequest): Promise<AuthResponse> {
+    // 使用 OAuth2 标准的表单格式（username + password）
+    const formData = new URLSearchParams();
+    formData.append('username', data.email);  // username 字段传递 email
+    formData.append('password', data.password);
+
+    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/x-www-form-urlencoded',
+      },
+      body: formData,
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || '登录失败');
+    }
+
+    return response.json();
+  }
+
+  async register(data: RegisterRequest): Promise<User> {
+    const response = await fetch(`${API_BASE_URL}/auth/register`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      try {
+        const error = await response.json();
+        // 处理验证错误
+        if (error.detail) {
+          if (Array.isArray(error.detail)) {
+            // Pydantic 验证错误
+            const messages = error.detail.map((err: any) => 
+              `${err.loc.join('.')}: ${err.msg}`
+            ).join(', ');
+            throw new Error(messages);
+          }
+          throw new Error(error.detail);
+        }
+      } catch (e) {
+        if (e instanceof Error) throw e;
+      }
+      throw new Error('注册失败');
+    }
+
+    return response.json();
+  }
+
+  async getCurrentUser(): Promise<User> {
+    const response = await fetch(`${API_BASE_URL}/auth/me`, {
+      headers: {
+        ...this.getAuthHeader(),
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('获取用户信息失败');
+    }
+
+    return response.json();
+  }
+
+  async createConversation(): Promise<Conversation> {
+    const response = await fetch(`${API_BASE_URL}/chat/conversations`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...this.getAuthHeader(),
+      },
+      body: JSON.stringify({}),
+    });
+
+    if (!response.ok) {
+      throw new Error('创建会话失败');
+    }
+
+    return response.json();
+  }
+
+  async getConversations(): Promise<Conversation[]> {
+    const response = await fetch(`${API_BASE_URL}/chat/conversations`, {
+      headers: {
+        ...this.getAuthHeader(),
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('获取会话列表失败');
+    }
+
+    return response.json();
+  }
+
+  async updateConversation(conversationId: number, title: string): Promise<Conversation> {
+    const response = await fetch(`${API_BASE_URL}/chat/conversations/${conversationId}`, {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        ...this.getAuthHeader(),
+      },
+      body: JSON.stringify({ title }),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || '更新会话失败');
+    }
+
+    return response.json();
+  }
+
+  async deleteConversation(conversationId: number): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/chat/conversations/${conversationId}`, {
+      method: 'DELETE',
+      headers: {
+        ...this.getAuthHeader(),
+      },
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || '删除会话失败');
+    }
+  }
+
+  async sendMessageStream(
+    data: SendMessageRequest,
+    onMessage: (event: StreamMessageEvent) => void,
+    onError?: (error: string) => void
+  ): Promise<void> {
+    const response = await fetch(`${API_BASE_URL}/chat/messages`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...this.getAuthHeader(),
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || '发送消息失败');
+    }
+
+    // 处理 SSE 流
+    const reader = response.body?.getReader();
+    const decoder = new TextDecoder();
+
+    if (!reader) {
+      throw new Error('无法读取响应流');
+    }
+
+    try {
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        const chunk = decoder.decode(value, { stream: true });
+        const lines = chunk.split('\n');
+
+        for (const line of lines) {
+          if (line.startsWith('data: ')) {
+            try {
+              const data = JSON.parse(line.slice(6));
+              
+              if (data.event === 'error') {
+                onError?.(data.message || '未知错误');
+              } else {
+                onMessage(data);
+              }
+            } catch (e) {
+              console.error('解析 SSE 数据失败:', e);
+            }
+          }
+        }
+      }
+    } finally {
+      reader.releaseLock();
+    }
+  }
+
+  async sendMessage(data: SendMessageRequest): Promise<Message> {
+    // 使用阻塞式接口（兼容旧版）
+    const response = await fetch(`${API_BASE_URL}/chat/messages/blocking`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...this.getAuthHeader(),
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || '发送消息失败');
+    }
+
+    return response.json();
+  }
+
+  async getMessages(conversationId: number): Promise<Message[]> {
+    const response = await fetch(
+      `${API_BASE_URL}/chat/conversations/${conversationId}/messages`,
+      {
+        headers: {
+          ...this.getAuthHeader(),
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('获取消息列表失败');
+    }
+
+    return response.json();
+  }
+
+  // ============== 量表相关 API ==============
+
+  async getAssessmentTemplates(category?: string): Promise<AssessmentTemplate[]> {
+    const params = new URLSearchParams();
+    if (category) {
+      params.append('category', category);
+    }
+    
+    const url = `${API_BASE_URL}/assessments/templates${params.toString() ? `?${params}` : ''}`;
+    const response = await fetch(url, {
+      headers: {
+        ...this.getAuthHeader(),
+      },
+    });
+
+    if (!response.ok) {
+      throw new Error('获取量表列表失败');
+    }
+
+    return response.json();
+  }
+
+  async getAssessmentTemplateDetail(templateId: number): Promise<AssessmentTemplateDetail> {
+    const response = await fetch(
+      `${API_BASE_URL}/assessments/templates/${templateId}`,
+      {
+        headers: {
+          ...this.getAuthHeader(),
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('获取量表详情失败');
+    }
+
+    return response.json();
+  }
+
+  async submitAssessment(data: AssessmentSubmit): Promise<AssessmentResult> {
+    const response = await fetch(`${API_BASE_URL}/assessments/submit`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        ...this.getAuthHeader(),
+      },
+      body: JSON.stringify(data),
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.detail || '提交测评失败');
+    }
+
+    return response.json();
+  }
+
+  async getAssessmentResults(
+    templateId?: number,
+    limit: number = 10,
+    offset: number = 0
+  ): Promise<AssessmentHistory[]> {
+    const params = new URLSearchParams();
+    if (templateId) {
+      params.append('template_id', templateId.toString());
+    }
+    params.append('limit', limit.toString());
+    params.append('offset', offset.toString());
+
+    const response = await fetch(
+      `${API_BASE_URL}/assessments/results?${params}`,
+      {
+        headers: {
+          ...this.getAuthHeader(),
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('获取测评历史失败');
+    }
+
+    return response.json();
+  }
+
+  async getAssessmentResultDetail(resultId: number): Promise<AssessmentResultDetail> {
+    const response = await fetch(
+      `${API_BASE_URL}/assessments/results/${resultId}`,
+      {
+        headers: {
+          ...this.getAuthHeader(),
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('获取测评详情失败');
+    }
+
+    return response.json();
+  }
+
+  async getAssessmentStatistics(): Promise<AssessmentStatistics> {
+    const response = await fetch(
+      `${API_BASE_URL}/assessments/statistics`,
+      {
+        headers: {
+          ...this.getAuthHeader(),
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('获取测评统计失败');
+    }
+
+    return response.json();
+  }
+}
+
+export const api = new ApiClient();

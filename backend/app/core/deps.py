@@ -1,0 +1,73 @@
+"""
+FastAPI 依赖注入
+提供常用的依赖项：数据库会话、当前用户等
+"""
+from typing import Generator, Optional
+from fastapi import Depends, HTTPException, status
+from fastapi.security import OAuth2PasswordBearer
+from sqlalchemy.orm import Session
+
+from app.db.session import SessionLocal
+from app.core.security import decode_access_token
+from app.models.user import User
+
+# OAuth2 scheme（从 Authorization header 中提取 token）
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
+
+
+def get_db() -> Generator[Session, None, None]:
+    """
+    获取数据库会话
+    使用完毕后自动关闭
+    """
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
+
+
+def get_current_user(
+    token: str = Depends(oauth2_scheme),
+    db: Session = Depends(get_db)
+) -> User:
+    """
+    从 JWT token 中获取当前用户
+    
+    Args:
+        token: JWT token（自动从 Authorization header 提取）
+        db: 数据库会话
+    
+    Returns:
+        User 模型实例
+    
+    Raises:
+        HTTPException: 如果 token 无效或用户不存在
+    """
+    credentials_exception = HTTPException(
+        status_code=status.HTTP_401_UNAUTHORIZED,
+        detail="无法验证凭证",
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+    
+    # 解码 token
+    payload = decode_access_token(token)
+    if payload is None:
+        raise credentials_exception
+    
+    user_id: Optional[int] = payload.get("sub")
+    if user_id is None:
+        raise credentials_exception
+    
+    # 查询用户
+    user = db.query(User).filter(User.id == int(user_id)).first()
+    if user is None:
+        raise credentials_exception
+    
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="用户账户已被禁用"
+        )
+    
+    return user

@@ -1,35 +1,81 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
-import './App.css'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
+import PageTransition from './components/layout/PageTransition';
+import AuthPage from './pages/AuthPage';
+import ChatPage from './pages/ChatPage';
+import AssessmentListPage from './pages/AssessmentListPage';
+import AssessmentTestPage from './pages/AssessmentTestPage';
+import AssessmentResultPage from './pages/AssessmentResultPage';
+import ProfilePage from './pages/ProfilePage';
 
-function App() {
-  const [count, setCount] = useState(0)
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { isAuthenticated, isLoading } = useAuth();
 
-  return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <div className="text-lg">加载中...</div>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
-        </button>
-        <p>
-          Edit <code>src/App.tsx</code> and save to test HMR
-        </p>
-      </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    );
+  }
+
+  return isAuthenticated ? <>{children}</> : <Navigate to="/auth" />;
 }
 
-export default App
+function App() {
+  return (
+    <BrowserRouter>
+      <AuthProvider>
+        <PageTransition>
+          <Routes>
+            <Route path="/auth" element={<AuthPage />} />
+            <Route
+              path="/chat"
+              element={
+                <ProtectedRoute>
+                  <ChatPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/assessment"
+              element={
+                <ProtectedRoute>
+                  <AssessmentListPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/assessment/:templateId"
+              element={
+                <ProtectedRoute>
+                  <AssessmentTestPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/assessment/result/:resultId"
+              element={
+                <ProtectedRoute>
+                  <AssessmentResultPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/" element={<Navigate to="/chat" />} />
+          </Routes>
+        </PageTransition>
+      </AuthProvider>
+    </BrowserRouter>
+  );
+}
+
+export default App;
+

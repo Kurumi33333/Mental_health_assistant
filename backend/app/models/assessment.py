@@ -1,0 +1,70 @@
+"""
+心理评估量表相关模型
+"""
+from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, ForeignKey
+from sqlalchemy.orm import relationship
+from sqlalchemy.sql import func
+from app.db.base import Base
+
+
+class AssessmentTemplate(Base):
+    """量表模板表"""
+    __tablename__ = "assessment_templates"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    name = Column(String(255), nullable=False)  # 量表名称（如"PHQ-9抑郁量表"）
+    description = Column(Text, nullable=True)  # 量表描述
+    category = Column(String(50), nullable=True)  # 分类（depression/anxiety/stress等）
+    total_questions = Column(Integer, nullable=False)  # 总题数
+    scoring_rules = Column(Text, nullable=True)  # 评分规则（JSON格式）
+    interpretation_rules = Column(Text, nullable=True)  # 结果解释（JSON格式）
+    is_active = Column(Boolean, default=True, nullable=False)  # 是否启用
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    
+    # 关系：一个模板有多个题目
+    questions = relationship("AssessmentQuestion", back_populates="template", cascade="all, delete-orphan")
+    # 关系：一个模板有多个测评结果
+    results = relationship("AssessmentResult", back_populates="template")
+    
+    def __repr__(self):
+        return f"<AssessmentTemplate(id={self.id}, name='{self.name}')>"
+
+
+class AssessmentQuestion(Base):
+    """量表题目表"""
+    __tablename__ = "assessment_questions"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    template_id = Column(Integer, ForeignKey("assessment_templates.id", ondelete="CASCADE"), nullable=False)
+    question_number = Column(Integer, nullable=False)  # 题目序号（1, 2, 3...）
+    question_text = Column(Text, nullable=False)  # 题目内容
+    options = Column(Text, nullable=False)  # 选项（JSON数组格式）
+    created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    
+    # 关系：属于某个模板
+    template = relationship("AssessmentTemplate", back_populates="questions")
+    
+    def __repr__(self):
+        return f"<AssessmentQuestion(id={self.id}, template_id={self.template_id}, number={self.question_number})>"
+
+
+class AssessmentResult(Base):
+    """用户测评结果表"""
+    __tablename__ = "assessment_results"
+    
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    template_id = Column(Integer, ForeignKey("assessment_templates.id"), nullable=False)
+    answers = Column(Text, nullable=False)  # 用户答案（JSON格式）
+    total_score = Column(Integer, nullable=False)  # 总分
+    result_level = Column(String(50), nullable=True)  # 结果等级（轻度/中度/重度等）
+    interpretation = Column(Text, nullable=True)  # 结果解释
+    completed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    
+    # 关系：属于某个用户
+    user = relationship("User", backref="assessment_results")
+    # 关系：使用某个模板
+    template = relationship("AssessmentTemplate", back_populates="results")
+    
+    def __repr__(self):
+        return f"<AssessmentResult(id={self.id}, user_id={self.user_id}, template_id={self.template_id}, score={self.total_score})>"
