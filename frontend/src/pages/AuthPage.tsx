@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AuroraBackground } from '@/components/ui/aurora-background';
+import { FadeIn } from '@/components/common';
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
@@ -13,15 +15,9 @@ export default function AuthPage() {
   const [name, setName] = useState('');
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isAnimating, setIsAnimating] = useState(false);
 
   const { login, register } = useAuth();
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsAnimating(true), 10);
-    return () => clearTimeout(timer);
-  }, []);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -44,8 +40,14 @@ export default function AuthPage() {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-background p-4">
-      <Card className={`w-full max-w-md border border-border transition-opacity duration-300 ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
+    <div className="min-h-screen flex items-center justify-center p-4 relative">
+      {/* Aurora 背景 */}
+      <div className="absolute inset-0 z-0">
+        <AuroraBackground className="bg-[#f0f4f2] dark:bg-[#0c0e12]" showRadialGradient={false}>
+          <span />
+        </AuroraBackground>
+      </div>
+      <Card className="w-full max-w-md glass-elevated relative z-10">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold">
             {isLogin ? '欢迎回来' : '创建账号'}
@@ -87,14 +89,14 @@ export default function AuthPage() {
               <Input
                 id="password"
                 type="password"
-                placeholder="请输入密码（至少6位）"
+                placeholder="请输入密码（至少8位，包含字母和数字）"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                minLength={6}
+                minLength={8}
                 required
               />
-              {!isLogin && password && password.length < 6 && (
-                <p className="text-xs text-muted-foreground">密码至少需要6个字符</p>
+              {!isLogin && password && (password.length < 8 || !/[A-Za-z]/.test(password) || !/\d/.test(password)) && (
+                <p className="text-xs text-muted-foreground">密码至少需要8个字符，且包含字母和数字</p>
               )}
             </div>
 

@@ -48,7 +48,7 @@
 ```json
 [
   {"value": 0, "label": "完全不会"},
-  {"value": 1, "label": "好几天"},
+  {"value": 1, "label": "有时"},
   {"value": 2, "label": "一半以上的时间"},
   {"value": 3, "label": "几乎每天"}
 ]

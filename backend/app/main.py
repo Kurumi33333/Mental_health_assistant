@@ -1,6 +1,7 @@
 """
 FastAPI 主应用入口
 """
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
@@ -15,13 +16,27 @@ settings = get_settings()
 # 初始化速率限制器
 limiter = Limiter(key_func=get_remote_address, default_limits=["200/minute"])
 
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """应用生命周期管理"""
+    # 启动时执行
+    print(f"🚀 {settings.PROJECT_NAME} v{settings.VERSION} 启动成功")
+    print(f"📖 API 文档: http://localhost:8000/docs")
+    print(f"💡 请确保已配置 .env 文件中的数据库和 Dify API Key")
+    yield
+    # 关闭时执行（如有需要）
+    print("👋 应用正在关闭...")
+
+
 # 创建 FastAPI 应用
 app = FastAPI(
     title=settings.PROJECT_NAME,
     version=settings.VERSION,
     description="基于 Dify 的 AI 心理咨询平台后端 API",
     docs_url="/docs",
-    redoc_url="/redoc"
+    redoc_url="/redoc",
+    lifespan=lifespan
 )
 
 # 绑定速率限制器到应用
@@ -61,23 +76,13 @@ async def health_check():
             "service": "ok",
             "database": "ok"
         }
-    except Exception as e:
+    except Exception:
+        # 不暴露内部错误详情
         return {
             "status": "unhealthy",
             "service": "ok",
-            "database": "error",
-            "error": str(e)
+            "database": "error"
         }
-
-
-# 启动时的数据库初始化（可选）
-# 注意：生产环境建议使用 Alembic 进行数据库迁移
-@app.on_event("startup")
-async def startup_event():
-    """应用启动时执行"""
-    print(f"🚀 {settings.PROJECT_NAME} v{settings.VERSION} 启动成功")
-    print(f"📖 API 文档: http://localhost:8000/docs")
-    print(f"💡 请确保已配置 .env 文件中的数据库和 Dify API Key")
 
 
 if __name__ == "__main__":

@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import DOMPurify from 'isomorphic-dompurify';
 
 interface MarkdownRendererProps {
   content: string;
@@ -85,6 +86,32 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   const SyntaxHighlighter = libs?.SyntaxHighlighter;
   const oneDark = libs?.oneDark;
 
+  // 清理内容，防止 XSS 攻击
+  const sanitizedContent = React.useMemo(() => {
+    return DOMPurify.sanitize(content, {
+      ALLOWED_TAGS: [
+        // 基本格式
+        'p', 'br', 'span', 'div',
+        // 标题
+        'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
+        // 列表
+        'ul', 'ol', 'li',
+        // 链接和强调
+        'a', 'strong', 'em', 'b', 'i', 'u', 's', 'del',
+        // 代码
+        'code', 'pre',
+        // 引用和分割线
+        'blockquote', 'hr',
+        // 表格
+        'table', 'thead', 'tbody', 'tr', 'th', 'td',
+        // 其他
+        'img'
+      ],
+      ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'src', 'alt', 'title'],
+      ALLOW_DATA_ATTR: false,
+    });
+  }, [content]);
+
   // 如果库未加载，使用简单的文本显示
   if (!ReactMarkdownComponent) {
     return (
@@ -96,7 +123,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
             contain: 'layout style'
           }}
         >
-          {content}
+          {sanitizedContent}
         </div>
       </div>
     );
@@ -197,16 +224,16 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           },
           // 标题
           h1({ children }: any) {
-            return <h1 className="text-[1.5em] font-semibold mt-6 mb-3 text-white/95">{children}</h1>;
+            return <h1 className="text-[1.5em] font-semibold mt-6 mb-3 text-foreground/92">{children}</h1>;
           },
           h2({ children }: any) {
-            return <h2 className="text-[1.3em] font-semibold mt-5 mb-2.5 text-white/95">{children}</h2>;
+            return <h2 className="text-[1.3em] font-semibold mt-5 mb-2.5 text-foreground/92">{children}</h2>;
           },
           h3({ children }: any) {
-            return <h3 className="text-[1.15em] font-semibold mt-4 mb-2 text-white/95">{children}</h3>;
+            return <h3 className="text-[1.15em] font-semibold mt-4 mb-2 text-foreground/92">{children}</h3>;
           },
           h4({ children }: any) {
-            return <h4 className="text-[1.05em] font-semibold mt-3 mb-2 text-white/95">{children}</h4>;
+            return <h4 className="text-[1.05em] font-semibold mt-3 mb-2 text-foreground/92">{children}</h4>;
           },
           // 列表
           ul({ children }: any) {
@@ -221,7 +248,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           // 引用块
           blockquote({ children }: any) {
             return (
-              <blockquote className="border-l-3 border-white/[0.12] pl-4 py-2 my-3 bg-white/[0.02] text-white/70">
+              <blockquote className="border-l-3 border-black/[0.10] dark:border-white/[0.12] pl-4 py-2 my-3 bg-black/[0.02] dark:bg-white/[0.02] text-foreground/65">
                 {children}
               </blockquote>
             );
@@ -230,43 +257,43 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           table({ children }: any) {
             return (
               <div className="overflow-x-auto my-4">
-                <table className="min-w-full border-collapse border border-white/[0.10]">
+                <table className="min-w-full border-collapse border border-black/[0.08] dark:border-white/[0.10]">
                   {children}
                 </table>
               </div>
             );
           },
           thead({ children }: any) {
-            return <thead className="bg-white/[0.04]">{children}</thead>;
+            return <thead className="bg-black/[0.03] dark:bg-white/[0.04]">{children}</thead>;
           },
           th({ children }: any) {
             return (
-              <th className="border border-white/[0.10] px-4 py-2 text-left font-semibold text-white/90">
+              <th className="border border-black/[0.08] dark:border-white/[0.10] px-4 py-2 text-left font-semibold text-foreground/88">
                 {children}
               </th>
             );
           },
           td({ children }: any) {
             return (
-              <td className="border border-white/[0.10] px-4 py-2 text-white/85">
+              <td className="border border-black/[0.08] dark:border-white/[0.10] px-4 py-2 text-foreground/82">
                 {children}
               </td>
             );
           },
           // 分割线
           hr() {
-            return <hr className="border-t border-white/[0.10] my-6" />;
+            return <hr className="border-t border-black/[0.08] dark:border-white/[0.10] my-6" />;
           },
           // 强调
           strong({ children }: any) {
-            return <strong className="font-semibold text-white/95">{children}</strong>;
+            return <strong className="font-semibold text-foreground/92">{children}</strong>;
           },
           em({ children }: any) {
             return <em className="italic">{children}</em>;
           },
         }}
       >
-        {content}
+        {sanitizedContent}
       </ReactMarkdownComponent>
     </div>
   );

@@ -5,35 +5,132 @@
 @tailwind base;
 /* stylelint-disable-next-line at-rule-no-unknown */
 @tailwind components;
-/* stylelint-disable-next-line at-rule-no-unknown */
 @tailwind utilities;
+
+@layer components {
+  /* ========== 玻璃拟态组件层（双模式） ========== */
+
+  /* 基础玻璃面板 — 内容卡片、侧边栏、导航栏 */
+  .glass-panel {
+    @apply bg-white/70 dark:bg-white/[0.06] backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.10];
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.6),
+      0 1px 3px 0 rgba(0, 0, 0, 0.04),
+      0 4px 16px -4px rgba(0, 0, 0, 0.06);
+  }
+  :is(.dark .glass-panel) {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+      0 0 0 0.5px rgba(0, 0, 0, 0.3),
+      0 4px 24px -4px rgba(0, 0, 0, 0.3);
+  }
+
+  /* 可交互玻璃卡片 (用于量表卡片、统计卡片) */
+  .glass-card {
+    @apply bg-white/70 dark:bg-white/[0.06] backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.10];
+    @apply transition-all duration-300;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.6),
+      0 1px 3px 0 rgba(0, 0, 0, 0.04),
+      0 4px 16px -4px rgba(0, 0, 0, 0.06);
+  }
+  :is(.dark .glass-card) {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.05),
+      0 0 0 0.5px rgba(0, 0, 0, 0.3),
+      0 4px 24px -4px rgba(0, 0, 0, 0.3);
+  }
+  .glass-card:hover {
+    @apply bg-white/80 dark:bg-white/[0.10] border-black/[0.10] dark:border-white/[0.18] -translate-y-0.5;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.7),
+      0 4px 20px -4px rgba(0, 0, 0, 0.08),
+      0 0 20px -8px hsl(var(--primary-hue) 45% 45% / 0.10);
+  }
+  :is(.dark .glass-card:hover) {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+      0 0 0 0.5px rgba(0, 0, 0, 0.3),
+      0 8px 32px -4px rgba(0, 0, 0, 0.4),
+      0 0 20px -8px hsl(var(--primary-hue) 55% 55% / 0.12);
+  }
+
+  /* 特殊场景：强调玻璃（用于登录卡片、弹窗） */
+  .glass-elevated {
+    @apply bg-white/80 dark:bg-white/[0.08] backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.12];
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.7),
+      0 8px 32px -8px rgba(0, 0, 0, 0.10),
+      0 0 40px -12px hsl(var(--primary-hue) 45% 45% / 0.06);
+  }
+  :is(.dark .glass-elevated) {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+      0 0 0 0.5px rgba(0, 0, 0, 0.4),
+      0 16px 48px -8px rgba(0, 0, 0, 0.5),
+      0 0 40px -12px hsl(var(--primary-hue) 55% 55% / 0.08);
+  }
+  
+  /* 幽灵图标按钮 (用于次要操作：编辑/复制/关闭) */
+  .btn-ghost-icon {
+    @apply h-7 w-7 p-0 text-black/35 dark:text-white/40 hover:text-black/70 dark:hover:text-white/80 hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors rounded-md flex items-center justify-center;
+  }
+
+  /* 危险操作图标按钮 (用于删除) */
+  .btn-ghost-danger {
+    @apply h-7 w-7 p-0 text-black/35 dark:text-white/40 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors rounded-md flex items-center justify-center;
+  }
+
+  /* 聊天输入框胶囊容器 */
+  .input-capsule {
+    @apply flex items-end gap-2 bg-white/80 dark:bg-[#0c0e12]/90 backdrop-blur-md border border-black/[0.08] dark:border-white/10 rounded-[24px] pl-4 pr-2 py-2;
+    @apply shadow-lg hover:border-black/[0.12] dark:hover:border-white/20 transition-all duration-200;
+    @apply focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20;
+  }
+
+  /* 聊天气泡基础 */
+  .message-bubble {
+    @apply px-4 py-2.5 transition-colors duration-200;
+  }
+  
+  .message-bubble-user {
+    /* 展开 message-bubble 样式 */
+    @apply px-4 py-2.5 transition-colors duration-200;
+    @apply max-w-[70%] bg-primary/10 dark:bg-white/[0.08] backdrop-blur-md border border-primary/15 dark:border-white/[0.12] hover:border-primary/25 dark:hover:border-white/[0.18];
+    border-radius: 16px 16px 4px 16px;
+    box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.06);
+  }
+  :is(.dark .message-bubble-user) {
+    box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.2);
+  }
+}
 
 @layer base {
   :root {
-    /* ========== 设计 Token - Grok 极简深色 ========== */
+    /* ========== 设计 Token - 柔和浅色（薄荷/奶油/粉彩） ========== */
     /* 背景层 */
-    --bg: #0b0c0f;
-    --panel: rgba(255, 255, 255, 0.04);
-    --panel-hover: rgba(255, 255, 255, 0.06);
+    --bg: #f0f4f2;
+    --panel: rgba(255, 255, 255, 0.65);
+    --panel-hover: rgba(255, 255, 255, 0.80);
     
     /* 边框 */
-    --border-subtle: rgba(255, 255, 255, 0.10);
-    --border-muted: rgba(255, 255, 255, 0.06);
+    --border-subtle: rgba(0, 0, 0, 0.08);
+    --border-muted: rgba(0, 0, 0, 0.05);
     
     /* 文字层级 */
-    --text-primary: rgba(255, 255, 255, 0.92);
-    --text-secondary: rgba(255, 255, 255, 0.62);
-    --text-tertiary: rgba(255, 255, 255, 0.40);
+    --text-primary: rgba(30, 45, 50, 0.92);
+    --text-secondary: rgba(30, 45, 50, 0.58);
+    --text-tertiary: rgba(30, 45, 50, 0.36);
     
     /* 交互态 */
-    --ring-color: rgba(255, 255, 255, 0.15);
-    --hover-bg: rgba(255, 255, 255, 0.04);
-    --active-bg: rgba(255, 255, 255, 0.08);
+    --ring-color: rgba(0, 0, 0, 0.08);
+    --hover-bg: rgba(0, 0, 0, 0.03);
+    --active-bg: rgba(0, 0, 0, 0.06);
     
-    /* 主色调（克制青色） */
-    --primary-hue: 200;
-    --primary: hsl(var(--primary-hue) 78% 56%);
-    --primary-hover: hsl(var(--primary-hue) 78% 62%);
+    /* 主色调（温柔青绿） */
+    --primary-hue: 165;
+    --primary: hsl(var(--primary-hue) 45% 45%);
+    --primary-hover: hsl(var(--primary-hue) 45% 40%);
     
     /* 圆角 */
     --radius-sm: 8px;
@@ -44,25 +141,67 @@
     --radius-pill: 9999px;
     
     /* Tailwind 变量映射 */
-    --background: 224 15% 5%;
-    --foreground: 0 0% 92%;
-    --card: 224 12% 7%;
-    --card-foreground: 0 0% 92%;
-    --popover: 224 12% 7%;
-    --popover-foreground: 0 0% 92%;
-    --primary: 200 78% 56%;
+    --background: 140 18% 95%;
+    --foreground: 195 25% 16%;
+    --card: 0 0% 100%;
+    --card-foreground: 195 25% 16%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 195 25% 16%;
+    --primary: 165 45% 45%;
     --primary-foreground: 0 0% 100%;
-    --secondary: 224 10% 10%;
-    --secondary-foreground: 0 0% 62%;
-    --muted: 224 10% 10%;
-    --muted-foreground: 0 0% 62%;
-    --accent: 224 10% 12%;
-    --accent-foreground: 0 0% 92%;
-    --destructive: 0 84% 60%;
+    --secondary: 140 12% 92%;
+    --secondary-foreground: 195 15% 35%;
+    --muted: 140 10% 93%;
+    --muted-foreground: 195 10% 45%;
+    --accent: 140 14% 90%;
+    --accent-foreground: 195 25% 16%;
+    --destructive: 0 72% 55%;
     --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 10%;
-    --input: 0 0% 10%;
-    --ring: 0 0% 15%;
+    --border: 140 10% 88%;
+    --input: 140 10% 88%;
+    --ring: 165 30% 70%;
+  }
+
+  /* ========== 深色模式 Token ========== */
+  .dark {
+    --bg: #0c0e12;
+    --panel: rgba(255, 255, 255, 0.04);
+    --panel-hover: rgba(255, 255, 255, 0.06);
+
+    --border-subtle: rgba(255, 255, 255, 0.10);
+    --border-muted: rgba(255, 255, 255, 0.06);
+
+    --text-primary: rgba(230, 237, 240, 0.92);
+    --text-secondary: rgba(230, 237, 240, 0.58);
+    --text-tertiary: rgba(230, 237, 240, 0.36);
+
+    --ring-color: rgba(255, 255, 255, 0.12);
+    --hover-bg: rgba(255, 255, 255, 0.04);
+    --active-bg: rgba(255, 255, 255, 0.08);
+
+    --primary-hue: 165;
+    --primary: hsl(var(--primary-hue) 55% 55%);
+    --primary-hover: hsl(var(--primary-hue) 55% 62%);
+
+    --background: 220 20% 5%;
+    --foreground: 200 15% 92%;
+    --card: 220 16% 8%;
+    --card-foreground: 200 15% 92%;
+    --popover: 220 16% 8%;
+    --popover-foreground: 200 15% 92%;
+    --primary: 165 55% 55%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 220 12% 12%;
+    --secondary-foreground: 200 10% 65%;
+    --muted: 220 12% 12%;
+    --muted-foreground: 200 10% 55%;
+    --accent: 220 12% 14%;
+    --accent-foreground: 200 15% 92%;
+    --destructive: 0 76% 58%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 12% 14%;
+    --input: 220 12% 14%;
+    --ring: 165 40% 45%;
   }
 }
 
@@ -85,19 +224,24 @@
   
   /* Scrollbar - 极简不打扰 */
   ::-webkit-scrollbar {
-    width: 5px;
-    height: 5px;
+    width: 6px;
+    height: 6px;
   }
   ::-webkit-scrollbar-track {
     background: transparent;
   }
   ::-webkit-scrollbar-thumb {
     background: var(--border-subtle);
-    border-radius: var(--radius-sm);
+    border-radius: var(--radius-pill);
     transition: background 150ms ease;
   }
   ::-webkit-scrollbar-thumb:hover {
     background: var(--text-tertiary);
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.3);
+    color: hsl(var(--primary-foreground));
   }
 }
 
@@ -113,8 +257,11 @@
     word-break: break-word;
   }
   
-  .markdown-content > * + * {
-    margin-top: 1em;
+  /* 优化标题排版 */
+  .markdown-content h1, 
+  .markdown-content h2, 
+  .markdown-content h3 {
+    text-wrap: balance;
   }
   
   /* 标题 */
@@ -190,13 +337,13 @@
   /* 行内代码 - 必须是 inline，不能撑满宽度，只作用于非 pre 内的 code */
   .markdown-content :not(pre) > code {
     display: inline !important;
-    background: rgba(255, 255, 255, 0.06) !important;
-    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    background: var(--hover-bg) !important;
+    border: 1px solid var(--border-subtle) !important;
     padding: 0.15rem 0.4rem !important;
     border-radius: var(--radius-md) !important;
     font-family: 'JetBrains Mono', 'Monaco', 'Courier New', monospace;
     font-size: 0.90em;
-    color: rgba(255, 255, 255, 0.92) !important;
+    color: var(--text-primary) !important;
     /* 允许代码内部换行（避免过长代码撑破） */
     white-space: normal;
     word-break: break-word;
@@ -207,8 +354,8 @@
   
   /* 代码块 - 只有 pre 有外框 */
   .markdown-content pre {
-    background: rgba(255, 255, 255, 0.04) !important;
-    border: 1px solid rgba(255, 255, 255, 0.10) !important;
+    background: var(--hover-bg) !important;
+    border: 1px solid var(--border-muted) !important;
     border-radius: var(--radius-lg) !important;
     padding: 14px 16px !important;
     /* 修复：分别控制横向和纵向溢出，避免底部被截断 */
@@ -263,7 +410,7 @@
     margin-top: 1em;
     margin-bottom: 1em;
     color: var(--text-secondary);
-    background: rgba(255, 255, 255, 0.02);
+    background: var(--hover-bg);
     border-radius: var(--radius-sm);
   }
   
@@ -316,7 +463,7 @@
   }
   
   .markdown-content tr:nth-child(even) {
-    background: rgba(255, 255, 255, 0.015);
+    background: var(--hover-bg);
   }
   
   /* 强调 */
@@ -400,3 +547,73 @@
     }
   }
 }
+/* ========== 新增：优化动画 ========== */
+
+/* 平滑脉动动画 */
+@keyframes pulse-slow {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.05);
+  }
+}
+
+.animate-pulse-slow {
+  animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* 淡入动画 */
+@keyframes fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-in {
+  animation: fade-in 0.6s ease-out;
+}
+
+.animate-fade-in-delay {
+  animation: fade-in 0.6s ease-out 0.2s both;
+}
+
+/* 平滑弹跳动画 */
+@keyframes bounce-smooth {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translateY(-8px);
+    opacity: 1;
+  }
+}
+
+
+/* Aurora Animation */
+@keyframes aurora {
+  from {
+    background-position: 50% 50%, 50% 50%;
+  }
+  to {
+    background-position: 350% 50%, 350% 50%;
+  }
+}
+
+.animate-aurora {
+  animation: aurora 60s linear infinite;
+}
+
+/* 平滑弹跳动画 - 恢复 */
+.animate-bounce-smooth {
+  animation: bounce-smooth 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+

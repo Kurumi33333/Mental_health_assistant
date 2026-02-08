@@ -106,7 +106,7 @@ class DifyClient:
                     try:
                         error_json = response.json()
                         error_detail = error_json.get("message", error_detail)
-                    except:
+                    except (json.JSONDecodeError, ValueError):
                         pass
                     raise DifyAPIException(response.status_code, error_detail)
                 

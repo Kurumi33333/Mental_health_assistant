@@ -1,37 +1,32 @@
-import { useEffect, useState } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation } from 'react-router-dom';
+import { isValidElement, cloneElement } from 'react';
+import type { ReactNode } from 'react';
 
 interface PageTransitionProps {
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
-export function PageTransition({ children }: PageTransitionProps) {
+export default function PageTransition({ children }: PageTransitionProps) {
   const location = useLocation();
-  const [isVisible, setIsVisible] = useState(false);
-  const [displayChildren, setDisplayChildren] = useState(children);
-
-  useEffect(() => {
-    // 页面切换时重置动画
-    setIsVisible(false);
-    setDisplayChildren(children);
-    
-    // 使用 requestAnimationFrame 确保 DOM 更新后再触发动画
-    const frame = requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        setIsVisible(true);
-      });
-    });
-
-    return () => cancelAnimationFrame(frame);
-  }, [location.pathname, children]);
 
   return (
-    <div
-      className={`page-transition ${isVisible ? 'page-visible' : 'page-hidden'}`}
-    >
-      {displayChildren}
-    </div>
+    <AnimatePresence mode="wait">
+      <motion.div
+        key={location.pathname}
+        initial={{ filter: 'blur(10px)', opacity: 1 }}
+        animate={{ filter: 'blur(0px)', opacity: 1 }}
+        exit={{ display: 'none', transition: { duration: 0 } }}
+        transition={{ 
+          duration: 0.3, 
+          ease: "easeOut"
+        }}
+        className="h-full w-full"
+      >
+        {isValidElement(children) 
+          ? cloneElement(children as React.ReactElement<any>, { location: location }) 
+          : children}
+      </motion.div>
+    </AnimatePresence>
   );
 }
-
-export default PageTransition;

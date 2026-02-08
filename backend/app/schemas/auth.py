@@ -7,7 +7,7 @@ from pydantic import BaseModel, EmailStr, Field
 class UserRegister(BaseModel):
     """用户注册请求"""
     email: EmailStr = Field(..., description="邮箱地址")
-    password: str = Field(..., min_length=6, description="密码（至少 6 位）")
+    password: str = Field(..., min_length=8, description="密码（至少 8 位，包含字母和数字）")
     name: str | None = Field(None, max_length=100, description="用户昵称（可选）")
 
 

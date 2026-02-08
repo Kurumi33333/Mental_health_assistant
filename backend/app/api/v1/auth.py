@@ -11,7 +11,7 @@ from slowapi.util import get_remote_address
 from app.core.deps import get_db, get_current_user
 from app.models.user import User
 from app.schemas.auth import UserRegister, Token
-from app.schemas.user import UserResponse
+from app.schemas.user import UserResponse, UserUpdate, PasswordChange
 from app.services.auth_service import AuthService
 
 
@@ -50,15 +50,15 @@ async def login(
     用户登录（OAuth2 标准格式）
     
     - **username**: 邮箱地址（使用 username 字段传递）
-    - **password**: 密码（至少 6 位）
+    - **password**: 密码（至少 8 位）
     
     返回 JWT 访问令牌，兼容 Swagger Authorize 按钮
     """
-    # 验证密码长度
-    if len(form_data.password) < 6:
+    # 验证密码长度（与注册验证保持一致）
+    if len(form_data.password) < 8:
         raise HTTPException(
             status_code=status.HTTP_400_BAD_REQUEST,
-            detail="密码长度至少为 6 位"
+            detail="密码长度至少为 8 位"
         )
     
     # 验证用户（username 字段存储的是 email）
@@ -89,7 +89,7 @@ def get_current_user_info(
 
 @router.patch("/me", response_model=UserResponse)
 async def update_profile(
-    user_data: 'UserUpdate',
+    user_data: UserUpdate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -98,9 +98,6 @@ async def update_profile(
     
     - **name**: 用户昵称（可选）
     """
-    from app.schemas.user import UserUpdate
-    from app.services.auth_service import AuthService
-    
     updated_user = AuthService.update_user_profile(db, current_user, user_data)
     return updated_user
 
@@ -109,7 +106,7 @@ async def update_profile(
 @limiter.limit("5/minute")  # 防止暴力修改
 async def change_password(
     request: Request,
-    password_data: 'PasswordChange',
+    password_data: PasswordChange,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
@@ -119,8 +116,5 @@ async def change_password(
     - **old_password**: 旧密码
     - **new_password**: 新密码
     """
-    from app.schemas.user import PasswordChange
-    from app.services.auth_service import AuthService
-    
     AuthService.change_password(db, current_user, password_data)
     return {"message": "密码修改成功"}

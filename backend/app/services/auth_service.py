@@ -52,8 +52,8 @@ class AuthService:
             is_active=True
         )
         
-        # 替换重复的数据库操作逻辑，使用通用方法
-        create(db=db, model=User, obj_in=new_user)
+        # 保存到数据库
+        create(db, new_user)
         
         return new_user
     

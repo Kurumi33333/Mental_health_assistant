@@ -122,12 +122,10 @@ export interface AssessmentHistory {
   id: number;
   template_id: number;
   template_name: string;
-  category: string;
+  category: string | null;
   total_score: number;
-  result_level: string;
+  result_level: string | null;
   completed_at: string;
-  date: string; // 添加 date 属性
-  result: string; // 添加 result 属性
 }
 
 export interface AssessmentStatistics {
@@ -322,15 +320,26 @@ class ApiClient {
     onError?: (error: string) => void,
     signal?: AbortSignal
   ): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/chat/messages`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...this.getAuthHeader(),
-      },
-      body: JSON.stringify(data),
-      signal,
-    });
+    let response: Response;
+    
+    try {
+      response = await fetch(`${API_BASE_URL}/chat/messages`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          ...this.getAuthHeader(),
+        },
+        body: JSON.stringify(data),
+        signal,
+      });
+    } catch (error) {
+      // 处理请求被中断的情况
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        // 用户主动取消，静默处理
+        return;
+      }
+      throw error;
+    }
 
     if (!response.ok) {
       const error = await response.json();
@@ -369,6 +378,12 @@ class ApiClient {
           }
         }
       }
+    } catch (error) {
+      // 处理读取流时被中断的情况
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return;
+      }
+      throw error;
     } finally {
       reader.releaseLock();
     }

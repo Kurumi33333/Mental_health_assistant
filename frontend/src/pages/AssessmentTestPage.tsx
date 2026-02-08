@@ -8,10 +8,13 @@ import { ChevronLeft } from 'lucide-react';
 import { api } from '@/services/api';
 import type { AssessmentTemplateDetail } from '@/services/api';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import { useToast } from '@/contexts/ToastContext';
+import { LoadingState } from '@/components/common';
 
 export default function AssessmentTestPage() {
   const { templateId } = useParams<{ templateId: string }>();
   const navigate = useNavigate();
+  const { addToast } = useToast();
   
   const [template, setTemplate] = useState<AssessmentTemplateDetail | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -28,24 +31,35 @@ export default function AssessmentTestPage() {
   }, []);
 
   useEffect(() => {
+    let isMounted = true;
+    
     if (templateId) {
-      loadTemplate(parseInt(templateId));
+      const loadTemplateAsync = async () => {
+        setIsLoading(true);
+        try {
+          const data = await api.getAssessmentTemplateDetail(parseInt(templateId));
+          if (isMounted) {
+            setTemplate(data);
+          }
+        } catch (error) {
+          if (isMounted) {
+            console.error('加载量表失败:', error);
+            addToast('加载量表失败', 'error');
+            navigate('/assessment');
+          }
+        } finally {
+          if (isMounted) {
+            setIsLoading(false);
+          }
+        }
+      };
+      loadTemplateAsync();
     }
-  }, [templateId]);
-
-  const loadTemplate = async (id: number) => {
-    setIsLoading(true);
-    try {
-      const data = await api.getAssessmentTemplateDetail(id);
-      setTemplate(data);
-    } catch (error) {
-      console.error('加载量表失败:', error);
-      alert('加载量表失败');
-      navigate('/assessment');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    
+    return () => {
+      isMounted = false;
+    };
+  }, [templateId, navigate]);
 
   const handleAnswerSelect = (questionId: number, value: number) => {
     const newAnswers = new Map(answers);
@@ -71,7 +85,7 @@ export default function AssessmentTestPage() {
 
     // 检查是否所有题目都已作答
     if (answers.size !== template.questions.length) {
-      alert('请完成所有题目');
+      addToast('请完成所有题目', 'warning');
       return;
     }
 
@@ -92,7 +106,7 @@ export default function AssessmentTestPage() {
       navigate(`/assessment/result/${result.id}`);
     } catch (error: any) {
       console.error('提交失败:', error);
-      alert(error.message || '提交失败');
+      addToast(error.message || '提交失败', 'error');
     } finally {
       setIsSubmitting(false);
     }
@@ -127,7 +141,7 @@ export default function AssessmentTestPage() {
     return (
       <MainLayout>
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-lg text-muted-foreground">加载中...</div>
+          <LoadingState />
         </div>
       </MainLayout>
     );

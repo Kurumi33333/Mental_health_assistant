@@ -7,25 +7,44 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ClipboardList, Clock, FileText, AlertCircle } from 'lucide-react';
 import { api } from '@/services/api';
 import type { AssessmentTemplate } from '@/services/api';
+import { PageHeader, FadeIn, LoadingState, EmptyState } from '@/components/common';
 
 export default function AssessmentListPage() {
   const navigate = useNavigate();
   const [templates, setTemplates] = useState<AssessmentTemplate[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
-  const [isAnimating, setIsAnimating] = useState(false);
   const [cardsAnimating, setCardsAnimating] = useState(false);
   const [showTipsDialog, setShowTipsDialog] = useState(false);
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
 
   useEffect(() => {
-    // 触发页面标题和按钮的进场动画
-    const timer = setTimeout(() => setIsAnimating(true), 10);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
-    loadTemplates();
+    let isMounted = true;
+    
+    const loadTemplatesAsync = async () => {
+      setIsLoading(true);
+      setCardsAnimating(false);
+      try {
+        const data = await api.getAssessmentTemplates(selectedCategory);
+        if (isMounted) {
+          setTemplates(data);
+        }
+      } catch (error) {
+        if (isMounted) {
+          console.error('加载量表失败:', error);
+        }
+      } finally {
+        if (isMounted) {
+          setIsLoading(false);
+        }
+      }
+    };
+    
+    loadTemplatesAsync();
+    
+    return () => {
+      isMounted = false;
+    };
   }, [selectedCategory]);
 
   useEffect(() => {
@@ -36,19 +55,6 @@ export default function AssessmentListPage() {
       return () => clearTimeout(timer);
     }
   }, [isLoading, templates.length]);
-
-  const loadTemplates = async () => {
-    setIsLoading(true);
-    setCardsAnimating(false);
-    try {
-      const data = await api.getAssessmentTemplates(selectedCategory);
-      setTemplates(data);
-    } catch (error) {
-      console.error('加载量表失败:', error);
-    } finally {
-      setIsLoading(false);
-    }
-  };
 
   const getCategoryIcon = (category: string) => {
     switch (category) {
@@ -80,15 +86,16 @@ export default function AssessmentListPage() {
       <div className="flex-1 overflow-auto">
         <div className="max-w-5xl mx-auto p-8">
           {/* 页面标题 */}
-          <div className={`mb-8 transition-opacity duration-300 ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
-            <h1 className="text-3xl font-bold mb-2">心理自测量表</h1>
-            <p className="text-muted-foreground text-sm">
-              通过标准化的心理量表，了解您的心理健康状态
-            </p>
-          </div>
+          <FadeIn>
+            <PageHeader 
+              title="心理自测量表" 
+              description="通过标准化的心理量表，了解您的心理健康状态" 
+            />
+          </FadeIn>
 
           {/* 分类标签 */}
-          <div className={`flex gap-2 mb-8 transition-opacity duration-300 delay-75 ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
+          <FadeIn delay={75}>
+            <div className="flex gap-2 mb-8">
             <Button
               variant={selectedCategory === undefined ? "default" : "outline"}
               size="sm"
@@ -121,20 +128,19 @@ export default function AssessmentListPage() {
             >
               压力
             </Button>
-          </div>
+            </div>
+          </FadeIn>
 
           {/* 加载状态 */}
-          {isLoading && (
-            <div className="text-center text-muted-foreground py-12 text-sm">
-              加载中...
-            </div>
-          )}
+          {isLoading && <LoadingState text="加载量表中..." />}
 
           {/* 量表卡片列表 */}
           {!isLoading && templates.length === 0 && (
-            <div className="text-center text-muted-foreground py-12 text-sm">
-              暂无量表
-            </div>
+            <EmptyState 
+              icon={ClipboardList}
+              title="暂无量表" 
+              description="该分类下暂时没有可用的心理量表"
+            />
           )}
 
           {!isLoading && templates.length > 0 && (
@@ -149,28 +155,28 @@ export default function AssessmentListPage() {
                   }}
                 >
                   <Card 
-                    className="border border-border hover:border-primary/30 transition-colors flex flex-col h-full"
+                    className="glass-card flex flex-col h-full"
                   >
                     <CardHeader>
-                      <CardTitle className="flex items-center gap-3 text-lg">
-                        <span className="text-2xl">{getCategoryIcon(template.category)}</span>
+                      <CardTitle className="flex items-center gap-3 text-lg group-hover:text-primary transition-colors">
+                        <span className="text-2xl filter group-hover:brightness-125 transition-all">{getCategoryIcon(template.category)}</span>
                         {template.name}
                       </CardTitle>
-                      <CardDescription className="text-sm">{template.description}</CardDescription>
+                      <CardDescription className="text-sm line-clamp-2">{template.description}</CardDescription>
                     </CardHeader>
                     <CardContent className="flex-1 flex flex-col justify-end">
                       <div className="flex items-center gap-4 text-sm text-muted-foreground mb-4">
-                        <div className="flex items-center gap-1.5">
-                          <Clock className="w-4 h-4" />
+                        <div className="flex items-center gap-1.5 bg-black/[0.03] dark:bg-white/[0.04] px-2 py-1 rounded-md">
+                          <Clock className="w-3.5 h-3.5" />
                           <span>约 2-3 分钟</span>
                         </div>
-                        <div className="flex items-center gap-1.5">
-                          <FileText className="w-4 h-4" />
+                        <div className="flex items-center gap-1.5 bg-black/[0.03] dark:bg-white/[0.04] px-2 py-1 rounded-md">
+                          <FileText className="w-3.5 h-3.5" />
                           <span>{template.total_questions} 道题</span>
                         </div>
                       </div>
                       <Button 
-                        className="w-full"
+                        className="w-full bg-primary/10 text-primary hover:bg-primary hover:text-primary-foreground transition-all duration-300 border border-primary/20 shadow-none hover:shadow-lg hover:shadow-primary/20"
                         onClick={() => handleStartAssessment(template.id)}
                       >
                         <ClipboardList className="w-4 h-4 mr-2" />

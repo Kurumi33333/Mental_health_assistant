@@ -1,11 +1,13 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { MessageSquare, ClipboardList, User, Home } from 'lucide-react';
+import { MessageSquare, ClipboardList, User, Home, Sun, Moon } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { useTheme } from '@/contexts/ThemeContext';
 // import { useAuth } from '@/contexts/AuthContext';
 
 export default function VerticalNav() {
   const navigate = useNavigate();
   const location = useLocation();
+  const { theme, toggleTheme } = useTheme();
   // ...existing code...
 
   // ...existing code...
@@ -17,7 +19,7 @@ export default function VerticalNav() {
   ];
 
   return (
-    <div className="w-16 bg-card border-r border-border flex flex-col items-center py-4 gap-1">
+    <div className="w-16 bg-white/60 dark:bg-white/[0.05] backdrop-blur-2xl border-r border-black/[0.06] dark:border-white/[0.08] flex flex-col items-center py-4 gap-1">
       {/* Logo/Home */}
       <Button
         variant="ghost"
@@ -46,6 +48,18 @@ export default function VerticalNav() {
       ))}
 
       <div className="flex-1" />
+
+      {/* 主题切换按钮 */}
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={toggleTheme}
+        title={theme === 'light' ? '切换深色模式' : '切换浅色模式'}
+        className="w-11 h-11 mb-1"
+      >
+        {theme === 'light' ? <Moon className="w-5 h-5" /> : <Sun className="w-5 h-5" />}
+      </Button>
+
       <div className="w-8 border-t border-border/50 my-2" />
       {/* 个人中心按钮移动到底部 */}
       <Button

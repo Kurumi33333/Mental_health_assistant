@@ -3,42 +3,50 @@ import { useParams, useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { CheckCircle2, AlertCircle, TrendingUp, ArrowLeft, FileText } from 'lucide-react';
+import { CheckCircle2, AlertCircle, ArrowLeft, FileText } from 'lucide-react';
 import { api } from '@/services/api';
 import type { AssessmentResultDetail } from '@/services/api';
+import { useToast } from '@/contexts/ToastContext';
+import { PageHeader, FadeIn, LoadingState } from '@/components/common';
 
 export default function AssessmentResultPage() {
   const { resultId } = useParams<{ resultId: string }>();
   const navigate = useNavigate();
+  const { addToast } = useToast();
   
   const [result, setResult] = useState<AssessmentResultDetail | null>(null);
   const [isLoading, setIsLoading] = useState(true);
-  const [isAnimating, setIsAnimating] = useState(false);
 
   useEffect(() => {
-    const timer = setTimeout(() => setIsAnimating(true), 10);
-    return () => clearTimeout(timer);
-  }, []);
-
-  useEffect(() => {
+    let isMounted = true;
+    
     if (resultId) {
-      loadResult(parseInt(resultId));
+      const loadResultAsync = async () => {
+        setIsLoading(true);
+        try {
+          const data = await api.getAssessmentResultDetail(parseInt(resultId));
+          if (isMounted) {
+            setResult(data);
+          }
+        } catch (error) {
+          if (isMounted) {
+            console.error('加载结果失败:', error);
+            addToast('加载结果失败', 'error');
+            navigate('/assessment');
+          }
+        } finally {
+          if (isMounted) {
+            setIsLoading(false);
+          }
+        }
+      };
+      loadResultAsync();
     }
-  }, [resultId]);
-
-  const loadResult = async (id: number) => {
-    setIsLoading(true);
-    try {
-      const data = await api.getAssessmentResultDetail(id);
-      setResult(data);
-    } catch (error) {
-      console.error('加载结果失败:', error);
-      alert('加载结果失败');
-      navigate('/assessment');
-    } finally {
-      setIsLoading(false);
-    }
-  };
+    
+    return () => {
+      isMounted = false;
+    };
+  }, [resultId, navigate]);
 
   const getLevelColor = (level: string) => {
     switch (level) {
@@ -67,7 +75,7 @@ export default function AssessmentResultPage() {
     return (
       <MainLayout>
         <div className="flex-1 flex items-center justify-center">
-          <div className="text-lg text-muted-foreground">加载中...</div>
+          <LoadingState text="加载结果中..." />
         </div>
       </MainLayout>
     );
@@ -85,21 +93,24 @@ export default function AssessmentResultPage() {
       <div className="flex-1 overflow-auto">
         <div className="max-w-4xl mx-auto p-8">
           {/* 返回按钮 */}
-          <Button variant="ghost" onClick={() => navigate('/assessment')} className="mb-6" size="sm">
-            <ArrowLeft className="w-4 h-4 mr-2" />
-            返回量表列表
-          </Button>
+          <FadeIn>
+            <Button variant="ghost" onClick={() => navigate('/assessment')} className="mb-6" size="sm">
+              <ArrowLeft className="w-4 h-4 mr-2" />
+              返回量表列表
+            </Button>
+          </FadeIn>
 
           {/* 标题 */}
-          <div className={`mb-8 transition-opacity duration-300 ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
-            <h1 className="text-3xl font-bold mb-2">测评结果</h1>
-            <p className="text-muted-foreground text-sm">
-              完成时间：{new Date(result.completed_at).toLocaleString('zh-CN')}
-            </p>
-          </div>
+          <FadeIn>
+            <PageHeader 
+              title="测评结果"
+              description={`完成时间：${new Date(result.completed_at).toLocaleString('zh-CN')}`}
+            />
+          </FadeIn>
 
           {/* 分数卡片 */}
-          <Card className={`mb-8 border-2 border-border transition-opacity duration-300 delay-75 ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
+          <FadeIn delay={75}>
+          <Card className="mb-8 border-2 border-border">
             <CardContent className="pt-8 pb-8">
               <div className="text-center">
                 <div className="text-sm text-muted-foreground mb-3">
@@ -133,9 +144,11 @@ export default function AssessmentResultPage() {
               </div>
             </CardContent>
           </Card>
+          </FadeIn>
 
           {/* 结果解释 */}
-          <Card className={`mb-6 border border-border transition-opacity duration-300 delay-150 ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
+          <FadeIn delay={150}>
+          <Card className="mb-6 border border-border">
             <CardContent className="pt-6">
               <div className="flex items-start gap-3 mb-3">
                 <AlertCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
@@ -148,10 +161,12 @@ export default function AssessmentResultPage() {
               </div>
             </CardContent>
           </Card>
+          </FadeIn>
 
           {/* 建议 */}
           {result.recommendations && result.recommendations.length > 0 && (
-            <Card className={`mb-6 border border-border transition-opacity duration-300 delay-200 ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
+            <FadeIn delay={200}>
+            <Card className="mb-6 border border-border">
               <CardContent className="pt-6">
                 <div className="flex items-start gap-3 mb-4">
                   <CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
@@ -171,10 +186,12 @@ export default function AssessmentResultPage() {
                 </div>
               </CardContent>
             </Card>
+            </FadeIn>
           )}
 
           {/* 答题详情 */}
-          <Card className={`mb-6 border border-border transition-opacity duration-300 delay-300 ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
+          <FadeIn delay={300}>
+          <Card className="mb-6 border border-border">
             <CardContent className="pt-6">
               <div className="flex items-start gap-3 mb-4">
                 <FileText className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
@@ -200,20 +217,23 @@ export default function AssessmentResultPage() {
               </div>
             </CardContent>
           </Card>
+          </FadeIn>
 
           {/* 操作按钮 */}
-          <div className="flex gap-4 justify-center mb-6">
-            <Button variant="outline" onClick={() => navigate('/assessment')}>
-              <TrendingUp className="w-4 h-4 mr-2" />
-              查看其他量表
-            </Button>
-            <Button onClick={() => navigate(`/assessment/${result.template_id}`)}>
-              重新测评
-            </Button>
-          </div>
+          <FadeIn delay={350}>
+            <div className="flex gap-4 justify-center mb-6">
+              <Button variant="outline" onClick={() => navigate('/assessment')}>
+                查看其他量表
+              </Button>
+              <Button onClick={() => navigate(`/assessment/${result.template_id}`)}>
+                重新测评
+              </Button>
+            </div>
+          </FadeIn>
 
           {/* 免责声明 */}
-          <Card className="bg-muted/30 border-border">
+          <FadeIn delay={400}>
+            <Card className="bg-muted/30 border-border">
             <CardContent className="pt-6">
               <div className="text-sm text-muted-foreground space-y-2">
                 <p className="font-semibold text-foreground flex items-start gap-2">
@@ -228,6 +248,7 @@ export default function AssessmentResultPage() {
               </div>
             </CardContent>
           </Card>
+          </FadeIn>
         </div>
       </div>
     </MainLayout>

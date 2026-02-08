@@ -1,5 +1,7 @@
+import { Toaster } from 'sonner';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
+import { ToastProvider } from './contexts/ToastContext';
 import PageTransition from './components/layout/PageTransition';
 import ErrorBoundary from './components/ErrorBoundary';
 import AuthPage from './pages/AuthPage';
@@ -15,7 +17,7 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   if (isLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <div className="text-lg">加载中...</div>
+        <div className="text-lg">加载�?..</div>
       </div>
     );
   }
@@ -28,52 +30,55 @@ function App() {
     <ErrorBoundary>
       <BrowserRouter>
         <AuthProvider>
-          <PageTransition>
-            <Routes>
-              <Route path="/auth" element={<AuthPage />} />
-              <Route
-                path="/chat"
-                element={
-                  <ProtectedRoute>
-                    <ChatPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/assessment"
-                element={
-                  <ProtectedRoute>
-                    <AssessmentListPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/assessment/:templateId"
-                element={
-                  <ProtectedRoute>
-                    <AssessmentTestPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/assessment/result/:resultId"
-                element={
-                  <ProtectedRoute>
-                    <AssessmentResultPage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/profile"
-                element={
-                  <ProtectedRoute>
-                    <ProfilePage />
-                  </ProtectedRoute>
-                }
-              />
-              <Route path="/" element={<Navigate to="/chat" />} />
-            </Routes>
-          </PageTransition>
+          <ToastProvider>
+            <Toaster position="top-center" richColors theme="dark" closeButton />
+            <PageTransition>
+              <Routes>
+                <Route path="/auth" element={<AuthPage />} />
+                <Route
+                  path="/chat"
+                  element={
+                    <ProtectedRoute>
+                      <ChatPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/assessment"
+                  element={
+                    <ProtectedRoute>
+                      <AssessmentListPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/assessment/:templateId"
+                  element={
+                    <ProtectedRoute>
+                      <AssessmentTestPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/assessment/result/:resultId"
+                  element={
+                    <ProtectedRoute>
+                      <AssessmentResultPage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route
+                  path="/profile"
+                  element={
+                    <ProtectedRoute>
+                      <ProfilePage />
+                    </ProtectedRoute>
+                  }
+                />
+                <Route path="/" element={<Navigate to="/chat" />} />
+              </Routes>
+            </PageTransition>
+          </ToastProvider>
         </AuthProvider>
       </BrowserRouter>
     </ErrorBoundary>
@@ -81,5 +86,3 @@ function App() {
 }
 
 export default App;
-
-

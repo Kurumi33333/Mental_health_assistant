@@ -5,7 +5,7 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-[14px] font-medium transition-[background-color,border-color,color,opacity] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-white/15 disabled:pointer-events-none disabled:opacity-35 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-[14px] font-medium transition-[background-color,border-color,color,opacity] duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-primary/25 disabled:pointer-events-none disabled:opacity-35 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
@@ -14,11 +14,11 @@ const buttonVariants = cva(
         destructive:
           "bg-destructive text-white hover:bg-destructive/90 active:bg-destructive/80",
         outline:
-          "border border-white/[0.10] bg-transparent hover:bg-white/[0.04] hover:border-white/[0.14] active:bg-white/[0.06]",
+          "border border-black/[0.08] dark:border-white/[0.10] bg-transparent hover:bg-black/[0.03] dark:hover:bg-white/[0.04] hover:border-black/[0.12] dark:hover:border-white/[0.14] active:bg-black/[0.05] dark:active:bg-white/[0.06]",
         secondary:
-          "bg-white/[0.06] text-white/80 hover:bg-white/[0.08] active:bg-white/[0.10]",
+          "bg-black/[0.04] dark:bg-white/[0.06] text-foreground/80 hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:bg-black/[0.08] dark:active:bg-white/[0.10]",
         ghost: 
-          "hover:bg-white/[0.04] active:bg-white/[0.06]",
+          "hover:bg-black/[0.04] dark:hover:bg-white/[0.04] active:bg-black/[0.06] dark:active:bg-white/[0.06]",
         link: 
           "text-primary underline-offset-4 hover:underline",
       },
