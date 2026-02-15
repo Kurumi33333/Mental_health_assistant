@@ -8,8 +8,8 @@ from fastapi import HTTPException, status
 from app.models.user import User
 from app.schemas.auth import UserRegister, UserLogin
 from app.core.security import hash_password, verify_password, create_access_token
-from app.core.validators import validate_password_strength, validate_email
-from app.services.repository import get_by_id, create, update, delete
+from app.core.validators_util import validate_email, validate_password, ValidationError
+from app.services.crud_instances import user_crud
 
 
 class AuthService:
@@ -28,32 +28,26 @@ class AuthService:
             创建的用户对象
         
         Raises:
-            HTTPException: 如果邮箱已存在或密码不符合要求
+            ValidationError: 如果邮箱已存在或验证失败
         """
-        # 验证邮箱格式
+        # 验证邮箱格式和密码强度
         validate_email(user_data.email)
-        
-        # 验证密码强度
-        validate_password_strength(user_data.password)
+        validate_password(user_data.password)
         
         # 检查邮箱是否已存在
         existing_user = db.query(User).filter(User.email == user_data.email).first()
         if existing_user:
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="该邮箱已被注册"
-            )
+            raise ValidationError("该邮箱已被注册")
         
         # 创建新用户
-        new_user = User(
-            email=user_data.email,
-            password_hash=hash_password(user_data.password),
-            name=user_data.name,
-            is_active=True
-        )
+        user_dict = {
+            'email': user_data.email,
+            'password_hash': hash_password(user_data.password),
+            'name': user_data.name,
+            'is_active': True
+        }
         
-        # 保存到数据库
-        create(db, new_user)
+        new_user = user_crud.create(db, obj_in=user_dict)
         
         return new_user
     
@@ -149,11 +143,13 @@ class AuthService:
             更新后的用户对象
         """
         # 只更新提供的字段
+        update_dict = {}
         if update_data.name is not None:
-            user.name = update_data.name
+            update_dict['name'] = update_data.name
         
-        db.commit()
-        db.refresh(user)
+        if update_dict:
+            user = user_crud.update(db, db_obj=user, obj_in=update_dict)
+        
         return user
     
     @staticmethod
@@ -167,10 +163,8 @@ class AuthService:
             password_data: 密码数据（PasswordChange schema）
         
         Raises:
-            HTTPException: 如果旧密码错误或新密码不符合要求
+            ValidationError: 如果旧密码错误或新密码不符合要求
         """
-        from app.core.validators import validate_password_strength
-        
         # 验证旧密码
         if not verify_password(password_data.old_password, user.password_hash):
             raise HTTPException(
@@ -179,8 +173,4 @@ class AuthService:
             )
         
         # 验证新密码强度
-        validate_password_strength(password_data.new_password)
-        
-        # 更新密码
-        user.password_hash = hash_password(password_data.new_password)
-        db.commit()
+        validate_password(password_data.new_password)

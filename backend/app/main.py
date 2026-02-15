@@ -1,6 +1,8 @@
 """
 FastAPI 主应用入口
 """
+import sys
+import locale
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -10,6 +12,15 @@ from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
 from app.api.v1.router import api_router
+
+# 设置 Windows 控制台编码为 UTF-8
+if sys.platform == 'win32':
+    try:
+        import io
+        sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')
+        sys.stderr = io.TextIOWrapper(sys.stderr.buffer, encoding='utf-8')
+    except Exception:
+        pass
 
 settings = get_settings()
 
@@ -21,12 +32,11 @@ limiter = Limiter(key_func=get_remote_address, default_limits=["200/minute"])
 async def lifespan(app: FastAPI):
     """应用生命周期管理"""
     # 启动时执行
-    print(f"🚀 {settings.PROJECT_NAME} v{settings.VERSION} 启动成功")
-    print(f"📖 API 文档: http://localhost:8000/docs")
-    print(f"💡 请确保已配置 .env 文件中的数据库和 Dify API Key")
+    print(f"Server {settings.PROJECT_NAME} v{settings.VERSION} started successfully")
+    print(f"API Docs: http://localhost:8000/docs")
     yield
     # 关闭时执行（如有需要）
-    print("👋 应用正在关闭...")
+    print("Application shutting down...")
 
 
 # 创建 FastAPI 应用

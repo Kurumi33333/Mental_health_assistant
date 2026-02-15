@@ -57,12 +57,13 @@ def ensure_backup_dir():
 
 
 def get_db_session():
-    """获取数据库会话的上下文管理器"""
+    """获取数据库会话"""
     db = SessionLocal()
     try:
-        yield db
-    finally:
+        return db
+    except:
         db.close()
+        raise
 
 
 # --- 数据库初始化命令 ---
@@ -92,26 +93,28 @@ def init_assessment_data(
     typer.echo("🏥 正在初始化心理评估量表数据...")
     typer.echo("=" * 60)
 
-    with get_db_session() as db:
-        try:
-            if clear:
-                typer.echo("🗑️  正在清理现有量表数据...")
-                db.query(AssessmentQuestion).delete()
-                db.query(AssessmentTemplate).delete()
-                db.commit()
-                typer.secho("✅ 清理完成", fg=typer.colors.GREEN)
+    db = get_db_session()
+    try:
+        if clear:
+            typer.echo("🗑️  正在清理现有量表数据...")
+            db.query(AssessmentQuestion).delete()
+            db.query(AssessmentTemplate).delete()
+            db.commit()
+            typer.secho("✅ 清理完成", fg=typer.colors.GREEN)
 
-            _create_phq9_template(db)
-            _create_gad7_template(db)
+        _create_phq9_template(db)
+        _create_gad7_template(db)
 
-            typer.echo("\n" + "=" * 60)
-            typer.secho("🎉 所有量表数据初始化成功！", fg=typer.colors.BRIGHT_GREEN)
-            typer.echo("=" * 60)
+        typer.echo("\n" + "=" * 60)
+        typer.secho("🎉 所有量表数据初始化成功！", fg=typer.colors.BRIGHT_GREEN)
+        typer.echo("=" * 60)
 
-        except Exception as e:
-            typer.secho(f"\n❌ 错误: {e}", fg=typer.colors.RED)
-            db.rollback()
-            raise typer.Exit(code=1)
+    except Exception as e:
+        typer.secho(f"\n❌ 错误: {e}", fg=typer.colors.RED)
+        db.rollback()
+        raise typer.Exit(code=1)
+    finally:
+        db.close()
 
 
 # --- 数据库备份与恢复 ---

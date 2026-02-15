@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { MessageSquare, ClipboardList, User, Home, Sun, Moon } from 'lucide-react';
+import { MessageSquare, ClipboardList, User, Home, Sun, Moon, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/contexts/ThemeContext';
 // import { useAuth } from '@/contexts/AuthContext';
@@ -15,6 +15,7 @@ export default function VerticalNav() {
   const navItems = [
     { path: '/chat', icon: MessageSquare, label: 'AI咨询' },
     { path: '/assessment', icon: ClipboardList, label: '心理自测' },
+    { path: '/analytics', icon: BarChart3, label: '数据分析' },
     // 个人中心按钮将被移动到底部
   ];
 

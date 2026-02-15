@@ -3,17 +3,45 @@ import { Loader2 } from 'lucide-react';
 interface LoadingStateProps {
   text?: string;
   className?: string;
+  /** 加载图标尺寸 */
+  size?: 'sm' | 'md' | 'lg';
 }
 
 /**
  * 加载状态组件
- * 统一的加载中展示样式
+ * 
+ * 设计原则：
+ * - 温和的加载反馈，避免快速旋转带来的视觉压力
+ * - 使用柔和的主色调，传达稳定感
+ * - 文案引导性强，让用户知道系统在工作
+ * - 适度的尺寸，不过度占据视觉注意力
  */
-export function LoadingState({ text = '加载中...', className = '' }: LoadingStateProps) {
+export function LoadingState({ 
+  text = '加载中...', 
+  className = '',
+  size = 'md' 
+}: LoadingStateProps) {
+  const sizeClasses = {
+    sm: 'w-5 h-5',
+    md: 'w-7 h-7',
+    lg: 'w-10 h-10'
+  };
+
   return (
     <div className={`flex flex-col items-center justify-center py-12 ${className}`}>
-      <Loader2 className="w-8 h-8 text-primary animate-spin mb-3" />
-      <p className="text-sm text-muted-foreground">{text}</p>
+      {/* 加载图标：使用主色调，适度旋转速度 */}
+      <Loader2 
+        className={`${sizeClasses[size]} text-primary/80 mb-3`}
+        strokeWidth={2}
+        style={{
+          animation: 'spin 1s linear infinite' // 标准速度，不过快
+        }}
+      />
+      
+      {/* 加载文案：温和引导 */}
+      <p className="text-sm text-muted-foreground font-medium">
+        {text}
+      </p>
     </div>
   );
 }

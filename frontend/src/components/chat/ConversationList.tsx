@@ -7,6 +7,7 @@ import { MessageSquarePlus } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import ChatItem from '@/components/chat/ChatItem';
 import { LoadingState } from '@/components/common';
+import { formatDate } from '@/lib/helpers';
 
 interface ConversationsListProps {
   currentConversation: Conversation | null;
@@ -143,12 +144,7 @@ const ConversationsList = forwardRef<ConversationsListRef, ConversationsListProp
                 key={conv.id}
                 id={conv.id}
                 title={conv.title || `会话 ${conv.id}`}
-                timestamp={new Date(conv.created_at).toLocaleDateString('zh-CN', {
-                  month: 'numeric',
-                  day: 'numeric',
-                  hour: '2-digit',
-                  minute: '2-digit'
-                })}
+                timestamp={formatDate(conv.created_at, 'relative')}
                 isActive={currentConversation?.id === conv.id}
                 onClick={() => onSelectConversation(conv)}
                 onDelete={handleDeleteConversation}

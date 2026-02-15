@@ -110,9 +110,9 @@ const Composer: FC = () => (
         autoFocus
         placeholder="输入您的消息..."
         rows={1}
-        className="min-h-[44px] max-h-[160px] flex-1 resize-none bg-transparent py-3 text-foreground text-sm outline-none placeholder:text-black/30 dark:placeholder:text-white/30"
+        className="min-h-[44px] max-h-[160px] flex-1 resize-none bg-transparent py-3 text-foreground text-sm outline-none placeholder:text-muted-foreground/60"
       />
-      <div className="pb-1.5 pr-0.5">
+      <div className="pb-2 pr-1">
         <AuiIf condition={(s) => s.thread.isRunning}>
           <ComposerPrimitive.Cancel asChild>
             <button
@@ -193,17 +193,24 @@ const WelcomeScreen: FC = () => (
 /* ------------------------------------------------------------------ */
 /*  主 Thread 组件                                                      */
 /* ------------------------------------------------------------------ */
-export function MyThread() {
+export function MyThread({ isNewConversation }: { isNewConversation?: boolean }) {
   return (
     <ThreadPrimitive.Root className="flex h-full flex-col">
       {/* 可滚动区域 — 库自动管理 autoScroll / scrollToBottom */}
-      <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-scroll scroll-smooth">
-        {/* 空状态欢迎页 */}
-        <AuiIf condition={(s) => s.thread.isEmpty}>
+      <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-auto scroll-smooth scrollbar-hide">
+        {/* 空状态欢迎页 — 仅在全新会话时显示 */}
+        <AuiIf condition={(s) => s.thread.isEmpty && !!isNewConversation}>
           <WelcomeScreen />
         </AuiIf>
 
-        {/* 消息列表 */}
+        {/* 加载状态 — 如果是已有会话但消息还没刷出来，显示加载指示器 */}
+        <AuiIf condition={(s) => s.thread.isEmpty && !isNewConversation}>
+          <div className="flex-1 flex items-center justify-center">
+            <Loader2 className="w-8 h-8 animate-spin text-primary/10" />
+          </div>
+        </AuiIf>
+
+        {/* 消息列表 - 优化间距符合 4px 倍数规范 */}
         <div className="max-w-[1040px] mx-auto w-full px-6 md:px-8 py-8">
           <div className="space-y-6">
             <ThreadPrimitive.Messages

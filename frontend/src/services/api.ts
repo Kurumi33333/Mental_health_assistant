@@ -1,5 +1,7 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
 
+import { validateResponse, extractErrorMessage } from '@/lib/api-error';
+
 export interface LoginRequest {
   email: string;
   password: string;
@@ -139,6 +141,45 @@ export interface AssessmentStatistics {
   }>;
 }
 
+// ============== 数据分析类型 ==============
+
+export interface StatisticsOverview {
+  total_count: number;
+  average_score: number;
+  latest_score: number | null;
+  latest_date: string | null;
+  frequency_per_week: number;
+}
+
+export interface TrendDataPoint {
+  date: string;
+  score: number;
+  level: string | null;
+  template_name: string;
+  category: string | null;
+}
+
+export interface LevelDistribution {
+  level: string;
+  count: number;
+  percentage: number;
+}
+
+export interface CategoryComparison {
+  category: string;
+  template_name: string;
+  average_score: number;
+  count: number;
+  latest_score: number | null;
+}
+
+export interface AnalyticsData {
+  overview: StatisticsOverview;
+  trend_data: TrendDataPoint[];
+  level_distribution: LevelDistribution[];
+  category_comparison: CategoryComparison[];
+}
+
 class ApiClient {
   private getAuthHeader(): Record<string, string> {
     const token = localStorage.getItem('token');
@@ -162,12 +203,7 @@ class ApiClient {
       body: formData,
     });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || '登录失败');
-    }
-
-    return response.json();
+    return validateResponse<AuthResponse>(response, '登录失败');
   }
 
   async register(data: RegisterRequest): Promise<User> {
@@ -179,27 +215,7 @@ class ApiClient {
       body: JSON.stringify(data),
     });
 
-    if (!response.ok) {
-      try {
-        const error = await response.json();
-        // 处理验证错误
-        if (error.detail) {
-          if (Array.isArray(error.detail)) {
-            // Pydantic 验证错误
-            const messages = error.detail.map((err: any) =>
-              `${err.loc.join('.')}: ${err.msg}`
-            ).join(', ');
-            throw new Error(messages);
-          }
-          throw new Error(error.detail);
-        }
-      } catch (e) {
-        if (e instanceof Error) throw e;
-      }
-      throw new Error('注册失败');
-    }
-
-    return response.json();
+    return validateResponse<User>(response, '注册失败');
   }
 
   async getCurrentUser(): Promise<User> {
@@ -208,11 +224,7 @@ class ApiClient {
       headers: this.getAuthHeader(),
     });
 
-    if (!response.ok) {
-      throw new Error('无法获取用户信息');
-    }
-
-    return response.json();
+    return validateResponse<User>(response, '无法获取用户信息');
   }
 
   // 更新用户资料
@@ -226,12 +238,7 @@ class ApiClient {
       body: JSON.stringify(data),
     });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || '更新资料失败');
-    }
-
-    return response.json();
+    return validateResponse<User>(response, '更新资料失败');
   }
 
   // 修改密码
@@ -245,10 +252,7 @@ class ApiClient {
       body: JSON.stringify(data),
     });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || '修改密码失败');
-    }
+    await validateResponse<void>(response, '修改密码失败');
   }
 
   async createConversation(): Promise<Conversation> {
@@ -261,11 +265,7 @@ class ApiClient {
       body: JSON.stringify({}),
     });
 
-    if (!response.ok) {
-      throw new Error('创建会话失败');
-    }
-
-    return response.json();
+    return validateResponse<Conversation>(response, '创建会话失败');
   }
 
   async getConversations(): Promise<Conversation[]> {
@@ -275,11 +275,7 @@ class ApiClient {
       },
     });
 
-    if (!response.ok) {
-      throw new Error('获取会话列表失败');
-    }
-
-    return response.json();
+    return validateResponse<Conversation[]>(response, '获取会话列表失败');
   }
 
   async updateConversation(conversationId: number, title: string): Promise<Conversation> {
@@ -292,12 +288,7 @@ class ApiClient {
       body: JSON.stringify({ title }),
     });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || '更新会话失败');
-    }
-
-    return response.json();
+    return validateResponse<Conversation>(response, '更新会话失败');
   }
 
   async deleteConversation(conversationId: number): Promise<void> {
@@ -308,10 +299,7 @@ class ApiClient {
       },
     });
 
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || '删除会话失败');
-    }
+    await validateResponse<void>(response, '删除会话失败');
   }
 
   async sendMessageStream(
@@ -342,8 +330,8 @@ class ApiClient {
     }
 
     if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || '发送消息失败');
+      const errorMessage = await extractErrorMessage(response, '发送消息失败');
+      throw new Error(errorMessage);
     }
 
     // 处理 SSE 流
@@ -539,6 +527,29 @@ class ApiClient {
 
     if (!response.ok) {
       throw new Error('获取测评统计失败');
+    }
+
+    return response.json();
+  }
+
+  async getAnalyticsData(days: number = 0, category?: string): Promise<AnalyticsData> {
+    const params = new URLSearchParams();
+    params.append('days', days.toString());
+    if (category) {
+      params.append('category', category);
+    }
+
+    const response = await fetch(
+      `${API_BASE_URL}/assessments/analytics?${params}`,
+      {
+        headers: {
+          ...this.getAuthHeader(),
+        },
+      }
+    );
+
+    if (!response.ok) {
+      throw new Error('获取分析数据失败');
     }
 
     return response.json();

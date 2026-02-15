@@ -3,7 +3,7 @@ FastAPI 依赖注入
 提供常用的依赖项：数据库会话、当前用户等
 """
 from typing import Generator, Optional
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, status, Header
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -71,3 +71,47 @@ def get_current_user(
         )
     
     return user
+
+
+def get_current_user_optional(
+    authorization: Optional[str] = Header(None),
+    db: Session = Depends(get_db)
+) -> Optional[User]:
+    """
+    从 JWT token 中获取当前用户（可选认证）
+    如果没有提供token或token无效，返回None而不抛出异常
+    
+    Args:
+        authorization: Authorization header (可选)
+        db: 数据库会话
+    
+    Returns:
+        User 模型实例或None
+    """
+    if not authorization:
+        return None
+    
+    # 提取Bearer token
+    parts = authorization.split()
+    if len(parts) != 2 or parts[0].lower() != 'bearer':
+        return None
+    
+    token = parts[1]
+    
+    try:
+        payload = decode_access_token(token)
+        if payload is None:
+            return None
+        
+        user_id: Optional[int] = payload.get("sub")
+        if user_id is None:
+            return None
+        
+        user = db.query(User).filter(User.id == int(user_id)).first()
+        
+        if not user or not user.is_active:
+            return None
+        
+        return user
+    except:
+        return None

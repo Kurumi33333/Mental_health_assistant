@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, status, Query
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
-from app.core.deps import get_db, get_current_user
+from app.core.deps import get_db, get_current_user, get_current_user_optional
 from app.models.user import User
 from app.schemas.assessment import (
     AssessmentTemplateListOut,
@@ -14,7 +14,8 @@ from app.schemas.assessment import (
     AssessmentSubmit,
     AssessmentResultOut,
     AssessmentResultDetail,
-    AssessmentHistoryOut
+    AssessmentHistoryOut,
+    AnalyticsResponse
 )
 from app.services.assessment_service import AssessmentService
 
@@ -28,7 +29,7 @@ def get_assessment_templates(
     category: Optional[str] = Query(None, description="按分类筛选 (depression/anxiety/stress)"),
     is_active: bool = Query(True, description="是否只显示启用的量表"),
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: Optional[User] = Depends(get_current_user_optional)
 ):
     """
     获取所有可用的心理量表列表
@@ -46,7 +47,7 @@ def get_assessment_templates(
 def get_assessment_template_detail(
     template_id: int,
     db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    current_user: Optional[User] = Depends(get_current_user_optional)
 ):
     """
     获取指定量表的完整信息
@@ -132,10 +133,20 @@ def get_assessment_results(
     
     按完成时间倒序返回
     """
-    results = AssessmentService.get_user_results(
-        db, current_user, template_id, limit, offset
-    )
-    return results
+    try:
+        results = AssessmentService.get_user_results(
+            db, current_user, template_id, limit, offset
+        )
+        return results
+    except Exception as e:
+        # 记录详细错误信息以便调试
+        import traceback
+        print(f"❌ 获取测评结果失败: {str(e)}")
+        print(traceback.format_exc())
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail=f"获取测评结果失败: {str(e)}"
+        )
 
 
 @router.get("/results/{result_id}", response_model=AssessmentResultDetail)
@@ -180,3 +191,28 @@ def get_assessment_statistics(
     """
     statistics = AssessmentService.get_user_statistics(db, current_user)
     return statistics
+
+
+@router.get("/analytics", response_model=AnalyticsResponse)
+def get_analytics_data(
+    days: int = Query(0, ge=0, description="时间范围（天数），0表示全部"),
+    category: Optional[str] = Query(None, description="按分类筛选 (depression/anxiety/stress)"),
+    db: Session = Depends(get_db),
+    current_user: User = Depends(get_current_user)
+):
+    """
+    获取数据分析统计
+    
+    - **days**: 时间范围（天数），0表示全部，默认0
+    - **category**: 按分类筛选（可选）
+    
+    返回包含：
+    1. **统计概览**: 总次数、平均分、最近得分、测评频率
+    2. **趋势数据**: 按时间序列的分数变化
+    3. **等级分布**: 各等级的次数和百分比
+    4. **类别对比**: 不同量表的平均分对比
+    
+    用于数据分析页面的可视化展示
+    """
+    analytics = AssessmentService.get_analytics_data(db, current_user, days, category)
+    return analytics

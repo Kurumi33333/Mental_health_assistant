@@ -19,7 +19,7 @@ from app.schemas.chat import (
     MessageResponse
 )
 from app.services.dify_client import dify_client, DifyAPIException
-from app.services.repository import get_by_id, create, update, delete
+from app.services.crud_instances import conversation_crud, message_crud
 
 
 class ChatService:
@@ -38,16 +38,12 @@ class ChatService:
         Returns:
             创建的会话对象
         """
-        conversation = Conversation(
-            user_id=user.id,
-            title=data.title  # 不设默认标题，让首次发消息时自动生成
+        # 使用 CRUD 基类简化创建操作
+        return conversation_crud.create_with_user(
+            db,
+            obj_in=data,
+            user_id=user.id
         )
-        
-        db.add(conversation)
-        db.commit()
-        db.refresh(conversation)
-        
-        return conversation
     
     @staticmethod
     def get_user_conversations(db: Session, user: User) -> List[Conversation]:
@@ -61,12 +57,13 @@ class ChatService:
         Returns:
             会话列表
         """
-        conversations = db.query(Conversation)\
-            .filter(Conversation.user_id == user.id)\
-            .order_by(Conversation.updated_at.desc())\
-            .all()
-        
-        return conversations
+        # 使用 CRUD 基类简化查询操作
+        return conversation_crud.get_multi_by_user(
+            db,
+            user_id=user.id,
+            order_by=Conversation.updated_at.desc(),
+            limit=1000
+        )
     
     @staticmethod
     def update_conversation(
@@ -90,23 +87,19 @@ class ChatService:
         Raises:
             HTTPException: 如果会话不存在或无权访问
         """
-        conversation = db.query(Conversation).filter(
-            Conversation.id == conversation_id,
-            Conversation.user_id == user.id
-        ).first()
+        # 使用 CRUD 基类简化权限验证和更新
+        conversation = conversation_crud.get_by_user_or_404(
+            db,
+            id=conversation_id,
+            user_id=user.id,
+            detail="会话不存在或无权访问"
+        )
         
-        if not conversation:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="会话不存在或无权访问"
-            )
-        
-        # 更新标题
-        conversation.title = data.title
-        db.commit()
-        db.refresh(conversation)
-        
-        return conversation
+        return conversation_crud.update(
+            db,
+            db_obj=conversation,
+            obj_in=data
+        )
     
     @staticmethod
     def delete_conversation(
@@ -125,20 +118,12 @@ class ChatService:
         Raises:
             HTTPException: 如果会话不存在或无权访问
         """
-        conversation = db.query(Conversation).filter(
-            Conversation.id == conversation_id,
-            Conversation.user_id == user.id
-        ).first()
-        
-        if not conversation:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="会话不存在或无权访问"
-            )
-        
-        # 删除会话（由于设置了级联删除，相关消息会自动删除）
-        db.delete(conversation)
-        db.commit()
+        # 使用 CRUD 基类简化删除操作（包含权限验证）
+        conversation_crud.delete_by_user(
+            db,
+            id=conversation_id,
+            user_id=user.id
+        )
     
     @staticmethod
     def send_message(
@@ -171,26 +156,20 @@ class ChatService:
         
         # 1. 获取或创建会话
         if request.conversation_id:
-            # 验证会话是否存在且属于当前用户
-            conversation = db.query(Conversation).filter(
-                Conversation.id == request.conversation_id,
-                Conversation.user_id == user.id
-            ).first()
-            
-            if not conversation:
-                raise HTTPException(
-                    status_code=status.HTTP_404_NOT_FOUND,
-                    detail="会话不存在或无权访问"
-                )
-        else:
-            # 创建新会话
-            conversation = Conversation(
+            # 使用 CRUD 基类验证会话权限
+            conversation = conversation_crud.get_by_user_or_404(
+                db,
+                id=request.conversation_id,
                 user_id=user.id,
-                title="新对话"  # 后续可以根据首条消息自动生成标题
+                detail="会话不存在或无权访问"
             )
-            db.add(conversation)
-            db.commit()
-            db.refresh(conversation)
+        else:
+            # 使用 CRUD 基类创建新会话
+            conversation = conversation_crud.create_with_user(
+                db,
+                obj_in={'title': '新对话'},
+                user_id=user.id
+            )
         
         # 2. 保存用户消息
         user_message = Message(
@@ -262,25 +241,20 @@ class ChatService:
         Raises:
             HTTPException: 如果会话不存在或无权访问
         """
-        # 验证会话归属
-        conversation = db.query(Conversation).filter(
-            Conversation.id == conversation_id,
-            Conversation.user_id == user.id
-        ).first()
-        
-        if not conversation:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="会话不存在或无权访问"
-            )
+        # 使用 CRUD 基类简化权限验证
+        conversation_crud.get_by_user_or_404(
+            db,
+            id=conversation_id,
+            user_id=user.id,
+            detail="会话不存在或无权访问"
+        )
         
         # 获取消息
-        messages = db.query(Message)\
-            .filter(Message.conversation_id == conversation_id)\
-            .order_by(Message.created_at.asc())\
-            .all()
-        
-        return messages    
+        return message_crud.get_multi(
+            db,
+            filters={'conversation_id': conversation_id},
+            limit=10000  # 设置较大的限制
+        )    
     @staticmethod
     def _generate_conversation_title(message: str, max_length: int = 20) -> str:
         """

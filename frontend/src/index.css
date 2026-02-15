@@ -5,6 +5,7 @@
 @tailwind base;
 /* stylelint-disable-next-line at-rule-no-unknown */
 @tailwind components;
+/* stylelint-disable-next-line at-rule-no-unknown */
 @tailwind utilities;
 
 @layer components {
@@ -25,10 +26,9 @@
       0 4px 24px -4px rgba(0, 0, 0, 0.3);
   }
 
-  /* 可交互玻璃卡片 (用于量表卡片、统计卡片) */
+  /* 基础玻璃卡片背板 (纯静态) */
   .glass-card {
     @apply bg-white/70 dark:bg-white/[0.06] backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.10];
-    @apply transition-all duration-300;
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.6),
       0 1px 3px 0 rgba(0, 0, 0, 0.04),
@@ -40,14 +40,20 @@
       0 0 0 0.5px rgba(0, 0, 0, 0.3),
       0 4px 24px -4px rgba(0, 0, 0, 0.3);
   }
-  .glass-card:hover {
+
+  /* 玻璃卡片交互态 - 显式声明动画属性以提升性能 */
+  .glass-card-interactive {
+    @apply transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out;
+    @apply will-change-transform;
+  }
+  .glass-card-interactive:hover {
     @apply bg-white/80 dark:bg-white/[0.10] border-black/[0.10] dark:border-white/[0.18] -translate-y-0.5;
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.7),
       0 4px 20px -4px rgba(0, 0, 0, 0.08),
       0 0 20px -8px hsl(var(--primary-hue) 45% 45% / 0.10);
   }
-  :is(.dark .glass-card:hover) {
+  :is(.dark .glass-card-interactive:hover) {
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
       0 0 0 0.5px rgba(0, 0, 0, 0.3),
@@ -103,6 +109,33 @@
   :is(.dark .message-bubble-user) {
     box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.2);
   }
+
+  /* ========== 高级交互按钮样式 - 评估卡片风格 ========== */
+  /* 适用场景：Call-to-Action 按钮、主要操作按钮 */
+  /* 核心特征：背景渐进填充、阴影绽放、上浮效果、颜色反转、长过渡时间 */
+  .btn-interactive-elevated {
+    @apply bg-primary/10 text-primary border border-primary/20;
+    @apply transition-all duration-500 ease-out;
+    @apply hover:bg-primary hover:text-primary-foreground;
+    @apply hover:shadow-xl dark:hover:shadow-lg;
+    @apply hover:shadow-primary/20 hover:-translate-y-1;
+  }
+
+  /* emoji & 图标在容器hover时的亮化效果 */
+  .icon-brighten-on-hover {
+    @apply filter transition-all duration-500 ease-out;
+  }
+  .group:hover .icon-brighten-on-hover {
+    @apply brightness-125;
+  }
+
+  /* ========== 卡片级高级交互 - 带上浮和阴影绽放 ========== */
+  /* 适用场景：StatCard、统计卡片等数据展示卡片 */
+  .card-interactive-elevated {
+    @apply transition-all duration-500 ease-out;
+    @apply hover:shadow-xl dark:hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1;
+    @apply hover:border-primary/20 dark:hover:border-primary/30;
+  }
 }
 
 @layer base {
@@ -133,12 +166,21 @@
     --primary-hover: hsl(var(--primary-hue) 45% 40%);
     
     /* 圆角 */
+    --radius: 12px;           /* Tailwind 默认圆角（用于 tailwind.config.js） */
     --radius-sm: 8px;
     --radius-md: 12px;
     --radius-lg: 16px;
     --radius-xl: 20px;
     --radius-bubble: 16px;
     --radius-pill: 9999px;
+    
+    /* 间距 Token (Spacing System) */
+    --spacing-xs: 0.5rem;     /* 8px */
+    --spacing-sm: 0.75rem;    /* 12px */
+    --spacing-md: 1rem;       /* 16px */
+    --spacing-lg: 1.5rem;     /* 24px */
+    --spacing-xl: 2rem;       /* 32px */
+    --spacing-2xl: 3rem;      /* 48px */
     
     /* Tailwind 变量映射 */
     --background: 140 18% 95%;

@@ -17,7 +17,6 @@ class Settings(BaseSettings):
     
     # 数据库配置
     DATABASE_URL: str = "postgresql://user:password@localhost:5432/mental_health"
-    # 如果使用 MySQL: "mysql+pymysql://user:password@localhost:3306/mental_health"
     
     # JWT 配置
     SECRET_KEY: str = "YOUR_SECRET_KEY_CHANGE_THIS_IN_PRODUCTION"
@@ -32,8 +31,27 @@ class Settings(BaseSettings):
     # CORS 配置（允许的前端域名）
     CORS_ORIGINS: list[str] = [
         "http://localhost:5173",  # Vite 默认端口
+        "http://localhost:5174",  # Vite 备用端口
         "http://localhost:3000",
     ]
+    
+    @field_validator('CORS_ORIGINS', mode='before')
+    @classmethod
+    def parse_cors_origins(cls, v) -> list[str]:
+        """解析 CORS 配置（支持字符串和列表）"""
+        if isinstance(v, str):
+            # 尝试解析 JSON 格式的字符串
+            import json
+            try:
+                parsed = json.loads(v)
+                if isinstance(parsed, list):
+                    return parsed
+            except json.JSONDecodeError:
+                # 如果不是 JSON，按逗号分割
+                return [origin.strip() for origin in v.split(',') if origin.strip()]
+        elif isinstance(v, list):
+            return v
+        return ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173", "http://127.0.0.1:3000"]
     
     @field_validator('SECRET_KEY')
     @classmethod

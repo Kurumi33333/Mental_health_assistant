@@ -1,8 +1,9 @@
-import React, { useState, useRef, useEffect } from "react";
+import React, { useRef, useEffect } from "react";
 import { Trash2, Pencil, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { useEditState } from "@/hooks/useEditState";
 
 interface ChatItemProps {
   id: number;
@@ -15,10 +16,32 @@ interface ChatItemProps {
 }
 
 const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onClick, onDelete, onRename }) => {
-  const [isConfirmDialogOpen, setConfirmDialogOpen] = useState(false);
-  const [isEditing, setIsEditing] = useState(false);
-  const [editTitle, setEditTitle] = useState(title);
   const inputRef = useRef<HTMLInputElement>(null);
+
+  const {
+    isEditing,
+    isDeleting,
+    editValue,
+    isSaving,
+    startEdit,
+    saveEdit,
+    cancelEdit,
+    startDelete,
+    confirmDelete,
+    cancelDelete,
+    setEditValue,
+    handleKeyDown,
+  } = useEditState<string>({
+    initialValue: title,
+    onSave: async (newValue) => {
+      const trimmedTitle = newValue.trim();
+      if (trimmedTitle && trimmedTitle !== title && onRename) {
+        await onRename(id, trimmedTitle);
+      }
+    },
+    onDelete: async () => onDelete(id),
+    validate: (value) => value.trim().length > 0,
+  });
 
   // 进入编辑模式时聚焦输入框
   useEffect(() => {
@@ -27,48 +50,6 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
       inputRef.current.select();
     }
   }, [isEditing]);
-
-  // 同步外部 title 变化
-  useEffect(() => {
-    setEditTitle(title);
-  }, [title]);
-
-  const handleConfirmDelete = () => {
-    onDelete(id);
-    setConfirmDialogOpen(false);
-  };
-
-  const handleCancelDelete = () => {
-    setConfirmDialogOpen(false);
-  };
-
-  const handleStartEdit = (e: React.MouseEvent) => {
-    e.stopPropagation();
-    setIsEditing(true);
-    setEditTitle(title);
-  };
-
-  const handleSaveEdit = () => {
-    const newTitle = editTitle.trim();
-    if (newTitle && newTitle !== title && onRename) {
-      onRename(id, newTitle);
-    }
-    setIsEditing(false);
-  };
-
-  const handleCancelEdit = () => {
-    setEditTitle(title);
-    setIsEditing(false);
-  };
-
-  const handleKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleSaveEdit();
-    } else if (e.key === 'Escape') {
-      handleCancelEdit();
-    }
-  };
 
   // 编辑模式
   if (isEditing) {
@@ -82,10 +63,11 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
         <div className="flex items-center gap-2">
           <Input
             ref={inputRef}
-            value={editTitle}
-            onChange={(e) => setEditTitle(e.target.value)}
+            value={editValue}
+            onChange={(e) => setEditValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            onBlur={handleSaveEdit}
+            onBlur={saveEdit}
+            disabled={isSaving}
             className="h-7 text-[13px] bg-black/[0.03] dark:bg-white/5 border-black/[0.10] dark:border-white/20 focus:border-primary"
             maxLength={100}
           />
@@ -93,7 +75,8 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             <Button
               variant="ghost"
               size="icon"
-              onClick={handleSaveEdit}
+              onClick={saveEdit}
+              disabled={isSaving}
               className="btn-ghost-icon text-green-400 hover:text-green-300 hover:bg-green-500/10"
               title="保存"
             >
@@ -102,7 +85,8 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             <Button
               variant="ghost"
               size="icon"
-              onClick={handleCancelEdit}
+              onClick={cancelEdit}
+              disabled={isSaving}
               className="btn-ghost-icon"
               title="取消"
             >
@@ -138,8 +122,12 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             <Button
               variant="ghost"
               size="icon"
-              onClick={handleStartEdit}
+              onClick={(e) => {
+                e.stopPropagation();
+                startEdit();
+              }}
               title="重命名"
+              disabled={isSaving}
               className="btn-ghost-icon"
             >
               <Pencil className="w-3.5 h-3.5" />
@@ -149,9 +137,10 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
               size="icon"
               onClick={(e) => {
                 e.stopPropagation();
-                setConfirmDialogOpen(true);
+                startDelete();
               }}
               title="删除会话"
+              disabled={isSaving}
               className="btn-ghost-danger"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -160,11 +149,11 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
         </div>
       </div>
       <ConfirmDialog
-        open={isConfirmDialogOpen}
+        open={isDeleting}
         title="确认删除"
         description="您确定要删除此会话吗？此操作无法撤销。"
-        onConfirm={handleConfirmDelete}
-        onCancel={handleCancelDelete}
+        onConfirm={confirmDelete}
+        onCancel={cancelDelete}
       />
     </>
   );

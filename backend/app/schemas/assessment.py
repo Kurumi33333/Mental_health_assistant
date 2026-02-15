@@ -123,3 +123,50 @@ class AssessmentHistoryOut(BaseModel):
 
     class Config:
         from_attributes = True
+
+
+# ============ 数据分析统计 ============
+
+class StatisticsOverview(BaseModel):
+    """统计概览数据"""
+    total_count: int = Field(..., description="总测评次数")
+    average_score: float = Field(..., description="平均分数")
+    latest_score: Optional[int] = Field(None, description="最近一次得分")
+    latest_date: Optional[datetime] = Field(None, description="最近测评日期")
+    frequency_per_week: float = Field(..., description="每周测评频率")
+    
+    class Config:
+        from_attributes = True
+
+
+class TrendDataPoint(BaseModel):
+    """趋势数据点"""
+    date: str = Field(..., description="日期 (YYYY-MM-DD)")
+    score: int = Field(..., description="分数")
+    level: Optional[str] = Field(None, description="等级")
+    template_name: str = Field(..., description="量表名称")
+    category: Optional[str] = Field(None, description="分类")
+
+
+class LevelDistribution(BaseModel):
+    """等级分布"""
+    level: str = Field(..., description="等级")
+    count: int = Field(..., description="数量")
+    percentage: float = Field(..., description="百分比")
+
+
+class CategoryComparison(BaseModel):
+    """类别对比"""
+    category: str = Field(..., description="分类")
+    template_name: str = Field(..., description="量表名称")
+    average_score: float = Field(..., description="平均分")
+    count: int = Field(..., description="测评次数")
+    latest_score: Optional[int] = Field(None, description="最近得分")
+
+
+class AnalyticsResponse(BaseModel):
+    """分析数据响应"""
+    overview: StatisticsOverview = Field(..., description="统计概览")
+    trend_data: List[TrendDataPoint] = Field(default_factory=list, description="趋势数据")
+    level_distribution: List[LevelDistribution] = Field(default_factory=list, description="等级分布")
+    category_comparison: List[CategoryComparison] = Field(default_factory=list, description="类别对比")

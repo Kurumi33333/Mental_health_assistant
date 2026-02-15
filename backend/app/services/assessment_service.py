@@ -15,7 +15,7 @@ from app.schemas.assessment import (
     AssessmentResultDetail,
     AssessmentHistoryOut
 )
-from app.services.repository import get_by_id, create, update, delete
+from app.services.crud_instances import template_crud, question_crud, result_crud
 
 
 class AssessmentService:
@@ -65,15 +65,10 @@ class AssessmentService:
         Raises:
             HTTPException: 量表不存在
         """
-        template = get_by_id(db, AssessmentTemplate, template_id)
-        
-        if not template:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"量表 ID {template_id} 不存在"
-            )
-            
-        return template
+        return template_crud.get_or_404(
+            db, id=template_id,
+            detail=f"量表 ID {template_id} 不存在"
+        )
     
     
     @staticmethod
@@ -100,9 +95,11 @@ class AssessmentService:
         template = AssessmentService.get_template_detail(db, data.template_id)
         
         # 2. 获取所有题目
-        questions = db.query(AssessmentQuestion).filter(
-            AssessmentQuestion.template_id == data.template_id
-        ).order_by(AssessmentQuestion.question_number).all()
+        questions = question_crud.get_multi(
+            db,
+            filters={'template_id': data.template_id},
+            order_by=AssessmentQuestion.question_number
+        )
         
         if not questions:
             raise HTTPException(
@@ -168,16 +165,16 @@ class AssessmentService:
             })
         
         # 9. 保存结果到数据库
-        result = AssessmentResult(
-            user_id=user.id,
-            template_id=data.template_id,
-            answers=json.dumps(answers_detail, ensure_ascii=False),
-            total_score=total_score,
-            result_level=result_level,
-            interpretation=interpretation
-        )
+        result_data = {
+            'answers': json.dumps(answers_detail, ensure_ascii=False),
+            'total_score': total_score,
+            'result_level': result_level,
+            'interpretation': interpretation
+        }
         
-        create(db, result)
+        result = result_crud.create_with_user(
+            db, obj_in=result_data, user_id=user.id, template_id=data.template_id
+        )
         
         # 10. 返回结果
         return AssessmentResultOut(
@@ -254,23 +251,32 @@ class AssessmentService:
         Returns:
             测评历史列表
         """
-        query = db.query(AssessmentResult).filter(
-            AssessmentResult.user_id == user.id
+        filters = {}
+        if template_id:
+            filters['template_id'] = template_id
+        
+        results = result_crud.get_multi_by_user(
+            db,
+            user_id=user.id,
+            filters=filters,
+            order_by=AssessmentResult.completed_at.desc(),
+            limit=limit,
+            offset=offset
         )
         
-        if template_id:
-            query = query.filter(AssessmentResult.template_id == template_id)
-        
-        results = query.order_by(
-            AssessmentResult.completed_at.desc()
-        ).limit(limit).offset(offset).all()
+        # 批量获取模板信息
+        template_ids = list(set(r.template_id for r in results))
+        templates_dict = {}
+        if template_ids:
+            templates = template_crud.get_multi(
+                db, filters={'id': template_ids}
+            )
+            templates_dict = {t.id: t for t in templates}
         
         # 构建返回数据
         history_list = []
         for result in results:
-            template = db.query(AssessmentTemplate).filter(
-                AssessmentTemplate.id == result.template_id
-            ).first()
+            template = templates_dict.get(result.template_id)
             
             history_list.append(AssessmentHistoryOut(
                 id=result.id,
@@ -305,27 +311,14 @@ class AssessmentService:
         Raises:
             HTTPException: 结果不存在或无权访问
         """
-        result = db.query(AssessmentResult).filter(
-            AssessmentResult.id == result_id
-        ).first()
-        
-        if not result:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="测评结果不存在"
-            )
-        
-        # 验证权限：只能查看自己的测评结果
-        if result.user_id != user.id:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="无权查看他人的测评结果"
-            )
+        # 获取结果（自动验证权限）
+        result = result_crud.get_by_user_or_404(
+            db, id=result_id, user_id=user.id,
+            detail="测评结果不存在或无权访问"
+        )
         
         # 获取量表信息
-        template = db.query(AssessmentTemplate).filter(
-            AssessmentTemplate.id == result.template_id
-        ).first()
+        template = template_crud.get(db, id=result.template_id)
         
         # 解析答案详情
         answers_detail = json.loads(result.answers) if result.answers else []
@@ -363,34 +356,37 @@ class AssessmentService:
         Returns:
             统计数据
         """
-        # 总测评次数
-        total_assessments = db.query(AssessmentResult).filter(
-            AssessmentResult.user_id == user.id
-        ).count()
+        # 获取所有测评结果
+        results = result_crud.get_multi_by_user(db, user_id=user.id)
+        total_assessments = len(results)
+        
+        # 批量获取模板信息
+        template_ids = list(set(r.template_id for r in results))
+        templates_dict = {}
+        if template_ids:
+            templates = template_crud.get_multi(
+                db, filters={'id': template_ids}
+            )
+            templates_dict = {t.id: t for t in templates}
         
         # 按分类统计
-        results = db.query(AssessmentResult).filter(
-            AssessmentResult.user_id == user.id
-        ).all()
-        
         by_category = {}
         for result in results:
-            template = db.query(AssessmentTemplate).filter(
-                AssessmentTemplate.id == result.template_id
-            ).first()
+            template = templates_dict.get(result.template_id)
             if template and template.category:
                 by_category[template.category] = by_category.get(template.category, 0) + 1
         
         # 最近3次测评
-        latest_results = db.query(AssessmentResult).filter(
-            AssessmentResult.user_id == user.id
-        ).order_by(AssessmentResult.completed_at.desc()).limit(3).all()
+        latest_results = result_crud.get_multi_by_user(
+            db,
+            user_id=user.id,
+            order_by=AssessmentResult.completed_at.desc(),
+            limit=3
+        )
         
         latest_list = []
         for result in latest_results:
-            template = db.query(AssessmentTemplate).filter(
-                AssessmentTemplate.id == result.template_id
-            ).first()
+            template = templates_dict.get(result.template_id)
             latest_list.append({
                 "template_name": template.name if template else "未知量表",
                 "total_score": result.total_score,
@@ -402,4 +398,186 @@ class AssessmentService:
             "total_assessments": total_assessments,
             "by_category": by_category,
             "latest_results": latest_list
+        }
+    
+    
+    @staticmethod
+    def get_analytics_data(
+        db: Session,
+        user: User,
+        days: int = 0,
+        category: Optional[str] = None
+    ) -> Dict[str, Any]:
+        """
+        获取数据分析统计
+        
+        Args:
+            db: 数据库会话
+            user: 当前用户
+            days: 时间范围（天数，0表示全部）
+            category: 分类筛选
+            
+        Returns:
+            分析数据字典
+        """
+        from datetime import datetime, timedelta
+        from sqlalchemy import func
+        from collections import Counter
+        
+        # 构建筛选条件
+        filters = {}
+        
+        # 时间范围筛选
+        if days > 0:
+            start_date = datetime.now() - timedelta(days=days)
+            filters['completed_at__gte'] = start_date
+        
+        # 类别筛选
+        if category:
+            templates = template_crud.get_multi(
+                db, filters={'category': category}
+            )
+            template_ids = [t.id for t in templates]
+            if template_ids:
+                filters['template_id__in'] = template_ids
+            else:
+                # 如果没有匹配的模板，直接返回空结果
+                filters['template_id'] = -1
+        
+        # 获取结果
+        results = result_crud.get_multi_by_user(
+            db,
+            user_id=user.id,
+            filters=filters,
+            order_by=AssessmentResult.completed_at.desc()
+        )
+        
+        # ============ 统计概览 ============
+        total_count = len(results)
+        
+        if total_count == 0:
+            return {
+                "overview": {
+                    "total_count": 0,
+                    "average_score": 0,
+                    "latest_score": None,
+                    "latest_date": None,
+                    "frequency_per_week": 0
+                },
+                "trend_data": [],
+                "level_distribution": [],
+                "category_comparison": []
+            }
+        
+        # 平均分
+        average_score = sum(r.total_score for r in results) / total_count
+        
+        # 最近一次
+        latest_result = results[0]
+        latest_score = latest_result.total_score
+        latest_date = latest_result.completed_at
+        
+        # 计算频率（每周）
+        if total_count > 1:
+            first_date = results[-1].completed_at
+            date_diff = (datetime.now() - first_date).days
+            weeks = max(date_diff / 7, 1)
+            frequency_per_week = total_count / weeks
+        else:
+            frequency_per_week = 0
+        
+        overview = {
+            "total_count": total_count,
+            "average_score": round(average_score, 1),
+            "latest_score": latest_score,
+            "latest_date": latest_date,
+            "frequency_per_week": round(frequency_per_week, 1)
+        }
+        
+        # 批量获取模板信息
+        template_ids = list(set(r.template_id for r in results))
+        templates_dict = {}
+        if template_ids:
+            templates = template_crud.get_multi(
+                db, filters={'id': template_ids}
+            )
+            templates_dict = {t.id: t for t in templates}
+        
+        # ============ 趋势数据 ============
+        trend_data = []
+        for result in results:
+            template = templates_dict.get(result.template_id)
+            
+            trend_data.append({
+                "date": result.completed_at.strftime("%Y-%m-%d"),
+                "score": result.total_score,
+                "level": result.result_level,
+                "template_name": template.name if template else "未知",
+                "category": template.category if template else None
+            })
+        
+        # 按日期正序（用于图表显示）
+        trend_data.reverse()
+        
+        # ============ 等级分布 ============
+        level_counter = Counter(r.result_level for r in results if r.result_level)
+        level_distribution = []
+        
+        for level, count in level_counter.items():
+            percentage = (count / total_count) * 100
+            level_distribution.append({
+                "level": level,
+                "count": count,
+                "percentage": round(percentage, 1)
+            })
+        
+        # 按数量排序
+        level_distribution.sort(key=lambda x: x["count"], reverse=True)
+        
+        # ============ 类别对比 ============
+        category_stats = {}
+        
+        for result in results:
+            template = templates_dict.get(result.template_id)
+            
+            if not template or not template.category:
+                continue
+            
+            cat = template.category
+            if cat not in category_stats:
+                category_stats[cat] = {
+                    "category": cat,
+                    "template_name": template.name,
+                    "scores": [],
+                    "count": 0,
+                    "latest_score": None
+                }
+            
+            category_stats[cat]["scores"].append(result.total_score)
+            category_stats[cat]["count"] += 1
+            
+            # 更新最近得分
+            if category_stats[cat]["latest_score"] is None:
+                category_stats[cat]["latest_score"] = result.total_score
+        
+        # 计算平均分
+        category_comparison = []
+        for cat_data in category_stats.values():
+            avg_score = sum(cat_data["scores"]) / len(cat_data["scores"])
+            category_comparison.append({
+                "category": cat_data["category"],
+                "template_name": cat_data["template_name"],
+                "average_score": round(avg_score, 1),
+                "count": cat_data["count"],
+                "latest_score": cat_data["latest_score"]
+            })
+        
+        # 按平均分排序
+        category_comparison.sort(key=lambda x: x["average_score"], reverse=True)
+        
+        return {
+            "overview": overview,
+            "trend_data": trend_data,
+            "level_distribution": level_distribution,
+            "category_comparison": category_comparison
         }
