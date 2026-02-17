@@ -1,9 +1,9 @@
 """
 心理评估量表相关的 Schema
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 from typing import List, Optional, Dict, Any
-from datetime import datetime
+from datetime import datetime, timezone
 
 
 # ============ 量表选项 ============
@@ -32,6 +32,13 @@ class AssessmentQuestionOut(AssessmentQuestionBase):
     template_id: int
     created_at: datetime
 
+    @field_validator('created_at', mode='before')
+    @classmethod
+    def ensure_utc(cls, v):
+        if isinstance(v, datetime) and v.tzinfo is None:
+            return v.replace(tzinfo=timezone.utc)
+        return v
+
     class Config:
         from_attributes = True
 
@@ -58,6 +65,13 @@ class AssessmentTemplateListOut(AssessmentTemplateBase):
     is_active: bool
     created_at: datetime
 
+    @field_validator('created_at', mode='before')
+    @classmethod
+    def ensure_utc(cls, v):
+        if isinstance(v, datetime) and v.tzinfo is None:
+            return v.replace(tzinfo=timezone.utc)
+        return v
+
     class Config:
         from_attributes = True
 
@@ -71,6 +85,13 @@ class AssessmentTemplateDetailOut(AssessmentTemplateBase):
     questions: List[AssessmentQuestionOut] = Field(default_factory=list, description="题目列表")
     scoring_rules: Optional[Dict[str, Any]] = None
     interpretation_rules: Optional[Dict[str, Any]] = None
+
+    @field_validator('created_at', mode='before')
+    @classmethod
+    def ensure_utc(cls, v):
+        if isinstance(v, datetime) and v.tzinfo is None:
+            return v.replace(tzinfo=timezone.utc)
+        return v
 
     class Config:
         from_attributes = True
@@ -102,6 +123,13 @@ class AssessmentResultOut(BaseModel):
     recommendations: Optional[List[str]] = Field(default_factory=list, description="建议")
     completed_at: datetime
 
+    @field_validator('completed_at', mode='before')
+    @classmethod
+    def ensure_utc(cls, v):
+        if isinstance(v, datetime) and v.tzinfo is None:
+            return v.replace(tzinfo=timezone.utc)
+        return v
+
     class Config:
         from_attributes = True
 
@@ -121,6 +149,13 @@ class AssessmentHistoryOut(BaseModel):
     result_level: Optional[str]
     completed_at: datetime
 
+    @field_validator('completed_at', mode='before')
+    @classmethod
+    def ensure_utc(cls, v):
+        if isinstance(v, datetime) and v.tzinfo is None:
+            return v.replace(tzinfo=timezone.utc)
+        return v
+
     class Config:
         from_attributes = True
 
@@ -135,6 +170,13 @@ class StatisticsOverview(BaseModel):
     latest_date: Optional[datetime] = Field(None, description="最近测评日期")
     frequency_per_week: float = Field(..., description="每周测评频率")
     
+    @field_validator('latest_date', mode='before')
+    @classmethod
+    def ensure_utc(cls, v):
+        if isinstance(v, datetime) and v.tzinfo is None:
+            return v.replace(tzinfo=timezone.utc)
+        return v
+
     class Config:
         from_attributes = True
 

@@ -14,11 +14,11 @@ export default function PageTransition({ children }: PageTransitionProps) {
     <AnimatePresence mode="wait">
       <motion.div
         key={location.pathname}
-        initial={{ filter: 'blur(10px)', opacity: 1 }}
+        initial={{ filter: 'blur(10px)', opacity: 0 }}
         animate={{ filter: 'blur(0px)', opacity: 1 }}
-        exit={{ display: 'none', transition: { duration: 0 } }}
+        exit={{ filter: 'blur(10px)', opacity: 0 }}
         transition={{ 
-          duration: 0.3, 
+          duration: 0.15, 
           ease: "easeOut"
         }}
         className="h-full w-full"

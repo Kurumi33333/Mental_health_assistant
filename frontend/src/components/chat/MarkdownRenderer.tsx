@@ -1,6 +1,5 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
-import DOMPurify from 'isomorphic-dompurify';
 
 interface MarkdownRendererProps {
   content: string;
@@ -86,32 +85,6 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
   const SyntaxHighlighter = libs?.SyntaxHighlighter;
   const oneDark = libs?.oneDark;
 
-  // 清理内容，防止 XSS 攻击
-  const sanitizedContent = React.useMemo(() => {
-    return DOMPurify.sanitize(content, {
-      ALLOWED_TAGS: [
-        // 基本格式
-        'p', 'br', 'span', 'div',
-        // 标题
-        'h1', 'h2', 'h3', 'h4', 'h5', 'h6',
-        // 列表
-        'ul', 'ol', 'li',
-        // 链接和强调
-        'a', 'strong', 'em', 'b', 'i', 'u', 's', 'del',
-        // 代码
-        'code', 'pre',
-        // 引用和分割线
-        'blockquote', 'hr',
-        // 表格
-        'table', 'thead', 'tbody', 'tr', 'th', 'td',
-        // 其他
-        'img'
-      ],
-      ALLOWED_ATTR: ['href', 'target', 'rel', 'class', 'src', 'alt', 'title'],
-      ALLOW_DATA_ATTR: false,
-    });
-  }, [content]);
-
   // 如果库未加载，使用简单的文本显示
   if (!ReactMarkdownComponent) {
     return (
@@ -123,7 +96,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
             contain: 'layout style'
           }}
         >
-          {sanitizedContent}
+          {content}
         </div>
       </div>
     );
@@ -293,7 +266,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           },
         }}
       >
-        {sanitizedContent}
+        {content}
       </ReactMarkdownComponent>
     </div>
   );

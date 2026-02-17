@@ -16,7 +16,22 @@ export function formatDate(
 ): string {
   if (!date) return '-';
 
-  const d = typeof date === 'string' ? new Date(date) : date;
+  let d: Date;
+  if (typeof date === 'string') {
+    // 处理后端可能返回的缺少 'Z' 的 UTC 时间字符串
+    // 如果包含 'T' 或空格且不带 'Z' 或时区偏移，则假设它是 UTC
+    const hasTime = date.includes('T') || date.includes(' ');
+    const hasZone = date.includes('Z') || date.includes('+');
+    if (hasTime && !hasZone) {
+      // 转换为标准 ISO 并添加 Z
+      const isoStr = date.replace(' ', 'T') + 'Z';
+      d = new Date(isoStr);
+    } else {
+      d = new Date(date);
+    }
+  } else {
+    d = date;
+  }
   
   if (isNaN(d.getTime())) return '-';
 

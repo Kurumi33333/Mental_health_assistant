@@ -34,6 +34,13 @@ const buttonVariants = cva(
           "hover:bg-primary/90 hover:shadow-md " +
           "active:bg-primary/80",
         
+        // 发光主按钮：带有着色发光效果的主按钮（推荐用于重要CTA）
+        glow:
+          "bg-primary/10 text-primary border border-primary/20 shadow-none " +
+          "hover:bg-primary hover:text-primary-foreground hover:shadow-xl hover:shadow-primary/20 " +
+          "active:bg-primary/90 " +
+          "transition-all duration-500",
+        
         // 危险/删除按钮：使用柔和红色，降低侵略性
         destructive:
           "bg-[hsl(4,62%,62%)] text-white shadow-sm " +

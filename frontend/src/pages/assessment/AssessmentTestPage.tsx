@@ -116,6 +116,7 @@ export default function AssessmentTestPage() {
 
             {assessment.isLastQuestion && (
               <Button
+                variant="glow"
                 onClick={assessment.handleConfirmSubmit}
                 disabled={!assessment.allAnswered || assessment.isSubmitting}
               >

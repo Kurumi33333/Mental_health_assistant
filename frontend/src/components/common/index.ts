@@ -12,3 +12,4 @@ export * from './GlassCard';
 export * from './FadeIn';
 export * from './TooltipBox';
 export * from './Skeleton';
+export * from './ActionCard';

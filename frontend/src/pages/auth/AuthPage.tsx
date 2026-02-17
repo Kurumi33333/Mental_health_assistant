@@ -138,7 +138,7 @@ export default function AuthPage() {
               </div>
             )}
 
-            <Button type="submit" className="w-full" disabled={isSubmitting}>
+            <Button variant="glow" type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? '处理中...' : isLogin ? '登录' : '注册'}
             </Button>
 

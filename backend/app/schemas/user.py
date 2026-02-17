@@ -1,8 +1,8 @@
 """
 用户相关的 Pydantic Schemas
 """
-from pydantic import BaseModel, EmailStr, Field
-from datetime import datetime
+from pydantic import BaseModel, EmailStr, Field, field_validator
+from datetime import datetime, timezone
 from typing import Optional
 
 
@@ -25,6 +25,14 @@ class UserResponse(BaseModel):
     is_active: bool
     created_at: datetime
     
+    @field_validator('created_at', mode='before')
+    @classmethod
+    def ensure_utc(cls, v):
+        """确保时间戳带有时区信息（默认为 UTC）"""
+        if isinstance(v, datetime) and v.tzinfo is None:
+            return v.replace(tzinfo=timezone.utc)
+        return v
+
     class Config:
         from_attributes = True
 

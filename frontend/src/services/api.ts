@@ -334,7 +334,7 @@ class ApiClient {
       throw new Error(errorMessage);
     }
 
-    // 处理 SSE 流
+    // 处理 SSE 流（带跨 chunk 缓冲，防止拆包导致数据丢失）
     const reader = response.body?.getReader();
     const decoder = new TextDecoder();
 
@@ -342,28 +342,47 @@ class ApiClient {
       throw new Error('无法读取响应流');
     }
 
+    let buffer = '';
+
     try {
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
 
-        const chunk = decoder.decode(value, { stream: true });
-        const lines = chunk.split('\n');
+        buffer += decoder.decode(value, { stream: true });
+
+        // 按完整行拆分，最后一段可能是不完整行 → 留在 buffer 中
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
 
         for (const line of lines) {
-          if (line.startsWith('data: ')) {
-            try {
-              const data = JSON.parse(line.slice(6));
+          const trimmed = line.trim();
+          if (!trimmed || !trimmed.startsWith('data: ')) continue;
 
-              if (data.event === 'error') {
-                onError?.(data.message || '未知错误');
-              } else {
-                onMessage(data);
-              }
-            } catch (e) {
-              console.error('解析 SSE 数据失败:', e);
+          try {
+            const data = JSON.parse(trimmed.slice(6));
+            if (data.event === 'error') {
+              onError?.(data.message || '未知错误');
+            } else {
+              onMessage(data);
             }
+          } catch {
+            // 单行 JSON 损坏则跳过
           }
+        }
+      }
+
+      // 处理最后可能残留的完整行
+      if (buffer.trim().startsWith('data: ')) {
+        try {
+          const data = JSON.parse(buffer.trim().slice(6));
+          if (data.event === 'error') {
+            onError?.(data.message || '未知错误');
+          } else {
+            onMessage(data);
+          }
+        } catch {
+          // ignore
         }
       }
     } catch (error) {

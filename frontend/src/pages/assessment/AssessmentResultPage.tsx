@@ -226,7 +226,7 @@ export default function AssessmentResultPage() {
               <Button variant="outline" onClick={() => navigate('/assessment')}>
                 查看其他量表
               </Button>
-              <Button onClick={() => navigate(`/assessment/${result.template_id}`)}>
+              <Button variant="glow" onClick={() => navigate(`/assessment/${result.template_id}`)}>
                 重新测评
               </Button>
             </div>

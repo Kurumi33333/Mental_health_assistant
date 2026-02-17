@@ -95,12 +95,8 @@ export function AssessmentCard({
 
         {/* 底部：操作按钮 */}
         <Button
-          className={cn(
-            'w-full mt-4 rounded-xl py-6',
-            'bg-primary/10 text-primary border border-primary/20',
-            'hover:bg-primary hover:text-primary-foreground',
-            'transition-all duration-500 shadow-none hover:shadow-xl hover:shadow-primary/20'
-          )}
+          variant="glow"
+          className="w-full mt-4 py-6"
           onClick={() => onStart(id)}
         >
           <ClipboardList className="w-4 h-4 mr-2" />

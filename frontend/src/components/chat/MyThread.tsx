@@ -22,6 +22,7 @@ import {
   AuiIf,
 } from '@assistant-ui/react';
 import { MarkdownRenderer } from '@/components/chat/MarkdownRenderer';
+import { ActionCard } from '@/components/common/ActionCard';
 import { ArrowDown, Send, Square, Copy, Loader2 } from 'lucide-react';
 
 /* ------------------------------------------------------------------ */
@@ -104,15 +105,15 @@ const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
 /*  Composer（输入框）— 使用库原生 focus / autosize / Enter 提交          */
 /* ------------------------------------------------------------------ */
 const Composer: FC = () => (
-  <ComposerPrimitive.Root className="mx-auto flex w-full max-w-2xl flex-col rounded-[24px] border border-black/[0.08] dark:border-white/10 bg-white/80 dark:bg-[#0c0e12]/90 backdrop-blur-md px-4 pr-2 py-2 shadow-lg transition-shadow duration-200 has-[textarea:focus-visible]:border-primary/40 has-[textarea:focus-visible]:shadow-[0_0_0_1px_hsl(var(--primary-hue)_45%_45%/0.20)] hover:border-black/[0.12] dark:hover:border-white/15">
-    <div className="flex items-end gap-2">
+  <ComposerPrimitive.Root className="mx-auto flex w-full max-w-2xl flex-col rounded-[24px] border border-black/[0.08] dark:border-white/10 bg-white/80 dark:bg-[#0c0e12]/90 backdrop-blur-md px-4 pr-2 py-2 transition-all duration-300 ease-out shadow-lg hover:shadow-xl has-[textarea:focus-visible]:border-primary/50 has-[textarea:focus-visible]:bg-white/90 dark:has-[textarea:focus-visible]:bg-[#0c0e12] has-[textarea:focus-visible]:shadow-[0_0_0_3px_hsl(var(--primary-hue)_45%_45%/0.12)] has-[textarea:focus-visible]:hover:border-primary/50 hover:bg-white/85 dark:hover:bg-[#0f1218]">
+    <div className="flex items-center gap-2">
       <ComposerPrimitive.Input
         autoFocus
         placeholder="输入您的消息..."
         rows={1}
         className="min-h-[44px] max-h-[160px] flex-1 resize-none bg-transparent py-3 text-foreground text-sm outline-none placeholder:text-muted-foreground/60"
       />
-      <div className="pb-2 pr-1">
+      <div className="pr-1">
         <AuiIf condition={(s) => s.thread.isRunning}>
           <ComposerPrimitive.Cancel asChild>
             <button
@@ -150,17 +151,22 @@ const QUICK_PROMPTS = [
 ];
 
 const WelcomeScreen: FC = () => (
-  <div className="mx-auto my-auto flex w-full max-w-2xl grow flex-col items-center justify-center px-6 py-16">
-    {/* 标题区 */}
-    <h1 className="text-[28px] font-semibold text-foreground/90 mb-1.5 tracking-tight animate-fade-in">
-      你好，我是心理健康助手
-    </h1>
-    <p className="text-foreground/40 text-[15px] mb-10 animate-fade-in-delay text-center leading-relaxed">
-      我可以帮助你了解情绪、缓解压力、改善睡眠
-    </p>
+  <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-6 py-8">
+    {/* 1. 增加顶部弹性空间，实现整体内容的下移 */}
+    <div className="flex-[5]" />
 
-    {/* 快捷提问 — 2×2 网格，卡片风格 */}
-    <div className="grid grid-cols-2 gap-3 w-full">
+    {/* 2. 标题区 — 增加底部间距，让卡片更靠近中央 */}
+    <div className="text-center flex-shrink-0 mb-10 animate-fade-in">
+      <h1 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-foreground via-foreground/90 to-foreground/80 mb-3 tracking-tight leading-tight">
+        你好，我是心理健康助手
+      </h1>
+      <p className="text-foreground/50 text-[15.5px] leading-relaxed max-w-md mx-auto">
+        在这里，我们一起探索情绪、缓解压力、改善睡眠，拥抱更美好的自己
+      </p>
+    </div>
+
+    {/* 3. 快捷提问区域 — 调整间距，使其大致处于界面垂直平衡点 */}
+    <div className="flex gap-4 w-full justify-center flex-shrink-0 mb-8">
       {QUICK_PROMPTS.map((prompt, index) => (
         <ThreadPrimitive.Suggestion
           key={index}
@@ -168,59 +174,62 @@ const WelcomeScreen: FC = () => (
           autoSend
           asChild
         >
-          <button
-            className="flex flex-col items-start gap-2 px-4 py-3.5 text-left bg-white/50 dark:bg-white/[0.04] hover:bg-white/70 dark:hover:bg-white/[0.07] active:bg-white/80 dark:active:bg-white/[0.10] border border-black/[0.06] dark:border-white/[0.08] hover:border-black/[0.10] dark:hover:border-white/[0.12] rounded-2xl transition-all duration-200 group hover:scale-[1.02] active:scale-[0.98] backdrop-blur-sm"
-            style={{ animationDelay: `${index * 80}ms` }}
-          >
-            <div className="flex items-center gap-2">
-              <span className="text-base group-hover:scale-110 transition-transform duration-200">
-                {prompt.icon}
-              </span>
-              <span className="text-[13px] font-medium text-foreground/75 group-hover:text-foreground/90 transition-colors duration-200">
-                {prompt.label}
-              </span>
-            </div>
-            <span className="text-[12.5px] text-foreground/35 group-hover:text-foreground/55 leading-relaxed transition-colors duration-200">
-              {prompt.text}
-            </span>
-          </button>
+          <ActionCard
+            icon={prompt.icon}
+            label={prompt.label}
+            animationDelay={index * 100 + 400} // 400ms 是标题动画后的基础偏置，100ms 是卡片间的间隔
+            className="animate-fade-in"
+          />
         </ThreadPrimitive.Suggestion>
       ))}
     </div>
+
+    {/* 4. 底部弹性空间 — 辅助定位，并为输入框留出呼吸感 */}
+    <div className="flex-1" />
   </div>
 );
 
 /* ------------------------------------------------------------------ */
 /*  主 Thread 组件                                                      */
 /* ------------------------------------------------------------------ */
-export function MyThread({ isNewConversation }: { isNewConversation?: boolean }) {
+export function MyThread() {
   return (
     <ThreadPrimitive.Root className="flex h-full flex-col">
       {/* 可滚动区域 — 库自动管理 autoScroll / scrollToBottom */}
       <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-auto scroll-smooth scrollbar-hide">
-        {/* 空状态欢迎页 — 仅在全新会话时显示 */}
-        <AuiIf condition={(s) => s.thread.isEmpty && !!isNewConversation}>
-          <WelcomeScreen />
+        {/* 1. 欢迎界面 — 仅当消息为空时显示（无论对话是否存在） */}
+        <AuiIf condition={(s) => s.thread.isEmpty}>
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="flex-1 flex flex-col"
+          >
+            <WelcomeScreen />
+          </motion.div>
         </AuiIf>
 
-        {/* 加载状态 — 如果是已有会话但消息还没刷出来，显示加载指示器 */}
-        <AuiIf condition={(s) => s.thread.isEmpty && !isNewConversation}>
-          <div className="flex-1 flex items-center justify-center">
-            <Loader2 className="w-8 h-8 animate-spin text-primary/10" />
-          </div>
+        {/* 2. 加载状态已由欢迎界面替代 — 不再需要单独的加载指示 */}
+
+        {/* 3. 消息列表 — 当有消息时平滑淡入显示 */}
+        <AuiIf condition={(s) => !s.thread.isEmpty}>
+          <motion.div
+            initial={{ opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.4, ease: 'easeOut' }}
+            className="max-w-[1040px] mx-auto w-full px-6 md:px-8 py-8"
+          >
+            <div className="space-y-6">
+              <ThreadPrimitive.Messages
+                components={{ UserMessage, AssistantMessage }}
+              />
+            </div>
+          </motion.div>
         </AuiIf>
 
-        {/* 消息列表 - 优化间距符合 4px 倍数规范 */}
-        <div className="max-w-[1040px] mx-auto w-full px-6 md:px-8 py-8">
-          <div className="space-y-6">
-            <ThreadPrimitive.Messages
-              components={{ UserMessage, AssistantMessage }}
-            />
-          </div>
-        </div>
-
-        {/* grow 占位 + 底部固定 Composer — 全部在 Viewport 内部 */}
-        <div className="min-h-8 grow" />
+        {/* grow 占位 — 为非空对话提供底部间距弹性 */}
+        <AuiIf condition={(s) => !s.thread.isEmpty}>
+          <div className="min-h-8 grow" />
+        </AuiIf>
 
         <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-[1040px] flex-col items-center gap-4 pb-6 px-4 md:px-8">
           {/* 滚动到底部 — 库自动在非底部时显示 */}

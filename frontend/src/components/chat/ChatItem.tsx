@@ -1,4 +1,4 @@
-import React, { useRef, useEffect } from "react";
+import React, { useRef, useEffect, useCallback } from "react";
 import { Trash2, Pencil, Check, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -11,12 +11,14 @@ interface ChatItemProps {
   timestamp: string;
   isActive: boolean;
   onClick: () => void;
-  onDelete: (id: number) => void;
-  onRename?: (id: number, newTitle: string) => void;
+  onDelete: (id: number) => void | Promise<void>;
+  onRename?: (id: number, newTitle: string) => void | Promise<void>;
 }
 
 const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onClick, onDelete, onRename }) => {
   const inputRef = useRef<HTMLInputElement>(null);
+  // 防止 onBlur + 按钮 onClick 双重触发 saveEdit
+  const isMouseDownOnActionRef = useRef(false);
 
   const {
     isEditing,
@@ -51,6 +53,16 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
     }
   }, [isEditing]);
 
+  // onBlur 时检查是否因为点击了操作按钮而失焦，避免双重触发
+  const handleBlur = useCallback(() => {
+    // 如果是因为点击了保存/取消按钮，跳过 blur 触发的 save
+    if (isMouseDownOnActionRef.current) {
+      isMouseDownOnActionRef.current = false;
+      return;
+    }
+    saveEdit();
+  }, [saveEdit]);
+
   // 编辑模式
   if (isEditing) {
     return (
@@ -66,7 +78,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             value={editValue}
             onChange={(e) => setEditValue(e.target.value)}
             onKeyDown={handleKeyDown}
-            onBlur={saveEdit}
+            onBlur={handleBlur}
             disabled={isSaving}
             className="h-7 text-[13px] bg-black/[0.03] dark:bg-white/5 border-black/[0.10] dark:border-white/20 focus:border-primary"
             maxLength={100}
@@ -75,6 +87,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             <Button
               variant="ghost"
               size="icon"
+              onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
               onClick={saveEdit}
               disabled={isSaving}
               className="btn-ghost-icon text-green-400 hover:text-green-300 hover:bg-green-500/10"
@@ -85,6 +98,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             <Button
               variant="ghost"
               size="icon"
+              onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
               onClick={cancelEdit}
               disabled={isSaving}
               className="btn-ghost-icon"

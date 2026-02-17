@@ -70,5 +70,16 @@ export async function validateResponse<T = any>(
   if (!response.ok) {
     await handleApiError(response, defaultMessage);
   }
-  return response.json() as Promise<T>;
+  
+  // 处理 204 No Content 或空响应体的情况
+  if (response.status === 204 || response.headers.get('content-length') === '0') {
+    return null as any;
+  }
+
+  try {
+    return await response.json() as T;
+  } catch {
+    // 如果解析 JSON 失败（例如空体），返回 null
+    return null as any;
+  }
 }

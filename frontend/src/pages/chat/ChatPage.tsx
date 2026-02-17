@@ -1,22 +1,30 @@
 /**
- * ChatPage — 重构后使用 assistant-ui + useChatState Hook
- * 
- * 原先需要管理多个独立的 useState 和 callback，
- * 现在使用 useChatState Hook 统一管理所有状态
- * 
- * 优化效果：3个 useState + 5个 callback → 1个 Hook
+ * ChatPage — 聊天主页面
+ *
+ * 状态全部由 useChatState 管理（唯一状态源），
+ * ConversationList 和 MyRuntimeProvider 均为受控组件。
  */
 
-import type { Conversation } from '@/services/api';
 import MainLayout from '@/components/layout/MainLayout';
 import ConversationList from '@/components/chat/ConversationList';
 import { MyRuntimeProvider } from '@/components/chat/MyRuntimeProvider';
 import { MyThread } from '@/components/chat/MyThread';
 import { useChatState } from '@/hooks';
+import { useRef } from 'react';
 
 export default function ChatPage() {
-  // 使用自定义Hook统一管理所有聊天状态
   const chat = useChatState();
+
+  // ★ 使用稳定的 threadKey：从欢迎页发消息创建会话后不再变化，
+  //    避免 key 从 'new' → id 时组件整个重建导致闪烁。
+  const threadKeyRef = useRef<string>('new');
+  const convId = chat.currentConversation?.id;
+  if (convId != null) {
+    threadKeyRef.current = String(convId);
+  } else {
+    // 只有用户主动点"新建聊天"时才重置为 'new'
+    threadKeyRef.current = 'new';
+  }
 
   return (
     <MyRuntimeProvider
@@ -26,22 +34,24 @@ export default function ChatPage() {
       onUpdateConversationTitle={chat.handleUpdateConversationTitle}
       onRefreshConversations={chat.handleRefreshConversations}
       onDeleteConversation={chat.handleDeleteConversation}
+      onPrependConversation={chat.handlePrependConversation}
     >
       <MainLayout
         showSidebar={chat.isSidebarOpen}
         onToggleSidebar={chat.toggleSidebar}
         sidebar={
           <ConversationList
-            ref={chat.conversationListRef}
+            conversations={chat.conversations}
+            isLoading={chat.isLoadingConversations}
             currentConversation={chat.currentConversation}
             onSelectConversation={chat.setCurrentConversation}
-            onConversationsChange={chat.setConversations}
-            onDeleteConversation={chat.handleDeleteConversation}
             onCreateConversation={chat.handleCreateConversation}
+            onDeleteConversation={chat.handleDeleteConversation}
+            onRenameConversation={chat.handleRenameConversation}
           />
         }
       >
-        <MyThread isNewConversation={!chat.currentConversation} />
+        <MyThread key={threadKeyRef.current} />
       </MainLayout>
     </MyRuntimeProvider>
   );
