@@ -103,6 +103,7 @@ export interface AssessmentResult {
   user_id: number;
   template_id: number;
   template_name: string;
+  category?: string;
   total_score: number;
   result_level: string;
   interpretation: string;

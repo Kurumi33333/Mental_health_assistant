@@ -238,4 +238,15 @@ export const validators = {
     }
     return undefined;
   },
+
+  /**
+   * 密码强度验证（注册 / 修改密码统一规则）：≥8位、含字母、含数字
+   */
+  password: (value: string) => {
+    if (!value) return '密码不能为空';
+    if (value.length < 8) return '密码至少需要 8 个字符';
+    if (!/[A-Za-z]/.test(value)) return '密码需包含字母';
+    if (!/\d/.test(value)) return '密码需包含数字';
+    return undefined;
+  },
 };

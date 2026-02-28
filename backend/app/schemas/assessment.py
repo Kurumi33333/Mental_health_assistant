@@ -117,6 +117,7 @@ class AssessmentResultOut(BaseModel):
     user_id: int
     template_id: int
     template_name: str = Field(..., description="量表名称")
+    category: Optional[str] = Field(None, description="量表分类")
     total_score: int = Field(..., description="总分")
     result_level: Optional[str] = Field(None, description="结果等级")
     interpretation: Optional[str] = Field(None, description="结果解释")

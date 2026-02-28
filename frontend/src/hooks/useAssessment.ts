@@ -16,6 +16,7 @@ import { useNavigate } from 'react-router-dom';
 import { api } from '@/services/api';
 import type { AssessmentTemplateDetail, AssessmentSubmit, AssessmentQuestion } from '@/services/api';
 import { useToast } from '@/contexts/ToastContext';
+import { useApi } from '@/hooks/useApi';
 
 export interface UseAssessmentOptions {
   templateId: string | undefined;
@@ -73,52 +74,32 @@ export function useAssessment({ templateId }: UseAssessmentOptions): UseAssessme
   const { addToast } = useToast();
   
   // 基础状态
-  const [template, setTemplate] = useState<AssessmentTemplateDetail | null>(null);
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [answers, setAnswers] = useState<Map<number, number>>(new Map());
-  const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isConfirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
 
-  // 初始化动画
+  // 使用 useApi 加载模板（替代手动 useEffect + isMounted + isLoading 模式）
+  const { data: template, isLoading } = useApi(
+    () => api.getAssessmentTemplateDetail(parseInt(templateId!)),
+    {
+      immediate: !!templateId,
+      deps: [templateId],
+      onError: (error) => {
+        console.error('加载量表失败:', error);
+        addToast('加载量表失败', 'error');
+        navigate('/assessment');
+      },
+    }
+  );
+
+  // 入场动画初始化
   useEffect(() => {
     const timer = setTimeout(() => setIsAnimating(true), 10);
     return () => clearTimeout(timer);
   }, []);
-
-  // 加载测评模板
-  useEffect(() => {
-    let isMounted = true;
-    
-    if (templateId) {
-      const loadTemplateAsync = async () => {
-        setIsLoading(true);
-        try {
-          const data = await api.getAssessmentTemplateDetail(parseInt(templateId));
-          if (isMounted) {
-            setTemplate(data);
-          }
-        } catch (error) {
-          if (isMounted) {
-            console.error('加载量表失败:', error);
-            addToast('加载量表失败', 'error');
-            navigate('/assessment');
-          }
-        } finally {
-          if (isMounted) {
-            setIsLoading(false);
-          }
-        }
-      };
-      loadTemplateAsync();
-    }
-    
-    return () => {
-      isMounted = false;
-    };
-  }, [templateId, navigate, addToast]);
 
   // 计算属性
   const currentQuestion = template?.questions[currentQuestionIndex];

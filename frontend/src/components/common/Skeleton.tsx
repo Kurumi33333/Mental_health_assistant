@@ -119,6 +119,54 @@ export function StatCardSkeleton({ className }: { className?: string }) {
 }
 
 /**
+ * 个人中心页面骨架屏组件
+ * 镜像个人中心页面的完整结构，避免加载时 MainLayout 闪烁
+ */
+export function ProfileSkeleton({ className }: { className?: string }) {
+  return (
+    <div className={cn('space-y-6', className)}>
+      {/* 页头骨架 */}
+      <div className="mb-8 space-y-2">
+        <div className="h-8 bg-slate-200 dark:bg-slate-700 rounded-lg w-32 animate-pulse" />
+        <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-64 animate-pulse" />
+      </div>
+
+      {/* 个人信息卡片骨架 */}
+      <div className="rounded-2xl border border-black/[0.04] dark:border-white/[0.08] p-6 bg-gradient-to-br from-slate-50/50 to-transparent dark:from-slate-900/30 dark:to-transparent shadow-sm space-y-4">
+        <div className="h-5 bg-slate-200 dark:bg-slate-700 rounded w-20 animate-pulse mb-5" />
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="flex items-center gap-3">
+            <div className="w-5 h-5 rounded-full bg-slate-200 dark:bg-slate-700 animate-pulse shrink-0" />
+            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded w-12 animate-pulse" />
+            <div className="h-4 bg-slate-200 dark:bg-slate-700 rounded flex-1 max-w-[180px] animate-pulse ml-auto" />
+          </div>
+        ))}
+      </div>
+
+      {/* 统计卡片骨架 */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <StatCardSkeleton />
+        <StatCardSkeleton />
+      </div>
+
+      {/* 测评历史骨架 */}
+      <div className="rounded-2xl border border-black/[0.04] dark:border-white/[0.08] p-6 bg-gradient-to-br from-slate-50/50 to-transparent dark:from-slate-900/30 dark:to-transparent shadow-sm space-y-3">
+        <div className="h-5 bg-slate-200 dark:bg-slate-700 rounded w-20 animate-pulse mb-5" />
+        {[1, 2, 3].map((i) => (
+          <div key={i} className="h-16 bg-slate-100 dark:bg-slate-800 rounded-2xl animate-pulse" />
+        ))}
+      </div>
+
+      {/* 操作按钮骨架 */}
+      <div className="flex gap-4 mt-8">
+        <div className="h-14 flex-1 bg-slate-200 dark:bg-slate-700 rounded-xl animate-pulse" />
+        <div className="h-14 flex-1 bg-slate-200 dark:bg-slate-700 rounded-xl animate-pulse" />
+      </div>
+    </div>
+  );
+}
+
+/**
  * 量表卡片骨架屏组件
  * 用于量表卡片加载时的占位显示
  */

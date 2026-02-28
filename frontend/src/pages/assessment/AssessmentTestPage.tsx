@@ -5,7 +5,6 @@ import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { ChevronLeft } from 'lucide-react';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
-import { LoadingState } from '@/components/common';
 import { useAssessment } from '@/hooks';
 
 export default function AssessmentTestPage() {
@@ -14,15 +13,7 @@ export default function AssessmentTestPage() {
   // 使用自定义Hook统一管理所有状态
   const assessment = useAssessment({ templateId });
 
-  if (assessment.isLoading) {
-    return (
-      <MainLayout>
-        <div className="flex-1 flex items-center justify-center">
-          <LoadingState />
-        </div>
-      </MainLayout>
-    );
-  }
+  if (assessment.isLoading) return null;
 
   if (!assessment.template || !assessment.currentQuestion) {
     return null;

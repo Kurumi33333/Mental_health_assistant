@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { ClipboardList, AlertCircle } from 'lucide-react';
 import { useApi } from '@/hooks/useApi';
 import { api } from '@/services/api';
-import { PageHeader, EmptyState, PageEntrance, EntrancePart, AssessmentCardSkeleton } from '@/components/common';
+import { PageHeader, EmptyState, PageEntrance, EntrancePart } from '@/components/common';
 import { AssessmentCard } from '@/components/assessment';
 import { getCategoryIcon } from '@/lib/assessment-constants';
 
@@ -60,39 +60,27 @@ export default function AssessmentListPage() {
                   variant={selectedCategory === cat.value ? "default" : "outline"}
                   size="sm"
                   className="min-w-[64px] rounded-xl font-medium transition-all duration-300"
-                  onClick={() => setSelectedCategory(cat.value as any)}
+                  onClick={() => setSelectedCategory(cat.value)}
                 >
                   {cat.label}
                 </Button>
               ))}
             </div>
 
-            <div className="relative min-h-[400px]">
-              {isLoading ? (
-                <EntrancePart delay={100} type="fade">
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-12">
-                    {[1, 2, 3, 4].map((i) => (
-                      <AssessmentCardSkeleton key={i} />
-                    ))}
-                  </div>
-                </EntrancePart>
-              ) : error ? (
-                <EntrancePart delay={100} type="fade">
-                  <EmptyState
-                    icon={AlertCircle}
-                    title="加载失败"
-                    description={error.message || "无法连接到服务器，请检查网络连接"}
-                    action={<Button onClick={() => refetch()}>重试</Button>}
-                  />
-                </EntrancePart>
-              ) : templates.length === 0 ? (
-                <EntrancePart delay={100} type="zoom">
-                  <EmptyState icon={ClipboardList} title="暂无量表" description="该分类下暂时没有可用的心理量表" />
-                </EntrancePart>
-              ) : (
+            <div>
+              {!isLoading && error ? (
+                <EmptyState
+                  icon={AlertCircle}
+                  title="加载失败"
+                  description={error.message || "无法连接到服务器，请检查网络连接"}
+                  action={<Button onClick={() => refetch()}>重试</Button>}
+                />
+              ) : !isLoading && templates.length === 0 ? (
+                <EmptyState icon={ClipboardList} title="暂无量表" description="该分类下暂时没有可用的心理量表" />
+              ) : !isLoading ? (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-12">
                   {templates.map((template, index) => (
-                    <EntrancePart key={template.id} delay={index * 50 + 100}>
+                    <EntrancePart key={template.id} delay={index * 50}>
                       <AssessmentCard
                         id={template.id}
                         title={template.name}
@@ -107,7 +95,7 @@ export default function AssessmentListPage() {
                     </EntrancePart>
                   ))}
                 </div>
-              )}
+              ) : null}
             </div>
           </PageEntrance>
         </div>

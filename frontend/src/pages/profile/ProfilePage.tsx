@@ -15,8 +15,9 @@ import { User, Mail, Calendar, MessageSquare, ClipboardList, Eye, EyeOff } from 
 import { useApi } from '@/hooks/useApi';
 import { api } from '@/services/api';
 import { useToast } from '@/contexts/ToastContext';
+import { validators } from '@/hooks/useForm';
 
-import { PageHeader, EmptyState, StatCard, InfoItem, PageEntrance, EntrancePart, GlassCard, LoadingState } from '@/components/common';
+import { PageHeader, EmptyState, StatCard, InfoItem, PageEntrance, EntrancePart, GlassCard } from '@/components/common';
 import { formatDate } from '@/lib/helpers';
 
 // ─── 编辑资料对话框 ────────────────────────────────────────────────────────────
@@ -123,11 +124,11 @@ function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose: () =>
   const validate = (): boolean => {
     const errs: Record<string, string> = {};
     if (!form.old_password) errs.old_password = '请输入当前密码';
-    else if (form.old_password.length < 6) errs.old_password = '密码至少 6 位';
+    else { const e = validators.password(form.old_password); if (e) errs.old_password = e; }
 
     if (!form.new_password) errs.new_password = '请输入新密码';
-    else if (form.new_password.length < 6) errs.new_password = '新密码至少 6 位';
-    else if (form.new_password === form.old_password) errs.new_password = '新密码不能与当前密码相同';
+    else { const e = validators.password(form.new_password); if (e) errs.new_password = e; }
+    if (!errs.new_password && form.new_password === form.old_password) errs.new_password = '新密码不能与当前密码相同';
 
     if (!form.confirm) errs.confirm = '请再次输入新密码';
     else if (form.confirm !== form.new_password) errs.confirm = '两次输入的密码不一致';
@@ -252,7 +253,7 @@ export default function ProfilePage() {
   const [editOpen, setEditOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
 
-  const { data, isLoading } = useApi(
+  const { data } = useApi(
     () => Promise.all([
       api.getConversations(),
       api.getAssessmentStatistics(),
@@ -268,18 +269,6 @@ export default function ProfilePage() {
   const [conversations, assessmentStats, assessmentHistory] = data || [[], null, []];
   const conversationCount = conversations?.length || 0;
   const assessmentCount = assessmentStats?.total_assessments || 0;
-
-  if (isLoading) {
-    return (
-      <MainLayout>
-        <div className="flex-1 overflow-auto scrollbar-hide">
-          <div className="max-w-4xl mx-auto p-8">
-            <LoadingState text="加载个人信息..." />
-          </div>
-        </div>
-      </MainLayout>
-    );
-  }
 
   return (
     <MainLayout>

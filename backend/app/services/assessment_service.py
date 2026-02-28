@@ -335,6 +335,7 @@ class AssessmentService:
             user_id=result.user_id,
             template_id=result.template_id,
             template_name=template.name if template else "未知量表",
+            category=template.category if template else None,
             total_score=result.total_score,
             result_level=result.result_level,
             interpretation=result.interpretation,

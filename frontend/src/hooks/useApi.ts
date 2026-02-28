@@ -116,6 +116,8 @@ export function useApi<T>(
 export interface UsePaginatedApiOptions<T> extends UseApiOptions<T> {
   initialPage?: number;
   pageSize?: number;
+  /** 判断是否还有下一页，不传时使用默认逻辑（数组非空） */
+  hasMore?: (data: T) => boolean;
 }
 
 export interface UsePaginatedApiResult<T> extends UseApiResult<T> {
@@ -131,7 +133,7 @@ export function usePaginatedApi<T>(
   fetcher: (page: number, pageSize: number) => Promise<T>,
   options: UsePaginatedApiOptions<T> = {}
 ): UsePaginatedApiResult<T> {
-  const { initialPage = 1, pageSize = 10, ...restOptions } = options;
+  const { initialPage = 1, pageSize = 10, hasMore, ...restOptions } = options;
   const [page, setPage] = useState(initialPage);
 
   const apiResult = useApi(
@@ -142,7 +144,9 @@ export function usePaginatedApi<T>(
     }
   );
 
-  const hasNextPage = apiResult.data ? true : false; // 可根据实际响应判断
+  const hasNextPage = hasMore
+    ? (apiResult.data ? hasMore(apiResult.data) : false)
+    : Array.isArray(apiResult.data) && (apiResult.data as unknown[]).length >= pageSize;
   const hasPrevPage = page > 1;
 
   const nextPage = useCallback(() => {

@@ -14,6 +14,13 @@
 
 import type { FC } from 'react';
 import { motion } from 'framer-motion';
+
+/* 消息气泡统一入场动画 */
+const msgEnterVariants = {
+  initial: { opacity: 0, scale: 0.98, y: 8 },
+  animate: { opacity: 1, scale: 1, y: 0 },
+  transition: { duration: 0.5, ease: [0.23, 1, 0.32, 1] as const },
+};
 import {
   ThreadPrimitive,
   ComposerPrimitive,
@@ -31,12 +38,12 @@ import { ArrowDown, Send, Square, Copy, Loader2 } from 'lucide-react';
 const UserMessage: FC = () => (
   <MessagePrimitive.Root className="py-2 group relative justify-end w-full flex">
     <motion.div
-      initial={{ opacity: 0, scale: 0.98, y: 10 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }} // Cubic-bezier for "breathing" feel (easeOutQuint-ish)
+      initial={msgEnterVariants.initial}
+      animate={msgEnterVariants.animate}
+      transition={msgEnterVariants.transition}
       className="flex justify-end w-full"
     >
-      <div className="message-bubble-user max-w-[85%] md:max-w-[75%] shadow-sm hover:shadow-md transition-shadow duration-500">
+      <div className="message-bubble-user max-w-[85%] md:max-w-[75%]">
         <div className="text-foreground/95 chat-message-text leading-relaxed tracking-wide">
           <MessagePrimitive.Content />
         </div>
@@ -64,12 +71,12 @@ const ThinkingIndicator: FC<{ status: { type: string } }> = ({ status }) => {
 const AssistantMessage: FC = () => (
   <MessagePrimitive.Root className="py-4 md:py-6 group relative w-full flex justify-center">
     <motion.div
-      initial={{ opacity: 0, scale: 0.98, y: 8 }}
-      animate={{ opacity: 1, scale: 1, y: 0 }}
-      transition={{ duration: 0.7, ease: [0.19, 1, 0.22, 1] }} // "Gentle Reveal" curve
+      initial={msgEnterVariants.initial}
+      animate={msgEnterVariants.animate}
+      transition={msgEnterVariants.transition}
       className="w-full flex justify-center"
     >
-      <div className="w-full max-w-[90%] md:max-w-[82%] relative rounded-[2rem] px-5 py-4 md:px-8 md:py-6 bg-white/40 dark:bg-white/[0.03] border border-white/50 dark:border-white/[0.05] shadow-sm backdrop-blur-sm transition-all duration-500 hover:shadow-md hover:bg-white/60 dark:hover:bg-white/[0.06]">
+      <div className="message-bubble-assistant w-full max-w-[90%] md:max-w-[82%] relative px-5 py-4 md:px-8 md:py-6 bg-white/40 dark:bg-white/[0.03] border border-white/50 dark:border-white/[0.05] shadow-sm backdrop-blur-sm transition-all duration-500 hover:shadow-md hover:bg-white/60 dark:hover:bg-white/[0.06]">
         <MessagePrimitive.Content
           components={{
             Text: AssistantMessageText,

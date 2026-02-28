@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { useForm } from '@/hooks/useForm';
+import { useForm, validators } from '@/hooks/useForm';
 import { useToast } from '@/contexts/ToastContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -37,12 +37,9 @@ export default function AuthPage() {
       
       if (!values.password) {
         errors.password = '密码不能为空';
-      } else if (values.password.length < 8) {
-        errors.password = '密码至少需要8个字符';
-      } else if (!/[A-Za-z]/.test(values.password)) {
-        errors.password = '密码需包含字母';
-      } else if (!/\d/.test(values.password)) {
-        errors.password = '密码需包含数字';
+      } else {
+        const pwErr = validators.password(values.password);
+        if (pwErr) errors.password = pwErr;
       }
       
       if (!isLogin) {

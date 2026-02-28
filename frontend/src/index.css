@@ -101,7 +101,7 @@
   
   .message-bubble-user {
     /* 展开 message-bubble 样式 */
-    @apply px-5 py-3 transition-all duration-500 ease-out;
+    @apply px-5 py-3 transition-shadow duration-300 ease-out;
     @apply max-w-[75%] bg-primary/10 dark:bg-primary/20 backdrop-blur-md;
     @apply border border-primary/10 dark:border-primary/20;
     
@@ -109,11 +109,16 @@
     border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-sm) var(--radius-bubble);
     box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.05);
     
-    /* 悬停微互动 - 呼吸感 */
-    @apply hover:bg-primary/15 dark:hover:bg-primary/25 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-[1px];
+    /* 悬停：仅加深阴影，不位移不变色 */
+    @apply hover:shadow-lg hover:shadow-primary/5;
   }
   :is(.dark .message-bubble-user) {
     box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.4);
+  }
+
+  .message-bubble-assistant {
+    /* AI 旁左尾巴：左下角使用 --radius-sm，与用户气泡对称 */
+    border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) var(--radius-sm);
   }
 
   /* ========== 高级交互按钮样式 - 评估卡片风格 ========== */
