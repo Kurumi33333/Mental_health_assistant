@@ -101,13 +101,19 @@
   
   .message-bubble-user {
     /* 展开 message-bubble 样式 */
-    @apply px-4 py-2.5 transition-colors duration-200;
-    @apply max-w-[70%] bg-primary/10 dark:bg-white/[0.08] backdrop-blur-md border border-primary/15 dark:border-white/[0.12] hover:border-primary/25 dark:hover:border-white/[0.18];
-    border-radius: 16px 16px 4px 16px;
-    box-shadow: 0 2px 8px -2px rgba(0, 0, 0, 0.06);
+    @apply px-5 py-3 transition-all duration-500 ease-out;
+    @apply max-w-[75%] bg-primary/10 dark:bg-primary/20 backdrop-blur-md;
+    @apply border border-primary/10 dark:border-primary/20;
+    
+    /* 形状 & 阴影 */
+    border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-sm) var(--radius-bubble);
+    box-shadow: 0 4px 12px -2px rgba(0, 0, 0, 0.05);
+    
+    /* 悬停微互动 - 呼吸感 */
+    @apply hover:bg-primary/15 dark:hover:bg-primary/25 hover:shadow-lg hover:shadow-primary/5 hover:-translate-y-[1px];
   }
   :is(.dark .message-bubble-user) {
-    box-shadow: 0 2px 12px -2px rgba(0, 0, 0, 0.2);
+    box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.4);
   }
 
   /* ========== 高级交互按钮样式 - 评估卡片风格 ========== */
@@ -140,110 +146,110 @@
 
 @layer base {
   :root {
-    /* ========== 设计 Token - 柔和浅色（薄荷/奶油/粉彩） ========== */
-    /* 背景层 */
-    --bg: #f0f4f2;
-    --panel: rgba(255, 255, 255, 0.65);
-    --panel-hover: rgba(255, 255, 255, 0.80);
+    /* ========== Healing Design System / 治愈系设计语言 ========== */
     
-    /* 边框 */
-    --border-subtle: rgba(0, 0, 0, 0.08);
-    --border-muted: rgba(0, 0, 0, 0.05);
+    /* 核心色彩 - 莫兰迪/Sage Green 色系 */
+    --primary-hue: 146;
     
-    /* 文字层级 */
-    --text-primary: rgba(30, 45, 50, 0.92);
-    --text-secondary: rgba(30, 45, 50, 0.58);
-    --text-tertiary: rgba(30, 45, 50, 0.36);
+    /* 背景层 - 温暖米白 (Creamy White) 取代冷白 */
+    --bg-base: hsl(40 20% 98%); 
+    /* 噪点纹理链接 (SVG data URI) - 极细微颗粒感 */
+    --noise-texture: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+
+    --bg: var(--bg-base);
+    --panel: rgba(255, 255, 255, 0.75); /* 稍微增加不透明度以提升质感 */
+    --panel-hover: rgba(255, 255, 255, 0.85);
     
-    /* 交互态 */
-    --ring-color: rgba(0, 0, 0, 0.08);
-    --hover-bg: rgba(0, 0, 0, 0.03);
-    --active-bg: rgba(0, 0, 0, 0.06);
+    /* 边框 - 柔和 */
+    --border-subtle: rgba(70, 90, 80, 0.08); /* 带一点绿色的灰 */
+    --border-muted: rgba(70, 90, 80, 0.05);
     
-    /* 主色调（温柔青绿） */
-    --primary-hue: 165;
-    --primary: hsl(var(--primary-hue) 45% 45%);
-    --primary-hover: hsl(var(--primary-hue) 45% 40%);
+    /* 文字层级 - 深绿灰而非纯黑 */
+    --text-primary: hsl(160 15% 20%);
+    --text-secondary: hsl(160 10% 45%);
+    --text-tertiary: hsl(160 10% 65%);
     
-    /* 圆角 */
-    --radius: 12px;           /* Tailwind 默认圆角（用于 tailwind.config.js） */
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 20px;
-    --radius-bubble: 16px;
+    /* 圆角 - Squircle 风格 (加大圆角) */
+    --radius: 1rem;           /* 16px - 更圆润 */
+    --radius-sm: 0.5rem;      /* 8px */
+    --radius-md: 0.75rem;     /* 12px */
+    --radius-lg: 1rem;        /* 16px */
+    --radius-xl: 1.5rem;      /* 24px */
+    --radius-bubble: 1.25rem; /* 20px - 对话气泡 */
     --radius-pill: 9999px;
     
-    /* 间距 Token (Spacing System) */
-    --spacing-xs: 0.5rem;     /* 8px */
-    --spacing-sm: 0.75rem;    /* 12px */
-    --spacing-md: 1rem;       /* 16px */
-    --spacing-lg: 1.5rem;     /* 24px */
-    --spacing-xl: 2rem;       /* 32px */
-    --spacing-2xl: 3rem;      /* 48px */
-    
     /* Tailwind 变量映射 */
-    --background: 140 18% 95%;
-    --foreground: 195 25% 16%;
+    --background: 40 20% 98%;      /* Warm Cream */
+    --foreground: 160 15% 20%;     /* Dark Green Grey */
+    
     --card: 0 0% 100%;
-    --card-foreground: 195 25% 16%;
+    --card-foreground: 160 15% 20%;
+    
     --popover: 0 0% 100%;
-    --popover-foreground: 195 25% 16%;
-    --primary: 165 45% 45%;
+    --popover-foreground: 160 15% 20%;
+    
+    --primary: 146 30% 50%;        /* Muted Sage Green */
     --primary-foreground: 0 0% 100%;
-    --secondary: 140 12% 92%;
-    --secondary-foreground: 195 15% 35%;
-    --muted: 140 10% 93%;
-    --muted-foreground: 195 10% 45%;
-    --accent: 140 14% 90%;
-    --accent-foreground: 195 25% 16%;
-    --destructive: 0 72% 55%;
+    
+    --secondary: 40 10% 92%;       /* Warm Grey */
+    --secondary-foreground: 160 15% 30%;
+    
+    --muted: 40 10% 94%;
+    --muted-foreground: 160 10% 55%;
+    
+    --accent: 146 30% 94%;         /* Light Mint Accent */
+    --accent-foreground: 146 40% 30%;
+    
+    --destructive: 0 60% 60%;      /* Soft Red */
     --destructive-foreground: 0 0% 100%;
-    --border: 140 10% 88%;
-    --input: 140 10% 88%;
-    --ring: 165 30% 70%;
+    
+    --border: 146 10% 85%;
+    --input: 146 10% 85%;
+    --ring: 146 30% 70%;
   }
 
   /* ========== 深色模式 Token ========== */
   .dark {
-    --bg: #0c0e12;
-    --panel: rgba(255, 255, 255, 0.04);
-    --panel-hover: rgba(255, 255, 255, 0.06);
+    --bg-base: hsl(160 15% 8%); /* Deep Forest Black */
+    --bg: var(--bg-base);
+    
+    --panel: rgba(20, 30, 25, 0.4);
+    --panel-hover: rgba(40, 50, 45, 0.5);
 
     --border-subtle: rgba(255, 255, 255, 0.10);
     --border-muted: rgba(255, 255, 255, 0.06);
 
-    --text-primary: rgba(230, 237, 240, 0.92);
-    --text-secondary: rgba(230, 237, 240, 0.58);
-    --text-tertiary: rgba(230, 237, 240, 0.36);
+    --text-primary: hsl(160 15% 90%);
+    --text-secondary: hsl(160 10% 70%);
+    --text-tertiary: hsl(160 10% 50%);
 
-    --ring-color: rgba(255, 255, 255, 0.12);
-    --hover-bg: rgba(255, 255, 255, 0.04);
-    --active-bg: rgba(255, 255, 255, 0.08);
+    --primary: 146 25% 60%;        /* Lighter Safe for Dark Mode */
+    --primary-foreground: 160 20% 10%;
 
-    --primary-hue: 165;
-    --primary: hsl(var(--primary-hue) 55% 55%);
-    --primary-hover: hsl(var(--primary-hue) 55% 62%);
-
-    --background: 220 20% 5%;
-    --foreground: 200 15% 92%;
-    --card: 220 16% 8%;
-    --card-foreground: 200 15% 92%;
-    --popover: 220 16% 8%;
-    --popover-foreground: 200 15% 92%;
-    --primary: 165 55% 55%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 220 12% 12%;
-    --secondary-foreground: 200 10% 65%;
-    --muted: 220 12% 12%;
-    --muted-foreground: 200 10% 55%;
-    --accent: 220 12% 14%;
-    --accent-foreground: 200 15% 92%;
-    --destructive: 0 76% 58%;
+    --background: 160 15% 8%;
+    --foreground: 160 10% 90%;
+    
+    --card: 160 15% 10%;           /* Slightly lighter than bg */
+    --card-foreground: 160 10% 90%;
+    
+    --popover: 160 15% 10%;
+    --popover-foreground: 160 10% 90%;
+    
+    --secondary: 160 10% 15%;
+    --secondary-foreground: 160 10% 80%;
+    
+    --muted: 160 10% 15%;
+    --muted-foreground: 160 10% 60%;
+    
+    --accent: 160 15% 16%;
+    --accent-foreground: 146 30% 80%;
+    
+    --destructive: 0 60% 60%;
     --destructive-foreground: 0 0% 100%;
-    --border: 220 12% 14%;
-    --input: 220 12% 14%;
-    --ring: 165 40% 45%;
+    
+    --border: 160 10% 18%;
+    --input: 160 10% 18%;
+    --ring: 146 30% 40%;
   }
 }
 
@@ -256,7 +262,9 @@
   body {
     /* stylelint-disable-next-line at-rule-no-unknown */
     @apply antialiased;
-    background: var(--bg);
+    background-color: var(--bg);
+    /* 添加噪点纹理叠加 */
+    background-image: var(--noise-texture);
     color: var(--text-primary);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
     font-size: 15px;

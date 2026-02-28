@@ -1,12 +1,14 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useForm } from '@/hooks/useForm';
+import { useToast } from '@/contexts/ToastContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { AuroraBackground } from '@/components/ui/aurora-background';
+import { Loader2 } from 'lucide-react';
 
 interface AuthFormValues {
   email: string;
@@ -19,9 +21,10 @@ export default function AuthPage() {
   const [serverError, setServerError] = useState('');
 
   const { login, register } = useAuth();
+  const { addToast } = useToast();
   const navigate = useNavigate();
 
-  const { values, handleChange, handleSubmit, isSubmitting } = useForm<AuthFormValues>({
+  const { values, handleChange, handleSubmit, isSubmitting, reset } = useForm<AuthFormValues>({
     initialValues: { email: '', password: '', name: '' },
     validate: (values) => {
       const errors: Partial<Record<keyof AuthFormValues, string>> = {};
@@ -57,16 +60,25 @@ export default function AuthPage() {
       try {
         if (isLogin) {
           await login(formValues.email, formValues.password);
+          addToast('登录成功，欢迎回来！', 'success');
         } else {
           await register(formValues.email, formValues.password, formValues.name);
+          addToast('注册成功，已自动登录', 'success');
         }
         navigate('/chat');
-      } catch (err: any) {
+      } catch (err: unknown) {
         console.error('认证错误:', err);
-        setServerError(err?.message || String(err) || '操作失败');
+        const errorMessage = err instanceof Error ? err.message : String(err) || '操作失败';
+        setServerError(errorMessage);
+        addToast(errorMessage, 'error');
       }
     }
   });
+
+  // 切换模式时重置表单
+  useEffect(() => {
+    reset();
+  }, [isLogin, reset]);
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative">
@@ -139,7 +151,14 @@ export default function AuthPage() {
             )}
 
             <Button variant="glow" type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? '处理中...' : isLogin ? '登录' : '注册'}
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  处理中...
+                </>
+              ) : (
+                isLogin ? '登录' : '注册'
+              )}
             </Button>
 
             <div className="text-center text-sm text-muted-foreground">

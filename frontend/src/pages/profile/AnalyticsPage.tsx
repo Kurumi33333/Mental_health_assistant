@@ -6,7 +6,7 @@ import { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
 import { PageHeader, EmptyState, ErrorFallback, PageEntrance, EntrancePart, ChartSkeleton, PieChartSkeleton, StatCardSkeleton } from '@/components/common';
 import { api } from '@/services/api';
-import type { AnalyticsData } from '@/services/api';
+
 import { TrendingUp } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useApi } from '@/hooks/useApi';

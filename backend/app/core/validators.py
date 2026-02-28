@@ -1,6 +1,10 @@
 """
-输入验证工具
+输入验证工具（已废弃，请使用 validators_util.py）
+统一从 validators_util 导出，避免规则分裂
 """
+# 向后兼容：重新导出 validators_util 中的函数
+from app.core.validators_util import validate_password as validate_password_strength_util
+from app.core.validators_util import validate_email  # noqa: F401
 import re
 from fastapi import HTTPException, status
 

@@ -57,13 +57,18 @@ def ensure_backup_dir():
 
 
 def get_db_session():
-    """获取数据库会话"""
-    db = SessionLocal()
-    try:
-        return db
-    except:
-        db.close()
-        raise
+    """获取数据库会话（context manager，确保会话在使用完毕后总是被关闭）"""
+    from contextlib import contextmanager
+
+    @contextmanager
+    def _session():
+        db = SessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+
+    return _session()
 
 
 # --- 数据库初始化命令 ---
@@ -93,28 +98,26 @@ def init_assessment_data(
     typer.echo("🏥 正在初始化心理评估量表数据...")
     typer.echo("=" * 60)
 
-    db = get_db_session()
-    try:
-        if clear:
-            typer.echo("🗑️  正在清理现有量表数据...")
-            db.query(AssessmentQuestion).delete()
-            db.query(AssessmentTemplate).delete()
-            db.commit()
-            typer.secho("✅ 清理完成", fg=typer.colors.GREEN)
+    with get_db_session() as db:
+        try:
+            if clear:
+                typer.echo("🗑️  正在清理现有量表数据...")
+                db.query(AssessmentQuestion).delete()
+                db.query(AssessmentTemplate).delete()
+                db.commit()
+                typer.secho("✅ 清理完成", fg=typer.colors.GREEN)
 
-        _create_phq9_template(db)
-        _create_gad7_template(db)
+            _create_phq9_template(db)
+            _create_gad7_template(db)
 
-        typer.echo("\n" + "=" * 60)
-        typer.secho("🎉 所有量表数据初始化成功！", fg=typer.colors.BRIGHT_GREEN)
-        typer.echo("=" * 60)
+            typer.echo("\n" + "=" * 60)
+            typer.secho("🎉 所有量表数据初始化成功！", fg=typer.colors.BRIGHT_GREEN)
+            typer.echo("=" * 60)
 
-    except Exception as e:
-        typer.secho(f"\n❌ 错误: {e}", fg=typer.colors.RED)
-        db.rollback()
-        raise typer.Exit(code=1)
-    finally:
-        db.close()
+        except Exception as e:
+            typer.secho(f"\n❌ 错误: {e}", fg=typer.colors.RED)
+            db.rollback()
+            raise typer.Exit(code=1)
 
 
 # --- 数据库备份与恢复 ---
@@ -231,30 +234,87 @@ def run_migrations():
     cursor = conn.cursor()
 
     try:
+        # 迁移 1: messages.updated_at
         cursor.execute("PRAGMA table_info(messages)")
-        columns = [col[1] for col in cursor.fetchall()]
+        msg_columns = [col[1] for col in cursor.fetchall()]
         
-        if 'updated_at' in columns:
-            typer.secho("✅ 'messages' 表的 'updated_at' 字段已存在，无需迁移。", fg=typer.colors.GREEN)
-        else:
+        if 'updated_at' not in msg_columns:
             typer.echo("🔧 开始迁移：为 'messages' 表添加 'updated_at' 字段...")
-            
-            # 添加字段
             cursor.execute("ALTER TABLE messages ADD COLUMN updated_at TIMESTAMP")
-            
-            # 用 created_at 的值填充现有记录
             cursor.execute("UPDATE messages SET updated_at = created_at")
-            
-            # 添加 NOT NULL 约束（分步操作以兼容 SQLite）
-            # 注意：在生产环境中，这需要更复杂的迁移策略
-            typer.echo("   - 字段已添加并填充数据。")
-            typer.echo("   - 提示: 为确保数据一致性，请在模型中为 updated_at 设置 default 和 onupdate。")
-
             conn.commit()
-            typer.secho("✅ 迁移成功！", fg=typer.colors.GREEN)
+            typer.secho("✅ messages.updated_at 迁移成功！", fg=typer.colors.GREEN)
+        else:
+            typer.secho("✅ 'messages.updated_at' 已存在，跳过。", fg=typer.colors.GREEN)
+
+        # 迁移 2: users.password_changed_at（JWT 吊销支持）
+        cursor.execute("PRAGMA table_info(users)")
+        user_columns = [col[1] for col in cursor.fetchall()]
+
+        if 'password_changed_at' not in user_columns:
+            typer.echo("🔧 开始迁移：为 'users' 表添加 'password_changed_at' 字段...")
+            cursor.execute("ALTER TABLE users ADD COLUMN password_changed_at TIMESTAMP")
+            conn.commit()
+            typer.secho("✅ users.password_changed_at 迁移成功！", fg=typer.colors.GREEN)
+        else:
+            typer.secho("✅ 'users.password_changed_at' 已存在，跳过。", fg=typer.colors.GREEN)
 
     except sqlite3.Error as e:
         typer.secho(f"❌ 迁移失败: {e}", fg=typer.colors.RED)
+        conn.rollback()
+        raise typer.Exit(code=1)
+    finally:
+        conn.close()
+
+
+@app.command(name="dedup-templates", help="清理数据库中重复的量表模板，每个模板名称只保留最早的一条记录")
+def dedup_assessment_templates():
+    """
+    扫描并删除重复的量表模板（按名称去重）。
+    对于同名量表，保留 ID 最小（最早创建）的那条记录，其余删除。
+    """
+    if not DB_FILE.exists():
+        typer.secho(f"❌ 数据库文件不存在: {DB_FILE}", fg=typer.colors.RED)
+        raise typer.Exit(code=1)
+
+    conn = sqlite3.connect(str(DB_FILE))
+    cursor = conn.cursor()
+    try:
+        # 找出每个名称中 ID 最小的那条
+        cursor.execute("""
+            SELECT name, COUNT(*) as cnt, MIN(id) as keep_id
+            FROM assessment_templates
+            GROUP BY name
+            HAVING cnt > 1
+        """)
+        duplicates = cursor.fetchall()
+
+        if not duplicates:
+            typer.secho("✅ 没有发现重复的量表模板。", fg=typer.colors.GREEN)
+            return
+
+        total_deleted = 0
+        for name, cnt, keep_id in duplicates:
+            typer.echo(f"🔍 发现重复量表「{name}」共 {cnt} 条，保留 ID={keep_id}，删除其余 {cnt - 1} 条")
+            # 先删除关联的题目（外键级联可能不生效，手动清理）
+            cursor.execute("""
+                DELETE FROM assessment_questions
+                WHERE template_id IN (
+                    SELECT id FROM assessment_templates
+                    WHERE name = ? AND id != ?
+                )
+            """, (name, keep_id))
+            # 再删除重复的模板
+            cursor.execute("""
+                DELETE FROM assessment_templates
+                WHERE name = ? AND id != ?
+            """, (name, keep_id))
+            total_deleted += cnt - 1
+
+        conn.commit()
+        typer.secho(f"✅ 清理完成，共删除 {total_deleted} 条重复量表记录。", fg=typer.colors.GREEN)
+    except sqlite3.Error as e:
+        typer.secho(f"❌ 清理失败: {e}", fg=typer.colors.RED)
         conn.rollback()
         raise typer.Exit(code=1)
     finally:
@@ -265,6 +325,10 @@ def run_migrations():
 def _create_phq9_template(db: Session):
     """创建 PHQ-9 抑郁症筛查量表"""
     typer.echo("\n📋 正在创建 PHQ-9 抑郁症筛查量表...")
+    existing = db.query(AssessmentTemplate).filter(AssessmentTemplate.name == "PHQ-9 抑郁症筛查量表").first()
+    if existing:
+        typer.secho(f"⚠️  PHQ-9 量表已存在 (ID: {existing.id})，跳过创建", fg=typer.colors.YELLOW)
+        return
     
     scoring_rules = {
         "min_score": 0, "max_score": 27,
@@ -327,6 +391,10 @@ def _create_phq9_template(db: Session):
 def _create_gad7_template(db: Session):
     """创建 GAD-7 焦虑自评量表"""
     typer.echo("\n📋 正在创建 GAD-7 焦虑自评量表...")
+    existing = db.query(AssessmentTemplate).filter(AssessmentTemplate.name == "GAD-7 焦虑自评量表").first()
+    if existing:
+        typer.secho(f"⚠️  GAD-7 量表已存在 (ID: {existing.id})，跳过创建", fg=typer.colors.YELLOW)
+        return
     
     scoring_rules = {
         "min_score": 0, "max_score": 21,

@@ -275,5 +275,23 @@ class DifyClient:
                             continue
 
 
-# 创建全局单例
-dify_client = DifyClient()
+# 延迟初始化单例（避免模块导入时即读取配置，干扰测试和多环境部署）
+_dify_client_instance: "DifyClient | None" = None
+
+
+def get_dify_client() -> "DifyClient":
+    """获取 DifyClient 单例（懒加载）"""
+    global _dify_client_instance
+    if _dify_client_instance is None:
+        _dify_client_instance = DifyClient()
+    return _dify_client_instance
+
+
+# 向后兼容：保持 dify_client 属性可用
+class _LazyDifyClient:
+    """透明代理，第一次访问时才创建真实客户端"""
+    def __getattr__(self, name):
+        return getattr(get_dify_client(), name)
+
+
+dify_client = _LazyDifyClient()

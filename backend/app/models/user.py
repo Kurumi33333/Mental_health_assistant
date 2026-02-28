@@ -17,6 +17,8 @@ class User(Base):
     name = Column(String(100), nullable=True)  # 用户昵称（可选）
     is_active = Column(Boolean, default=True, nullable=False)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
+    # 记录最近一次密码修改时间，用于使旧 JWT Token 失效
+    password_changed_at = Column(DateTime(timezone=True), nullable=True)
     
     # 关系：一个用户可以有多个会话
     conversations = relationship("Conversation", back_populates="user", cascade="all, delete-orphan")

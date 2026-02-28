@@ -55,14 +55,24 @@ def get_current_user(
     if payload is None:
         raise credentials_exception
     
-    user_id: Optional[int] = payload.get("sub")
-    if user_id is None:
+    # 安全地将 sub 转换为整数（防止 ValueError → 500）
+    try:
+        user_id = int(payload.get("sub"))
+    except (TypeError, ValueError):
         raise credentials_exception
     
     # 查询用户
-    user = db.query(User).filter(User.id == int(user_id)).first()
+    user = db.query(User).filter(User.id == user_id).first()
     if user is None:
         raise credentials_exception
+    
+    # 检查 token 是否在密码修改前签发（JWT 吊销机制）
+    token_iat = payload.get("iat")
+    if token_iat and user.password_changed_at:
+        from datetime import timezone
+        pwd_changed_ts = user.password_changed_at.replace(tzinfo=timezone.utc).timestamp()
+        if token_iat < pwd_changed_ts:
+            raise credentials_exception
     
     if not user.is_active:
         raise HTTPException(

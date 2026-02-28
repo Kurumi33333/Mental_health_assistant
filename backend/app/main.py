@@ -87,12 +87,16 @@ async def health_check():
             "database": "ok"
         }
     except Exception:
-        # 不暴露内部错误详情
-        return {
-            "status": "unhealthy",
-            "service": "ok",
-            "database": "error"
-        }
+        # 数据库不可用时必须返回 503，否则监控系统无法感知故障
+        from fastapi.responses import JSONResponse
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "unhealthy",
+                "service": "ok",
+                "database": "error"
+            }
+        )
 
 
 if __name__ == "__main__":

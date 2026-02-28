@@ -29,15 +29,15 @@ import { ArrowDown, Send, Square, Copy, Loader2 } from 'lucide-react';
 /*  用户消息                                                            */
 /* ------------------------------------------------------------------ */
 const UserMessage: FC = () => (
-  <MessagePrimitive.Root className="py-1">
+  <MessagePrimitive.Root className="py-2 group relative justify-end w-full flex">
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.25, ease: 'easeOut' }}
-      className="flex justify-end"
+      initial={{ opacity: 0, scale: 0.98, y: 10 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.5, ease: [0.23, 1, 0.32, 1] }} // Cubic-bezier for "breathing" feel (easeOutQuint-ish)
+      className="flex justify-end w-full"
     >
-      <div className="message-bubble-user">
-        <div className="text-foreground/90 chat-message-text">
+      <div className="message-bubble-user max-w-[85%] md:max-w-[75%] shadow-sm hover:shadow-md transition-shadow duration-500">
+        <div className="text-foreground/95 chat-message-text leading-relaxed tracking-wide">
           <MessagePrimitive.Content />
         </div>
       </div>
@@ -62,34 +62,34 @@ const ThinkingIndicator: FC<{ status: { type: string } }> = ({ status }) => {
 /*  助手消息                                                            */
 /* ------------------------------------------------------------------ */
 const AssistantMessage: FC = () => (
-  <MessagePrimitive.Root className="py-1 group relative">
+  <MessagePrimitive.Root className="py-4 md:py-6 group relative w-full flex justify-center">
     <motion.div
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      transition={{ duration: 0.3, ease: 'easeOut' }}
-      className="flex justify-center"
+      initial={{ opacity: 0, scale: 0.98, y: 8 }}
+      animate={{ opacity: 1, scale: 1, y: 0 }}
+      transition={{ duration: 0.7, ease: [0.19, 1, 0.22, 1] }} // "Gentle Reveal" curve
+      className="w-full flex justify-center"
     >
-      <div className="w-full max-w-[80%] relative">
+      <div className="w-full max-w-[90%] md:max-w-[82%] relative rounded-[2rem] px-5 py-4 md:px-8 md:py-6 bg-white/40 dark:bg-white/[0.03] border border-white/50 dark:border-white/[0.05] shadow-sm backdrop-blur-sm transition-all duration-500 hover:shadow-md hover:bg-white/60 dark:hover:bg-white/[0.06]">
         <MessagePrimitive.Content
           components={{
             Text: AssistantMessageText,
             Empty: ThinkingIndicator,
           }}
         />
+        
+        {/* 操作栏 — 柔和浮现 */}
+        <ActionBarPrimitive.Root className="absolute top-4 right-4 md:right-6 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0">
+          <ActionBarPrimitive.Copy asChild>
+            <button
+              className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-muted-foreground transition-colors"
+              title="复制消息"
+            >
+              <Copy className="w-3.5 h-3.5" />
+            </button>
+          </ActionBarPrimitive.Copy>
+        </ActionBarPrimitive.Root>
       </div>
     </motion.div>
-
-    {/* 操作栏 — 库管理复制状态，无需手写 */}
-    <ActionBarPrimitive.Root className="absolute -top-1 right-[calc(10%-2.25rem)] opacity-0 group-hover:opacity-100 transition-all duration-200 group-hover:translate-x-0 translate-x-2">
-      <ActionBarPrimitive.Copy asChild>
-        <button
-          className="btn-ghost-icon"
-          title="复制消息"
-        >
-          <Copy className="w-3.5 h-3.5" />
-        </button>
-      </ActionBarPrimitive.Copy>
-    </ActionBarPrimitive.Root>
   </MessagePrimitive.Root>
 );
 
@@ -97,7 +97,7 @@ const AssistantMessage: FC = () => (
 const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
   <MarkdownRenderer
     content={text}
-    className="text-foreground/88 chat-markdown text-left"
+    className="text-foreground/85 md:text-lg leading-relaxed tracking-wide chat-markdown text-left font-light"
   />
 );
 

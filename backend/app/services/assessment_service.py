@@ -427,9 +427,10 @@ class AssessmentService:
         # 构建筛选条件
         filters = {}
         
-        # 时间范围筛选
+        # 时间范围筛选（使用 aware datetime，兼容 PostgreSQL timezone 字段）
         if days > 0:
-            start_date = datetime.now() - timedelta(days=days)
+            from datetime import timezone
+            start_date = datetime.now(timezone.utc) - timedelta(days=days)
             filters['completed_at__gte'] = start_date
         
         # 类别筛选

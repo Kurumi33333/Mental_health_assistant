@@ -14,7 +14,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '@/services/api';
-import type { AssessmentTemplateDetail, AssessmentSubmit } from '@/services/api';
+import type { AssessmentTemplateDetail, AssessmentSubmit, AssessmentQuestion } from '@/services/api';
 import { useToast } from '@/contexts/ToastContext';
 
 export interface UseAssessmentOptions {
@@ -39,7 +39,7 @@ export interface UseAssessmentResult {
   pendingAction: PendingAction;
   
   // 计算属性
-  currentQuestion: any;
+  currentQuestion: AssessmentQuestion | undefined;
   progress: number;
   currentAnswer: number | undefined;
   isLastQuestion: boolean;
@@ -184,9 +184,10 @@ export function useAssessment({ templateId }: UseAssessmentOptions): UseAssessme
       
       // 跳转到结果页面
       navigate(`/assessment/result/${result.id}`);
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error('提交失败:', error);
-      addToast(error.message || '提交失败', 'error');
+      const msg = error instanceof Error ? error.message : '提交失败';
+      addToast(msg, 'error');
     } finally {
       setIsSubmitting(false);
     }

@@ -174,3 +174,10 @@ class AuthService:
         
         # 验证新密码强度
         validate_password(password_data.new_password)
+        
+        # 更新密码并记录修改时间（使旧 token 全部失效）
+        from datetime import datetime, timezone
+        user.password_hash = hash_password(password_data.new_password)
+        user.password_changed_at = datetime.now(timezone.utc)
+        db.commit()
+        db.refresh(user)

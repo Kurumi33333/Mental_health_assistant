@@ -28,6 +28,8 @@ export default function AssessmentTestPage() {
     return null;
   }
 
+  const { currentQuestion } = assessment;
+
   return (
     <MainLayout>
       <div className="flex-1 overflow-auto">
@@ -57,19 +59,19 @@ export default function AssessmentTestPage() {
             <CardContent className="pt-6 pb-6">
               <div className="mb-6">
                 <div className="text-base font-semibold mb-4 text-muted-foreground">
-                  第 {assessment.currentQuestion.question_number} 题
+                  第 {currentQuestion.question_number} 题
                 </div>
                 <p className="text-base leading-relaxed">
-                  {assessment.currentQuestion.question_text}
+                  {currentQuestion.question_text}
                 </p>
               </div>
 
               {/* 选项 */}
               <div className="space-y-3">
-                {assessment.currentQuestion.options.map((option: any) => (
+                {currentQuestion.options.map((option) => (
                   <button
                     key={option.value}
-                    onClick={() => assessment.handleAnswerSelect(assessment.currentQuestion.id, option.value)}
+                    onClick={() => assessment.handleAnswerSelect(currentQuestion.id, option.value)}
                     className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
                       assessment.currentAnswer === option.value
                         ? 'border-primary bg-primary/10'
@@ -89,9 +91,6 @@ export default function AssessmentTestPage() {
                         )}
                       </div>
                       <span className="flex-1 text-sm">{option.label}</span>
-                      <span className="text-xs text-muted-foreground font-medium">
-                        {option.value}分
-                      </span>
                     </div>
                   </button>
                 ))}

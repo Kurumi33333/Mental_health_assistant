@@ -15,6 +15,7 @@ import {
   Tooltip,
   ResponsiveContainer
 } from 'recharts';
+import type { PieLabelRenderProps } from 'recharts';
 import type { LevelDistribution } from '@/services/api';
 import { CHART_CONFIG, RESULT_LEVELS } from '@/lib/analytics-config';
 import type { ResultLevel } from '@/lib/analytics-config';
@@ -27,8 +28,22 @@ interface LevelPieChartProps {
   className?: string;
 }
 
+interface TooltipPayloadEntry {
+  payload: {
+    level: string;
+    count: number;
+    percentage: number;
+    color: string;
+  };
+}
+
+interface CustomTooltipProps {
+  active?: boolean;
+  payload?: TooltipPayloadEntry[];
+}
+
 // 自定义 Tooltip - 使用统一的TooltipBox组件
-function CustomTooltip({ active, payload }: any) {
+function CustomTooltip({ active, payload }: CustomTooltipProps) {
   if (!active || !payload || payload.length === 0) {
     return null;
   }
@@ -47,9 +62,14 @@ function CustomTooltip({ active, payload }: any) {
   );
 }
 
+type LabelProps = PieLabelRenderProps & {
+  level?: string;
+  percentage?: number;
+};
+
 // 自定义标签
-function renderLabel(props: any) {
-  const { cx, cy, midAngle, outerRadius, level, percentage } = props;
+function renderLabel(props: LabelProps) {
+  const { cx = 0, cy = 0, midAngle = 0, outerRadius = 0, level, percentage } = props;
   const RADIAN = Math.PI / 180;
   // 将标签放置在比外圆稍远一点的地方
   const radius = outerRadius + 20;
@@ -115,8 +135,8 @@ export function LevelPieChart({ data, isLoading = false, className }: LevelPieCh
           />
           <Legend
             {...CHART_CONFIG.legend}
-            formatter={(_value, entry: any) => {
-              const level = entry.payload.level as ResultLevel;
+            formatter={(_value, entry) => {
+              const level = (entry as unknown as { payload: { level: string } }).payload?.level as ResultLevel;
               return RESULT_LEVELS[level]?.label || level;
             }}
           />

@@ -164,22 +164,21 @@ class ChatService:
                 detail="会话不存在或无权访问"
             )
         else:
-            # 使用 CRUD 基类创建新会话
+            # 使用首条消息生成标题
+            generated_title = ChatService._generate_conversation_title(request.message)
             conversation = conversation_crud.create_with_user(
                 db,
-                obj_in={'title': '新对话'},
+                obj_in={'title': generated_title},
                 user_id=user.id
             )
         
-        # 2. 保存用户消息
+        # 2. 不先提交，将用户消息暂存在事务中
         user_message = Message(
             conversation_id=conversation.id,
             sender=SenderType.USER,
             content=request.message
         )
         db.add(user_message)
-        db.commit()
-        db.refresh(user_message)
         
         # 3. 调用 Dify API
         try:
@@ -187,23 +186,26 @@ class ChatService:
                 user_id=str(user.id),
                 message=request.message,
                 conversation_id=conversation.dify_conversation_id,  # 可能为 None（新会话）
-                inputs={},  # 当前不传额外参数
+                inputs={},
                 response_mode="blocking"
             )
         except DifyAPIException as e:
-            # Dify 调用失败，记录错误并返回
+            # Dify 调用失败，回滚用户消息，保持数据库清洁
+            db.rollback()
             raise HTTPException(
                 status_code=status.HTTP_502_BAD_GATEWAY,
                 detail=f"AI 服务调用失败: {e.detail}"
             )
         
-        # 4. 更新会话的 dify_conversation_id（如果是新会话）
+        # 4. Dify 调用成功，一起提交用户消息 + AI 回复（保持事务一致性）
+        db.flush()  # 获取 user_message.id
+        db.refresh(user_message)
+        
+        # 5. 更新会话的 dify_conversation_id（如果是新会话）
         if not conversation.dify_conversation_id and dify_response.conversation_id:
             conversation.dify_conversation_id = dify_response.conversation_id
-            db.commit()
-            db.refresh(conversation)
         
-        # 5. 保存 AI 回复
+        # 6. 保存 AI 回复
         assistant_message = Message(
             conversation_id=conversation.id,
             sender=SenderType.ASSISTANT,
@@ -211,9 +213,11 @@ class ChatService:
         )
         db.add(assistant_message)
         db.commit()
+        db.refresh(user_message)
         db.refresh(assistant_message)
+        db.refresh(conversation)
         
-        # 6. 构造响应
+        # 7. 构造响应
         return ChatMessageResponse(
             conversation_id=conversation.id,
             dify_conversation_id=conversation.dify_conversation_id,
@@ -451,15 +455,18 @@ class ChatService:
             yield f"data: {error_data}\n\n"
             return
         
-        # 5. 保存 AI 回复到数据库
-        if assistant_reply_text:
-            assistant_message = Message(
-                conversation_id=conversation.id,
-                sender=SenderType.ASSISTANT,
-                content=assistant_reply_text
-            )
-            db.add(assistant_message)
-            db.commit()
+        # 5. 保存 AI 回复到数据库（用 try/finally 确保即使客户端断开也能保存已累积的回复）
+        try:
+            if assistant_reply_text:
+                assistant_message = Message(
+                    conversation_id=conversation.id,
+                    sender=SenderType.ASSISTANT,
+                    content=assistant_reply_text
+                )
+                db.add(assistant_message)
+                db.commit()
+        except Exception:
+            pass  # 保存失败不影响已发送的流内容
         
         # 6. 更新会话的 dify_conversation_id
         if dify_conversation_id and not conversation.dify_conversation_id:

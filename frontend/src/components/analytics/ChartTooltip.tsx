@@ -2,7 +2,7 @@
  * 图表 Tooltip 统一容器
  * 使用通用TooltipBox组件，保持一致的视觉风格
  */
-import { ReactNode } from 'react';
+import { type ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { TooltipBox } from '@/components/common/TooltipBox';
 

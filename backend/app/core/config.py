@@ -30,8 +30,10 @@ class Settings(BaseSettings):
     
     # CORS 配置（允许的前端域名）
     CORS_ORIGINS: list[str] = [
-        "http://localhost:5173",  # Vite 默认端口
-        "http://localhost:5174",  # Vite 备用端口
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:5175",
+        "http://127.0.0.1:5175",
         "http://localhost:3000",
     ]
     

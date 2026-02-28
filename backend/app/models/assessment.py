@@ -12,7 +12,7 @@ class AssessmentTemplate(Base):
     __tablename__ = "assessment_templates"
     
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    name = Column(String(255), nullable=False)  # 量表名称（如"PHQ-9抑郁量表"）
+    name = Column(String(255), nullable=False, unique=True)  # 量表名称（如"PHQ-9抑郁量表"）
     description = Column(Text, nullable=True)  # 量表描述
     category = Column(String(50), nullable=True)  # 分类（depression/anxiety/stress等）
     total_questions = Column(Integer, nullable=False)  # 总题数

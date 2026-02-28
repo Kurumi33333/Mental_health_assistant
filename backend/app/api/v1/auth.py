@@ -54,12 +54,12 @@ async def login(
     
     返回 JWT 访问令牌，兼容 Swagger Authorize 按钮
     """
-    # 验证密码长度（与注册验证保持一致）
-    if len(form_data.password) < 8:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="密码长度至少为 8 位"
-        )
+    # 使用与注册完全一致的验证规则（统一验证器）
+    from app.core.validators_util import validate_password, ValidationError
+    try:
+        validate_password(form_data.password)
+    except ValidationError as e:
+        raise HTTPException(status_code=e.status_code, detail=e.detail)
     
     # 验证用户（username 字段存储的是 email）
     user = AuthService.authenticate_user_by_email(
