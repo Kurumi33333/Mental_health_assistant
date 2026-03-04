@@ -1,7 +1,8 @@
-import React, { useRef, useEffect, useCallback } from "react";
-import { Trash2, Pencil, Check, X } from "lucide-react";
+import React, { useRef, useEffect, useCallback, useMemo } from "react";
+import { Trash2, Pencil, Check, X, Pin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dropdown, type DropdownMenuItem } from "@/components/common/ActionDropdown";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { useEditState } from "@/hooks/useEditState";
 
@@ -13,9 +14,10 @@ interface ChatItemProps {
   onClick: () => void;
   onDelete: (id: number) => void | Promise<void>;
   onRename?: (id: number, newTitle: string) => void | Promise<void>;
+  onPin?: (id: number) => void;
 }
 
-const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onClick, onDelete, onRename }) => {
+const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onClick, onDelete, onRename, onPin }) => {
   const inputRef = useRef<HTMLInputElement>(null);
   // 防止 onBlur + 按钮 onClick 双重触发 saveEdit
   const isMouseDownOnActionRef = useRef(false);
@@ -28,11 +30,11 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
     startEdit,
     saveEdit,
     cancelEdit,
+    setEditValue,
+    handleKeyDown,
     startDelete,
     confirmDelete,
     cancelDelete,
-    setEditValue,
-    handleKeyDown,
   } = useEditState<string>({
     initialValue: title,
     onSave: async (newValue) => {
@@ -62,6 +64,33 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
     }
     saveEdit();
   }, [saveEdit]);
+
+  // 构建下拉菜单项（useMemo 确保引用稳定）
+  const dropdownMenuItems: DropdownMenuItem[] = useMemo(() => [
+    {
+      id: 'pin',
+      label: '置顶',
+      icon: Pin,
+      onClick: () => onPin?.(id),
+      disabled: isSaving,
+    },
+    {
+      id: 'edit',
+      label: '编辑对话名',
+      icon: Pencil,
+      onClick: () => startEdit(),
+      disabled: isSaving,
+    },
+    {
+      id: 'delete',
+      label: '删除',
+      icon: Trash2,
+      variant: 'destructive',
+      // 点击删除先弹确认弹窗，而不是直接执行删除
+      onClick: () => startDelete(),
+      disabled: isSaving,
+    },
+  ], [id, onPin, isSaving, startEdit, startDelete]);
 
   // 编辑模式
   if (isEditing) {
@@ -112,6 +141,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
     );
   }
 
+  // 非编辑模式：显示会话卡片和下拉菜单
   return (
     <>
       <div
@@ -132,40 +162,23 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             </div>
             <div className="text-[11px] text-foreground/35 mt-0.5">{timestamp}</div>
           </div>
-          <div className="flex gap-1 opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex-shrink-0 ml-1">
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={(e) => {
-                e.stopPropagation();
-                startEdit();
-              }}
-              title="重命名"
-              disabled={isSaving}
-              className="btn-ghost-icon"
-            >
-              <Pencil className="w-3.5 h-3.5" />
-            </Button>
-            <Button
-              variant="ghost"
-              size="icon"
-              onClick={(e) => {
-                e.stopPropagation();
-                startDelete();
-              }}
-              title="删除会话"
-              disabled={isSaving}
-              className="btn-ghost-danger"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </Button>
+          <div
+            className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex-shrink-0 ml-1"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <Dropdown
+              items={dropdownMenuItems}
+              triggerTitle="更多操作"
+            />
           </div>
         </div>
       </div>
+
+      {/* 删除确认弹窗 */}
       <ConfirmDialog
         open={isDeleting}
-        title="确认删除"
-        description="您确定要删除此会话吗？此操作无法撤销。"
+        title="删除会话"
+        description={`确定要删除「${title}」吗？此操作不可撤销。`}
         onConfirm={confirmDelete}
         onCancel={cancelDelete}
       />

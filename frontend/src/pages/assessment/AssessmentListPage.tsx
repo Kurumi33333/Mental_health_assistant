@@ -4,7 +4,7 @@ import MainLayout from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ClipboardList, AlertCircle } from 'lucide-react';
-import { useApi } from '@/hooks/useApi';
+import { useQuery } from '@tanstack/react-query';
 import { api } from '@/services/api';
 import { PageHeader, EmptyState, PageEntrance, EntrancePart } from '@/components/common';
 import { AssessmentCard } from '@/components/assessment';
@@ -16,16 +16,11 @@ export default function AssessmentListPage() {
   const [showTipsDialog, setShowTipsDialog] = useState(false);
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
 
-  // 使用 useApi Hook 简化数据获取
-  const { data: rawTemplates, isLoading, error, refetch } = useApi(
-    () => api.getAssessmentTemplates(selectedCategory),
-    {
-      deps: [selectedCategory],
-      onError: (err) => {
-        console.error('加载量表失败:', err);
-      }
-    }
-  );
+  // 使用 TanStack Query 获取量表列表
+  const { data: rawTemplates, isLoading, error, refetch } = useQuery({
+    queryKey: ['assessmentTemplates', selectedCategory],
+    queryFn: () => api.getAssessmentTemplates(selectedCategory),
+  });
 
   const templates = rawTemplates || [];
 
@@ -84,9 +79,9 @@ export default function AssessmentListPage() {
                       <AssessmentCard
                         id={template.id}
                         title={template.name}
-                        description={template.description}
-                        category={template.category}
-                        categoryIcon={getCategoryIcon(template.category)}
+                        description={template.description ?? ''}
+                        category={template.category ?? ''}
+                        categoryIcon={getCategoryIcon(template.category ?? '')}
                         questionCount={template.total_questions}
                         duration="约 2-3 分钟"
                         onStart={handleStartAssessment}

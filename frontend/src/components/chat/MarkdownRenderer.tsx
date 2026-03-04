@@ -6,11 +6,15 @@ interface MarkdownRendererProps {
   className?: string;
 }
 
+/** react-markdown 组件覆盖的通用子元素属性 */
+type MdChildren = { children?: React.ReactNode };
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any -- 动态导入的第三方库，精确类型不可用
 type MarkdownLibs = {
-  ReactMarkdown: any;
-  remarkGfm?: any;
-  SyntaxHighlighter?: any;
-  oneDark?: any;
+  ReactMarkdown: React.ComponentType<any>;
+  remarkGfm?: object;
+  SyntaxHighlighter?: React.ComponentType<any>;
+  oneDark?: Record<string, React.CSSProperties>;
 };
 
 let cachedMarkdownLibs: MarkdownLibs | null = null;
@@ -148,7 +152,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
             );
           },
           // 链接
-          a({ href, children }: any) {
+          a({ href, children }: { href?: string; children?: React.ReactNode }) {
             // 获取链接文本
             const linkText = typeof children === 'string' ? children : 
                            Array.isArray(children) ? children.join('') : href;
@@ -192,34 +196,34 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
             );
           },
           // 段落
-          p({ children }: any) {
+          p({ children }: MdChildren) {
             return <p>{children}</p>;
           },
           // 标题
-          h1({ children }: any) {
+          h1({ children }: MdChildren) {
             return <h1 className="text-[1.5em] font-semibold mt-6 mb-3 text-foreground/92">{children}</h1>;
           },
-          h2({ children }: any) {
+          h2({ children }: MdChildren) {
             return <h2 className="text-[1.3em] font-semibold mt-5 mb-2.5 text-foreground/92">{children}</h2>;
           },
-          h3({ children }: any) {
+          h3({ children }: MdChildren) {
             return <h3 className="text-[1.15em] font-semibold mt-4 mb-2 text-foreground/92">{children}</h3>;
           },
-          h4({ children }: any) {
+          h4({ children }: MdChildren) {
             return <h4 className="text-[1.05em] font-semibold mt-3 mb-2 text-foreground/92">{children}</h4>;
           },
           // 列表
-          ul({ children }: any) {
+          ul({ children }: MdChildren) {
             return <ul className="list-disc space-y-1">{children}</ul>;
           },
-          ol({ children }: any) {
+          ol({ children }: MdChildren) {
             return <ol className="list-decimal space-y-1">{children}</ol>;
           },
-          li({ children }: any) {
+          li({ children }: MdChildren) {
             return <li className="leading-[1.7]">{children}</li>;
           },
           // 引用块
-          blockquote({ children }: any) {
+          blockquote({ children }: MdChildren) {
             return (
               <blockquote className="border-l-3 border-black/[0.10] dark:border-white/[0.12] pl-4 py-2 my-3 bg-black/[0.02] dark:bg-white/[0.02] text-foreground/65">
                 {children}
@@ -227,7 +231,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
             );
           },
           // 表格
-          table({ children }: any) {
+          table({ children }: MdChildren) {
             return (
               <div className="overflow-x-auto my-4">
                 <table className="min-w-full border-collapse border border-black/[0.08] dark:border-white/[0.10]">
@@ -236,17 +240,17 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
               </div>
             );
           },
-          thead({ children }: any) {
+          thead({ children }: MdChildren) {
             return <thead className="bg-black/[0.03] dark:bg-white/[0.04]">{children}</thead>;
           },
-          th({ children }: any) {
+          th({ children }: MdChildren) {
             return (
               <th className="border border-black/[0.08] dark:border-white/[0.10] px-4 py-2 text-left font-semibold text-foreground/88">
                 {children}
               </th>
             );
           },
-          td({ children }: any) {
+          td({ children }: MdChildren) {
             return (
               <td className="border border-black/[0.08] dark:border-white/[0.10] px-4 py-2 text-foreground/82">
                 {children}
@@ -258,10 +262,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
             return <hr className="border-t border-black/[0.08] dark:border-white/[0.10] my-6" />;
           },
           // 强调
-          strong({ children }: any) {
+          strong({ children }: MdChildren) {
             return <strong className="font-semibold text-foreground/92">{children}</strong>;
           },
-          em({ children }: any) {
+          em({ children }: MdChildren) {
             return <em className="italic">{children}</em>;
           },
         }}

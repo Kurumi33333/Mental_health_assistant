@@ -80,15 +80,25 @@ export function TooltipTitle({ color, title, className }: TooltipTitleProps) {
 interface TooltipDataRowProps {
   label: string;
   value: string | number;
+  /** 系列颜色圆点（多系列图表用） */
+  color?: string;
   /** 是否高亮显示（主要数据） */
   highlight?: boolean;
   className?: string;
 }
 
-export function TooltipDataRow({ label, value, highlight = false, className }: TooltipDataRowProps) {
+export function TooltipDataRow({ label, value, color, highlight = false, className }: TooltipDataRowProps) {
   return (
     <div className={cn("flex items-center justify-between gap-4 text-xs", className)}>
-      <span className="text-muted-foreground">{label}</span>
+      <div className="flex items-center gap-2">
+        {color && (
+          <div
+            className="w-2 h-2 rounded-full ring-1 ring-white/20 flex-shrink-0"
+            style={{ backgroundColor: color }}
+          />
+        )}
+        <span className="text-muted-foreground">{label}</span>
+      </div>
       <span
         className={cn(
           "font-semibold font-mono",

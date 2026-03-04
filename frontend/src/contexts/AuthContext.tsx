@@ -42,8 +42,18 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setIsLoading(false);
     }
 
+    // 监听 API 层派发的 401 事件，token 过期时自动清除会话并跳转登录
+    const handleUnauthorized = () => {
+      if (isMounted) {
+        localStorage.removeItem('token');
+        setUser(null);
+      }
+    };
+    window.addEventListener('auth:unauthorized', handleUnauthorized);
+
     return () => {
       isMounted = false;
+      window.removeEventListener('auth:unauthorized', handleUnauthorized);
     };
   }, []);
 

@@ -6,10 +6,10 @@
 from typing import Generic, TypeVar, Type, Optional, List, Dict, Any
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
-from fastapi import HTTPException, status
 from pydantic import BaseModel
 
 from app.db.base import Base
+from app.core.exceptions import NotFoundError
 
 # 泛型类型
 ModelType = TypeVar("ModelType", bound=Base)  # type: ignore[misc]
@@ -120,13 +120,12 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
             模型对象
         
         Raises:
-            HTTPException: 404错误
+            NotFoundError: 资源不存在
         """
         obj = self.get(db, id)
         if not obj:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=detail or f"{self.model.__name__}不存在"
+            raise NotFoundError(
+                message=detail or f"{self.model.__name__}不存在"
             )
         return obj
     
@@ -174,13 +173,12 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
             模型对象
         
         Raises:
-            HTTPException: 404错误
+            NotFoundError: 资源不存在或无权访问
         """
         obj = self.get_by_user(db, id, user_id)
         if not obj:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=detail or f"{self.model.__name__}不存在或无权访问"
+            raise NotFoundError(
+                message=detail or f"{self.model.__name__}不存在或无权访问"
             )
         return obj
     
@@ -188,7 +186,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         self,
         db: Session,
         *,
-        skip: int = 0,
+        offset: int = 0,
         limit: int = 100,
         filters: Dict[str, Any] = None,
         order_by = None
@@ -198,7 +196,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         
         Args:
             db: 数据库会话
-            skip: 跳过数量
+            offset: 分页偏移
             limit: 限制数量
             filters: 过滤条件字典，支持:
                 - 简单相等: {'name': 'value'}
@@ -220,16 +218,15 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         if order_by is not None:
             query = query.order_by(order_by)
         
-        return query.offset(skip).limit(limit).all()
+        return query.offset(offset).limit(limit).all()
     
     def get_multi_by_user(
         self,
         db: Session,
         user_id: int,
         *,
-        skip: int = 0,
+        offset: int = 0,
         limit: int = 100,
-        offset: int = 0,  # 添加 offset 别名
         filters: Dict[str, Any] = None,
         order_by = None
     ) -> List[ModelType]:
@@ -239,9 +236,8 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         Args:
             db: 数据库会话
             user_id: 用户ID
-            skip: 跳过数量（过时，使用 offset）
+            offset: 分页偏移
             limit: 限制数量
-            offset: 分页偏移（优先使用）
             filters: 额外过滤条件字典（同get_multi）
             order_by: 排序字段
         
@@ -256,9 +252,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         if order_by is not None:
             query = query.order_by(order_by)
         
-        # 优先使用 offset，如果没有则使用 skip
-        actual_offset = offset if offset > 0 else skip
-        return query.offset(actual_offset).limit(limit).all()
+        return query.offset(offset).limit(limit).all()
     
     def create(
         self,

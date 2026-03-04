@@ -4,31 +4,38 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, AlertCircle, ArrowLeft, FileText } from 'lucide-react';
 import { api } from '@/services/api';
-import { useToast } from '@/contexts/ToastContext';
-import { useApi } from '@/hooks/useApi';
-import { PageHeader, FadeIn } from '@/components/common';
+import { toast } from 'sonner';
+import { useQuery } from '@tanstack/react-query';
+import { PageHeader, FadeIn, LoadingState } from '@/components/common';
 import { formatDate } from '@/lib/helpers';
 import { getCategoryMaxScore, getLevelText, getLevelColor, getLevelBgColor } from '@/lib/assessment-constants';
 
 export default function AssessmentResultPage() {
   const { resultId } = useParams<{ resultId: string }>();
   const navigate = useNavigate();
-  const { addToast } = useToast();
 
-  const { data: result, isLoading } = useApi(
-    () => api.getAssessmentResultDetail(parseInt(resultId!)),
-    {
-      immediate: !!resultId,
-      deps: [resultId],
-      onError: (error) => {
-        console.error('加载结果失败:', error);
-        addToast('加载结果失败', 'error');
-        navigate('/assessment');
-      },
-    }
-  );
+  const { data: result, isLoading, error } = useQuery({
+    queryKey: ['assessmentResult', resultId],
+    queryFn: () => api.getAssessmentResultDetail(parseInt(resultId!)),
+    enabled: !!resultId,
+  });
 
-  if (isLoading) return null;
+  // 错误时提示并跳转
+  if (error && !isLoading) {
+    console.error('加载结果失败:', error);
+    toast.error('加载结果失败');
+    navigate('/assessment');
+  }
+
+  if (isLoading) {
+    return (
+      <MainLayout>
+        <div className="flex-1 flex items-center justify-center">
+          <LoadingState />
+        </div>
+      </MainLayout>
+    );
+  }
 
   if (!result) {
     return null;

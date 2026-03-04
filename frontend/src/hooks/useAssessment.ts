@@ -15,8 +15,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '@/services/api';
 import type { AssessmentTemplateDetail, AssessmentSubmit, AssessmentQuestion } from '@/services/api';
-import { useToast } from '@/contexts/ToastContext';
-import { useApi } from '@/hooks/useApi';
+import { toast } from 'sonner';
+import { useQuery } from '@tanstack/react-query';
 
 export interface UseAssessmentOptions {
   templateId: string | undefined;
@@ -71,7 +71,6 @@ export interface UseAssessmentResult {
  */
 export function useAssessment({ templateId }: UseAssessmentOptions): UseAssessmentResult {
   const navigate = useNavigate();
-  const { addToast } = useToast();
   
   // 基础状态
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
@@ -81,19 +80,20 @@ export function useAssessment({ templateId }: UseAssessmentOptions): UseAssessme
   const [isConfirmDialogOpen, setConfirmDialogOpen] = useState(false);
   const [pendingAction, setPendingAction] = useState<PendingAction>(null);
 
-  // 使用 useApi 加载模板（替代手动 useEffect + isMounted + isLoading 模式）
-  const { data: template, isLoading } = useApi(
-    () => api.getAssessmentTemplateDetail(parseInt(templateId!)),
-    {
-      immediate: !!templateId,
-      deps: [templateId],
-      onError: (error) => {
-        console.error('加载量表失败:', error);
-        addToast('加载量表失败', 'error');
-        navigate('/assessment');
-      },
+  // 使用 TanStack Query 加载模板
+  const { data: template = null, isLoading } = useQuery({
+    queryKey: ['assessmentTemplate', templateId],
+    queryFn: () => api.getAssessmentTemplateDetail(parseInt(templateId!)),
+    enabled: !!templateId,
+  });
+
+  // 加载失败时跳转
+  useEffect(() => {
+    if (!isLoading && !template && templateId) {
+      toast.error('加载量表失败');
+      navigate('/assessment');
     }
-  );
+  }, [isLoading, template, templateId, navigate]);
 
   // 入场动画初始化
   useEffect(() => {
@@ -146,7 +146,7 @@ export function useAssessment({ templateId }: UseAssessmentOptions): UseAssessme
 
     // 检查是否所有题目都已作答
     if (answers.size !== template.questions.length) {
-      addToast('请完成所有题目', 'warning');
+      toast.warning('请完成所有题目');
       return;
     }
 
@@ -168,11 +168,11 @@ export function useAssessment({ templateId }: UseAssessmentOptions): UseAssessme
     } catch (error: unknown) {
       console.error('提交失败:', error);
       const msg = error instanceof Error ? error.message : '提交失败';
-      addToast(msg, 'error');
+      toast.error(msg);
     } finally {
       setIsSubmitting(false);
     }
-  }, [template, answers, navigate, addToast]);
+  }, [template, answers, navigate]);
 
   // 返回上一页（显示确认对话框）
   const handleNavigateBack = useCallback(() => {

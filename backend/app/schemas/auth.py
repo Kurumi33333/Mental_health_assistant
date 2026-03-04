@@ -3,12 +3,14 @@
 """
 from pydantic import BaseModel, EmailStr, Field
 
+from app.core.constants import MIN_PASSWORD_LENGTH, MAX_NAME_LENGTH
+
 
 class UserRegister(BaseModel):
     """用户注册请求"""
     email: EmailStr = Field(..., description="邮箱地址")
-    password: str = Field(..., min_length=8, description="密码（至少 8 位，包含字母和数字）")
-    name: str | None = Field(None, max_length=100, description="用户昵称（可选）")
+    password: str = Field(..., min_length=MIN_PASSWORD_LENGTH, description=f"密码（至少 {MIN_PASSWORD_LENGTH} 位，包含字母和数字）")
+    name: str | None = Field(None, max_length=MAX_NAME_LENGTH, description="用户昵称（可选）")
 
 
 class UserLogin(BaseModel):

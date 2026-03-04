@@ -1,0 +1,49 @@
+# ===== 数据库文件（严禁入仓，包含用户隐私数据）=====
+*.db
+*.sqlite
+*.sqlite3
+backend/database/db_backups/*.db
+
+# ===== 日志文件 =====
+*.log
+backend/logs/
+
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*$py.class
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# ===== Node.js =====
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+.next/
+
+# ===== 环境变量（含密钥，严禁入仓）=====
+.env
+.env.local
+.env.production
+backend/.env
+
+# ===== IDE =====
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ===== 工具缓存/临时输出 =====
+.playwright-mcp/
+.vite/
+
+# ===== OS =====
+.DS_Store
+Thumbs.db

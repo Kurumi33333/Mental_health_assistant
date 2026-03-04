@@ -9,7 +9,7 @@
  *     onSubmit: async (values) => { ... }
  *   });
  */
-import { useState, useCallback, type FormEvent, type ChangeEvent } from 'react';
+import { useState, useCallback, useRef, type FormEvent, type ChangeEvent } from 'react';
 
 type FormErrors<T> = Partial<Record<keyof T, string>>;
 
@@ -38,7 +38,7 @@ export interface UseFormResult<T> {
   /** 处理输入变化 */
   handleChange: (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => void;
   /** 设置字段值 */
-  setFieldValue: (field: keyof T, value: any) => void;
+  setFieldValue: (field: keyof T, value: T[keyof T]) => void;
   /** 设置字段错误 */
   setFieldError: (field: keyof T, error: string) => void;
   /** 设置字段为已触摸 */
@@ -64,6 +64,23 @@ export function useForm<T extends Record<string, any>>(
   const [touched, setTouched] = useState<Partial<Record<keyof T, boolean>>>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // "活引用"模式：将外部传入的不稳定值存入 ref，使回调函数引用保持稳定，
+  // 彻底切断"options 变化 → 回调引用变化 → useEffect 重复触发"的无限循环链路。
+  const initialValuesRef = useRef<T>(initialValues);
+  const validateRef = useRef(validate);
+  const onSubmitRef = useRef(onSubmit);
+  const onSuccessRef = useRef(onSuccess);
+  const onErrorRef = useRef(onError);
+  const valuesRef = useRef<T>(values);
+
+  // 每次渲染同步更新 ref（同步赋值，不触发额外渲染）
+  initialValuesRef.current = initialValues;
+  validateRef.current = validate;
+  onSubmitRef.current = onSubmit;
+  onSuccessRef.current = onSuccess;
+  onErrorRef.current = onError;
+  valuesRef.current = values;
+
   const handleChange = useCallback(
     (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
       const { name, value, type } = e.target;
@@ -87,7 +104,7 @@ export function useForm<T extends Record<string, any>>(
     [errors]
   );
 
-  const setFieldValue = useCallback((field: keyof T, value: any) => {
+  const setFieldValue = useCallback((field: keyof T, value: T[keyof T]) => {
     setValuesState(prev => ({
       ...prev,
       [field]: value,
@@ -120,14 +137,15 @@ export function useForm<T extends Record<string, any>>(
       e.preventDefault();
 
       // 标记所有字段为已触摸
-      const allTouched = Object.keys(values).reduce((acc, key) => ({
+      const currentValues = valuesRef.current;
+      const allTouched = Object.keys(currentValues).reduce((acc, key) => ({
         ...acc,
         [key]: true,
       }), {});
       setTouched(allTouched);
 
-      // 验证表单
-      const validationErrors = validate?.(values) || {};
+      // 验证表单（通过 ref 读取最新 validate，不纳入依赖数组）
+      const validationErrors = validateRef.current?.(currentValues) || {};
       
       if (Object.keys(validationErrors).length > 0) {
         setErrors(validationErrors);
@@ -138,26 +156,27 @@ export function useForm<T extends Record<string, any>>(
       try {
         setIsSubmitting(true);
         setErrors({});
-        await onSubmit(values);
-        onSuccess?.();
+        await onSubmitRef.current(currentValues);
+        onSuccessRef.current?.();
       } catch (error) {
         const err = error instanceof Error ? error : new Error(String(error));
-        onError?.(err);
-        // 可以设置通用错误
+        onErrorRef.current?.(err);
         setFieldError('_form' as keyof T, err.message);
       } finally {
         setIsSubmitting(false);
       }
     },
-    [values, validate, onSubmit, onSuccess, onError, setFieldError]
+    // 仅依赖稳定的 setFieldError，彻底消除外部函数引用抖动
+    [setFieldError]
   );
 
   const reset = useCallback(() => {
-    setValuesState(initialValues);
+    // 通过 ref 读取初始值，不依赖外部传入的引用，确保 reset 函数引用永远稳定
+    setValuesState(initialValuesRef.current);
     setErrors({});
     setTouched({});
     setIsSubmitting(false);
-  }, [initialValues]);
+  }, []); // 空依赖 = 永远稳定的引用，杜绝 useEffect 依赖此函数时的无限循环
 
   return {
     values,
@@ -191,7 +210,7 @@ export function useSimpleForm<T extends Record<string, any>>(
  * 常用验证器
  */
 export const validators = {
-  required: (value: any) => {
+  required: (value: unknown) => {
     if (!value || (typeof value === 'string' && !value.trim())) {
       return '此字段为必填项';
     }
@@ -231,7 +250,7 @@ export const validators = {
     return undefined;
   },
 
-  compose: (...validators: Array<(value: any) => string | undefined>) => (value: any) => {
+  compose: (...validators: Array<(value: unknown) => string | undefined>) => (value: unknown) => {
     for (const validator of validators) {
       const error = validator(value);
       if (error) return error;

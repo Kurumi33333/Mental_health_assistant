@@ -28,6 +28,8 @@ interface ConversationsListProps {
   onDeleteConversation: (conversationId: number) => Promise<void>;
   /** 重命名会话 */
   onRenameConversation: (conversationId: number, newTitle: string) => Promise<void>;
+  /** 置顶会话 */
+  onPinConversation: (conversationId: number) => void;
 }
 
 export default function ConversationList({
@@ -38,6 +40,7 @@ export default function ConversationList({
   onCreateConversation,
   onDeleteConversation,
   onRenameConversation,
+  onPinConversation,
 }: ConversationsListProps) {
   return (
     <div className="w-[260px] flex flex-col">
@@ -79,6 +82,7 @@ export default function ConversationList({
                 onClick={() => onSelectConversation(conv)}
                 onDelete={onDeleteConversation}
                 onRename={onRenameConversation}
+                onPin={onPinConversation}
               />
             ))
           )}

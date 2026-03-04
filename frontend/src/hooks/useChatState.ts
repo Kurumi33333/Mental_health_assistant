@@ -29,6 +29,8 @@ export interface UseChatStateResult {
   handleDeleteConversation: (conversationId: number) => Promise<void>;
   /** 重命名会话（乐观更新 + API） */
   handleRenameConversation: (conversationId: number, newTitle: string) => Promise<void>;
+  /** 置顶会话（移到列表头部，仅本地操作） */
+  handlePinConversation: (conversationId: number) => void;
   /** 仅本地更新标题（流式生成首次拿到标题时调用） */
   handleUpdateConversationTitle: (conversationId: number, title: string) => void;
   /** 刷新会话列表（从服务端重新拉取） */
@@ -48,6 +50,8 @@ export function useChatState(): UseChatStateResult {
 
   // 防止首次加载后的自动选择覆盖用户手动选择
   const hasInitializedRef = useRef(false);
+  // 用户主动点「新建聊天」时设为 true，阻止删除后的自动选中逻辑介入
+  const intentNewConversationRef = useRef(false);
 
   /* ---- 加载会话列表 ---- */
   const loadConversations = useCallback(async () => {
@@ -78,19 +82,26 @@ export function useChatState(): UseChatStateResult {
 
   /* ---- 新建聊天：仅清空当前选中（懒创建，发消息时才真正创建） ---- */
   const handleCreateConversation = useCallback(() => {
+    // 标记为主动新建，阻止「删除后自动选中」逻辑介入
+    intentNewConversationRef.current = true;
     setCurrentConversation(null);
   }, []);
 
   /* ---- 删除会话 ---- */
+  // 使用 Set 做幂等保护：防止同一 ID 的删除请求在 StrictMode 或并发场景下被重复提交
+  const deletingIdsRef = useRef<Set<number>>(new Set());
+
   const handleDeleteConversation = useCallback(async (conversationId: number) => {
-    // 立即保存当前列表作为备份，用于失败时回滚
-    // 注意：由于 setConversations 是异步的，我们直接从当前的 state 闭包中获取
-    // 但在极致并发情况下，用 ref 或之前的 state 更好。
-    // 这里我们先移除它进行乐观更新。
+    // 幂等保护：已在处理中则直接跳过
+    if (deletingIdsRef.current.has(conversationId)) return;
+    deletingIdsRef.current.add(conversationId);
+
+    // 乐观更新：立即从列表移除，保存备份用于失败回滚
     let previousList: Conversation[] = [];
-    
     setConversations((prev) => {
       previousList = prev;
+      // 如果已不在列表中（被先前的乐观更新移除），跳过重复操作
+      if (!prev.some((c) => c.id === conversationId)) return prev;
       return prev.filter((c) => c.id !== conversationId);
     });
 
@@ -103,16 +114,23 @@ export function useChatState(): UseChatStateResult {
       await api.deleteConversation(conversationId);
     } catch (error) {
       console.error('删除会话失败:', error);
-      // 删除失败 → 恢复本地列表和选中的会话
+      // API 失败 → 恢复本地列表和选中的会话
       setConversations(previousList);
       if (previousCurrent?.id === conversationId) {
         setCurrentConversation(previousCurrent);
       }
+    } finally {
+      deletingIdsRef.current.delete(conversationId);
     }
   }, [currentConversation]);
 
-  // 删除后自动选中下一个可用会话
+  // 删除后自动选中下一个可用会话（用户主动新建时不触发）
   useEffect(() => {
+    if (intentNewConversationRef.current) {
+      // 主动新建：消费标记后直接返回，保持 null（显示欢迎页）
+      intentNewConversationRef.current = false;
+      return;
+    }
     if (hasInitializedRef.current && currentConversation === null && conversations.length > 0) {
       setCurrentConversation(conversations[0]);
     }
@@ -134,6 +152,18 @@ export function useChatState(): UseChatStateResult {
       await loadConversations();
     }
   }, [loadConversations]);
+
+  /* ---- 置顶会话（本地操作，移到列表头部） ---- */
+  const handlePinConversation = useCallback((conversationId: number) => {
+    setConversations((prev) => {
+      const conversation = prev.find((c) => c.id === conversationId);
+      if (!conversation) return prev;
+      // 移除该会话，然后加到头部
+      const rest = prev.filter((c) => c.id !== conversationId);
+      return [conversation, ...rest];
+    });
+  }, []);
+
 
   /* ---- 仅本地更新标题（流式拿到标题时） ---- */
   const handleUpdateConversationTitle = useCallback((conversationId: number, title: string) => {
@@ -172,6 +202,7 @@ export function useChatState(): UseChatStateResult {
     handleCreateConversation,
     handleDeleteConversation,
     handleRenameConversation,
+    handlePinConversation,
     handleUpdateConversationTitle,
     handleRefreshConversations,
     handlePrependConversation,

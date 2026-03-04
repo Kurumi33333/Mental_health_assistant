@@ -2,19 +2,19 @@
 心理评估量表 API 路由
 包括：获取量表列表、获取量表详情、提交测评、获取测评历史、获取测评详情、获取统计
 """
-from fastapi import APIRouter, Depends, status, Query
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 from typing import List, Optional
 
-from app.core.deps import get_db, get_current_user, get_current_user_optional
+from app.core.deps import get_db, get_current_user, get_current_user_optional, get_pagination, PaginationParams
 from app.models.user import User
 from app.schemas.assessment import (
-    AssessmentTemplateListOut,
-    AssessmentTemplateDetailOut,
+    AssessmentTemplateListResponse,
+    AssessmentTemplateDetailResponse,
     AssessmentSubmit,
-    AssessmentResultOut,
+    AssessmentResultResponse,
     AssessmentResultDetail,
-    AssessmentHistoryOut,
+    AssessmentHistoryResponse,
     AnalyticsResponse
 )
 from app.services.assessment_service import AssessmentService
@@ -24,7 +24,7 @@ router = APIRouter(prefix="/assessments", tags=["心理评估"])
 
 # ============== 量表模板管理 ==============
 
-@router.get("/templates", response_model=List[AssessmentTemplateListOut])
+@router.get("/templates", response_model=List[AssessmentTemplateListResponse])
 def get_assessment_templates(
     category: Optional[str] = Query(None, description="按分类筛选 (depression/anxiety/stress)"),
     is_active: bool = Query(True, description="是否只显示启用的量表"),
@@ -43,7 +43,7 @@ def get_assessment_templates(
     return templates
 
 
-@router.get("/templates/{template_id}", response_model=AssessmentTemplateDetailOut)
+@router.get("/templates/{template_id}", response_model=AssessmentTemplateDetailResponse)
 def get_assessment_template_detail(
     template_id: int,
     db: Session = Depends(get_db),
@@ -56,40 +56,12 @@ def get_assessment_template_detail(
     
     返回量表详情，包括所有题目和选项
     """
-    template = AssessmentService.get_template_detail(db, template_id)
-    
-    # 手动解析 JSON 字段
-    import json
-    template_dict = {
-        "id": template.id,
-        "name": template.name,
-        "description": template.description,
-        "category": template.category,
-        "total_questions": template.total_questions,
-        "is_active": template.is_active,
-        "created_at": template.created_at,
-        "questions": [],
-        "scoring_rules": json.loads(template.scoring_rules) if template.scoring_rules else None,
-        "interpretation_rules": json.loads(template.interpretation_rules) if template.interpretation_rules else None
-    }
-    
-    # 处理题目
-    for question in template.questions:
-        template_dict["questions"].append({
-            "id": question.id,
-            "template_id": question.template_id,
-            "question_number": question.question_number,
-            "question_text": question.question_text,
-            "options": json.loads(question.options) if question.options else [],
-            "created_at": question.created_at
-        })
-    
-    return template_dict
+    return AssessmentService.get_template_detail_out(db, template_id)
 
 
 # ============== 测评提交 ==============
 
-@router.post("/submit", response_model=AssessmentResultOut, status_code=status.HTTP_201_CREATED)
+@router.post("/submit", response_model=AssessmentResultResponse, status_code=status.HTTP_201_CREATED)
 def submit_assessment(
     data: AssessmentSubmit,
     db: Session = Depends(get_db),
@@ -116,11 +88,10 @@ def submit_assessment(
 
 # ============== 测评结果管理 ==============
 
-@router.get("/results", response_model=List[AssessmentHistoryOut])
+@router.get("/results", response_model=List[AssessmentHistoryResponse])
 def get_assessment_results(
     template_id: Optional[int] = Query(None, description="按量表ID筛选"),
-    limit: int = Query(10, ge=1, le=100, description="返回记录数量"),
-    offset: int = Query(0, ge=0, description="分页偏移"),
+    pagination: PaginationParams = Depends(get_pagination),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
@@ -128,25 +99,15 @@ def get_assessment_results(
     获取当前用户的测评历史记录
     
     - **template_id**: 按量表ID筛选（可选）
-    - **limit**: 返回记录数量，默认10，最大100
+    - **limit**: 返回记录数量，默认20，最大100
     - **offset**: 分页偏移，默认0
     
     按完成时间倒序返回
     """
-    try:
-        results = AssessmentService.get_user_results(
-            db, current_user, template_id, limit, offset
-        )
-        return results
-    except Exception as e:
-        # 记录详细错误信息以便调试
-        import traceback
-        print(f"❌ 获取测评结果失败: {str(e)}")
-        print(traceback.format_exc())
-        raise HTTPException(
-            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
-            detail=f"获取测评结果失败: {str(e)}"
-        )
+    results = AssessmentService.get_user_results(
+        db, current_user, template_id, pagination.limit, pagination.offset
+    )
+    return results
 
 
 @router.get("/results/{result_id}", response_model=AssessmentResultDetail)

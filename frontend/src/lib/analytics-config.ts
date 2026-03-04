@@ -184,19 +184,5 @@ export function getResultLevel(score: number, category: AssessmentCategory): Res
   return 'severe';
 }
 
-/**
- * 获取等级颜色
- */
-export function getLevelColor(level: ResultLevel): string {
-  return RESULT_LEVELS[level].color;
-}
-
-/**
- * 获取等级背景色
- */
-export function getLevelBgColor(level: ResultLevel): string {
-  return RESULT_LEVELS[level].bgColor;
-}
-
 // 日期格式化函数已迁移到 helpers.ts，这里重新导出以保持向后兼容
-export { formatShortDate as formatDate, formatFullDate };
+export { formatShortDate as formatChartDate, formatFullDate };

@@ -30,8 +30,20 @@ interface CategoryBarChartProps {
   className?: string;
 }
 
+interface CategoryTooltipPayload {
+  template_name: string;
+  average_score: number;
+  count: number;
+  latest_score: number | null;
+}
+
+interface CategoryTooltipProps {
+  active?: boolean;
+  payload?: Array<{ payload: CategoryTooltipPayload }>;
+}
+
 // 自定义 Tooltip - 使用统一的TooltipBox组件
-function CustomTooltip({ active, payload }: any) {
+function CustomTooltip({ active, payload }: CategoryTooltipProps) {
   if (!active || !payload || payload.length === 0) {
     return null;
   }

@@ -1,7 +1,10 @@
 """
 心理评估量表相关模型
 """
-from sqlalchemy import Column, Integer, String, Text, Boolean, DateTime, ForeignKey
+import json
+from typing import List, Dict, Any
+
+from sqlalchemy import Column, Index, Integer, String, Text, Boolean, DateTime, ForeignKey
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.db.base import Base
@@ -25,6 +28,22 @@ class AssessmentTemplate(Base):
     questions = relationship("AssessmentQuestion", back_populates="template", cascade="all, delete-orphan")
     # 关系：一个模板有多个测评结果
     results = relationship("AssessmentResult", back_populates="template")
+
+    # ---------- JSON 解析属性（消除 service 层重复 json.loads） ----------
+
+    @property
+    def parsed_scoring_rules(self) -> Dict[str, Any]:
+        """解析 scoring_rules JSON 字段"""
+        if isinstance(self.scoring_rules, str):
+            return json.loads(self.scoring_rules) if self.scoring_rules else {}
+        return self.scoring_rules or {}
+
+    @property
+    def parsed_interpretation_rules(self) -> Dict[str, Any]:
+        """解析 interpretation_rules JSON 字段"""
+        if isinstance(self.interpretation_rules, str):
+            return json.loads(self.interpretation_rules) if self.interpretation_rules else {}
+        return self.interpretation_rules or {}
     
     def __repr__(self):
         return f"<AssessmentTemplate(id={self.id}, name='{self.name}')>"
@@ -35,7 +54,7 @@ class AssessmentQuestion(Base):
     __tablename__ = "assessment_questions"
     
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    template_id = Column(Integer, ForeignKey("assessment_templates.id", ondelete="CASCADE"), nullable=False)
+    template_id = Column(Integer, ForeignKey("assessment_templates.id", ondelete="CASCADE"), nullable=False, index=True)
     question_number = Column(Integer, nullable=False)  # 题目序号（1, 2, 3...）
     question_text = Column(Text, nullable=False)  # 题目内容
     options = Column(Text, nullable=False)  # 选项（JSON数组格式）
@@ -43,6 +62,13 @@ class AssessmentQuestion(Base):
     
     # 关系：属于某个模板
     template = relationship("AssessmentTemplate", back_populates="questions")
+
+    @property
+    def parsed_options(self) -> List[Dict[str, Any]]:
+        """解析 options JSON 字段"""
+        if isinstance(self.options, str):
+            return json.loads(self.options) if self.options else []
+        return self.options or []
     
     def __repr__(self):
         return f"<AssessmentQuestion(id={self.id}, template_id={self.template_id}, number={self.question_number})>"
@@ -53,8 +79,8 @@ class AssessmentResult(Base):
     __tablename__ = "assessment_results"
     
     id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
-    template_id = Column(Integer, ForeignKey("assessment_templates.id"), nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    template_id = Column(Integer, ForeignKey("assessment_templates.id", ondelete="SET NULL"), nullable=True, index=True)
     answers = Column(Text, nullable=False)  # 用户答案（JSON格式）
     total_score = Column(Integer, nullable=False)  # 总分
     result_level = Column(String(50), nullable=True)  # 结果等级（轻度/中度/重度等）
@@ -65,6 +91,11 @@ class AssessmentResult(Base):
     user = relationship("User", backref="assessment_results")
     # 关系：使用某个模板
     template = relationship("AssessmentTemplate", back_populates="results")
+
+    # 复合索引：按用户 + 完成时间倒序查询历史
+    __table_args__ = (
+        Index("ix_assessment_results_user_completed", "user_id", completed_at.desc()),
+    )
     
     def __repr__(self):
         return f"<AssessmentResult(id={self.id}, user_id={self.user_id}, template_id={self.template_id}, score={self.total_score})>"

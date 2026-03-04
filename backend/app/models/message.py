@@ -1,7 +1,7 @@
 """
 Message 模型
 """
-from sqlalchemy import Column, Integer, String, Text, ForeignKey, DateTime, Enum as SQLEnum
+from sqlalchemy import Column, Index, Integer, String, Text, ForeignKey, DateTime, Enum as SQLEnum
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 import enum
@@ -27,6 +27,11 @@ class Message(Base):
     
     # 关系
     conversation = relationship("Conversation", back_populates="messages")
+
+    # 复合索引：按会话 + 创建时间正序加载消息
+    __table_args__ = (
+        Index("ix_messages_conversation_created", "conversation_id", created_at.asc()),
+    )
     
     def __repr__(self):
         return f"<Message(id={self.id}, sender={self.sender}, conversation_id={self.conversation_id})>"

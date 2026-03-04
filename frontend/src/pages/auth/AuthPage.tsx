@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useForm, validators } from '@/hooks/useForm';
-import { useToast } from '@/contexts/ToastContext';
+import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -21,7 +21,6 @@ export default function AuthPage() {
   const [serverError, setServerError] = useState('');
 
   const { login, register } = useAuth();
-  const { addToast } = useToast();
   const navigate = useNavigate();
 
   const { values, handleChange, handleSubmit, isSubmitting, reset } = useForm<AuthFormValues>({
@@ -57,17 +56,17 @@ export default function AuthPage() {
       try {
         if (isLogin) {
           await login(formValues.email, formValues.password);
-          addToast('登录成功，欢迎回来！', 'success');
+          toast.success('登录成功，欢迎回来！');
         } else {
           await register(formValues.email, formValues.password, formValues.name);
-          addToast('注册成功，已自动登录', 'success');
+          toast.success('注册成功，已自动登录');
         }
         navigate('/chat');
       } catch (err: unknown) {
         console.error('认证错误:', err);
         const errorMessage = err instanceof Error ? err.message : String(err) || '操作失败';
         setServerError(errorMessage);
-        addToast(errorMessage, 'error');
+        toast.error(errorMessage);
       }
     }
   });
@@ -136,7 +135,7 @@ export default function AuthPage() {
                 minLength={8}
                 required
               />
-              {!isLogin && values.password && (values.password.length < 8 || !/[A-Za-z]/.test(values.password) || !/\d/.test(values.password)) && (
+              {!isLogin && values.password && validators.password(values.password) && (
                 <p className="text-xs text-muted-foreground">密码至少需要8个字符，且包含字母和数字</p>
               )}
             </div>

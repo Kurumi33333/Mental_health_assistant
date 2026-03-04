@@ -2,19 +2,19 @@
 CRUD实例定义
 使用通用CRUD基类创建各个模型的CRUD操作实例
 """
-from app.services.base_crud import CRUDBase
+from app.repositories.base import CRUDBase
 from app.models.user import User
 from app.models.conversation import Conversation
 from app.models.message import Message
 from app.models.assessment import AssessmentTemplate, AssessmentQuestion, AssessmentResult
 from app.schemas.auth import UserRegister
-from app.schemas.chat import ConversationCreate, ConversationUpdate
-from app.schemas.assessment import AssessmentSubmit
-from app.schemas.crud_schemas import UserUpdate, AssessmentResultUpdate
+from app.schemas.conversation import ConversationCreate, ConversationUpdate
+from app.schemas.assessment import AssessmentSubmit, AssessmentResultUpdate
+from app.schemas.user import UserAdminUpdate
 
 
 # 用户CRUD
-user_crud = CRUDBase[User, UserRegister, UserUpdate](User)
+user_crud = CRUDBase[User, UserRegister, UserAdminUpdate](User)
 
 # 会话CRUD
 conversation_crud = CRUDBase[Conversation, ConversationCreate, ConversationUpdate](Conversation)
@@ -36,7 +36,7 @@ result_crud = CRUDBase[AssessmentResult, AssessmentSubmit, AssessmentResultUpdat
 使用示例：
 
 在 chat_service.py 中：
-    from app.services.crud_instances import conversation_crud, message_crud
+    from app.repositories import conversation_crud, message_crud
     
     # 原来的代码：
     conversation = db.query(Conversation).filter(
@@ -52,7 +52,7 @@ result_crud = CRUDBase[AssessmentResult, AssessmentSubmit, AssessmentResultUpdat
     )
 
 在 assessment_service.py 中：
-    from app.services.crud_instances import result_crud, template_crud
+    from app.repositories import result_crud, template_crud
     
     # 获取用户的评估历史
     results = result_crud.get_multi_by_user(

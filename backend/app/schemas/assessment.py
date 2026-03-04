@@ -1,9 +1,11 @@
 """
 心理评估量表相关的 Schema
 """
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field
 from typing import List, Optional, Dict, Any
-from datetime import datetime, timezone
+from datetime import datetime
+
+from app.schemas.base import BaseTimestampSchema
 
 
 # ============ 量表选项 ============
@@ -26,18 +28,11 @@ class AssessmentQuestionCreate(AssessmentQuestionBase):
     template_id: int
 
 
-class AssessmentQuestionOut(AssessmentQuestionBase):
+class AssessmentQuestionResponse(BaseTimestampSchema, AssessmentQuestionBase):
     """题目输出"""
     id: int
     template_id: int
     created_at: datetime
-
-    @field_validator('created_at', mode='before')
-    @classmethod
-    def ensure_utc(cls, v):
-        if isinstance(v, datetime) and v.tzinfo is None:
-            return v.replace(tzinfo=timezone.utc)
-        return v
 
     class Config:
         from_attributes = True
@@ -58,40 +53,26 @@ class AssessmentTemplateCreate(AssessmentTemplateBase):
     interpretation_rules: Optional[Dict[str, Any]] = Field(None, description="结果解释规则")
 
 
-class AssessmentTemplateListOut(AssessmentTemplateBase):
+class AssessmentTemplateListResponse(BaseTimestampSchema, AssessmentTemplateBase):
     """量表列表输出（简略信息）"""
     id: int
     category: Optional[str]
     is_active: bool
     created_at: datetime
 
-    @field_validator('created_at', mode='before')
-    @classmethod
-    def ensure_utc(cls, v):
-        if isinstance(v, datetime) and v.tzinfo is None:
-            return v.replace(tzinfo=timezone.utc)
-        return v
-
     class Config:
         from_attributes = True
 
 
-class AssessmentTemplateDetailOut(AssessmentTemplateBase):
+class AssessmentTemplateDetailResponse(BaseTimestampSchema, AssessmentTemplateBase):
     """量表详情输出（包含题目）"""
     id: int
     category: Optional[str]
     is_active: bool
     created_at: datetime
-    questions: List[AssessmentQuestionOut] = Field(default_factory=list, description="题目列表")
+    questions: List[AssessmentQuestionResponse] = Field(default_factory=list, description="题目列表")
     scoring_rules: Optional[Dict[str, Any]] = None
     interpretation_rules: Optional[Dict[str, Any]] = None
-
-    @field_validator('created_at', mode='before')
-    @classmethod
-    def ensure_utc(cls, v):
-        if isinstance(v, datetime) and v.tzinfo is None:
-            return v.replace(tzinfo=timezone.utc)
-        return v
 
     class Config:
         from_attributes = True
@@ -111,7 +92,7 @@ class AssessmentSubmit(BaseModel):
 
 
 # ============ 测评结果 ============
-class AssessmentResultOut(BaseModel):
+class AssessmentResultResponse(BaseTimestampSchema):
     """测评结果输出"""
     id: int
     user_id: int
@@ -124,23 +105,16 @@ class AssessmentResultOut(BaseModel):
     recommendations: Optional[List[str]] = Field(default_factory=list, description="建议")
     completed_at: datetime
 
-    @field_validator('completed_at', mode='before')
-    @classmethod
-    def ensure_utc(cls, v):
-        if isinstance(v, datetime) and v.tzinfo is None:
-            return v.replace(tzinfo=timezone.utc)
-        return v
-
     class Config:
         from_attributes = True
 
 
-class AssessmentResultDetail(AssessmentResultOut):
+class AssessmentResultDetail(AssessmentResultResponse):
     """测评结果详情（包含答案）"""
     answers: List[Dict[str, Any]] = Field(..., description="用户答案详情")
 
 
-class AssessmentHistoryOut(BaseModel):
+class AssessmentHistoryResponse(BaseTimestampSchema):
     """测评历史记录（列表）"""
     id: int
     template_id: int
@@ -150,33 +124,19 @@ class AssessmentHistoryOut(BaseModel):
     result_level: Optional[str]
     completed_at: datetime
 
-    @field_validator('completed_at', mode='before')
-    @classmethod
-    def ensure_utc(cls, v):
-        if isinstance(v, datetime) and v.tzinfo is None:
-            return v.replace(tzinfo=timezone.utc)
-        return v
-
     class Config:
         from_attributes = True
 
 
 # ============ 数据分析统计 ============
 
-class StatisticsOverview(BaseModel):
+class StatisticsOverview(BaseTimestampSchema):
     """统计概览数据"""
     total_count: int = Field(..., description="总测评次数")
     average_score: float = Field(..., description="平均分数")
     latest_score: Optional[int] = Field(None, description="最近一次得分")
     latest_date: Optional[datetime] = Field(None, description="最近测评日期")
     frequency_per_week: float = Field(..., description="每周测评频率")
-    
-    @field_validator('latest_date', mode='before')
-    @classmethod
-    def ensure_utc(cls, v):
-        if isinstance(v, datetime) and v.tzinfo is None:
-            return v.replace(tzinfo=timezone.utc)
-        return v
 
     class Config:
         from_attributes = True
@@ -213,3 +173,8 @@ class AnalyticsResponse(BaseModel):
     trend_data: List[TrendDataPoint] = Field(default_factory=list, description="趋势数据")
     level_distribution: List[LevelDistribution] = Field(default_factory=list, description="等级分布")
     category_comparison: List[CategoryComparison] = Field(default_factory=list, description="类别对比")
+
+
+class AssessmentResultUpdate(BaseModel):
+    """评估结果更新（如用户备注）"""
+    notes: Optional[str] = None

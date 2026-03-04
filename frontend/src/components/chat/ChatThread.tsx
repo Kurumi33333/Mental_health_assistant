@@ -1,15 +1,7 @@
 /**
  * 自定义 assistant-ui Thread 组件
  *
- * 完全基于 assistant-ui 原语 (primitives) 构建：
- *  - ThreadPrimitive.Viewport 管理自动滚动
- *  - ThreadPrimitive.ViewportFooter 管理输入框锚定 & 高度计算
- *  - ComposerPrimitive.Input 管理自动高度 / Enter 提交 / Esc 取消
- *  - ActionBarPrimitive.Copy 管理复制
- *  - ThreadPrimitive.ScrollToBottom 管理回到底部按钮
- *  - ThreadPrimitive.Suggestion 管理快捷提问
- *
- * 零手写状态逻辑。
+ * 完全基于 assistant-ui 原语 (primitives) 构建。
  */
 
 import type { FC } from 'react';
@@ -199,7 +191,7 @@ const WelcomeScreen: FC = () => (
 /* ------------------------------------------------------------------ */
 /*  主 Thread 组件                                                      */
 /* ------------------------------------------------------------------ */
-export function MyThread() {
+export function ChatThread() {
   return (
     <ThreadPrimitive.Root className="flex h-full flex-col">
       {/* 可滚动区域 — 库自动管理 autoScroll / scrollToBottom */}

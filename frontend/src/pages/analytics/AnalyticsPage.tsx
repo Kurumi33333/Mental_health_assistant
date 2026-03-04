@@ -8,7 +8,7 @@ import { PageHeader, EmptyState, ErrorFallback, PageEntrance, EntrancePart } fro
 import { api } from '@/services/api';
 
 import { TrendingUp } from 'lucide-react';
-import { useApi } from '@/hooks/useApi';
+import { useQuery } from '@tanstack/react-query';
 
 import { AnalyticsFilters } from '@/components/analytics/AnalyticsFilters';
 import { StatsCards } from '@/components/analytics/StatsCards';
@@ -18,22 +18,14 @@ export default function AnalyticsPage() {
   const [selectedDays, setSelectedDays] = useState<number>(30);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
-  // 使用 useApi Hook 简化数据获取
-  const { data: analyticsData, isLoading, error } = useApi(
-    () => {
+  // 使用 TanStack Query 获取分析数据
+  const { data: analyticsData, isLoading, error } = useQuery({
+    queryKey: ['analyticsData', selectedDays, selectedCategory],
+    queryFn: () => {
       const category = selectedCategory === 'all' ? undefined : selectedCategory;
       return api.getAnalyticsData(selectedDays, category);
     },
-    {
-      deps: [selectedDays, selectedCategory],
-      onError: (err) => {
-        console.error('加载分析数据失败:', err);
-      }
-    }
-  );
-
-  const handleDaysChange = setSelectedDays;
-  const handleCategoryChange = setSelectedCategory;
+  });
 
   if (error && !analyticsData) {
     return (
@@ -57,8 +49,8 @@ export default function AnalyticsPage() {
               <AnalyticsFilters
                 selectedDays={selectedDays}
                 selectedCategory={selectedCategory}
-                onDaysChange={handleDaysChange}
-                onCategoryChange={handleCategoryChange}
+                onDaysChange={setSelectedDays}
+                onCategoryChange={setSelectedCategory}
               />
             </EntrancePart>
 

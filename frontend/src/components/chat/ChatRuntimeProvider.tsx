@@ -1,5 +1,5 @@
 /**
- * MyRuntimeProvider — assistant-ui ExternalStoreRuntime 适配层
+ * ChatRuntimeProvider — assistant-ui ExternalStoreRuntime 适配层
  *
  * 职责：
  *  1. 持有所有会话 (threads) 的消息缓存
@@ -24,6 +24,7 @@ import {
 } from '@assistant-ui/react';
 import { api } from '@/services/api';
 import type { Message, Conversation } from '@/services/api';
+import { useMessageCache } from '@/hooks/useMessageCache';
 
 /* ------------------------------------------------------------------ */
 /*  工具函数                                                            */
@@ -41,34 +42,38 @@ const convertMessage = (msg: Message): ThreadMessageLike => ({
 /*  Provider Props                                                     */
 /* ------------------------------------------------------------------ */
 
-export interface MyRuntimeProviderProps {
+export interface ChatRuntimeProviderProps {
   children: ReactNode;
   currentConversation: Conversation | null;
   onConversationChange: (conv: Conversation | null) => void;
   conversations: Conversation[];
   onUpdateConversationTitle: (conversationId: number, title: string) => void;
   onRefreshConversations: () => void;
-  onDeleteConversation: (conversationId: number) => Promise<void>;
   /** 将新建会话追加到列表（不触发全量刷新） */
   onPrependConversation: (conv: Conversation) => void;
 }
+
+// 向后兼容
+export type MyRuntimeProviderProps = ChatRuntimeProviderProps;
 
 /* ------------------------------------------------------------------ */
 /*  Provider 组件                                                       */
 /* ------------------------------------------------------------------ */
 
-export function MyRuntimeProvider({
+export function ChatRuntimeProvider({
   children,
   currentConversation,
   onConversationChange,
   conversations,
   onUpdateConversationTitle,
   onRefreshConversations,
-  onDeleteConversation,
   onPrependConversation,
-}: MyRuntimeProviderProps) {
-  /* ---------- 消息缓存 ---------- */
-  const [allMessages, setAllMessages] = useState<Record<number, Message[]>>({});
+}: ChatRuntimeProviderProps) {
+  /* ---------- 消息缓存（加载 + 清理） ---------- */
+  const { allMessages, setAllMessages, clearConversation } = useMessageCache(
+    currentConversation?.id,
+    conversations,
+  );
   const [isRunning, setIsRunning] = useState(false);
 
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -87,27 +92,9 @@ export function MyRuntimeProvider({
     conversationsRef.current = conversations;
   }, [conversations]);
 
-  /* ---------- 加载历史消息 ---------- */
-  useEffect(() => {
-    const id = currentConversation?.id;
-    if (!id) return;
-    if (allMessages[id] !== undefined) return;
+  /* ---------- 加载历史消息 & 监听删除（已移至 useMessageCache） ---------- */
 
-    let cancelled = false;
-    api.getMessages(id).then((data) => {
-      if (!cancelled) {
-        setAllMessages((prev) => {
-          if (prev[id] && prev[id].length > 0) return prev;
-          return { ...prev, [id]: data };
-        });
-      }
-    }).catch((err) => {
-      if (!cancelled) console.error('加载消息失败:', err);
-    });
-    return () => { cancelled = true; };
-  }, [currentConversation?.id]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  /* ---------- 监听 conversations 变化，清理被删除对话的缓存 ---------- */
+  /* ---------- 监听 conversations 变化，中止被删除对话的生成 ---------- */
   useEffect(() => {
     const activeIds = new Set(conversations.map((c) => c.id));
 
@@ -124,18 +111,7 @@ export function MyRuntimeProvider({
       streamingMsgIdRef.current = null;
       streamingConvIdRef.current = null;
     }
-
-    // 清理已删除对话的消息缓存
-    setAllMessages((prev) => {
-      const toDelete = Object.keys(prev)
-        .map(Number)
-        .filter((id) => !activeIds.has(id));
-      if (toDelete.length === 0) return prev;
-      const next = { ...prev };
-      toDelete.forEach((id) => delete next[id]);
-      return next;
-    });
-  }, [conversations]);
+  }, [conversations, isRunning]);
 
   /* ---------- 当前会话消息 ---------- */
   const currentMsgs: Message[] =
@@ -145,10 +121,14 @@ export function MyRuntimeProvider({
 
   const threadMessages: ThreadMessageLike[] = currentMsgs.map(convertMessage);
 
-  /* ---------- 处理删除 ---------- */
-  const handleDeleteConversation = useCallback(
+  /* ---------- 处理删除（仅本地清理） ---------- */
+  /**
+   * 终止该会话正在进行的流式生成并清理消息缓存。
+   * 不调用 API —— API 删除由 ConversationList 侧边栏的删除按钮
+   * 通过 chat.handleDeleteConversation 直接处理，避免重复请求。
+   */
+  const cleanupDeletedConversation = useCallback(
     (conversationId: number) => {
-      // 中止该对话正在进行的生成
       if (conversationId === streamingConvIdRef.current && abortControllerRef.current) {
         abortControllerRef.current.abort();
         abortControllerRef.current = null;
@@ -156,19 +136,9 @@ export function MyRuntimeProvider({
         streamingMsgIdRef.current = null;
         streamingConvIdRef.current = null;
       }
-
-      // 清理消息缓存
-      setAllMessages((prev) => {
-        if (!(conversationId in prev)) return prev;
-        const next = { ...prev };
-        delete next[conversationId];
-        return next;
-      });
-
-      // 上层 useChatState 负责乐观更新列表 + 调 API
-      onDeleteConversation(conversationId);
+      clearConversation(conversationId);
     },
-    [onDeleteConversation],
+    [clearConversation],
   );
 
   /* ---------- 核心：发送新消息 ---------- */
@@ -277,38 +247,35 @@ export function MyRuntimeProvider({
                 return { ...prev, [cid]: next };
               });
             } else if (event.event === 'message_end') {
-              setIsRunning(false);
-              streamingMsgIdRef.current = null;
-              streamingConvIdRef.current = null;
-              abortControllerRef.current = null;
-              // 新建会话完成后刷新列表（确保服务端数据同步）
-              if (isNewConversation) {
-                onRefreshConversations();
-              }
+              // Chat 应用发出 message_end —— 提前触发，无需等 finally
+              // Chatflow 不发此事件，由 finally 统一兜底
             }
           },
           (error) => {
+            // SSE 内部错误（非网络层）
             console.error('发送逻辑错误:', error);
-            setIsRunning(false);
-            streamingMsgIdRef.current = null;
-            streamingConvIdRef.current = null;
             streamingContentRef.current = '';
-            abortControllerRef.current = null;
           },
           abortControllerRef.current.signal,
         );
-      } catch (error: any) {
-        // 处理 AbortError 或网络错误
-        if (error.name === 'AbortError') {
-          console.log('会话流被中止');
-        } else {
+      } catch (error: unknown) {
+        // 网络层异常（AbortError / 连接失败）
+        const isAbort = error instanceof Error && error.name === 'AbortError';
+        if (!isAbort) {
           console.error('会话流发生网络错误:', error);
         }
+        streamingContentRef.current = '';
+      } finally {
+        // ★ 无论流如何结束（正常/message_end/Chatflow/abort/报错），
+        //   都保证 isRunning 归 false、所有 ref 清零
         setIsRunning(false);
         streamingMsgIdRef.current = null;
         streamingConvIdRef.current = null;
-        streamingContentRef.current = '';
         abortControllerRef.current = null;
+        // 新建会话完成后刷新列表（对 Chat 和 Chatflow 均有效）
+        if (isNewConversation) {
+          onRefreshConversations();
+        }
       }
     },
     // ★ 减少不必要的依赖 — 通过 ref 读取最新值
@@ -337,7 +304,7 @@ export function MyRuntimeProvider({
       const conv = conversationsRef.current.find((c) => String(c.id) === threadId);
       if (conv) onConversationChange(conv);
     },
-    onDelete: (threadId) => handleDeleteConversation(Number(threadId)),
+    onDelete: (threadId) => cleanupDeletedConversation(Number(threadId)),
   };
 
   /* ---------- Runtime ---------- */

@@ -1,7 +1,7 @@
 """
 Conversation 模型
 """
-from sqlalchemy import Column, Integer, String, ForeignKey, DateTime
+from sqlalchemy import Column, Index, Integer, String, ForeignKey, DateTime
 from sqlalchemy.orm import relationship
 from sqlalchemy.sql import func
 from app.db.base import Base
@@ -21,6 +21,11 @@ class Conversation(Base):
     # 关系
     user = relationship("User", back_populates="conversations")
     messages = relationship("Message", back_populates="conversation", cascade="all, delete-orphan")
+
+    # 复合索引：按用户 + 更新时间倒序查询会话列表
+    __table_args__ = (
+        Index("ix_conversations_user_updated", "user_id", updated_at.desc()),
+    )
     
     def __repr__(self):
         return f"<Conversation(id={self.id}, user_id={self.user_id}, title='{self.title}')>"

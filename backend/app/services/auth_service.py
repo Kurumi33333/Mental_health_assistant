@@ -3,13 +3,14 @@
 处理用户注册、登录等业务逻辑
 """
 from sqlalchemy.orm import Session
-from fastapi import HTTPException, status
 
 from app.models.user import User
 from app.schemas.auth import UserRegister, UserLogin
 from app.core.security import hash_password, verify_password, create_access_token
-from app.core.validators_util import validate_email, validate_password, ValidationError
-from app.services.crud_instances import user_crud
+from app.core.validators import validate_email, validate_password, validate_name, ValidationError
+from app.core.exceptions import AuthenticationError, ForbiddenError, ConflictError
+from app.core.constants import ERR_EMAIL_OR_PASSWORD_WRONG, ERR_ACCOUNT_DISABLED
+from app.repositories.instances import user_crud
 
 
 class AuthService:
@@ -30,14 +31,16 @@ class AuthService:
         Raises:
             ValidationError: 如果邮箱已存在或验证失败
         """
-        # 验证邮箱格式和密码强度
+        # 验证邮箱格式、密码强度和昵称合法性
         validate_email(user_data.email)
         validate_password(user_data.password)
+        if user_data.name:
+            validate_name(user_data.name)
         
         # 检查邮箱是否已存在
         existing_user = db.query(User).filter(User.email == user_data.email).first()
         if existing_user:
-            raise ValidationError("该邮箱已被注册")
+            raise ConflictError("该邮箱已被注册")
         
         # 创建新用户
         user_dict = {
@@ -64,7 +67,7 @@ class AuthService:
             验证通过的用户对象
         
         Raises:
-            HTTPException: 如果邮箱或密码错误
+            AuthenticationError: 如果邮箱或密码错误
         """
         return AuthService.authenticate_user_by_email(
             db, 
@@ -86,32 +89,22 @@ class AuthService:
             验证通过的用户对象
         
         Raises:
-            HTTPException: 如果邮箱或密码错误
+            AuthenticationError: 如果邮箱或密码错误
+            ForbiddenError: 如果账户已被禁用
         """
         # 查找用户
         user = db.query(User).filter(User.email == email).first()
         
         if not user:
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="邮箱或密码错误",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+            raise AuthenticationError(ERR_EMAIL_OR_PASSWORD_WRONG)
         
         # 验证密码
         if not verify_password(password, user.password_hash):
-            raise HTTPException(
-                status_code=status.HTTP_401_UNAUTHORIZED,
-                detail="邮箱或密码错误",
-                headers={"WWW-Authenticate": "Bearer"},
-            )
+            raise AuthenticationError(ERR_EMAIL_OR_PASSWORD_WRONG)
         
         # 检查账户状态
         if not user.is_active:
-            raise HTTPException(
-                status_code=status.HTTP_403_FORBIDDEN,
-                detail="账户已被禁用"
-            )
+            raise ForbiddenError(ERR_ACCOUNT_DISABLED)
         
         return user
     
@@ -145,6 +138,7 @@ class AuthService:
         # 只更新提供的字段
         update_dict = {}
         if update_data.name is not None:
+            validate_name(update_data.name)
             update_dict['name'] = update_data.name
         
         if update_dict:
@@ -167,17 +161,15 @@ class AuthService:
         """
         # 验证旧密码
         if not verify_password(password_data.old_password, user.password_hash):
-            raise HTTPException(
-                status_code=status.HTTP_400_BAD_REQUEST,
-                detail="旧密码错误"
-            )
+            raise AuthenticationError("旧密码错误")
         
         # 验证新密码强度
         validate_password(password_data.new_password)
         
         # 更新密码并记录修改时间（使旧 token 全部失效）
+        # 注意：截断微秒，与 JWT iat（整秒）保持一致，避免时序竞争
         from datetime import datetime, timezone
         user.password_hash = hash_password(password_data.new_password)
-        user.password_changed_at = datetime.now(timezone.utc)
+        user.password_changed_at = datetime.now(timezone.utc).replace(microsecond=0)
         db.commit()
         db.refresh(user)

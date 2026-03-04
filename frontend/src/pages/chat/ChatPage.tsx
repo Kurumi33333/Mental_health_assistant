@@ -2,13 +2,13 @@
  * ChatPage — 聊天主页面
  *
  * 状态全部由 useChatState 管理（唯一状态源），
- * ConversationList 和 MyRuntimeProvider 均为受控组件。
+ * ConversationList 和 ChatRuntimeProvider 均为受控组件。
  */
 
 import MainLayout from '@/components/layout/MainLayout';
 import ConversationList from '@/components/chat/ConversationList';
-import { MyRuntimeProvider } from '@/components/chat/MyRuntimeProvider';
-import { MyThread } from '@/components/chat/MyThread';
+import { ChatRuntimeProvider } from '@/components/chat/ChatRuntimeProvider';
+import { ChatThread } from '@/components/chat/ChatThread';
 import { useChatState } from '@/hooks';
 import { useRef } from 'react';
 
@@ -27,13 +27,12 @@ export default function ChatPage() {
   }
 
   return (
-    <MyRuntimeProvider
+    <ChatRuntimeProvider
       currentConversation={chat.currentConversation}
       onConversationChange={chat.setCurrentConversation}
       conversations={chat.conversations}
       onUpdateConversationTitle={chat.handleUpdateConversationTitle}
       onRefreshConversations={chat.handleRefreshConversations}
-      onDeleteConversation={chat.handleDeleteConversation}
       onPrependConversation={chat.handlePrependConversation}
     >
       <MainLayout
@@ -48,11 +47,12 @@ export default function ChatPage() {
             onCreateConversation={chat.handleCreateConversation}
             onDeleteConversation={chat.handleDeleteConversation}
             onRenameConversation={chat.handleRenameConversation}
+            onPinConversation={chat.handlePinConversation}
           />
         }
       >
-        <MyThread key={threadKeyRef.current} />
+        <ChatThread key={threadKeyRef.current} />
       </MainLayout>
-    </MyRuntimeProvider>
+    </ChatRuntimeProvider>
   );
 }

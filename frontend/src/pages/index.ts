@@ -9,3 +9,6 @@ export * from './chat';
 
 // 个人中心相关页面
 export * from './profile';
+
+// 数据分析页面
+export * from './analytics';

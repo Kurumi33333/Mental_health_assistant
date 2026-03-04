@@ -2,306 +2,167 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000
 
 import { validateResponse, extractErrorMessage } from '@/lib/api-error';
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
+// 类型定义已拆分到 @/types，此处 re-export 以保持向后兼容
+export type {
+  LoginRequest,
+  RegisterRequest,
+  AuthResponse,
+  User,
+} from '@/types/auth';
 
-export interface RegisterRequest {
-  email: string;
-  password: string;
-  name: string;
-}
+export type {
+  Conversation,
+  Message,
+  SendMessageRequest,
+  StreamEventType,
+  StreamMessageEvent,
+} from '@/types/chat';
 
-export interface AuthResponse {
-  access_token: string;
-  token_type: string;
-}
+export type {
+  AssessmentOption,
+  AssessmentQuestion,
+  AssessmentTemplate,
+  ScoringLevel,
+  ScoringRules,
+  InterpretationEntry,
+  InterpretationRules,
+  AssessmentTemplateDetail,
+  UserAnswer,
+  AssessmentSubmit,
+  AssessmentResult,
+  AssessmentResultDetail,
+  AssessmentHistory,
+  AssessmentStatistics,
+} from '@/types/assessment';
 
-export interface User {
-  id: number;
-  email: string;
-  name: string;
-  is_active: boolean;
-  created_at: string;
-}
+export type {
+  StatisticsOverview,
+  TrendDataPoint,
+  LevelDistribution,
+  CategoryComparison,
+  AnalyticsData,
+} from '@/types/analytics';
 
-export interface Conversation {
-  id: number;
-  user_id: number;
-  title: string;
-  dify_conversation_id: string | null;
-  created_at: string;
-  updated_at: string;
-}
-
-export interface Message {
-  id: number;
-  conversation_id: number;
-  sender: 'user' | 'assistant';
-  content: string;
-  created_at: string;
-}
-
-export interface SendMessageRequest {
-  conversation_id?: number;
-  message: string;
-}
-
-export interface StreamMessageEvent {
-  event: string;
-  conversation_id?: number;
-  title?: string;
-  answer?: string;
-  message?: string;
-}
-
-// ============== 量表相关类型 ==============
-
-export interface AssessmentOption {
-  value: number;
-  label: string;
-}
-
-export interface AssessmentQuestion {
-  id: number;
-  template_id: number;
-  question_number: number;
-  question_text: string;
-  options: AssessmentOption[];
-  created_at: string;
-}
-
-export interface AssessmentTemplate {
-  id: number;
-  name: string;
-  description: string;
-  category: string;
-  total_questions: number;
-  is_active: boolean;
-  created_at: string;
-}
-
-export interface AssessmentTemplateDetail extends AssessmentTemplate {
-  questions: AssessmentQuestion[];
-  scoring_rules?: any;
-  interpretation_rules?: any;
-}
-
-export interface UserAnswer {
-  question_id: number;
-  answer_value: number;
-}
-
-export interface AssessmentSubmit {
-  template_id: number;
-  answers: UserAnswer[];
-}
-
-export interface AssessmentResult {
-  id: number;
-  user_id: number;
-  template_id: number;
-  template_name: string;
-  category?: string;
-  total_score: number;
-  result_level: string;
-  interpretation: string;
-  recommendations: string[];
-  completed_at: string;
-}
-
-export interface AssessmentResultDetail extends AssessmentResult {
-  answers: Array<{
-    question_id: number;
-    question_number: number;
-    question_text: string;
-    answer_value: number;
-    answer_label: string;
-  }>;
-}
-
-export interface AssessmentHistory {
-  id: number;
-  template_id: number;
-  template_name: string;
-  category: string | null;
-  total_score: number;
-  result_level: string | null;
-  completed_at: string;
-}
-
-export interface AssessmentStatistics {
-  total_assessments: number;
-  by_category: Record<string, number>;
-  latest_results: Array<{
-    template_name: string;
-    total_score: number;
-    result_level: string;
-    completed_at: string;
-  }>;
-}
-
-// ============== 数据分析类型 ==============
-
-export interface StatisticsOverview {
-  total_count: number;
-  average_score: number;
-  latest_score: number | null;
-  latest_date: string | null;
-  frequency_per_week: number;
-}
-
-export interface TrendDataPoint {
-  date: string;
-  score: number;
-  level: string | null;
-  template_name: string;
-  category: string | null;
-}
-
-export interface LevelDistribution {
-  level: string;
-  count: number;
-  percentage: number;
-}
-
-export interface CategoryComparison {
-  category: string;
-  template_name: string;
-  average_score: number;
-  count: number;
-  latest_score: number | null;
-}
-
-export interface AnalyticsData {
-  overview: StatisticsOverview;
-  trend_data: TrendDataPoint[];
-  level_distribution: LevelDistribution[];
-  category_comparison: CategoryComparison[];
-}
+// 导入供 ApiClient 方法签名使用
+import type { LoginRequest, RegisterRequest, AuthResponse, User } from '@/types/auth';
+import type { Conversation, Message, SendMessageRequest, StreamMessageEvent } from '@/types/chat';
+import type {
+  AssessmentTemplate,
+  AssessmentTemplateDetail,
+  AssessmentSubmit,
+  AssessmentResult,
+  AssessmentHistory,
+  AssessmentResultDetail,
+  AssessmentStatistics,
+} from '@/types/assessment';
+import type { AnalyticsData } from '@/types/analytics';
 
 class ApiClient {
+  private baseUrl = API_BASE_URL;
+
   private getAuthHeader(): Record<string, string> {
     const token = localStorage.getItem('token');
-    if (token) {
-      return { Authorization: `Bearer ${token}` };
-    }
-    return {};
+    return token ? { Authorization: `Bearer ${token}` } : {};
   }
 
+  /**
+   * 通用请求方法  所有非流式 API 调用的统一入口
+   */
+  private async request<T>(
+    path: string,
+    options: {
+      method?: string;
+      body?: unknown;
+      params?: Record<string, string | number | undefined>;
+      errorMsg?: string;
+      auth?: boolean;
+    } = {}
+  ): Promise<T> {
+    const { method = 'GET', body, params, errorMsg = '请求失败', auth = true } = options;
+    const headers: Record<string, string> = auth ? this.getAuthHeader() : {};
+    if (body !== undefined) headers['Content-Type'] = 'application/json';
+
+    let url = `${this.baseUrl}${path}`;
+    if (params) {
+      const searchParams = new URLSearchParams();
+      for (const [key, value] of Object.entries(params)) {
+        if (value !== undefined) searchParams.append(key, String(value));
+      }
+      const qs = searchParams.toString();
+      if (qs) url += `?${qs}`;
+    }
+
+    const response = await fetch(url, {
+      method,
+      headers,
+      body: body !== undefined ? JSON.stringify(body) : undefined,
+    });
+    return validateResponse<T>(response, errorMsg);
+  }
+
+  // ============== 认证相关 ==============
+
   async login(data: LoginRequest): Promise<AuthResponse> {
-    // 使用 OAuth2 标准的表单格式（username + password）
+    // OAuth2 标准的表单格式（特殊：非 JSON）
     const formData = new URLSearchParams();
-    formData.append('username', data.email);  // username 字段传递 email
+    formData.append('username', data.email);
     formData.append('password', data.password);
 
-    const response = await fetch(`${API_BASE_URL}/auth/login`, {
+    const response = await fetch(`${this.baseUrl}/auth/login`, {
       method: 'POST',
-      headers: {
-        'Content-Type': 'application/x-www-form-urlencoded',
-      },
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       body: formData,
     });
-
     return validateResponse<AuthResponse>(response, '登录失败');
   }
 
   async register(data: RegisterRequest): Promise<User> {
-    const response = await fetch(`${API_BASE_URL}/auth/register`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify(data),
+    return this.request('/auth/register', {
+      method: 'POST', body: data, errorMsg: '注册失败', auth: false,
     });
-
-    return validateResponse<User>(response, '注册失败');
   }
 
   async getCurrentUser(): Promise<User> {
-    const response = await fetch(`${API_BASE_URL}/auth/me`, {
-      method: 'GET',
-      headers: this.getAuthHeader(),
-    });
-
-    return validateResponse<User>(response, '无法获取用户信息');
+    return this.request('/auth/me', { errorMsg: '无法获取用户信息' });
   }
 
-  // 更新用户资料
   async updateProfile(data: { name?: string }): Promise<User> {
-    const response = await fetch(`${API_BASE_URL}/auth/me`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        ...this.getAuthHeader(),
-      },
-      body: JSON.stringify(data),
+    return this.request('/auth/me', {
+      method: 'PATCH', body: data, errorMsg: '更新资料失败',
     });
-
-    return validateResponse<User>(response, '更新资料失败');
   }
 
-  // 修改密码
   async changePassword(data: { old_password: string; new_password: string }): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/auth/change-password`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...this.getAuthHeader(),
-      },
-      body: JSON.stringify(data),
+    return this.request('/auth/change-password', {
+      method: 'POST', body: data, errorMsg: '修改密码失败',
     });
-
-    await validateResponse<void>(response, '修改密码失败');
   }
+
+  // ============== 会话管理 ==============
 
   async createConversation(): Promise<Conversation> {
-    const response = await fetch(`${API_BASE_URL}/chat/conversations`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...this.getAuthHeader(),
-      },
-      body: JSON.stringify({}),
+    return this.request('/chat/conversations', {
+      method: 'POST', body: {}, errorMsg: '创建会话失败',
     });
-
-    return validateResponse<Conversation>(response, '创建会话失败');
   }
 
   async getConversations(): Promise<Conversation[]> {
-    const response = await fetch(`${API_BASE_URL}/chat/conversations`, {
-      headers: {
-        ...this.getAuthHeader(),
-      },
-    });
-
-    return validateResponse<Conversation[]>(response, '获取会话列表失败');
+    return this.request('/chat/conversations', { errorMsg: '获取会话列表失败' });
   }
 
   async updateConversation(conversationId: number, title: string): Promise<Conversation> {
-    const response = await fetch(`${API_BASE_URL}/chat/conversations/${conversationId}`, {
-      method: 'PATCH',
-      headers: {
-        'Content-Type': 'application/json',
-        ...this.getAuthHeader(),
-      },
-      body: JSON.stringify({ title }),
+    return this.request(`/chat/conversations/${conversationId}`, {
+      method: 'PATCH', body: { title }, errorMsg: '更新会话失败',
     });
-
-    return validateResponse<Conversation>(response, '更新会话失败');
   }
 
   async deleteConversation(conversationId: number): Promise<void> {
-    const response = await fetch(`${API_BASE_URL}/chat/conversations/${conversationId}`, {
-      method: 'DELETE',
-      headers: {
-        ...this.getAuthHeader(),
-      },
+    return this.request(`/chat/conversations/${conversationId}`, {
+      method: 'DELETE', errorMsg: '删除会话失败',
     });
-
-    await validateResponse<void>(response, '删除会话失败');
   }
+
+  // ============== 消息 ==============
 
   async sendMessageStream(
     data: SendMessageRequest,
@@ -310,9 +171,9 @@ class ApiClient {
     signal?: AbortSignal
   ): Promise<void> {
     let response: Response;
-    
+
     try {
-      response = await fetch(`${API_BASE_URL}/chat/messages`, {
+      response = await fetch(`${this.baseUrl}/chat/messages`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -322,9 +183,7 @@ class ApiClient {
         signal,
       });
     } catch (error) {
-      // 处理请求被中断的情况
       if (error instanceof DOMException && error.name === 'AbortError') {
-        // 用户主动取消，静默处理
         return;
       }
       throw error;
@@ -352,7 +211,6 @@ class ApiClient {
 
         buffer += decoder.decode(value, { stream: true });
 
-        // 按完整行拆分，最后一段可能是不完整行 → 留在 buffer 中
         const lines = buffer.split('\n');
         buffer = lines.pop() ?? '';
 
@@ -367,8 +225,8 @@ class ApiClient {
             } else {
               onMessage(data);
             }
-          } catch {
-            // 单行 JSON 损坏则跳过
+          } catch (e) {
+            console.warn('[SSE] JSON parse failed for line:', trimmed, e);
           }
         }
       }
@@ -382,12 +240,11 @@ class ApiClient {
           } else {
             onMessage(data);
           }
-        } catch {
-          // ignore
+        } catch (e) {
+          console.warn('[SSE] JSON parse failed for buffer:', buffer, e);
         }
       }
     } catch (error) {
-      // 处理读取流时被中断的情况
       if (error instanceof DOMException && error.name === 'AbortError') {
         return;
       }
@@ -398,96 +255,36 @@ class ApiClient {
   }
 
   async sendMessage(data: SendMessageRequest): Promise<Message> {
-    // 使用阻塞式接口（兼容旧版）
-    const response = await fetch(`${API_BASE_URL}/chat/messages/blocking`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...this.getAuthHeader(),
-      },
-      body: JSON.stringify(data),
+    return this.request('/chat/messages/blocking', {
+      method: 'POST', body: data, errorMsg: '发送消息失败',
     });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || '发送消息失败');
-    }
-
-    return response.json();
   }
 
   async getMessages(conversationId: number): Promise<Message[]> {
-    const response = await fetch(
-      `${API_BASE_URL}/chat/conversations/${conversationId}/messages`,
-      {
-        headers: {
-          ...this.getAuthHeader(),
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error('获取消息列表失败');
-    }
-
-    return response.json();
+    return this.request(`/chat/conversations/${conversationId}/messages`, {
+      errorMsg: '获取消息列表失败',
+    });
   }
 
-  // ============== 量表相关 API ==============
+  // ============== 量表相关 ==============
 
   async getAssessmentTemplates(category?: string): Promise<AssessmentTemplate[]> {
-    const params = new URLSearchParams();
-    if (category) {
-      params.append('category', category);
-    }
-
-    const url = `${API_BASE_URL}/assessments/templates${params.toString() ? `?${params}` : ''}`;
-    const response = await fetch(url, {
-      headers: {
-        ...this.getAuthHeader(),
-      },
+    return this.request('/assessments/templates', {
+      params: { category },
+      errorMsg: '获取量表列表失败',
     });
-
-    if (!response.ok) {
-      throw new Error('获取量表列表失败');
-    }
-
-    return response.json();
   }
 
   async getAssessmentTemplateDetail(templateId: number): Promise<AssessmentTemplateDetail> {
-    const response = await fetch(
-      `${API_BASE_URL}/assessments/templates/${templateId}`,
-      {
-        headers: {
-          ...this.getAuthHeader(),
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error('获取量表详情失败');
-    }
-
-    return response.json();
+    return this.request(`/assessments/templates/${templateId}`, {
+      errorMsg: '获取量表详情失败',
+    });
   }
 
   async submitAssessment(data: AssessmentSubmit): Promise<AssessmentResult> {
-    const response = await fetch(`${API_BASE_URL}/assessments/submit`, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        ...this.getAuthHeader(),
-      },
-      body: JSON.stringify(data),
+    return this.request('/assessments/submit', {
+      method: 'POST', body: data, errorMsg: '提交测评失败',
     });
-
-    if (!response.ok) {
-      const error = await response.json();
-      throw new Error(error.detail || '提交测评失败');
-    }
-
-    return response.json();
   }
 
   async getAssessmentResults(
@@ -495,84 +292,33 @@ class ApiClient {
     limit: number = 10,
     offset: number = 0
   ): Promise<AssessmentHistory[]> {
-    const params = new URLSearchParams();
-    if (templateId) {
-      params.append('template_id', templateId.toString());
-    }
-    params.append('limit', limit.toString());
-    params.append('offset', offset.toString());
-
-    const response = await fetch(
-      `${API_BASE_URL}/assessments/results?${params}`,
-      {
-        headers: {
-          ...this.getAuthHeader(),
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error('获取测评历史失败');
-    }
-
-    return response.json();
+    return this.request('/assessments/results', {
+      params: {
+        template_id: templateId !== undefined ? templateId : undefined,
+        limit,
+        offset,
+      },
+      errorMsg: '获取测评历史失败',
+    });
   }
 
   async getAssessmentResultDetail(resultId: number): Promise<AssessmentResultDetail> {
-    const response = await fetch(
-      `${API_BASE_URL}/assessments/results/${resultId}`,
-      {
-        headers: {
-          ...this.getAuthHeader(),
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error('获取测评详情失败');
-    }
-
-    return response.json();
+    return this.request(`/assessments/results/${resultId}`, {
+      errorMsg: '获取测评详情失败',
+    });
   }
 
   async getAssessmentStatistics(): Promise<AssessmentStatistics> {
-    const response = await fetch(
-      `${API_BASE_URL}/assessments/statistics`,
-      {
-        headers: {
-          ...this.getAuthHeader(),
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error('获取测评统计失败');
-    }
-
-    return response.json();
+    return this.request('/assessments/statistics', {
+      errorMsg: '获取测评统计失败',
+    });
   }
 
   async getAnalyticsData(days: number = 0, category?: string): Promise<AnalyticsData> {
-    const params = new URLSearchParams();
-    params.append('days', days.toString());
-    if (category) {
-      params.append('category', category);
-    }
-
-    const response = await fetch(
-      `${API_BASE_URL}/assessments/analytics?${params}`,
-      {
-        headers: {
-          ...this.getAuthHeader(),
-        },
-      }
-    );
-
-    if (!response.ok) {
-      throw new Error('获取分析数据失败');
-    }
-
-    return response.json();
+    return this.request('/assessments/analytics', {
+      params: { days, category },
+      errorMsg: '获取分析数据失败',
+    });
   }
 }
 

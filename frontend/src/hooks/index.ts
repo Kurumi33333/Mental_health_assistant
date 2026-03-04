@@ -3,26 +3,8 @@
  * 方便统一导入所有自定义Hooks
  */
 
-// 数据获取Hooks
-export { 
-  useApi, 
-  usePaginatedApi, 
-  usePollingApi,
-  type UseApiOptions,
-  type UseApiResult,
-  type UsePaginatedApiOptions,
-  type UsePaginatedApiResult,
-  type UsePollingApiOptions,
-} from './useApi';
-
-// 数据变更Hooks
-export {
-  useMutation,
-  useOptimisticMutation,
-  type UseMutationOptions,
-  type UseMutationResult,
-  type UseOptimisticMutationOptions,
-} from './useMutation';
+// TanStack Query（推荐用于数据获取 & 变更）
+export { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 
 // 表单处理Hooks
 export {
@@ -52,17 +34,22 @@ export {
   type UseChatStateResult,
 } from './useChatState';
 
+export {
+  useMessageCache,
+  type UseMessageCacheResult,
+} from './useMessageCache';
+
 /**
  * 使用示例集合
  */
 
-// 示例1: 数据获取
-// import { useApi } from '@/hooks';
-// const { data, isLoading } = useApi(() => api.getData());
+// 示例1: 数据获取（TanStack Query）
+// import { useQuery } from '@/hooks';
+// const { data, isLoading } = useQuery({ queryKey: ['key'], queryFn: () => api.getData() });
 
-// 示例2: 数据变更
+// 示例2: 数据变更（TanStack Query）
 // import { useMutation } from '@/hooks';
-// const { mutate } = useMutation(api.create);
+// const { mutate } = useMutation({ mutationFn: api.create });
 
 // 示例3: 表单处理
 // import { useForm, validators } from '@/hooks';

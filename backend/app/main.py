@@ -6,11 +6,21 @@ import locale
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 
 from app.core.config import get_settings
+from app.core.exceptions import (
+    AppError,
+    AuthenticationError,
+    ForbiddenError,
+    NotFoundError,
+    ConflictError,
+    DomainValidationError,
+    ExternalServiceError,
+)
 from app.api.v1.router import api_router
 
 # 设置 Windows 控制台编码为 UTF-8
@@ -66,9 +76,53 @@ app.add_middleware(
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
 
 
-# 健康检查端点
+# ─── 全局领域异常处理器 ─────────────────────────────────────────────────────────
+# Service 层只抛出领域异常，在此统一映射为对应 HTTP 状态码。
+# 这样 API 层端点代码无需 try/except，保持简洁。
+
+@app.exception_handler(AuthenticationError)
+async def authentication_error_handler(request: Request, exc: AuthenticationError) -> JSONResponse:
+    return JSONResponse(
+        status_code=401,
+        content={"detail": exc.detail},
+        headers={"WWW-Authenticate": "Bearer"},
+    )
+
+
+@app.exception_handler(ForbiddenError)
+async def permission_error_handler(request: Request, exc: ForbiddenError) -> JSONResponse:
+    return JSONResponse(status_code=403, content={"detail": exc.detail})
+
+
+@app.exception_handler(NotFoundError)
+async def not_found_error_handler(request: Request, exc: NotFoundError) -> JSONResponse:
+    return JSONResponse(status_code=404, content={"detail": exc.detail})
+
+
+@app.exception_handler(ConflictError)
+async def conflict_error_handler(request: Request, exc: ConflictError) -> JSONResponse:
+    return JSONResponse(status_code=409, content={"detail": exc.detail})
+
+
+@app.exception_handler(DomainValidationError)
+async def domain_validation_error_handler(request: Request, exc: DomainValidationError) -> JSONResponse:
+    return JSONResponse(status_code=422, content={"detail": exc.detail})
+
+
+@app.exception_handler(ExternalServiceError)
+async def external_service_error_handler(request: Request, exc: ExternalServiceError) -> JSONResponse:
+    return JSONResponse(status_code=502, content={"detail": exc.detail})
+
+
+@app.exception_handler(AppError)
+async def app_error_handler(request: Request, exc: AppError) -> JSONResponse:
+    """兜底处理器：未分类的 AppError 子类返回 500"""
+    return JSONResponse(status_code=500, content={"detail": exc.detail})
+
+
+# ─── 健康检查端点 ──────────────────────────────────────────────────────────────
 @app.get("/health")
-async def health_check():
+def health_check():
     """
     健康检查接口
     用于监控服务状态
@@ -88,7 +142,6 @@ async def health_check():
         }
     except Exception:
         # 数据库不可用时必须返回 503，否则监控系统无法感知故障
-        from fastapi.responses import JSONResponse
         return JSONResponse(
             status_code=503,
             content={

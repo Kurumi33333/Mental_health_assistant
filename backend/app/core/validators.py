@@ -1,61 +1,84 @@
 """
-输入验证工具（已废弃，请使用 validators_util.py）
-统一从 validators_util 导出，避免规则分裂
+输入验证工具库
+提供统一的字段验证函数：邮箱、密码强度、用户名、标题等。
 """
-# 向后兼容：重新导出 validators_util 中的函数
-from app.core.validators_util import validate_password as validate_password_strength_util
-from app.core.validators_util import validate_email  # noqa: F401
+from typing import Optional
 import re
-from fastapi import HTTPException, status
+
+from app.core.exceptions import DomainValidationError
 
 
-def validate_password_strength(password: str) -> None:
-    """
-    验证密码强度
-    
-    要求：
-    - 至少 8 个字符
-    - 至少包含一个字母
-    - 至少包含一个数字
-    
-    Args:
-        password: 待验证的密码
-        
-    Raises:
-        HTTPException: 密码不符合要求时抛出 400 错误
-    """
-    if len(password) < 8:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="密码至少需要 8 个字符"
-        )
-    
-    if not re.search(r'[A-Za-z]', password):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="密码必须包含至少一个字母"
-        )
-    
-    if not re.search(r'\d', password):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="密码必须包含至少一个数字"
-        )
+class ValidationError(DomainValidationError):
+    """统一的输入验证错误（继承领域异常，统一走 422）"""
+
+    def __init__(self, detail: str):
+        super().__init__(message=detail)
 
 
 def validate_email(email: str) -> None:
     """
     验证邮箱格式
-    
-    Args:
-        email: 待验证的邮箱地址
-        
+
     Raises:
-        HTTPException: 邮箱格式不正确时抛出 400 错误
+        ValidationError: 格式无效时
     """
     email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-    if not re.match(email_pattern, email):
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="邮箱格式不正确"
-        )
+    if not email or not re.match(email_pattern, email):
+        raise ValidationError("邮箱格式无效")
+    if len(email) > 255:
+        raise ValidationError("邮箱长度不能超过 255 个字符")
+
+
+def validate_password(password: str, min_length: int = 8) -> None:
+    """
+    验证密码强度（长度 + 复杂性）
+
+    Raises:
+        ValidationError: 不符合要求时
+    """
+    if not password:
+        raise ValidationError("密码不能为空")
+    if len(password) < min_length:
+        raise ValidationError(f"密码长度至少需要 {min_length} 个字符")
+    if len(password) > 128:
+        raise ValidationError("密码长度不能超过 128 个字符")
+
+    has_upper = any(c.isupper() for c in password)
+    has_lower = any(c.islower() for c in password)
+    has_digit = any(c.isdigit() for c in password)
+    if not (has_upper and has_lower and has_digit):
+        raise ValidationError("密码必须包含大小写字母和数字")
+
+
+def validate_name(name: Optional[str], min_length: int = 2, max_length: int = 100) -> None:
+    """
+    验证用户名/昵称（允许为空/None）
+
+    Raises:
+        ValidationError: 不符合要求时
+    """
+    if name is None or name == "":
+        return
+    name = name.strip()
+    if len(name) < min_length:
+        raise ValidationError(f"名字长度至少需要 {min_length} 个字符")
+    if len(name) > max_length:
+        raise ValidationError(f"名字长度不能超过 {max_length} 个字符")
+    if not all(c.isalnum() or c.isspace() or c in '-_' for c in name):
+        raise ValidationError("名字只能包含字母、数字、空格、下划线和横线")
+
+
+def validate_title(title: str, min_length: int = 1, max_length: int = 200) -> None:
+    """
+    验证标题（如聊天会话标题）
+
+    Raises:
+        ValidationError: 不符合要求时
+    """
+    if not title or not isinstance(title, str):
+        raise ValidationError("标题不能为空")
+    title = title.strip()
+    if len(title) < min_length:
+        raise ValidationError(f"标题长度至少需要 {min_length} 个字符")
+    if len(title) > max_length:
+        raise ValidationError(f"标题长度不能超过 {max_length} 个字符")

@@ -12,56 +12,83 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { User, Mail, Calendar, MessageSquare, ClipboardList, Eye, EyeOff } from 'lucide-react';
-import { useApi } from '@/hooks/useApi';
+import { useQuery } from '@tanstack/react-query';
 import { api } from '@/services/api';
-import { useToast } from '@/contexts/ToastContext';
-import { validators } from '@/hooks/useForm';
+import { toast } from 'sonner';
+import { useForm, validators } from '@/hooks/useForm';
 
 import { PageHeader, EmptyState, StatCard, InfoItem, PageEntrance, EntrancePart, GlassCard } from '@/components/common';
 import { formatDate } from '@/lib/helpers';
 
+// ─── 密码输入框（带显示/隐藏切换）────────────────────────────────────────────
+interface PasswordInputFieldProps {
+  id: string;
+  name?: string;
+  value: string;
+  onChange: React.ChangeEventHandler<HTMLInputElement>;
+  placeholder: string;
+  show: boolean;
+  onToggle: () => void;
+  error?: string;
+}
+
+const PasswordInputField: React.FC<PasswordInputFieldProps> = ({
+  id, name, value, onChange, placeholder, show, onToggle, error,
+}) => (
+  <div className="space-y-1.5">
+    <div className="relative">
+      <Input
+        id={id}
+        name={name || id}
+        type={show ? 'text' : 'password'}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        autoComplete={id === 'old-pw' ? 'current-password' : 'new-password'}
+        className="pr-10"
+      />
+      <button
+        type="button"
+        onClick={onToggle}
+        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+        tabIndex={-1}
+        aria-label={show ? '隐藏密码' : '显示密码'}
+      >
+        {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+      </button>
+    </div>
+    {error && <p className="text-xs text-destructive">{error}</p>}
+  </div>
+);
+
 // ─── 编辑资料对话框 ────────────────────────────────────────────────────────────
 function EditProfileDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { user, updateUser } = useAuth();
-  const { addToast } = useToast();
-  const [name, setName] = useState(user?.name || '');
-  const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
 
-  const handleOpen = () => {
-    // 每次打开时重置为当前值
-    setName(user?.name || '');
-    setError('');
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const trimmed = name.trim();
-    if (!trimmed) {
-      setError('昵称不能为空');
-      return;
-    }
-    if (trimmed.length > 100) {
-      setError('昵称不能超过 100 个字符');
-      return;
-    }
-    setError('');
-    setLoading(true);
-    try {
-      const updated = await api.updateProfile({ name: trimmed });
+  const { values, errors, handleChange, handleSubmit, isSubmitting, reset, setValues } = useForm({
+    initialValues: { name: user?.name || '' },
+    validate: (v) => {
+      const errs: Partial<Record<string, string>> = {};
+      const trimmed = v.name.trim();
+      if (!trimmed) errs.name = '昵称不能为空';
+      else if (trimmed.length > 100) errs.name = '昵称不能超过 100 个字符';
+      return errs;
+    },
+    onSubmit: async (v) => {
+      const updated = await api.updateProfile({ name: v.name.trim() });
       updateUser(updated);
-      addToast('资料更新成功', 'success');
+    },
+    onSuccess: () => {
+      toast.success('资料更新成功');
       onClose();
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : '更新失败，请稍后重试';
-      setError(msg);
-    } finally {
-      setLoading(false);
-    }
-  };
+    },
+  });
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v) onClose(); else handleOpen(); }}>
+    <Dialog open={open} onOpenChange={(v) => {
+      if (!v) onClose();
+      else { reset(); setValues({ name: user?.name || '' }); }
+    }}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>编辑资料</DialogTitle>
@@ -81,20 +108,21 @@ function EditProfileDialog({ open, onClose }: { open: boolean; onClose: () => vo
             <Label htmlFor="edit-name">昵称</Label>
             <Input
               id="edit-name"
-              value={name}
-              onChange={(e) => { setName(e.target.value); setError(''); }}
+              name="name"
+              value={values.name}
+              onChange={handleChange}
               placeholder="请输入昵称"
               maxLength={100}
               autoComplete="nickname"
             />
-            {error && <p className="text-xs text-destructive">{error}</p>}
+            {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
           </div>
           <DialogFooter className="pt-2">
-            <Button type="button" variant="outline" onClick={onClose} disabled={loading}>
+            <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
               取消
             </Button>
-            <Button type="submit" disabled={loading}>
-              {loading ? '保存中…' : '保存'}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? '保存中…' : '保存'}
             </Button>
           </DialogFooter>
         </form>
@@ -105,93 +133,47 @@ function EditProfileDialog({ open, onClose }: { open: boolean; onClose: () => vo
 
 // ─── 修改密码对话框 ────────────────────────────────────────────────────────────
 function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
-  const { addToast } = useToast();
-  const [form, setForm] = useState({ old_password: '', new_password: '', confirm: '' });
   const [showOld, setShowOld] = useState(false);
   const [showNew, setShowNew] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [loading, setLoading] = useState(false);
 
-  const reset = () => {
-    setForm({ old_password: '', new_password: '', confirm: '' });
-    setErrors({});
+  const { values, errors, handleChange, handleSubmit, isSubmitting, reset, setFieldError } = useForm({
+    initialValues: { old_password: '', new_password: '', confirm: '' },
+    validate: (v) => {
+      const errs: Partial<Record<string, string>> = {};
+      if (!v.old_password) errs.old_password = '请输入当前密码';
+      else { const e = validators.password(v.old_password); if (e) errs.old_password = e; }
+
+      if (!v.new_password) errs.new_password = '请输入新密码';
+      else { const e = validators.password(v.new_password); if (e) errs.new_password = e; }
+      if (!errs.new_password && v.new_password === v.old_password) errs.new_password = '新密码不能与当前密码相同';
+
+      if (!v.confirm) errs.confirm = '请再次输入新密码';
+      else if (v.confirm !== v.new_password) errs.confirm = '两次输入的密码不一致';
+      return errs;
+    },
+    onSubmit: async (v) => {
+      await api.changePassword({ old_password: v.old_password, new_password: v.new_password });
+    },
+    onSuccess: () => {
+      toast.success('密码修改成功');
+      handleClose();
+    },
+    onError: (err) => {
+      setFieldError('old_password', err.message || '修改失败，请稍后重试');
+    },
+  });
+
+  const handleClose = () => {
+    reset();
     setShowOld(false);
     setShowNew(false);
     setShowConfirm(false);
+    onClose();
   };
-
-  const validate = (): boolean => {
-    const errs: Record<string, string> = {};
-    if (!form.old_password) errs.old_password = '请输入当前密码';
-    else { const e = validators.password(form.old_password); if (e) errs.old_password = e; }
-
-    if (!form.new_password) errs.new_password = '请输入新密码';
-    else { const e = validators.password(form.new_password); if (e) errs.new_password = e; }
-    if (!errs.new_password && form.new_password === form.old_password) errs.new_password = '新密码不能与当前密码相同';
-
-    if (!form.confirm) errs.confirm = '请再次输入新密码';
-    else if (form.confirm !== form.new_password) errs.confirm = '两次输入的密码不一致';
-
-    setErrors(errs);
-    return Object.keys(errs).length === 0;
-  };
-
-  const handleChange = (field: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) => {
-    setForm((prev) => ({ ...prev, [field]: e.target.value }));
-    setErrors((prev) => { const next = { ...prev }; delete next[field]; return next; });
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!validate()) return;
-    setLoading(true);
-    try {
-      await api.changePassword({ old_password: form.old_password, new_password: form.new_password });
-      addToast('密码修改成功', 'success');
-      reset();
-      onClose();
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : '修改失败，请稍后重试';
-      setErrors({ old_password: msg });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const PasswordInput = ({
-    id, value, onChange, placeholder, show, onToggle, error,
-  }: {
-    id: string; value: string; onChange: React.ChangeEventHandler<HTMLInputElement>;
-    placeholder: string; show: boolean; onToggle: () => void; error?: string;
-  }) => (
-    <div className="space-y-1.5">
-      <div className="relative">
-        <Input
-          id={id}
-          type={show ? 'text' : 'password'}
-          value={value}
-          onChange={onChange}
-          placeholder={placeholder}
-          autoComplete={id === 'old-pw' ? 'current-password' : 'new-password'}
-          className="pr-10"
-        />
-        <button
-          type="button"
-          onClick={onToggle}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
-          tabIndex={-1}
-          aria-label={show ? '隐藏密码' : '显示密码'}
-        >
-          {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-        </button>
-      </div>
-      {error && <p className="text-xs text-destructive">{error}</p>}
-    </div>
-  );
 
   return (
-    <Dialog open={open} onOpenChange={(v) => { if (!v) { reset(); onClose(); } }}>
+    <Dialog open={open} onOpenChange={(v) => { if (!v) handleClose(); }}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
           <DialogTitle>修改密码</DialogTitle>
@@ -199,10 +181,11 @@ function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose: () =>
         <form onSubmit={handleSubmit} className="space-y-4 pt-2">
           <div className="space-y-1.5">
             <Label htmlFor="old-pw">当前密码</Label>
-            <PasswordInput
+            <PasswordInputField
               id="old-pw"
-              value={form.old_password}
-              onChange={handleChange('old_password')}
+              name="old_password"
+              value={values.old_password}
+              onChange={handleChange}
               placeholder="请输入当前密码"
               show={showOld}
               onToggle={() => setShowOld((v) => !v)}
@@ -211,11 +194,12 @@ function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose: () =>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="new-pw">新密码</Label>
-            <PasswordInput
+            <PasswordInputField
               id="new-pw"
-              value={form.new_password}
-              onChange={handleChange('new_password')}
-              placeholder="至少 6 位"
+              name="new_password"
+              value={values.new_password}
+              onChange={handleChange}
+              placeholder="至少 8 位，包含字母和数字"
               show={showNew}
               onToggle={() => setShowNew((v) => !v)}
               error={errors.new_password}
@@ -223,10 +207,11 @@ function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose: () =>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="confirm-pw">确认新密码</Label>
-            <PasswordInput
+            <PasswordInputField
               id="confirm-pw"
-              value={form.confirm}
-              onChange={handleChange('confirm')}
+              name="confirm"
+              value={values.confirm}
+              onChange={handleChange}
               placeholder="再次输入新密码"
               show={showConfirm}
               onToggle={() => setShowConfirm((v) => !v)}
@@ -234,11 +219,11 @@ function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose: () =>
             />
           </div>
           <DialogFooter className="pt-2">
-            <Button type="button" variant="outline" onClick={() => { reset(); onClose(); }} disabled={loading}>
+            <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
               取消
             </Button>
-            <Button type="submit" disabled={loading}>
-              {loading ? '提交中…' : '确认修改'}
+            <Button type="submit" disabled={isSubmitting}>
+              {isSubmitting ? '提交中…' : '确认修改'}
             </Button>
           </DialogFooter>
         </form>
@@ -253,22 +238,21 @@ export default function ProfilePage() {
   const [editOpen, setEditOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
 
-  const { data } = useApi(
-    () => Promise.all([
-      api.getConversations(),
-      api.getAssessmentStatistics(),
-      api.getAssessmentResults(),
-    ]),
-    {
-      onError: (error) => {
-        console.error('获取数据失败:', error);
-      }
-    }
-  );
+  const { data: conversations } = useQuery({
+    queryKey: ['conversations'],
+    queryFn: () => api.getConversations(),
+  });
+  const { data: assessmentStats } = useQuery({
+    queryKey: ['assessmentStats'],
+    queryFn: () => api.getAssessmentStatistics(),
+  });
+  const { data: assessmentHistory } = useQuery({
+    queryKey: ['assessmentHistory'],
+    queryFn: () => api.getAssessmentResults(),
+  });
 
-  const [conversations, assessmentStats, assessmentHistory] = data || [[], null, []];
-  const conversationCount = conversations?.length || 0;
-  const assessmentCount = assessmentStats?.total_assessments || 0;
+  const conversationCount = conversations?.length ?? 0;
+  const assessmentCount = assessmentStats?.total_assessments ?? 0;
 
   return (
     <MainLayout>
@@ -311,9 +295,9 @@ export default function ProfilePage() {
 
               <EntrancePart delay={400}>
                 <GlassCard title="测评历史" hover={false}>
-                  {assessmentHistory.length > 0 ? (
+                  {(assessmentHistory?.length ?? 0) > 0 ? (
                     <div className="space-y-3">
-                      {assessmentHistory.map((record) => (
+                      {(assessmentHistory ?? []).map((record) => (
                         <div key={record.id} className="flex items-center justify-between p-4 bg-black/[0.02] dark:bg-white/[0.02] hover:bg-black/[0.04] dark:hover:bg-white/[0.04] rounded-2xl border border-black/[0.05] dark:border-white/[0.05] transition-colors group">
                           <div className="flex-1">
                             <div className="font-semibold text-sm mb-1 group-hover:text-primary transition-colors">{record.template_name}</div>

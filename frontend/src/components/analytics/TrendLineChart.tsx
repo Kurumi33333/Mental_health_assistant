@@ -18,9 +18,9 @@ import {
   ResponsiveContainer
 } from 'recharts';
 import type { TrendDataPoint } from '@/services/api';
-import { CHART_CONFIG, ASSESSMENT_CATEGORIES, formatDate } from '@/lib/analytics-config';
+import { CHART_CONFIG, ASSESSMENT_CATEGORIES, formatChartDate } from '@/lib/analytics-config';
 import { BaseChart } from './BaseChart';
-import { TooltipBox, TooltipDataRow } from '@/components/common/TooltipBox';
+import { TooltipBox, TooltipTitle, TooltipDataRow } from '@/components/common/TooltipBox';
 
 interface TrendLineChartProps {
   data: TrendDataPoint[];
@@ -28,31 +28,38 @@ interface TrendLineChartProps {
   className?: string;
 }
 
+interface ChartDataPoint {
+  date: string;
+  formattedDate: string;
+  level?: string;
+  [key: string]: string | number | undefined;
+}
+
+interface TooltipPayloadEntry {
+  dataKey: string;
+  name: string;
+  value: number;
+  color: string;
+  payload: ChartDataPoint;
+}
+
 // 自定义 Tooltip - 使用统一的TooltipBox组件
-function CustomTooltip({ active, payload }: any) {
+function CustomTooltip({ active, payload }: { active?: boolean; payload?: TooltipPayloadEntry[] }) {
   if (!active || !payload || payload.length === 0) {
     return null;
   }
 
   return (
     <TooltipBox className="min-w-[150px]">
-      <p className="text-sm font-medium text-foreground mb-2.5 pb-2 border-b border-black/[0.08] dark:border-white/[0.12]">
-        {payload[0].payload.date}
-      </p>
+      <TooltipTitle title={payload[0].payload.date} />
       <div className="space-y-1.5">
-        {payload.map((entry: any) => (
-          <div key={entry.dataKey} className="flex items-center justify-between gap-3 text-xs">
-            <div className="flex items-center gap-2">
-              <div
-                className="w-2 h-2 rounded-full ring-1 ring-white/20 flex-shrink-0"
-                style={{ backgroundColor: entry.color }}
-              />
-              <span className="text-muted-foreground">{entry.name}</span>
-            </div>
-            <span className="font-semibold text-foreground font-mono">
-              {entry.value}
-            </span>
-          </div>
+        {payload.map((entry) => (
+          <TooltipDataRow
+            key={entry.dataKey}
+            label={entry.name}
+            value={entry.value}
+            color={entry.color}
+          />
         ))}
       </div>
       {payload[0].payload.level && (
@@ -75,14 +82,14 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
     } else {
       acc.push({
         date: dateKey,
-        formattedDate: formatDate(dateKey),
+        formattedDate: formatChartDate(dateKey),
         [item.template_name]: item.score,
         level: item.level
       });
     }
 
     return acc;
-  }, [] as any[]);
+  }, [] as ChartDataPoint[]);
 
   // 获取所有模板名称
   const templateNames = Array.from(new Set(data.map(d => d.template_name)));

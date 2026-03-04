@@ -1,0 +1,40 @@
+/**
+ * 数据分析相关类型定义
+ */
+
+export interface StatisticsOverview {
+  total_count: number;
+  average_score: number;
+  latest_score: number | null;
+  latest_date: string | null;
+  frequency_per_week: number;
+}
+
+export interface TrendDataPoint {
+  date: string;
+  score: number;
+  level: string | null;
+  template_name: string;
+  category: string | null;
+}
+
+export interface LevelDistribution {
+  level: string;
+  count: number;
+  percentage: number;
+}
+
+export interface CategoryComparison {
+  category: string;
+  template_name: string;
+  average_score: number;
+  count: number;
+  latest_score: number | null;
+}
+
+export interface AnalyticsData {
+  overview: StatisticsOverview;
+  trend_data: TrendDataPoint[];
+  level_distribution: LevelDistribution[];
+  category_comparison: CategoryComparison[];
+}

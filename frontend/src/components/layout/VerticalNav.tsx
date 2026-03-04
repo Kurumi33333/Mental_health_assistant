@@ -2,7 +2,6 @@ import { useNavigate, useLocation } from 'react-router-dom';
 import { MessageSquare, ClipboardList, User, Home, Sun, Moon, BarChart3 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/contexts/ThemeContext';
-// import { useAuth } from '@/contexts/AuthContext';
 
 export default function VerticalNav() {
   const navigate = useNavigate();

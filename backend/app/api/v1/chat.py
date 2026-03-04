@@ -7,7 +7,8 @@ from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 from typing import List
 
-from app.core.deps import get_db, get_current_user
+from app.core.deps import get_db, get_current_user, get_pagination, PaginationParams
+from app.db.session import SessionLocal
 from app.models.user import User
 from app.schemas.chat import (
     ConversationCreate,
@@ -41,15 +42,21 @@ def create_conversation(
 
 @router.get("/conversations", response_model=List[ConversationResponse])
 def list_conversations(
+    pagination: PaginationParams = Depends(get_pagination),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """
-    获取当前用户的所有会话列表
+    获取当前用户的会话列表
+    
+    - **limit**: 返回记录数量，默认20，最大100
+    - **offset**: 分页偏移，默认0
     
     按更新时间倒序排列
     """
-    conversations = ChatService.get_user_conversations(db, current_user)
+    conversations = ChatService.get_user_conversations(
+        db, current_user, limit=pagination.limit, offset=pagination.offset
+    )
     return conversations
 
 
@@ -114,8 +121,11 @@ async def send_message_stream(
     - **conversation_id**: 会话 ID（可选，留空创建新会话）
     - **message**: 用户消息内容
     """
+    # 流式响应的生命周期超出请求函数作用域，
+    # Depends(get_db) 的 session 会在函数返回后关闭，而 streaming 可能仍在进行。
+    # 因此在 streaming generator 内部自行管理 DB session。
     return StreamingResponse(
-        ChatService.send_message_stream(db, current_user, request),
+        ChatService.send_message_stream(current_user, request),
         media_type="text/event-stream",
         headers={
             "Cache-Control": "no-cache",
@@ -147,15 +157,21 @@ def send_message(
 @router.get("/conversations/{conversation_id}/messages", response_model=List[MessageResponse])
 def get_conversation_messages(
     conversation_id: int,
+    pagination: PaginationParams = Depends(get_pagination),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):
     """
-    获取指定会话的所有消息历史
+    获取指定会话的消息历史
     
     - **conversation_id**: 会话 ID
+    - **limit**: 返回记录数量，默认20，最大100
+    - **offset**: 分页偏移，默认0
     
     返回按时间正序排列的消息列表
     """
-    messages = ChatService.get_conversation_messages(db, current_user, conversation_id)
+    messages = ChatService.get_conversation_messages(
+        db, current_user, conversation_id,
+        limit=pagination.limit, offset=pagination.offset
+    )
     return messages

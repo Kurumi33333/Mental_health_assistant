@@ -2,7 +2,7 @@
 认证相关 API 路由
 包括：注册、登录、获取当前用户信息
 """
-from fastapi import APIRouter, Depends, HTTPException, status, Request
+from fastapi import APIRouter, Depends, status, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from slowapi import Limiter
@@ -23,7 +23,7 @@ limiter = Limiter(key_func=get_remote_address)
 
 @router.post("/register", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit("5/minute")  # 每分钟最多5次注册
-async def register(
+def register(
     request: Request,
     user_data: UserRegister,
     db: Session = Depends(get_db)
@@ -41,7 +41,7 @@ async def register(
 
 @router.post("/login", response_model=Token)
 @limiter.limit("10/minute")  # 每分钟最多10次登录尝试
-async def login(
+def login(
     request: Request,
     form_data: OAuth2PasswordRequestForm = Depends(),
     db: Session = Depends(get_db)
@@ -54,13 +54,6 @@ async def login(
     
     返回 JWT 访问令牌，兼容 Swagger Authorize 按钮
     """
-    # 使用与注册完全一致的验证规则（统一验证器）
-    from app.core.validators_util import validate_password, ValidationError
-    try:
-        validate_password(form_data.password)
-    except ValidationError as e:
-        raise HTTPException(status_code=e.status_code, detail=e.detail)
-    
     # 验证用户（username 字段存储的是 email）
     user = AuthService.authenticate_user_by_email(
         db, 
@@ -88,7 +81,7 @@ def get_current_user_info(
 
 
 @router.patch("/me", response_model=UserResponse)
-async def update_profile(
+def update_profile(
     user_data: UserUpdate,
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
@@ -104,7 +97,7 @@ async def update_profile(
 
 @router.post("/change-password", status_code=status.HTTP_200_OK)
 @limiter.limit("5/minute")  # 防止暴力修改
-async def change_password(
+def change_password(
     request: Request,
     password_data: PasswordChange,
     current_user: User = Depends(get_current_user),
