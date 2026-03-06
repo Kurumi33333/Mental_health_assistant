@@ -157,7 +157,7 @@ export function useAssessment({ templateId }: UseAssessmentOptions): UseAssessme
         template_id: template.id,
         answers: template.questions.map(q => ({
           question_id: q.id,
-          answer_value: answers.get(q.id) || 0
+          answer_value: answers.get(q.id) ?? 0
         }))
       };
 

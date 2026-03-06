@@ -244,12 +244,7 @@ class DifyProvider(LLMProvider):
 #  单例工厂
 # ============================================================
 
-_dify_provider: "DifyProvider | None" = None
-
 
 def get_dify_provider() -> DifyProvider:
-    """获取 DifyProvider 单例（懒加载）。"""
-    global _dify_provider
-    if _dify_provider is None:
-        _dify_provider = DifyProvider()
-    return _dify_provider
+    """创建 DifyProvider 实例。单例缓存由上层 chat_service._get_llm() 的 lru_cache 负责。"""
+    return DifyProvider()

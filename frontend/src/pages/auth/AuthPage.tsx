@@ -65,7 +65,6 @@ export default function AuthPage() {
       } catch (err: unknown) {
         console.error('认证错误:', err);
         const errorMessage = err instanceof Error ? err.message : String(err) || '操作失败';
-        setServerError(errorMessage);
         toast.error(errorMessage);
       }
     }

@@ -1,7 +1,7 @@
 """
 心理评估量表相关的 Schema
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import List, Optional, Dict, Any
 from datetime import datetime
 
@@ -30,12 +30,11 @@ class AssessmentQuestionCreate(AssessmentQuestionBase):
 
 class AssessmentQuestionResponse(BaseTimestampSchema, AssessmentQuestionBase):
     """题目输出"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     template_id: int
     created_at: datetime
-
-    class Config:
-        from_attributes = True
 
 
 # ============ 量表模板 ============
@@ -55,17 +54,18 @@ class AssessmentTemplateCreate(AssessmentTemplateBase):
 
 class AssessmentTemplateListResponse(BaseTimestampSchema, AssessmentTemplateBase):
     """量表列表输出（简略信息）"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     category: Optional[str]
     is_active: bool
     created_at: datetime
 
-    class Config:
-        from_attributes = True
-
 
 class AssessmentTemplateDetailResponse(BaseTimestampSchema, AssessmentTemplateBase):
     """量表详情输出（包含题目）"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     category: Optional[str]
     is_active: bool
@@ -73,9 +73,6 @@ class AssessmentTemplateDetailResponse(BaseTimestampSchema, AssessmentTemplateBa
     questions: List[AssessmentQuestionResponse] = Field(default_factory=list, description="题目列表")
     scoring_rules: Optional[Dict[str, Any]] = None
     interpretation_rules: Optional[Dict[str, Any]] = None
-
-    class Config:
-        from_attributes = True
 
 
 # ============ 用户答案 ============
@@ -94,6 +91,8 @@ class AssessmentSubmit(BaseModel):
 # ============ 测评结果 ============
 class AssessmentResultResponse(BaseTimestampSchema):
     """测评结果输出"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     user_id: int
     template_id: int
@@ -105,9 +104,6 @@ class AssessmentResultResponse(BaseTimestampSchema):
     recommendations: Optional[List[str]] = Field(default_factory=list, description="建议")
     completed_at: datetime
 
-    class Config:
-        from_attributes = True
-
 
 class AssessmentResultDetail(AssessmentResultResponse):
     """测评结果详情（包含答案）"""
@@ -116,6 +112,8 @@ class AssessmentResultDetail(AssessmentResultResponse):
 
 class AssessmentHistoryResponse(BaseTimestampSchema):
     """测评历史记录（列表）"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     template_id: int
     template_name: str
@@ -124,22 +122,18 @@ class AssessmentHistoryResponse(BaseTimestampSchema):
     result_level: Optional[str]
     completed_at: datetime
 
-    class Config:
-        from_attributes = True
-
 
 # ============ 数据分析统计 ============
 
 class StatisticsOverview(BaseTimestampSchema):
     """统计概览数据"""
+    model_config = ConfigDict(from_attributes=True)
+
     total_count: int = Field(..., description="总测评次数")
     average_score: float = Field(..., description="平均分数")
     latest_score: Optional[int] = Field(None, description="最近一次得分")
     latest_date: Optional[datetime] = Field(None, description="最近测评日期")
     frequency_per_week: float = Field(..., description="每周测评频率")
-
-    class Config:
-        from_attributes = True
 
 
 class TrendDataPoint(BaseModel):

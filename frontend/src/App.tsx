@@ -3,7 +3,7 @@ import { Toaster } from 'sonner';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { useTheme } from './contexts/ThemeContext';
+import { ThemeProvider, useTheme } from './contexts/ThemeContext';
 import PageTransition from './components/layout/PageTransition';
 import ErrorBoundary from './components/ErrorBoundary';
 import { LoadingState } from './components/common';
@@ -58,6 +58,7 @@ function ThemedToaster() {
 function App() {
   return (
     <ErrorBoundary>
+      <ThemeProvider>
       <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AuthProvider>
@@ -124,6 +125,7 @@ function App() {
         </AuthProvider>
       </BrowserRouter>
       </QueryClientProvider>
+      </ThemeProvider>
     </ErrorBoundary>
   );
 }

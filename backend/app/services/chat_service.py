@@ -470,6 +470,7 @@ class ChatService:
             except Exception as e:
                 logger.error("保存 AI 回复到数据库失败: %s", e, exc_info=True)
                 db.rollback()
+                yield f"data: {json.dumps({'event': 'db_error', 'message': '对话未保存，请稍后刷新重试'})}\n\n"
 
         finally:
             db.close()

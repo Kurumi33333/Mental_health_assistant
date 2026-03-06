@@ -3,7 +3,7 @@
 从环境变量加载所有敏感配置（数据库、JWT、Dify API Key 等）
 """
 from pydantic_settings import BaseSettings
-from pydantic import field_validator
+from pydantic import ConfigDict, field_validator
 from functools import lru_cache
 
 
@@ -33,8 +33,10 @@ class Settings(BaseSettings):
         "http://localhost:5173",
         "http://localhost:5174",
         "http://localhost:5175",
+        "http://127.0.0.1:5173",
         "http://127.0.0.1:5175",
         "http://localhost:3000",
+        "http://127.0.0.1:3000",
     ]
     
     @field_validator('CORS_ORIGINS', mode='before')
@@ -53,33 +55,28 @@ class Settings(BaseSettings):
                 return [origin.strip() for origin in v.split(',') if origin.strip()]
         elif isinstance(v, list):
             return v
-        return ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173", "http://127.0.0.1:3000"]
+        return ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173", "http://127.0.0.1:3000", "http://127.0.0.1:5175"]
     
     @field_validator('SECRET_KEY')
     @classmethod
     def validate_secret_key(cls, v: str) -> str:
         """验证 SECRET_KEY 强度"""
         if v == "YOUR_SECRET_KEY_CHANGE_THIS_IN_PRODUCTION":
-            import warnings
-            warnings.warn(
-                "⚠️  警告: 正在使用默认 SECRET_KEY！请在 .env 文件中设置安全的密钥。"
-                "生成密钥: openssl rand -hex 32",
-                UserWarning,
-                stacklevel=2
+            raise ValueError(
+                "⚠️  必须在 .env 文件中设置安全的 SECRET_KEY！"
+                "生成密钥: openssl rand -hex 32"
             )
         if len(v) < 32:
-            import warnings
-            warnings.warn(
-                f"⚠️  警告: SECRET_KEY 长度仅 {len(v)} 字符，建议至少 32 字符以提高安全性。",
-                UserWarning,
-                stacklevel=2
+            raise ValueError(
+                f"⚠️  SECRET_KEY 长度仅 {len(v)} 字符，必须至少 32 字符以保证安全性。"
             )
         return v
-    
-    class Config:
-        env_file = ".env"
-        env_file_encoding = "utf-8"
-        case_sensitive = True
+
+    model_config = ConfigDict(
+        env_file=".env",
+        env_file_encoding="utf-8",
+        case_sensitive=True,
+    )
 
 
 @lru_cache()

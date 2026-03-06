@@ -106,7 +106,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         self, 
         db: Session, 
         id: int,
-        detail: str = None
+        detail: str | None = None
     ) -> ModelType:
         """
         根据ID获取对象，不存在则抛出404异常
@@ -158,7 +158,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         db: Session,
         id: int,
         user_id: int,
-        detail: str = None
+        detail: str | None = None
     ) -> ModelType:
         """
         获取属于特定用户的对象，不存在则抛出404异常
@@ -188,7 +188,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         *,
         offset: int = 0,
         limit: int = 100,
-        filters: Dict[str, Any] = None,
+        filters: Dict[str, Any] | None = None,
         order_by = None
     ) -> List[ModelType]:
         """
@@ -227,7 +227,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         *,
         offset: int = 0,
         limit: int = 100,
-        filters: Dict[str, Any] = None,
+        filters: Dict[str, Any] | None = None,
         order_by = None
     ) -> List[ModelType]:
         """
@@ -428,7 +428,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         id: int
     ) -> bool:
         """
-        检查对象是否存在
+                检查对象是否存在
         
         Args:
             db: 数据库会话
@@ -437,12 +437,13 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         Returns:
             是否存在
         """
-        return db.query(self.model).filter(self.model.id == id).first() is not None
+        from sqlalchemy import exists as sa_exists
+        return db.query(sa_exists().where(self.model.id == id)).scalar()
     
     def count(
         self,
         db: Session,
-        filters: Dict[str, Any] = None
+        filters: Dict[str, Any] | None = None
     ) -> int:
         """
         统计对象数量

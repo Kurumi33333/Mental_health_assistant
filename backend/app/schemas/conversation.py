@@ -1,7 +1,7 @@
 """
 会话（Conversation）相关的 Pydantic Schemas
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
 from typing import Optional
 
@@ -20,12 +20,11 @@ class ConversationUpdate(BaseModel):
 
 class ConversationResponse(BaseTimestampSchema):
     """会话响应"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     user_id: int
     title: Optional[str]
     dify_conversation_id: Optional[str]
     created_at: datetime
     updated_at: datetime
-
-    class Config:
-        from_attributes = True

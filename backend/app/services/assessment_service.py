@@ -474,7 +474,7 @@ class AssessmentService:
 
         def _utcnow() -> datetime:
             """返回与数据库一致的 UTC 时间（SQLite 存储 naive datetime）"""
-            return datetime.utcnow()
+            return datetime.now(timezone.utc).replace(tzinfo=None)
 
         # ---- 构建公共过滤基 ----
         base_filters = [AssessmentResult.user_id == user.id]
@@ -595,18 +595,36 @@ class AssessmentService:
             .all()
         )
 
-        # 每个类别最近一次得分（子查询 LIMIT 1 per category）
+        # 每个类别最近一次得分（单次子查询替代 N+1 循环）
         cat_latest: Dict[str, int] = {}
-        for cat_name, _, _, _ in cat_rows:
-            if cat_name not in cat_latest:
-                latest_in_cat = (
-                    db.query(AssessmentResult.total_score)
-                    .join(AssessmentTemplate, AssessmentResult.template_id == AssessmentTemplate.id)
-                    .filter(*base_filters, AssessmentTemplate.category == cat_name)
-                    .order_by(AssessmentResult.completed_at.desc())
-                    .first()
+        unique_categories = list({cat_name for cat_name, _, _, _ in cat_rows})
+        if unique_categories:
+            # 使用子查询获取每个类别的最新完成时间
+            latest_subq = (
+                db.query(
+                    AssessmentTemplate.category,
+                    sa_func.max(AssessmentResult.completed_at).label("max_date"),
                 )
-                cat_latest[cat_name] = latest_in_cat[0] if latest_in_cat else 0
+                .join(AssessmentTemplate, AssessmentResult.template_id == AssessmentTemplate.id)
+                .filter(*base_filters, AssessmentTemplate.category.in_(unique_categories))
+                .group_by(AssessmentTemplate.category)
+                .subquery()
+            )
+            # JOIN 回去获取对应的 total_score
+            latest_rows = (
+                db.query(AssessmentTemplate.category, AssessmentResult.total_score)
+                .join(AssessmentTemplate, AssessmentResult.template_id == AssessmentTemplate.id)
+                .join(
+                    latest_subq,
+                    (AssessmentTemplate.category == latest_subq.c.category)
+                    & (AssessmentResult.completed_at == latest_subq.c.max_date),
+                )
+                .filter(*base_filters)
+                .all()
+            )
+            for cat_name, score in latest_rows:
+                if cat_name not in cat_latest:
+                    cat_latest[cat_name] = score
 
         category_comparison = [
             {

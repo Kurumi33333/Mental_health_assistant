@@ -1,7 +1,7 @@
 """
 用户相关的 Pydantic Schemas
 """
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from datetime import datetime, timezone
 from typing import Optional
 
@@ -22,14 +22,13 @@ class UserCreate(UserBase):
 
 class UserResponse(BaseTimestampSchema):
     """用户信息响应"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     email: str
     name: Optional[str] = None
     is_active: bool
     created_at: datetime
-
-    class Config:
-        from_attributes = True
 
 
 class UserUpdate(BaseModel):
@@ -52,10 +51,9 @@ class PasswordChange(BaseModel):
 
 class UserInDB(UserBase):
     """数据库中的用户（包含哈希密码）"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     password_hash: str
     is_active: bool
     created_at: datetime
-    
-    class Config:
-        from_attributes = True

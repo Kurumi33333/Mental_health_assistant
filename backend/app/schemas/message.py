@@ -1,7 +1,7 @@
 """
 消息（Message）相关的 Pydantic Schemas
 """
-from pydantic import BaseModel
+from pydantic import BaseModel, ConfigDict
 from datetime import datetime
 
 from app.schemas.base import BaseTimestampSchema
@@ -15,10 +15,9 @@ class MessageBase(BaseModel):
 
 class MessageResponse(BaseTimestampSchema, MessageBase):
     """消息响应"""
+    model_config = ConfigDict(from_attributes=True)
+
     id: int
     conversation_id: int
     created_at: datetime
     updated_at: datetime
-
-    class Config:
-        from_attributes = True

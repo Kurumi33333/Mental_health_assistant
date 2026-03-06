@@ -22,11 +22,15 @@ def validate_email(email: str) -> None:
     Raises:
         ValidationError: 格式无效时
     """
-    email_pattern = r'^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$'
-    if not email or not re.match(email_pattern, email):
+    from email_validator import validate_email as _validate, EmailNotValidError
+    if not email:
         raise ValidationError("邮箱格式无效")
     if len(email) > 255:
         raise ValidationError("邮箱长度不能超过 255 个字符")
+    try:
+        _validate(email, check_deliverability=False)
+    except EmailNotValidError:
+        raise ValidationError("邮箱格式无效")
 
 
 def validate_password(password: str, min_length: int = 8) -> None:

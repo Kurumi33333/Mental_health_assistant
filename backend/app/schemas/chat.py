@@ -8,7 +8,7 @@ Conversation / Message 的独立 Schema 已拆分至：
 本文件仅保留聊天接口的请求/响应聚合体，并重新导出拆分出去的 Schema，
 保持旧代码 `from app.schemas.chat import ConversationCreate` 等导入不变。
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 from typing import Optional
 
 from app.core.constants import MAX_MESSAGE_LENGTH
@@ -32,9 +32,8 @@ class ChatMessageRequest(BaseModel):
 
 class ChatMessageResponse(BaseModel):
     """聊天消息响应"""
+    model_config = ConfigDict(from_attributes=True)
+
     conversation_id: int
     user_message: MessageResponse
     assistant_message: MessageResponse
-
-    class Config:
-        from_attributes = True

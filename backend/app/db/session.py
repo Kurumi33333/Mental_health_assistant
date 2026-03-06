@@ -7,15 +7,24 @@ from app.core.config import get_settings
 
 settings = get_settings()
 
-# 创建 PostgreSQL 数据库引擎
-engine = create_engine(
-    settings.DATABASE_URL,
-    pool_size=10,              # 连接池大小
-    max_overflow=20,           # 最大溢出连接数
-    pool_pre_ping=True,        # 检测连接有效性
-    pool_recycle=3600,         # 连接回收时间（秒）
-    echo=False,                # 生产环境关闭 SQL 日志
-)
+# 根据数据库类型配置引擎参数
+if settings.DATABASE_URL.startswith("sqlite"):
+    from sqlalchemy.pool import StaticPool
+    engine = create_engine(
+        settings.DATABASE_URL,
+        connect_args={"check_same_thread": False},
+        poolclass=StaticPool,
+        echo=False,
+    )
+else:
+    engine = create_engine(
+        settings.DATABASE_URL,
+        pool_size=10,
+        max_overflow=20,
+        pool_pre_ping=True,
+        pool_recycle=3600,
+        echo=False,
+    )
 
 # 创建会话工厂
 SessionLocal = sessionmaker(
