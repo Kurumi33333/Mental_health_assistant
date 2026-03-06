@@ -9,7 +9,6 @@ Conversation / Message 的独立 Schema 已拆分至：
 保持旧代码 `from app.schemas.chat import ConversationCreate` 等导入不变。
 """
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Optional
 
 from app.core.constants import MAX_MESSAGE_LENGTH
 
@@ -26,7 +25,7 @@ from app.schemas.message import MessageBase, MessageResponse  # noqa: F401
 
 class ChatMessageRequest(BaseModel):
     """发送聊天消息请求"""
-    conversation_id: Optional[int] = Field(None, description="会话 ID（留空则创建新会话）")
+    conversation_id: int | None = Field(None, description="会话 ID（留空则创建新会话）")
     message: str = Field(..., min_length=1, max_length=MAX_MESSAGE_LENGTH, description=f"用户消息内容（最多 {MAX_MESSAGE_LENGTH} 字符）")
 
 

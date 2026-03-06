@@ -3,7 +3,7 @@
 处理量表相关的业务逻辑：获取量表、提交测评、计算分数、获取结果等
 """
 import json
-from typing import List, Optional, Dict, Any
+from typing import Any
 from sqlalchemy.orm import Session
 
 from app.models.assessment import AssessmentTemplate, AssessmentQuestion, AssessmentResult
@@ -26,9 +26,9 @@ class AssessmentService:
     @staticmethod
     def get_templates(
         db: Session, 
-        category: Optional[str] = None, 
+        category: str | None = None, 
         is_active: bool = True
-    ) -> List[AssessmentTemplate]:
+    ) -> list[AssessmentTemplate]:
         """
         获取量表列表
         
@@ -158,7 +158,7 @@ class AssessmentService:
         # 4. 验证每个答案
         question_ids = {q.id for q in questions}
         # 构建题目 ID 到有效选项分値的映射（动态推断，替代硬编码 0-3）
-        question_valid_values: Dict[int, set] = {}
+        question_valid_values: dict[int, set] = {}
         for q in questions:
             question_valid_values[q.id] = {opt["value"] for opt in q.parsed_options}
         answer_dict = {}
@@ -233,7 +233,7 @@ class AssessmentService:
     
     
     @staticmethod
-    def _determine_level(score: int, scoring_rules: Dict[str, Any]) -> tuple:
+    def _determine_level(score: int, scoring_rules: dict[str, Any]) -> tuple:
         """
         根据分数确定等级
         
@@ -255,7 +255,7 @@ class AssessmentService:
     
     
     @staticmethod
-    def _get_interpretation(severity: str, interpretation_rules: Dict[str, Any]) -> Dict[str, Any]:
+    def _get_interpretation(severity: str, interpretation_rules: dict[str, Any]) -> dict[str, Any]:
         """
         获取结果解释和建议
         
@@ -276,10 +276,10 @@ class AssessmentService:
     def get_user_results(
         db: Session, 
         user: User, 
-        template_id: Optional[int] = None,
+        template_id: int | None = None,
         limit: int = 10,
         offset: int = 0
-    ) -> List[AssessmentHistoryResponse]:
+    ) -> list[AssessmentHistoryResponse]:
         """
         获取用户测评历史
         
@@ -388,7 +388,7 @@ class AssessmentService:
     
     
     @staticmethod
-    def get_user_statistics(db: Session, user: User) -> Dict[str, Any]:
+    def get_user_statistics(db: Session, user: User) -> dict[str, Any]:
         """
         获取用户测评统计（使用 SQL 聚合，避免全量加载到内存）
 
@@ -422,7 +422,7 @@ class AssessmentService:
             .group_by(AssessmentTemplate.category)
             .all()
         )
-        by_category: Dict[str, int] = {cat: cnt for cat, cnt in by_category_rows}
+        by_category: dict[str, int] = {cat: cnt for cat, cnt in by_category_rows}
 
         # 最近 3 次测评（SQL LIMIT，无需加载全部行再切片）
         latest_rows = (
@@ -455,8 +455,8 @@ class AssessmentService:
         db: Session,
         user: User,
         days: int = 0,
-        category: Optional[str] = None
-    ) -> Dict[str, Any]:
+        category: str | None = None
+    ) -> dict[str, Any]:
         """
         获取数据分析统计（聚合操作下推到 SQL，仅趋势数据加载明细行）
 
@@ -596,7 +596,7 @@ class AssessmentService:
         )
 
         # 每个类别最近一次得分（单次子查询替代 N+1 循环）
-        cat_latest: Dict[str, int] = {}
+        cat_latest: dict[str, int] = {}
         unique_categories = list({cat_name for cat_name, _, _, _ in cat_rows})
         if unique_categories:
             # 使用子查询获取每个类别的最新完成时间

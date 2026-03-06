@@ -2,7 +2,7 @@
 心理评估量表相关的 Schema
 """
 from pydantic import BaseModel, ConfigDict, Field
-from typing import List, Optional, Dict, Any
+from typing import Any
 from datetime import datetime
 
 from app.schemas.base import BaseTimestampSchema
@@ -20,7 +20,7 @@ class AssessmentQuestionBase(BaseModel):
     """题目基础信息"""
     question_number: int = Field(..., description="题目序号")
     question_text: str = Field(..., description="题目内容")
-    options: List[AssessmentOption] = Field(..., description="选项列表")
+    options: list[AssessmentOption] = Field(..., description="选项列表")
 
 
 class AssessmentQuestionCreate(AssessmentQuestionBase):
@@ -41,15 +41,15 @@ class AssessmentQuestionResponse(BaseTimestampSchema, AssessmentQuestionBase):
 class AssessmentTemplateBase(BaseModel):
     """模板基础信息"""
     name: str = Field(..., description="量表名称")
-    description: Optional[str] = Field(None, description="量表描述")
-    category: Optional[str] = Field(None, description="分类")
+    description: str | None = Field(None, description="量表描述")
+    category: str | None = Field(None, description="分类")
     total_questions: int = Field(..., description="总题数")
 
 
 class AssessmentTemplateCreate(AssessmentTemplateBase):
     """创建量表模板"""
-    scoring_rules: Optional[Dict[str, Any]] = Field(None, description="评分规则")
-    interpretation_rules: Optional[Dict[str, Any]] = Field(None, description="结果解释规则")
+    scoring_rules: dict[str, Any] | None = Field(None, description="评分规则")
+    interpretation_rules: dict[str, Any] | None = Field(None, description="结果解释规则")
 
 
 class AssessmentTemplateListResponse(BaseTimestampSchema, AssessmentTemplateBase):
@@ -57,7 +57,7 @@ class AssessmentTemplateListResponse(BaseTimestampSchema, AssessmentTemplateBase
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    category: Optional[str]
+    category: str | None
     is_active: bool
     created_at: datetime
 
@@ -67,12 +67,12 @@ class AssessmentTemplateDetailResponse(BaseTimestampSchema, AssessmentTemplateBa
     model_config = ConfigDict(from_attributes=True)
 
     id: int
-    category: Optional[str]
+    category: str | None
     is_active: bool
     created_at: datetime
-    questions: List[AssessmentQuestionResponse] = Field(default_factory=list, description="题目列表")
-    scoring_rules: Optional[Dict[str, Any]] = None
-    interpretation_rules: Optional[Dict[str, Any]] = None
+    questions: list[AssessmentQuestionResponse] = Field(default_factory=list, description="题目列表")
+    scoring_rules: dict[str, Any] | None = None
+    interpretation_rules: dict[str, Any] | None = None
 
 
 # ============ 用户答案 ============
@@ -85,7 +85,7 @@ class UserAnswer(BaseModel):
 class AssessmentSubmit(BaseModel):
     """提交测评"""
     template_id: int = Field(..., description="量表模板ID")
-    answers: List[UserAnswer] = Field(..., description="用户答案列表")
+    answers: list[UserAnswer] = Field(..., description="用户答案列表")
 
 
 # ============ 测评结果 ============
@@ -97,17 +97,17 @@ class AssessmentResultResponse(BaseTimestampSchema):
     user_id: int
     template_id: int
     template_name: str = Field(..., description="量表名称")
-    category: Optional[str] = Field(None, description="量表分类")
+    category: str | None = Field(None, description="量表分类")
     total_score: int = Field(..., description="总分")
-    result_level: Optional[str] = Field(None, description="结果等级")
-    interpretation: Optional[str] = Field(None, description="结果解释")
-    recommendations: Optional[List[str]] = Field(default_factory=list, description="建议")
+    result_level: str | None = Field(None, description="结果等级")
+    interpretation: str | None = Field(None, description="结果解释")
+    recommendations: list[str] | None = Field(default_factory=list, description="建议")
     completed_at: datetime
 
 
 class AssessmentResultDetail(AssessmentResultResponse):
     """测评结果详情（包含答案）"""
-    answers: List[Dict[str, Any]] = Field(..., description="用户答案详情")
+    answers: list[dict[str, Any]] = Field(..., description="用户答案详情")
 
 
 class AssessmentHistoryResponse(BaseTimestampSchema):
@@ -117,9 +117,9 @@ class AssessmentHistoryResponse(BaseTimestampSchema):
     id: int
     template_id: int
     template_name: str
-    category: Optional[str]
+    category: str | None
     total_score: int
-    result_level: Optional[str]
+    result_level: str | None
     completed_at: datetime
 
 
@@ -131,8 +131,8 @@ class StatisticsOverview(BaseTimestampSchema):
 
     total_count: int = Field(..., description="总测评次数")
     average_score: float = Field(..., description="平均分数")
-    latest_score: Optional[int] = Field(None, description="最近一次得分")
-    latest_date: Optional[datetime] = Field(None, description="最近测评日期")
+    latest_score: int | None = Field(None, description="最近一次得分")
+    latest_date: datetime | None = Field(None, description="最近测评日期")
     frequency_per_week: float = Field(..., description="每周测评频率")
 
 
@@ -140,9 +140,9 @@ class TrendDataPoint(BaseModel):
     """趋势数据点"""
     date: str = Field(..., description="日期 (YYYY-MM-DD)")
     score: int = Field(..., description="分数")
-    level: Optional[str] = Field(None, description="等级")
+    level: str | None = Field(None, description="等级")
     template_name: str = Field(..., description="量表名称")
-    category: Optional[str] = Field(None, description="分类")
+    category: str | None = Field(None, description="分类")
 
 
 class LevelDistribution(BaseModel):
@@ -158,15 +158,15 @@ class CategoryComparison(BaseModel):
     template_name: str = Field(..., description="量表名称")
     average_score: float = Field(..., description="平均分")
     count: int = Field(..., description="测评次数")
-    latest_score: Optional[int] = Field(None, description="最近得分")
+    latest_score: int | None = Field(None, description="最近得分")
 
 
 class AnalyticsResponse(BaseModel):
     """分析数据响应"""
     overview: StatisticsOverview = Field(..., description="统计概览")
-    trend_data: List[TrendDataPoint] = Field(default_factory=list, description="趋势数据")
-    level_distribution: List[LevelDistribution] = Field(default_factory=list, description="等级分布")
-    category_comparison: List[CategoryComparison] = Field(default_factory=list, description="类别对比")
+    trend_data: list[TrendDataPoint] = Field(default_factory=list, description="趋势数据")
+    level_distribution: list[LevelDistribution] = Field(default_factory=list, description="等级分布")
+    category_comparison: list[CategoryComparison] = Field(default_factory=list, description="类别对比")
 
 
 class AssessmentResultUpdate(BaseModel):

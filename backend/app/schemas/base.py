@@ -5,7 +5,7 @@ Schema 基类
 """
 from pydantic import BaseModel, model_validator
 from datetime import datetime, timezone
-from typing import Optional, Any
+from typing import Any
 
 
 class BaseTimestampSchema(BaseModel):

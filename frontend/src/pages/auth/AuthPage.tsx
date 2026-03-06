@@ -18,7 +18,6 @@ interface AuthFormValues {
 
 export default function AuthPage() {
   const [isLogin, setIsLogin] = useState(true);
-  const [serverError, setServerError] = useState('');
 
   const { login, register } = useAuth();
   const navigate = useNavigate();
@@ -52,7 +51,6 @@ export default function AuthPage() {
       return errors;
     },
     onSubmit: async (formValues) => {
-      setServerError('');
       try {
         if (isLogin) {
           await login(formValues.email, formValues.password);
@@ -139,12 +137,6 @@ export default function AuthPage() {
               )}
             </div>
 
-            {serverError && (
-              <div className="text-sm text-destructive bg-destructive/10 border border-destructive/20 rounded-lg p-3">
-                {serverError}
-              </div>
-            )}
-
             <Button variant="glow" type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
@@ -162,7 +154,6 @@ export default function AuthPage() {
                 type="button"
                 onClick={() => {
                   setIsLogin(!isLogin);
-                  setServerError('');
                 }}
                 className="ml-1 text-primary hover:underline font-medium"
               >

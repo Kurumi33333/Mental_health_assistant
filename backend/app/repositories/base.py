@@ -3,7 +3,7 @@
 解决数据库操作重复问题的成熟方案
 基于泛型和SQLAlchemy的最佳实践
 """
-from typing import Generic, TypeVar, Type, Optional, List, Dict, Any
+from typing import Generic, TypeVar, Type, Any
 from sqlalchemy.orm import Session
 from sqlalchemy import and_
 from pydantic import BaseModel
@@ -37,7 +37,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         """
         self.model = model
     
-    def _apply_filters(self, query, filters: Dict[str, Any]):
+    def _apply_filters(self, query, filters: dict[str, Any]):
         """
         应用过滤条件到查询
         
@@ -89,7 +89,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         self, 
         db: Session, 
         id: int
-    ) -> Optional[ModelType]:
+    ) -> ModelType | None:
         """
         根据ID获取单个对象
         
@@ -134,7 +134,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         db: Session,
         id: int,
         user_id: int
-    ) -> Optional[ModelType]:
+    ) -> ModelType | None:
         """
         获取属于特定用户的对象
         
@@ -188,9 +188,9 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         *,
         offset: int = 0,
         limit: int = 100,
-        filters: Dict[str, Any] | None = None,
+        filters: dict[str, Any] | None = None,
         order_by = None
-    ) -> List[ModelType]:
+    ) -> list[ModelType]:
         """
         获取多个对象
         
@@ -227,9 +227,9 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         *,
         offset: int = 0,
         limit: int = 100,
-        filters: Dict[str, Any] | None = None,
+        filters: dict[str, Any] | None = None,
         order_by = None
-    ) -> List[ModelType]:
+    ) -> list[ModelType]:
         """
         获取属于特定用户的多个对象
         
@@ -295,7 +295,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         self,
         db: Session,
         *,
-        obj_in: CreateSchemaType | Dict[str, Any],
+        obj_in: CreateSchemaType | dict[str, Any],
         user_id: int,
         commit: bool = True,
         **extra_fields
@@ -335,7 +335,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
         db: Session,
         *,
         db_obj: ModelType,
-        obj_in: UpdateSchemaType | Dict[str, Any],
+        obj_in: UpdateSchemaType | dict[str, Any],
         commit: bool = True
     ) -> ModelType:
         """
@@ -443,7 +443,7 @@ class CRUDBase(Generic[ModelType, CreateSchemaType, UpdateSchemaType]):
     def count(
         self,
         db: Session,
-        filters: Dict[str, Any] | None = None
+        filters: dict[str, Any] | None = None
     ) -> int:
         """
         统计对象数量

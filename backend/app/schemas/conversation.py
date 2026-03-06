@@ -3,14 +3,13 @@
 """
 from pydantic import BaseModel, ConfigDict, Field
 from datetime import datetime
-from typing import Optional
 
 from app.schemas.base import BaseTimestampSchema
 
 
 class ConversationCreate(BaseModel):
     """创建会话请求"""
-    title: Optional[str] = Field(None, max_length=255, description="会话标题（可选）")
+    title: str | None = Field(None, max_length=255, description="会话标题（可选）")
 
 
 class ConversationUpdate(BaseModel):
@@ -24,7 +23,7 @@ class ConversationResponse(BaseTimestampSchema):
 
     id: int
     user_id: int
-    title: Optional[str]
-    dify_conversation_id: Optional[str]
+    title: str | None
+    dify_conversation_id: str | None
     created_at: datetime
     updated_at: datetime
