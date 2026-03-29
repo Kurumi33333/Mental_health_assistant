@@ -2,7 +2,7 @@
 心理评估量表相关的 Schema
 """
 from pydantic import BaseModel, ConfigDict, Field
-from typing import Any
+from typing import Any, Optional
 from datetime import datetime
 
 from app.schemas.base import BaseTimestampSchema
