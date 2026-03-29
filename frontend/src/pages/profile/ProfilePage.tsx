@@ -319,7 +319,7 @@ export default function ProfilePage() {
                   {(assessmentHistory?.length ?? 0) > 0 ? (
                     <div className="space-y-3">
                       {(assessmentHistory ?? []).map((record) => (
-                        <div key={record.id} className="flex items-center justify-between p-4 bg-black/[0.02] dark:bg-white/[0.02] hover:bg-black/[0.04] dark:hover:bg-white/[0.04] rounded-2xl border border-black/[0.05] dark:border-white/[0.05] transition-colors group">
+                        <div key={record.id} className="group flex items-center justify-between rounded-2xl border border-border/60 bg-card/40 p-4 transition-colors hover:bg-card/65">
                           <div className="flex-1">
                             <div className="font-semibold text-sm mb-1 group-hover:text-primary transition-colors">{record.template_name}</div>
                             <div className="text-[11px] text-muted-foreground/60 uppercase tracking-wider font-medium">
@@ -348,14 +348,14 @@ export default function ProfilePage() {
                 <div className="mt-8 flex gap-4">
                   <Button
                     variant="outline"
-                    className="flex-1 rounded-xl py-6 border-black/[0.08] dark:border-white/[0.12] hover:bg-black/[0.02] dark:hover:bg-white/[0.05] transition-all"
+                    className="flex-1 rounded-xl border-border/70 py-6 transition-all hover:bg-accent/45"
                     onClick={() => setEditOpen(true)}
                   >
                     编辑资料
                   </Button>
                   <Button
                     variant="outline"
-                    className="flex-1 rounded-xl py-6 border-black/[0.08] dark:border-white/[0.12] hover:bg-black/[0.02] dark:hover:bg-white/[0.05] transition-all"
+                    className="flex-1 rounded-xl border-border/70 py-6 transition-all hover:bg-accent/45"
                     onClick={() => setPwOpen(true)}
                   >
                     修改密码

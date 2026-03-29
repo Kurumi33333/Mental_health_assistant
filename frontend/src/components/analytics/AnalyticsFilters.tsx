@@ -21,7 +21,7 @@ interface AnalyticsFiltersProps {
 }
 
 // 统一的选择器内容样式
-const SELECT_CONTENT_CLASSNAME = "rounded-xl border-black/[0.08] dark:border-white/[0.12] bg-white/95 dark:bg-[#1a1d24]/95 backdrop-blur-xl";
+const SELECT_CONTENT_CLASSNAME = "rounded-xl border-border/70 bg-card/90 backdrop-blur-xl shadow-xl";
 
 export function AnalyticsFilters({
   selectedDays,
@@ -30,7 +30,7 @@ export function AnalyticsFilters({
   onCategoryChange
 }: AnalyticsFiltersProps) {
   return (
-    <Card className="glass-card rounded-2xl border-black/[0.08] dark:border-white/[0.12] p-6 shadow-sm">
+    <Card className="glass-card rounded-2xl border-border/70 p-6 shadow-sm">
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="flex-1">
           <label className="text-sm font-medium text-muted-foreground mb-2 block px-1">
@@ -40,7 +40,7 @@ export function AnalyticsFilters({
             value={selectedDays.toString()}
             onValueChange={(value) => onDaysChange(Number(value))}
           >
-            <SelectTrigger className="w-full px-4 py-2.5 border border-black/[0.08] dark:border-white/[0.12] rounded-2xl bg-white/50 dark:bg-black/20 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all hover:bg-white/80 dark:hover:bg-white/[0.08] h-auto">
+            <SelectTrigger className="h-auto w-full rounded-2xl border-border/70 bg-card/65 px-4 py-2.5 text-sm transition-all hover:bg-card/82 focus:border-primary/55 focus:ring-2 focus:ring-ring/35">
               <SelectValue placeholder="选择时间范围" />
             </SelectTrigger>
             <SelectContent className={SELECT_CONTENT_CLASSNAME}>
@@ -48,7 +48,7 @@ export function AnalyticsFilters({
                 <SelectItem
                   key={range.value}
                   value={range.value.toString()}
-                  className="focus:bg-transparent focus:text-primary pl-8"
+                  className="pl-8"
                 >
                   {range.label}
                 </SelectItem>
@@ -65,13 +65,13 @@ export function AnalyticsFilters({
             value={selectedCategory}
             onValueChange={onCategoryChange}
           >
-            <SelectTrigger className="w-full px-4 py-2.5 border border-black/[0.08] dark:border-white/[0.12] rounded-2xl bg-white/50 dark:bg-black/20 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 transition-all hover:bg-white/80 dark:hover:bg-white/[0.08] h-auto">
+            <SelectTrigger className="h-auto w-full rounded-2xl border-border/70 bg-card/65 px-4 py-2.5 text-sm transition-all hover:bg-card/82 focus:border-primary/55 focus:ring-2 focus:ring-ring/35">
               <SelectValue placeholder="选择类别" />
             </SelectTrigger>
             <SelectContent className={SELECT_CONTENT_CLASSNAME}>
               <SelectItem
                 value="all"
-                className="focus:bg-transparent focus:text-primary pl-8"
+                className="pl-8"
               >
                 全部
               </SelectItem>
@@ -79,7 +79,7 @@ export function AnalyticsFilters({
                 <SelectItem
                   key={key}
                   value={key}
-                  className="focus:bg-transparent focus:text-primary pl-8"
+                  className="pl-8"
                 >
                   {config.label}
                 </SelectItem>

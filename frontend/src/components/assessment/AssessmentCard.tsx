@@ -51,9 +51,9 @@ export function AssessmentCard({
     <Card
       className={cn(
         // 基础样式：圆角和边框
-        'rounded-2xl border-black/[0.04] dark:border-white/[0.08] overflow-hidden',
+        'overflow-hidden rounded-2xl border-border/60',
         // 玻璃态背景
-        'bg-gradient-to-br from-slate-50/50 to-transparent dark:from-slate-900/30 dark:to-transparent backdrop-blur-sm',
+        'bg-gradient-to-br from-card/78 to-card/45 backdrop-blur-sm dark:from-card/60 dark:to-card/35',
         // 阴影和过渡效果
         'shadow-sm dark:shadow-none transition-all duration-500 ease-out group h-full',
         // 悬浮效果：阴影加深、边框高亮、轻微上浮
@@ -74,14 +74,14 @@ export function AssessmentCard({
             </span>
           )}
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-lg text-slate-900 dark:text-slate-50 truncate group-hover:text-primary transition-colors">
+            <h3 className="truncate text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
               {title}
             </h3>
           </div>
         </div>
 
         {/* 描述 */}
-        <p className="text-sm text-slate-600 dark:text-slate-400 mb-6 line-clamp-2 flex-shrink-0">
+        <p className="mb-6 line-clamp-2 flex-shrink-0 text-sm text-muted-foreground">
           {description}
         </p>
 

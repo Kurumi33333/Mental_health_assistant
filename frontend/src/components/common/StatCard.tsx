@@ -36,7 +36,7 @@ export function StatCard({
     <Card
       className={cn(
         // 基础样式：统一圆角（8px）和极细边框
-        "rounded-xl border-black/[0.04] dark:border-white/[0.08] overflow-hidden bg-gradient-to-br from-white/45 to-transparent dark:from-white/[0.04] dark:to-transparent",
+        "overflow-hidden rounded-xl border-border/60 bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36",
         // 基础阴影：极轻的阴影营造高级感
         "shadow-sm dark:shadow-none",
         // 高级交互反馈：背景渐进填充、阴影绽放、上浮效果、颜色反转

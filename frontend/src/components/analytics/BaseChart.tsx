@@ -37,7 +37,7 @@ export function BaseChart({
       // LG圆角（16px），统一主卡片样式
       "rounded-2xl",
       // 极低对比度边框，避免视觉噪音
-      "border-black/[0.08] dark:border-white/[0.12]",
+      "border-border/70",
       // 柔和阴影
       "shadow-sm",
       "overflow-hidden",

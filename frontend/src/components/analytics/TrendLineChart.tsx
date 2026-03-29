@@ -63,7 +63,7 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: Toolti
         ))}
       </div>
       {payload[0].payload.level && (
-        <div className="mt-2 pt-2 border-t border-black/[0.08] dark:border-white/[0.12]">
+        <div className="mt-2 border-t border-border/70 pt-2">
           <TooltipDataRow label="等级" value={payload[0].payload.level} />
         </div>
       )}

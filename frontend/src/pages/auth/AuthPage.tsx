@@ -77,7 +77,7 @@ export default function AuthPage() {
     <div className="min-h-screen flex items-center justify-center p-4 relative">
       {/* Aurora 背景 */}
       <div className="absolute inset-0 z-0">
-        <AuroraBackground className="bg-[#f0f4f2] dark:bg-[#0c0e12]" showRadialGradient={false}>
+        <AuroraBackground className="bg-background" showRadialGradient={false}>
           <span />
         </AuroraBackground>
       </div>

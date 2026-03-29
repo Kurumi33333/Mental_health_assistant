@@ -39,20 +39,19 @@ export function ActionCard({
         // 圆角：统一项目规范
         'rounded-[var(--radius-lg)]',
         // 玻璃态背景
-        'bg-white/50 dark:bg-white/[0.05] backdrop-blur-md',
+        'bg-card/55 backdrop-blur-md dark:bg-card/45',
         // 边框
-        'border border-black/[0.06] dark:border-white/[0.08]',
+        'border border-border/65',
         // 过渡效果
         'transition-all duration-300 ease-out',
         // 悬浮效果：背景升亮、边框主色高亮、阴影加深、轻微上浮
-        'hover:bg-white/70 dark:hover:bg-white/[0.08]',
-        'hover:border-primary/30 dark:hover:border-primary/40',
-        'hover:shadow-[0_0_0_3px_hsl(var(--primary-hue)_45%_45%/0.15),0_8px_16px_rgba(0,0,0,0.12)] hover:-translate-y-1',
-        'dark:hover:shadow-[0_0_0_3px_hsl(var(--primary-hue)_45%_45%/0.20),0_8px_16px_rgba(0,0,0,0.32)] dark:hover:-translate-y-1',
+        'hover:bg-card/75 hover:border-primary/35',
+        'hover:shadow-[0_0_0_3px_hsl(var(--ring)/0.20),0_8px_16px_hsl(var(--foreground)/0.12)] hover:-translate-y-1',
+        'dark:hover:shadow-[0_0_0_3px_hsl(var(--ring)/0.24),0_8px_16px_hsl(var(--background)/0.55)] dark:hover:-translate-y-1',
         // 禁用态
-        'disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:translate-y-0 disabled:hover:border-black/[0.06] dark:disabled:hover:border-white/[0.08]',
+        'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:border-border/65',
         // 高光效果
-        'before:absolute before:inset-0 before:rounded-[var(--radius-lg)] before:bg-gradient-to-b before:from-white/[0.08] before:to-transparent before:opacity-0 group-hover:before:opacity-100 before:transition-opacity before:duration-300',
+        'before:absolute before:inset-0 before:rounded-[var(--radius-lg)] before:bg-gradient-to-b before:from-foreground/[0.04] before:to-transparent before:opacity-0 before:transition-opacity before:duration-300 group-hover:before:opacity-100',
         className
       )}
       style={{

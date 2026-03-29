@@ -26,12 +26,12 @@ export function TooltipBox({ children, className, style }: TooltipBoxProps) {
         // 基础样式：MD圆角（12px）
         "rounded-xl",
         // 背景与边框：柔和的玻璃拟态效果
-        "bg-white/96 dark:bg-gray-900/96",
-        "border border-black/[0.08] dark:border-white/[0.10]",
+        "bg-card/94",
+        "border border-border/70",
         "backdrop-blur-sm",
         // 阴影：柔和的悬浮效果
-        "shadow-[0_8px_32px_-8px_rgba(0,0,0,0.10)]",
-        "dark:shadow-[0_8px_32px_-8px_rgba(0,0,0,0.5)]",
+        "shadow-[0_8px_32px_-8px_hsl(var(--foreground)/0.14)]",
+        "dark:shadow-[0_8px_32px_-8px_hsl(var(--background)/0.58)]",
         // 内边距
         "p-3",
         className
@@ -58,13 +58,13 @@ export function TooltipTitle({ color, title, className }: TooltipTitleProps) {
     <div
       className={cn(
         "flex items-center gap-2 pb-2 mb-2",
-        "border-b border-black/[0.08] dark:border-white/[0.12]",
+        "border-b border-border/70",
         className
       )}
     >
       {color && (
         <div
-          className="w-2.5 h-2.5 rounded-full ring-2 ring-white/30"
+          className="h-2.5 w-2.5 rounded-full ring-2 ring-background/35"
           style={{ backgroundColor: color }}
         />
       )}
@@ -93,7 +93,7 @@ export function TooltipDataRow({ label, value, color, highlight = false, classNa
       <div className="flex items-center gap-2">
         {color && (
           <div
-            className="w-2 h-2 rounded-full ring-1 ring-white/20 flex-shrink-0"
+            className="h-2 w-2 flex-shrink-0 rounded-full ring-1 ring-background/30"
             style={{ backgroundColor: color }}
           />
         )}

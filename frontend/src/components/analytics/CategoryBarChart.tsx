@@ -63,7 +63,7 @@ function CustomTooltip({ active, payload }: CategoryTooltipProps) {
           value={`${data.count} 次`} 
         />
         {data.latest_score !== null && (
-          <div className="pt-2 border-t border-black/[0.08] dark:border-white/[0.12]">
+          <div className="border-t border-border/70 pt-2">
             <TooltipDataRow 
               label="最近得分" 
               value={`${data.latest_score} 分`} 

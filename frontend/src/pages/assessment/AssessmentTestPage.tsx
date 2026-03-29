@@ -87,7 +87,7 @@ export default function AssessmentTestPage() {
                         }`}
                       >
                         {assessment.currentAnswer === option.value && (
-                          <div className="w-2.5 h-2.5 rounded-full bg-white"></div>
+                          <div className="h-2.5 w-2.5 rounded-full bg-primary-foreground"></div>
                         )}
                       </div>
                       <span className="flex-1 text-sm">{option.label}</span>
