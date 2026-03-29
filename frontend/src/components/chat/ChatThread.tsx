@@ -25,7 +25,6 @@ import {
   RefreshCw,
   ThumbsUp,
   ThumbsDown,
-  Sparkles,
 } from 'lucide-react';
 
 /* ------------------------------------------------------------------ */
@@ -176,19 +175,14 @@ const AssistantMessage: FC = () => (
 
 /** 助手消息文本 — 复用项目已有的 MarkdownRenderer */
 const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
-  <AnimatedBubble className="message-bubble-assistant relative w-full max-w-[90%] border border-border/65 bg-gradient-to-b from-card/70 to-card/52 pl-6 pr-5 py-4 shadow-sm backdrop-blur-sm transition-all duration-500 hover:from-card/82 hover:to-card/62 hover:shadow-md md:max-w-[82%] md:pl-8 md:pr-8 md:py-6 dark:from-card/58 dark:to-card/40 dark:hover:from-card/66 dark:hover:to-card/46">
-    <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] tracking-[0.12em] uppercase text-foreground/40">
-      <Sparkles className="w-3 h-3" />
-      <span>心理助手</span>
-    </div>
-
+  <AnimatedBubble className="message-bubble-assistant relative w-full max-w-[90%] border border-border/65 bg-gradient-to-b from-card/70 to-card/52 pl-6 pr-5 py-4 pb-14 shadow-sm backdrop-blur-sm transition-all duration-500 hover:from-card/82 hover:to-card/62 hover:shadow-md md:max-w-[82%] md:pl-8 md:pr-8 md:py-6 md:pb-16 dark:from-card/58 dark:to-card/40 dark:hover:from-card/66 dark:hover:to-card/46">
     <MarkdownRenderer
       content={text}
       className="text-foreground/85 md:text-lg leading-relaxed tracking-wide chat-markdown text-left font-light"
     />
 
     {/* 操作栏 — 柔和浮现 */}
-    <ActionBarPrimitive.Root className="absolute top-3 right-3 inline-flex translate-y-1 items-center gap-1 rounded-full border border-border/65 bg-card/80 px-1 py-1 opacity-0 shadow-sm backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 md:right-5 md:top-4 dark:bg-card/72">
+    <ActionBarPrimitive.Root className="absolute bottom-3 right-3 inline-flex translate-y-1 items-center gap-1 rounded-full border border-border/65 bg-card/80 px-1 py-1 opacity-0 shadow-sm backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 md:bottom-4 md:right-5 dark:bg-card/72">
       <ActionBarPrimitive.Copy asChild>
         <button
           className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent/65"
