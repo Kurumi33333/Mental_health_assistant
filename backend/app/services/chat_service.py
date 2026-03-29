@@ -5,6 +5,7 @@
 """
 import json
 import logging
+import threading
 from functools import lru_cache
 from typing import List, AsyncGenerator
 from sqlalchemy.orm import Session
@@ -12,7 +13,7 @@ import re
 
 from app.models.user import User
 from app.models.conversation import Conversation
-from app.models.message import Message, SenderType
+from app.models.message import Message, SenderType, MessageStatus
 from app.schemas.chat import (
     ConversationCreate,
     ConversationUpdate,
@@ -43,6 +44,26 @@ def _get_llm():
 
 class ChatService:
     """聊天服务类"""
+
+    _stopped_task_ids: set[str] = set()
+    _stopped_task_ids_lock = threading.Lock()
+
+    @classmethod
+    def _mark_task_stopped(cls, task_id: str) -> None:
+        if not task_id:
+            return
+        with cls._stopped_task_ids_lock:
+            cls._stopped_task_ids.add(task_id)
+
+    @classmethod
+    def _consume_task_stopped(cls, task_id: str | None) -> bool:
+        if not task_id:
+            return False
+        with cls._stopped_task_ids_lock:
+            if task_id not in cls._stopped_task_ids:
+                return False
+            cls._stopped_task_ids.remove(task_id)
+            return True
     
     @staticmethod
     def create_conversation(db: Session, user: User, data: ConversationCreate) -> Conversation:
@@ -206,7 +227,8 @@ class ChatService:
         user_message = Message(
             conversation_id=conversation.id,
             sender=SenderType.USER,
-            content=request.message
+            content=request.message,
+            status=MessageStatus.COMPLETED,
         )
         db.add(user_message)
         
@@ -235,7 +257,8 @@ class ChatService:
         assistant_message = Message(
             conversation_id=conversation.id,
             sender=SenderType.ASSISTANT,
-            content=llm_response.reply_text
+            content=llm_response.reply_text,
+            status=MessageStatus.COMPLETED,
         )
         db.add(assistant_message)
         db.commit()
@@ -293,7 +316,9 @@ class ChatService:
     def stop_message_generation(user: User, task_id: str) -> dict:
         """停止指定流式任务。"""
         try:
-            return _get_llm().stop_chat_generation(task_id=task_id, user_id=str(user.id))
+            result = _get_llm().stop_chat_generation(task_id=task_id, user_id=str(user.id))
+            ChatService._mark_task_stopped(task_id)
+            return result
         except LLMProviderError as e:
             raise ExternalServiceError(f"停止生成失败: {e.detail}")
 
@@ -387,7 +412,8 @@ class ChatService:
             user_message = Message(
                 conversation_id=conversation.id,
                 sender=SenderType.USER,
-                content=request.message
+                content=request.message,
+                status=MessageStatus.COMPLETED,
             )
             db.add(user_message)
             db.flush()
@@ -403,6 +429,7 @@ class ChatService:
             dify_conversation_id = conversation.dify_conversation_id
             dify_message_id = None
             has_native_message_end = False
+            interrupted_by_user = False
 
             try:
                 # 先发送会话 ID 和标题给前端
@@ -418,6 +445,8 @@ class ChatService:
                     event_task_id = event_data.get("task_id")
                     if event_task_id:
                         dify_task_id = event_task_id
+                        if ChatService._consume_task_stopped(dify_task_id):
+                            interrupted_by_user = True
 
                     if event_type == "workflow_started":
                         yield f"data: {json.dumps(event_data)}\n\n"
@@ -481,19 +510,33 @@ class ChatService:
                         yield f"data: {json.dumps(event_data)}\n\n"
 
             except LLMProviderError as e:
-                # LLM 调用失败，回滚未提交的用户消息
-                db.rollback()
-                logger.error(
-                    "stream failed: user_id=%s conversation_id=%s task_id=%s message_id=%s detail=%s",
-                    user.id,
-                    conversation.id if conversation else None,
-                    dify_task_id,
-                    dify_message_id,
-                    e.detail,
-                )
-                error_data = json.dumps({'event': 'error', 'message': f"AI 服务调用失败: {e.detail}"})
-                yield f"data: {error_data}\n\n"
-                return
+                if interrupted_by_user or ChatService._consume_task_stopped(dify_task_id):
+                    interrupted_by_user = True
+                    logger.info(
+                        "stream interrupted by stop: user_id=%s conversation_id=%s task_id=%s message_id=%s",
+                        user.id,
+                        conversation.id if conversation else None,
+                        dify_task_id,
+                        dify_message_id,
+                    )
+                else:
+                    # LLM 调用失败，回滚未提交的用户消息
+                    db.rollback()
+                    logger.error(
+                        "stream failed: user_id=%s conversation_id=%s task_id=%s message_id=%s detail=%s",
+                        user.id,
+                        conversation.id if conversation else None,
+                        dify_task_id,
+                        dify_message_id,
+                        e.detail,
+                    )
+                    error_data = json.dumps({'event': 'error', 'message': f"AI 服务调用失败: {e.detail}"})
+                    yield f"data: {error_data}\n\n"
+                    return
+
+            # stop 在流尾部发生但未触发 provider 异常时，仍需持久化 interrupted
+            if ChatService._consume_task_stopped(dify_task_id):
+                interrupted_by_user = True
 
             # 5. Chatflow 不发原生 message_end，补发合成终止信号
             if not has_native_message_end:
@@ -505,7 +548,16 @@ class ChatService:
                     assistant_message = Message(
                         conversation_id=conversation.id,
                         sender=SenderType.ASSISTANT,
-                        content=assistant_reply_text
+                        content=assistant_reply_text,
+                        status=MessageStatus.INTERRUPTED if interrupted_by_user else MessageStatus.COMPLETED,
+                    )
+                    db.add(assistant_message)
+                elif interrupted_by_user:
+                    assistant_message = Message(
+                        conversation_id=conversation.id,
+                        sender=SenderType.ASSISTANT,
+                        content="",
+                        status=MessageStatus.INTERRUPTED,
                     )
                     db.add(assistant_message)
 

@@ -121,6 +121,118 @@
     border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) var(--radius-sm);
   }
 
+  /* 全局提示（Sonner）与站点玻璃风格统一 */
+  .app-toast {
+    @apply border border-black/[0.08] dark:border-white/[0.12] bg-white/[0.82] dark:bg-[#14171d]/[0.88] backdrop-blur-xl rounded-xl shadow-lg;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.65),
+      0 10px 24px -10px rgba(0, 0, 0, 0.18),
+      0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+
+  :where([data-sonner-toaster]) :where([data-sonner-toast]) {
+    @apply border border-black/[0.08] dark:border-white/[0.12] bg-white/[0.82] dark:bg-[#14171d]/[0.88] backdrop-blur-xl rounded-xl shadow-lg;
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.65),
+      0 10px 24px -10px rgba(0, 0, 0, 0.18),
+      0 0 0 1px rgba(255, 255, 255, 0.18);
+  }
+
+  :is(.dark :where([data-sonner-toaster]) :where([data-sonner-toast])) {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+      0 14px 32px -12px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+
+  :is(.dark .app-toast) {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+      0 14px 32px -12px rgba(0, 0, 0, 0.5),
+      0 0 0 1px rgba(255, 255, 255, 0.04);
+  }
+
+  .app-toast-content {
+    @apply gap-1.5;
+  }
+
+  .app-toast-title {
+    @apply text-[13px] font-medium tracking-[0.01em];
+    color: hsl(var(--foreground) / 0.9);
+  }
+
+  .app-toast-description {
+    @apply text-xs leading-relaxed;
+    color: hsl(var(--foreground) / 0.62);
+  }
+
+  .app-toast-icon {
+    color: hsl(var(--foreground) / 0.65);
+  }
+
+  .app-toast-close {
+    @apply h-6 w-6 rounded-md border border-black/[0.08] dark:border-white/[0.14] bg-white/70 dark:bg-white/[0.06] hover:bg-white/90 dark:hover:bg-white/[0.12] transition-colors;
+    color: hsl(var(--foreground) / 0.55);
+  }
+
+  .app-toast-close:hover {
+    color: hsl(var(--foreground) / 0.85);
+  }
+
+  .app-toast-action,
+  .app-toast-cancel {
+    @apply text-xs rounded-md border px-2.5 py-1.5 transition-colors;
+  }
+
+  .app-toast-action {
+    @apply border-primary/25 bg-primary/10 text-primary hover:bg-primary/20;
+  }
+
+  .app-toast-cancel {
+    @apply border-black/[0.10] dark:border-white/[0.12] bg-black/[0.03] dark:bg-white/[0.06];
+    color: hsl(var(--foreground) / 0.7);
+  }
+
+  .app-toast-cancel:hover {
+    color: hsl(var(--foreground) / 0.88);
+  }
+
+  .app-toast-success {
+    @apply border-emerald-500/30;
+  }
+
+  .app-toast-success .app-toast-icon {
+    @apply text-emerald-600 dark:text-emerald-400;
+  }
+
+  .app-toast-error {
+    @apply border-rose-500/30;
+  }
+
+  .app-toast-error .app-toast-icon {
+    @apply text-rose-600 dark:text-rose-400;
+  }
+
+  .app-toast-info {
+    @apply border-sky-500/30;
+  }
+
+  .app-toast-info .app-toast-icon {
+    @apply text-sky-600 dark:text-sky-400;
+  }
+
+  .app-toast-warning {
+    @apply border-amber-500/30;
+  }
+
+  .app-toast-warning .app-toast-icon {
+    @apply text-amber-600 dark:text-amber-400;
+  }
+
+  .app-toast-loading .app-toast-icon {
+    @apply text-primary;
+  }
+
   /* ========== 高级交互按钮样式 - 评估卡片风格 ========== */
   /* 适用场景：Call-to-Action 按钮、主要操作按钮 */
   /* 核心特征：背景渐进填充、阴影绽放、上浮效果、颜色反转、长过渡时间 */
@@ -157,7 +269,11 @@
     --primary-hue: 146;
     
     /* 背景层 - 温暖米白 (Creamy White) 取代冷白 */
-    --bg-base: hsl(40 20% 98%); 
+    --bg-base: hsl(40 20% 98%);
+    --bg-panel: #161618;
+    --bg-card: #1e1e21;
+    --bg-hover: #252529;
+    --accent-brand: #34d399;
     /* 噪点纹理链接 (SVG data URI) - 极细微颗粒感 */
     --noise-texture: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
 
@@ -173,6 +289,11 @@
     --text-primary: hsl(160 15% 20%);
     --text-secondary: hsl(160 10% 45%);
     --text-tertiary: hsl(160 10% 65%);
+
+    /* 严重程度语义色 */
+    --severity-low: hsl(146 35% 48%);
+    --severity-mid: hsl(38 85% 52%);
+    --severity-high: hsl(5 75% 61%);
     
     /* 圆角 - Squircle 风格 (加大圆角) */
     --radius: 1rem;           /* 16px - 更圆润 */
@@ -215,7 +336,11 @@
 
   /* ========== 深色模式 Token ========== */
   .dark {
-    --bg-base: hsl(160 15% 8%); /* Deep Forest Black */
+    --bg-base: #0e0e10;
+    --bg-panel: #161618;
+    --bg-card: #1e1e21;
+    --bg-hover: #252529;
+    --accent-brand: #34d399;
     --bg: var(--bg-base);
     
     --panel: rgba(20, 30, 25, 0.4);
@@ -227,6 +352,11 @@
     --text-primary: hsl(160 15% 90%);
     --text-secondary: hsl(160 10% 70%);
     --text-tertiary: hsl(160 10% 50%);
+
+    /* 深色模式严重程度语义色 */
+    --severity-low: hsl(146 52% 56%);
+    --severity-mid: hsl(39 92% 60%);
+    --severity-high: hsl(5 85% 66%);
 
     --primary: 146 25% 60%;        /* Lighter Safe for Dark Mode */
     --primary-foreground: 160 20% 10%;

@@ -231,7 +231,11 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           },
           // 段落
           p({ children }: MdChildren) {
-            return <p>{children}</p>;
+            return <p className="leading-[1.8] mb-[0.9em]">{children}</p>;
+          },
+          // 脚注上标在聊天场景容易形成裸标记噪声，先隐藏
+          sup() {
+            return null;
           },
           // 标题
           h1({ children }: MdChildren) {

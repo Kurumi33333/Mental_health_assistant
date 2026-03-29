@@ -16,7 +16,18 @@ import {
 import { MarkdownRenderer } from '@/components/chat/MarkdownRenderer';
 import { ActionCard } from '@/components/common/ActionCard';
 import { CHAT_UX } from '@/lib/chat-ux-config';
-import { ArrowDown, Send, Square, Copy, Loader2 } from 'lucide-react';
+import { toast } from 'sonner';
+import {
+  ArrowDown,
+  Send,
+  Square,
+  Copy,
+  Loader2,
+  RefreshCw,
+  ThumbsUp,
+  ThumbsDown,
+  Sparkles,
+} from 'lucide-react';
 
 /* ------------------------------------------------------------------ */
 /*  可复用：气泡柔和弹出动画                                             */
@@ -158,14 +169,21 @@ const AssistantMessage: FC = () => (
 
 /** 助手消息文本 — 复用项目已有的 MarkdownRenderer */
 const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
-  <AnimatedBubble className="message-bubble-assistant w-full max-w-[90%] md:max-w-[82%] relative px-5 py-4 md:px-8 md:py-6 bg-white/40 dark:bg-white/[0.03] border border-white/50 dark:border-white/[0.05] shadow-sm backdrop-blur-sm transition-all duration-500 hover:shadow-md hover:bg-white/60 dark:hover:bg-white/[0.06]">
+  <AnimatedBubble className="message-bubble-assistant w-full max-w-[90%] md:max-w-[82%] relative pl-6 pr-5 py-4 md:pl-8 md:pr-8 md:py-6 bg-gradient-to-b from-white/55 to-white/38 dark:from-white/[0.045] dark:to-white/[0.02] border border-white/60 dark:border-white/[0.06] shadow-sm backdrop-blur-sm transition-all duration-500 hover:shadow-md hover:from-white/70 hover:to-white/46 dark:hover:from-white/[0.06] dark:hover:to-white/[0.03]">
+    <div className="pointer-events-none absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-gradient-to-b from-primary/55 via-primary/35 to-transparent" />
+
+    <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] tracking-[0.12em] uppercase text-foreground/40">
+      <Sparkles className="w-3 h-3" />
+      <span>心理助手</span>
+    </div>
+
     <MarkdownRenderer
       content={text}
       className="text-foreground/85 md:text-lg leading-relaxed tracking-wide chat-markdown text-left font-light"
     />
 
     {/* 操作栏 — 柔和浮现 */}
-    <ActionBarPrimitive.Root className="absolute top-4 right-4 md:right-6 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0">
+    <ActionBarPrimitive.Root className="absolute top-3 right-3 md:top-4 md:right-5 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0 inline-flex items-center gap-1 rounded-full border border-black/[0.06] dark:border-white/[0.1] bg-white/72 dark:bg-black/35 px-1 py-1 backdrop-blur-md shadow-sm">
       <ActionBarPrimitive.Copy asChild>
         <button
           className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-muted-foreground transition-colors"
@@ -174,6 +192,38 @@ const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
           <Copy className="w-3.5 h-3.5" />
         </button>
       </ActionBarPrimitive.Copy>
+
+      <button
+        type="button"
+        className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-muted-foreground transition-colors"
+        title="重新生成"
+        onClick={() => {
+          window.dispatchEvent(new CustomEvent('chat:regenerate-last-assistant'));
+          toast.message('正在重新生成回答...');
+        }}
+      >
+        <RefreshCw className="w-3.5 h-3.5" />
+      </button>
+
+      <ActionBarPrimitive.FeedbackPositive asChild>
+        <button
+          className="p-1.5 rounded-full hover:bg-emerald-500/12 text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
+          title="有帮助"
+          onClick={() => toast.success('已收到你的正向反馈')}
+        >
+          <ThumbsUp className="w-3.5 h-3.5" />
+        </button>
+      </ActionBarPrimitive.FeedbackPositive>
+
+      <ActionBarPrimitive.FeedbackNegative asChild>
+        <button
+          className="p-1.5 rounded-full hover:bg-amber-500/12 text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
+          title="需要改进"
+          onClick={() => toast('感谢反馈，我会继续优化回答')}
+        >
+          <ThumbsDown className="w-3.5 h-3.5" />
+        </button>
+      </ActionBarPrimitive.FeedbackNegative>
     </ActionBarPrimitive.Root>
   </AnimatedBubble>
 );
@@ -238,7 +288,8 @@ const WelcomeScreen: FC = () => (
         你好，我是心理健康助手
       </h1>
       <p className="text-foreground/50 text-[15.5px] leading-relaxed max-w-md mx-auto">
-        在这里，我们一起探索情绪、缓解压力、改善睡眠，拥抱更美好的自己
+        <span className="block">在这里，我们一起探索情绪，缓解压力，改善睡眠。</span>
+        <span className="block mt-1">你不需要独自面对，我会陪你一步步走。</span>
       </p>
     </div>
 

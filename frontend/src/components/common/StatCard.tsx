@@ -69,13 +69,13 @@ export function StatCard({
         </div>
 
         {/* 数值区域：强化数据展示 */}
-        <div className="space-y-2.5 pt-1">
-          <div className="text-3xl font-bold tracking-tighter text-slate-900 dark:text-slate-50 tabular-nums">
+        <div className="space-y-2 pt-1">
+          <div className="text-[2.5rem] leading-none font-bold tracking-tighter text-slate-900 dark:text-slate-50 tabular-nums">
             {value}
           </div>
           
           {/* 副标题：优化视觉层级 */}
-          <div className="flex items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2 text-[0.75rem] text-slate-500 dark:text-slate-400">
             <span className="inline-block w-1 h-1 rounded-full bg-primary/50 flex-shrink-0" />
             <span className="truncate">{subtitle}</span>
           </div>

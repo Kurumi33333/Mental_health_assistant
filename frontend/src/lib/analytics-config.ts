@@ -71,14 +71,14 @@ export const CHART_CONFIG = {
   
    // 折线图配置 (减轻视觉冲击)
   lineChart: {
-    strokeWidth: 2.5,
+    strokeWidth: 1.5,
     dot: {
-      r: 4,
-      strokeWidth: 2
+      r: 3,
+      strokeWidth: 1.5
     },
     activeDot: {
-      r: 6,
-      strokeWidth: 2
+      r: 5,
+      strokeWidth: 1.5
     }
   },
   
@@ -97,8 +97,8 @@ export const CHART_CONFIG = {
   
   // 网格和坐标轴 (降低对比度，减少视觉噪音)
   grid: {
-    stroke: 'hsl(215, 15%, 90%)',   // 更浅的灰色网格
-    strokeDasharray: '3 3'
+    stroke: 'hsl(215 15% 90% / 0.55)',
+    strokeDasharray: '0'
   },
   
   axis: {

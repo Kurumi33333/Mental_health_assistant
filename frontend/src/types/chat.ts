@@ -10,12 +10,21 @@ export interface Conversation {
   updated_at: string;
 }
 
+export type MessageStatus =
+  | 'pending'
+  | 'in_progress'
+  | 'completed'
+  | 'interrupted'
+  | 'error';
+
 export interface Message {
   id: number;
   conversation_id: number;
   sender: 'user' | 'assistant';
   content: string;
+  status: MessageStatus;
   created_at: string;
+  updated_at?: string;
 }
 
 export interface SendMessageRequest {

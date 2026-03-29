@@ -73,7 +73,7 @@ export default function AssessmentListPage() {
               ) : !isLoading && templates.length === 0 ? (
                 <EmptyState icon={ClipboardList} title="暂无量表" description="该分类下暂时没有可用的心理量表" />
               ) : !isLoading ? (
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-12">
+                <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12">
                   {templates.map((template, index) => (
                     <EntrancePart key={template.id} delay={index * 50}>
                       <AssessmentCard

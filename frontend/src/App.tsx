@@ -1,12 +1,12 @@
 import { lazy, Suspense } from 'react';
-import { Toaster } from 'sonner';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { ThemeProvider, useTheme } from './contexts/ThemeContext';
+import { ThemeProvider } from './contexts/ThemeContext';
 import PageTransition from './components/layout/PageTransition';
 import ErrorBoundary from './components/ErrorBoundary';
 import { LoadingState } from './components/common';
+import { AppToaster } from './components/common/AppToaster';
 
 // TanStack Query 全局配置
 const queryClient = new QueryClient({
@@ -50,11 +50,6 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   return isAuthenticated ? <>{children}</> : <Navigate to="/auth" />;
 }
 
-function ThemedToaster() {
-  const { theme } = useTheme();
-  return <Toaster position="top-center" richColors theme={theme} closeButton />;
-}
-
 function App() {
   return (
     <ErrorBoundary>
@@ -62,7 +57,7 @@ function App() {
       <QueryClientProvider client={queryClient}>
       <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
         <AuthProvider>
-            <ThemedToaster />
+          <AppToaster />
             <div className="h-full w-full">
               <PageTransition>
                 <Suspense fallback={<LazyFallback />}>

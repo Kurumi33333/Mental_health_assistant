@@ -37,7 +37,7 @@ export function formatDate(
 
   switch (format) {
     case 'date':
-      return d.toLocaleDateString('zh-CN');
+      return `${d.getFullYear()}年${String(d.getMonth() + 1).padStart(2, '0')}月${String(d.getDate()).padStart(2, '0')}日`;
     
     case 'time':
       return d.toLocaleTimeString('zh-CN', { 
@@ -46,13 +46,7 @@ export function formatDate(
       });
     
     case 'datetime':
-      return d.toLocaleString('zh-CN', {
-        year: 'numeric',
-        month: '2-digit',
-        day: '2-digit',
-        hour: '2-digit',
-        minute: '2-digit',
-      });
+      return `${d.getFullYear()}年${String(d.getMonth() + 1).padStart(2, '0')}月${String(d.getDate()).padStart(2, '0')}日 ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
     
     case 'relative':
       return formatRelativeTime(d);

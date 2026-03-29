@@ -14,6 +14,23 @@ class SenderType(str, enum.Enum):
     ASSISTANT = "assistant"
 
 
+class MessageStatus(str, enum.Enum):
+    """消息状态"""
+    PENDING = "pending"
+    IN_PROGRESS = "in_progress"
+    COMPLETED = "completed"
+    INTERRUPTED = "interrupted"
+    ERROR = "error"
+
+
+MESSAGE_STATUS_ENUM = SQLEnum(
+    MessageStatus,
+    values_callable=lambda members: [member.value for member in members],
+    native_enum=False,
+    validate_strings=True,
+)
+
+
 class Message(Base):
     """消息表"""
     __tablename__ = "messages"
@@ -22,6 +39,7 @@ class Message(Base):
     conversation_id = Column(Integer, ForeignKey("conversations.id", ondelete="CASCADE"), nullable=False, index=True)
     sender = Column(SQLEnum(SenderType), nullable=False)  # 'user' 或 'assistant'
     content = Column(Text, nullable=False)  # 消息内容
+    status = Column(MESSAGE_STATUS_ENUM, nullable=False, default=MessageStatus.COMPLETED)
     created_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     updated_at = Column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False)
     

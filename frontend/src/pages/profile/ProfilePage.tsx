@@ -20,6 +20,27 @@ import { useForm, validators } from '@/hooks/useForm';
 import { PageHeader, EmptyState, StatCard, InfoItem, PageEntrance, EntrancePart, GlassCard } from '@/components/common';
 import { formatDate } from '@/lib/helpers';
 
+const getResultLevelBadgeStyle = (level?: string | null): React.CSSProperties => {
+  const normalized = String(level || '').toLowerCase();
+  if (!normalized) {
+    return { backgroundColor: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' };
+  }
+
+  const lowLevels = ['minimal', 'mild'];
+  const midLevels = ['moderate'];
+  const highLevels = ['moderately_severe', 'severe'];
+
+  let toneVar = '--severity-mid';
+  if (lowLevels.includes(normalized)) toneVar = '--severity-low';
+  if (highLevels.includes(normalized)) toneVar = '--severity-high';
+  if (midLevels.includes(normalized)) toneVar = '--severity-mid';
+
+  return {
+    backgroundColor: `color-mix(in oklab, var(${toneVar}) 18%, transparent)`,
+    color: `var(${toneVar})`,
+  };
+};
+
 // ─── 密码输入框（带显示/隐藏切换）────────────────────────────────────────────
 interface PasswordInputFieldProps {
   id: string;
@@ -267,7 +288,7 @@ export default function ProfilePage() {
                   <div className="space-y-4">
                     <InfoItem icon={User} label="姓名" value={user?.name || '未设置'} />
                     <InfoItem icon={Mail} label="邮箱" value={user?.email || '未知'} />
-                    <InfoItem icon={Calendar} label="注册时间" value={user?.created_at || '未知'} />
+                    <InfoItem icon={Calendar} label="注册时间" value={formatDate(user?.created_at, 'date') || '未知'} />
                   </div>
                 </GlassCard>
               </EntrancePart>
@@ -307,7 +328,12 @@ export default function ProfilePage() {
                           </div>
                           <div className="text-right ml-4">
                             <div className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">{record.total_score}</div>
-                            <div className="text-[10px] px-2 py-0.5 rounded-full bg-primary/10 text-primary font-medium">{record.result_level || '已评估'}</div>
+                            <div
+                              className="text-[10px] px-2 py-0.5 rounded-full font-medium"
+                              style={getResultLevelBadgeStyle(record.result_level)}
+                            >
+                              {record.result_level || '已评估'}
+                            </div>
                           </div>
                         </div>
                       ))}

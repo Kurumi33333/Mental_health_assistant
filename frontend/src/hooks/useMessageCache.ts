@@ -4,18 +4,31 @@
  * 职责：
  *  1. 按需加载当前会话的历史消息
  *  2. 自动清理已被删除会话的消息缓存
+ *  3. 维护每个会话的显式缓存状态（loaded/loading/error）
  *
  * 从 MyRuntimeProvider 提取，使其专注于 assistant-ui 适配。
  */
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { api } from '@/services/api';
 import type { Message, Conversation } from '@/services/api';
+
+type ConversationCacheState = {
+  messages: Message[];
+  loaded: boolean;
+  loading: boolean;
+  error: string | null;
+};
+
+type MessageMap = Record<number, Message[]>;
+type MessageMapUpdater = React.SetStateAction<MessageMap>;
 
 export interface UseMessageCacheResult {
   /** 全量消息缓存：{ [conversationId]: Message[] } */
   allMessages: Record<number, Message[]>;
-  /** 直接设置缓存（用于流式写入） */
-  setAllMessages: React.Dispatch<React.SetStateAction<Record<number, Message[]>>>;
+  /** 会话级显式状态字典仓库 */
+  conversationStates: Record<number, ConversationCacheState>;
+  /** 兼容旧调用方：直接设置消息映射（内部会同步到状态字典） */
+  setAllMessages: (updater: MessageMapUpdater) => void;
   /** 删除指定会话的缓存 */
   clearConversation: (convId: number) => void;
 }
@@ -28,46 +41,120 @@ export function useMessageCache(
   currentConversationId: number | null | undefined,
   conversations: Conversation[],
 ): UseMessageCacheResult {
-  // 原始缓存，可能含已删除会话的条目
-  const [rawMessages, setAllMessages] = useState<Record<number, Message[]>>({});
+  const [rawStates, setRawStates] = useState<Record<number, ConversationCacheState>>({});
+  const loadingIdsRef = useRef<Set<number>>(new Set());
 
-  // 用 useMemo 派生出仅含当前有效会话的映射，避免在 effect 内直接 setState
+  const activeIds = useMemo(() => new Set(conversations.map((c) => c.id)), [conversations]);
+
+  const conversationStates = useMemo(() => {
+    const next: Record<number, ConversationCacheState> = {};
+    for (const [idText, state] of Object.entries(rawStates)) {
+      const id = Number(idText);
+      if (!activeIds.has(id)) continue;
+      next[id] = state;
+    }
+    return next;
+  }, [rawStates, activeIds]);
+
   const allMessages = useMemo(() => {
-    const activeIds = new Set(conversations.map((c) => c.id));
-    return Object.fromEntries(
-      Object.entries(rawMessages).filter(([id]) => activeIds.has(Number(id))),
-    );
-  }, [rawMessages, conversations]);
+    const next: Record<number, Message[]> = {};
+    for (const [idText, state] of Object.entries(conversationStates)) {
+      next[Number(idText)] = state.messages;
+    }
+    return next;
+  }, [conversationStates]);
+
+  const setAllMessages = useCallback((updater: MessageMapUpdater) => {
+    setRawStates((prevStates) => {
+      const prevMessages: MessageMap = {};
+      for (const [idText, state] of Object.entries(prevStates)) {
+        prevMessages[Number(idText)] = state.messages;
+      }
+
+      const nextMessages =
+        typeof updater === 'function'
+          ? (updater as (prev: MessageMap) => MessageMap)(prevMessages)
+          : updater;
+
+      const nextStates: Record<number, ConversationCacheState> = { ...prevStates };
+
+      for (const [idText, messages] of Object.entries(nextMessages)) {
+        const id = Number(idText);
+        const prev = nextStates[id];
+        nextStates[id] = {
+          messages,
+          loaded: true,
+          loading: false,
+          error: prev?.error ?? null,
+        };
+      }
+
+      for (const key of Object.keys(nextStates)) {
+        const id = Number(key);
+        if (!(id in nextMessages)) {
+          delete nextStates[id];
+        }
+      }
+
+      return nextStates;
+    });
+  }, []);
 
   /* ---- 当前会话切换时按需加载历史消息 ---- */
   useEffect(() => {
     const id = currentConversationId;
     if (!id) return;
-    if (rawMessages[id] !== undefined) return; // 已有缓存，跳过
+    if (!activeIds.has(id)) return;
+
+    const current = rawStates[id];
+    if (current?.loaded || loadingIdsRef.current.has(id)) return;
 
     let cancelled = false;
+    loadingIdsRef.current.add(id);
+
     api.getMessages(id)
       .then((data) => {
         if (!cancelled) {
-          setAllMessages((prev) => {
-            // 若在异步期间已有更新（如流式写入），保留更新值
-            if (prev[id] && prev[id].length > 0) return prev;
-            return { ...prev, [id]: data };
+          setRawStates((prev) => {
+            const existing = prev[id]?.messages ?? [];
+            return {
+              ...prev,
+              [id]: {
+                messages: existing.length > 0 ? existing : data,
+                loaded: true,
+                loading: false,
+                error: null,
+              },
+            };
           });
         }
+        loadingIdsRef.current.delete(id);
       })
       .catch((err) => {
-        if (!cancelled) console.error('加载消息失败:', err);
+        if (!cancelled) {
+          const message = err instanceof Error ? err.message : String(err);
+          console.error('加载消息失败:', err);
+          setRawStates((prev) => ({
+            ...prev,
+            [id]: {
+              messages: prev[id]?.messages ?? [],
+              loaded: false,
+              loading: false,
+              error: message,
+            },
+          }));
+        }
+        loadingIdsRef.current.delete(id);
       });
 
     return () => {
       cancelled = true;
     };
-  }, [currentConversationId]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [activeIds, currentConversationId, rawStates]);
 
   /* ---- 按需清理单条会话缓存（删除时调用） ---- */
   const clearConversation = useCallback((convId: number) => {
-    setAllMessages((prev) => {
+    setRawStates((prev) => {
       if (!(convId in prev)) return prev;
       const next = { ...prev };
       delete next[convId];
@@ -75,5 +162,5 @@ export function useMessageCache(
     });
   }, []);
 
-  return { allMessages, setAllMessages, clearConversation };
+  return { allMessages, conversationStates, setAllMessages, clearConversation };
 }

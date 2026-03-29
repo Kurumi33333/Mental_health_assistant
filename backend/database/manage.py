@@ -259,6 +259,22 @@ def run_migrations():
         else:
             typer.secho("✅ 'users.password_changed_at' 已存在，跳过。", fg=typer.colors.GREEN)
 
+        # 迁移 3: messages.status（消息状态机基础）
+        cursor.execute("PRAGMA table_info(messages)")
+        msg_columns = [col[1] for col in cursor.fetchall()]
+
+        if 'status' not in msg_columns:
+            typer.echo("🔧 开始迁移：为 'messages' 表添加 'status' 字段...")
+            cursor.execute("ALTER TABLE messages ADD COLUMN status TEXT")
+            cursor.execute("UPDATE messages SET status = 'completed' WHERE status IS NULL OR status = ''")
+            cursor.execute("UPDATE messages SET status = lower(status) WHERE status IS NOT NULL")
+            conn.commit()
+            typer.secho("✅ messages.status 迁移成功！", fg=typer.colors.GREEN)
+        else:
+            cursor.execute("UPDATE messages SET status = lower(status) WHERE status IS NOT NULL")
+            conn.commit()
+            typer.secho("✅ 'messages.status' 已存在，跳过。", fg=typer.colors.GREEN)
+
     except sqlite3.Error as e:
         typer.secho(f"❌ 迁移失败: {e}", fg=typer.colors.RED)
         conn.rollback()

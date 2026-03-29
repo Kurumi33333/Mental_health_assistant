@@ -10,7 +10,6 @@
 
 import {
   type ReactNode,
-  useState,
   useCallback,
   useRef,
   useEffect,
@@ -32,12 +31,24 @@ import { CHAT_UX } from '@/lib/chat-ux-config';
 /* ------------------------------------------------------------------ */
 
 /** 后端 Message → assistant-ui ThreadMessageLike */
-const convertMessage = (msg: Message): ThreadMessageLike => ({
-  id: String(msg.id),
-  role: msg.sender === 'user' ? 'user' : 'assistant',
-  content: [{ type: 'text' as const, text: msg.content }],
-  createdAt: new Date(msg.created_at),
-});
+const convertMessage = (msg: Message): ThreadMessageLike => {
+  let text = msg.content || '';
+
+  if (msg.status === 'interrupted' && !text.includes('已停止生成')) {
+    text = text ? `${text}\n\n[已停止生成]` : '[已停止生成]';
+  }
+
+  if (msg.status === 'error' && !text.includes('生成失败')) {
+    text = text ? `${text}\n\n[生成失败]` : '[生成失败]';
+  }
+
+  return {
+    id: String(msg.id),
+    role: msg.sender === 'user' ? 'user' : 'assistant',
+    content: [{ type: 'text' as const, text }],
+    createdAt: new Date(msg.created_at),
+  };
+};
 
 /* ------------------------------------------------------------------ */
 /*  Provider Props                                                     */
@@ -90,7 +101,6 @@ export function ChatRuntimeProvider({
     currentConversation?.id,
     conversations,
   );
-  const [isRunning, setIsRunning] = useState(false);
 
   const abortControllerRef = useRef<AbortController | null>(null);
   const streamingContentRef = useRef('');
@@ -98,6 +108,7 @@ export function ChatRuntimeProvider({
   const streamingConvIdRef = useRef<number | null>(null);
   const streamingTaskIdRef = useRef<string | null>(null);
   const streamingProviderMessageIdRef = useRef<string | null>(null);
+  const activeStreamKeyRef = useRef<string | null>(null);
   const userCanceledRef = useRef(false);
   const cancelInFlightRef = useRef(false);
 
@@ -125,18 +136,13 @@ export function ChatRuntimeProvider({
 
     // 如果正在生成的对话已被删除 → 中止
     const runningId = streamingConvIdRef.current;
-    if (
-      isRunning &&
-      runningId &&
-      !activeIds.has(runningId)
-    ) {
+    if (runningId && !activeIds.has(runningId)) {
       abortControllerRef.current?.abort();
       abortControllerRef.current = null;
-      setIsRunning(false);
       streamingMsgIdRef.current = null;
       streamingConvIdRef.current = null;
     }
-  }, [conversations, isRunning]);
+  }, [conversations]);
 
   /* ---------- 当前会话消息 ---------- */
   const currentMsgs: Message[] =
@@ -144,7 +150,53 @@ export function ChatRuntimeProvider({
       ? allMessages[currentConversation.id]
       : [];
 
+  const isRunning = currentMsgs.some(
+    (m) => m.sender === 'assistant' && (m.status === 'pending' || m.status === 'in_progress'),
+  );
+
   const threadMessages: ThreadMessageLike[] = currentMsgs.map(convertMessage);
+
+  const appendMessagePair = useCallback((cid: number, userMsg: Message, assistantMsg: Message) => {
+    setAllMessages((prev) => ({
+      ...prev,
+      [cid]: [...(prev[cid] || []), userMsg, assistantMsg],
+    }));
+  }, [setAllMessages]);
+
+  const appendAssistantChunk = useCallback((cid: number, msgId: number, chunk: string) => {
+    if (!chunk) return;
+    setAllMessages((prev) => {
+      const msgs = prev[cid] || [];
+      const idx = msgs.findIndex((m) => m.id === msgId);
+      if (idx === -1) return prev;
+      const next = [...msgs];
+      next[idx] = {
+        ...next[idx],
+        content: `${next[idx].content || ''}${chunk}`,
+        status: 'in_progress',
+      };
+      return { ...prev, [cid]: next };
+    });
+  }, [setAllMessages]);
+
+  const setAssistantStatus = useCallback(
+    (
+      cid: number,
+      msgId: number,
+      status: Message['status'],
+      patch?: Partial<Message>,
+    ) => {
+      setAllMessages((prev) => {
+        const msgs = prev[cid] || [];
+        const idx = msgs.findIndex((m) => m.id === msgId);
+        if (idx === -1) return prev;
+        const next = [...msgs];
+        next[idx] = { ...next[idx], ...patch, status };
+        return { ...prev, [cid]: next };
+      });
+    },
+    [setAllMessages],
+  );
 
   /* ---------- 处理删除（仅本地清理） ---------- */
   /**
@@ -157,7 +209,6 @@ export function ChatRuntimeProvider({
       if (conversationId === streamingConvIdRef.current && abortControllerRef.current) {
         abortControllerRef.current.abort();
         abortControllerRef.current = null;
-        setIsRunning(false);
         streamingMsgIdRef.current = null;
         streamingConvIdRef.current = null;
       }
@@ -223,21 +274,29 @@ export function ChatRuntimeProvider({
       // 创建临时消息对
       const tempUserId = Date.now();
       const tempAssistantId = tempUserId + assistantTempMessageIdOffset;
+      const streamKey = `${cid}:${tempAssistantId}`;
+      activeStreamKeyRef.current = streamKey;
 
       const tempUserMsg: Message = {
         id: tempUserId,
         conversation_id: cid,
         sender: 'user',
         content: userText,
+        status: 'completed',
         created_at: new Date().toISOString(),
       };
-      setAllMessages((prev) => ({
-        ...prev,
-        [cid]: [...(prev[cid] || []), tempUserMsg],
-      }));
 
-      setIsRunning(true);
-      streamingMsgIdRef.current = null;
+      const tempAssistantMsg: Message = {
+        id: tempAssistantId,
+        conversation_id: cid,
+        sender: 'assistant',
+        content: '',
+        status: 'pending',
+        created_at: new Date().toISOString(),
+      };
+      appendMessagePair(cid, tempUserMsg, tempAssistantMsg);
+
+      streamingMsgIdRef.current = tempAssistantId;
       streamingConvIdRef.current = cid;
 
       abortControllerRef.current = new AbortController();
@@ -246,6 +305,8 @@ export function ChatRuntimeProvider({
         await api.sendMessageStream(
           { conversation_id: cid, message: userText },
           (event) => {
+            if (activeStreamKeyRef.current !== streamKey) return;
+
             if (event.task_id) {
               streamingTaskIdRef.current = event.task_id;
             }
@@ -271,43 +332,23 @@ export function ChatRuntimeProvider({
               }
             } else if (event.event === 'message') {
               const newContent = event.answer || '';
-              if (!newContent) return;
-
-              if (streamingMsgIdRef.current == null) {
-                const tempAssistantMsg: Message = {
-                  id: tempAssistantId,
-                  conversation_id: cid,
-                  sender: 'assistant',
-                  content: newContent,
-                  created_at: new Date().toISOString(),
-                };
-
-                setAllMessages((prev) => ({
-                  ...prev,
-                  [cid]: [...(prev[cid] || []), tempAssistantMsg],
-                }));
-
-                streamingMsgIdRef.current = tempAssistantId;
-                streamingContentRef.current = newContent;
-                return;
-              }
-
-              streamingContentRef.current += newContent;
               const content = streamingContentRef.current;
               const msgId = streamingMsgIdRef.current;
               if (msgId == null) return;
 
-              setAllMessages((prev) => {
-                const msgs = prev[cid] || [];
-                const idx = msgs.findIndex((m) => m.id === msgId);
-                if (idx === -1) return prev;
-                const next = [...msgs];
-                next[idx] = { ...next[idx], content };
-                return { ...prev, [cid]: next };
-              });
+              if (!newContent) return;
+              streamingContentRef.current = `${content}${newContent}`;
+              appendAssistantChunk(cid, msgId, newContent);
             } else if (event.event === 'message_end') {
-              // Chat 应用发出 message_end —— 提前触发，无需等 finally
-              // Chatflow 不发此事件，由 finally 统一兜底
+              const msgId = streamingMsgIdRef.current;
+              if (msgId != null) {
+                setAssistantStatus(cid, msgId, 'completed');
+              }
+            } else if (event.event === 'error') {
+              const msgId = streamingMsgIdRef.current;
+              if (msgId != null) {
+                setAssistantStatus(cid, msgId, 'error');
+              }
             }
           },
           (error) => {
@@ -325,6 +366,7 @@ export function ChatRuntimeProvider({
         }
         streamingContentRef.current = '';
       } finally {
+        const isCurrentStream = activeStreamKeyRef.current === streamKey;
         const canceledByUser = userCanceledRef.current;
         const providerMessageId = streamingProviderMessageIdRef.current;
         const convId = streamingConvIdRef.current;
@@ -344,6 +386,7 @@ export function ChatRuntimeProvider({
             next[idx] = {
               ...next[idx],
               content: partial ? `${partial}${stopHintSeparator}${stopHintText}` : stopHintText,
+              status: 'interrupted',
             };
             return { ...prev, [convId]: next };
           });
@@ -351,7 +394,6 @@ export function ChatRuntimeProvider({
 
         // ★ 无论流如何结束（正常/message_end/Chatflow/abort/报错），
         //   都保证 isRunning 归 false、所有 ref 清零
-        setIsRunning(false);
         streamingMsgIdRef.current = null;
         streamingConvIdRef.current = null;
         abortControllerRef.current = null;
@@ -359,6 +401,9 @@ export function ChatRuntimeProvider({
         streamingProviderMessageIdRef.current = null;
         userCanceledRef.current = false;
         cancelInFlightRef.current = false;
+        if (isCurrentStream) {
+          activeStreamKeyRef.current = null;
+        }
 
         if (suggestedFetchOnComplete && providerMessageId && !canceledByUser) {
           try {
@@ -380,7 +425,24 @@ export function ChatRuntimeProvider({
       }
     },
     // ★ 减少不必要的依赖 — 通过 ref 读取最新值
-    [assistantTempMessageIdOffset, enableDebugLogs, onConversationChange, onRefreshConversations, onSuggestedQuestionsChange, onUpdateConversationTitle, onPrependConversation, setAllMessages, stopHintSeparator, stopHintText, suggestedDisabledKeyword, suggestedFetchOnComplete, warnOnSuggestedFetchFailure],
+    [
+      appendAssistantChunk,
+      appendMessagePair,
+      assistantTempMessageIdOffset,
+      enableDebugLogs,
+      onConversationChange,
+      onRefreshConversations,
+      onSuggestedQuestionsChange,
+      onUpdateConversationTitle,
+      onPrependConversation,
+      setAllMessages,
+      setAssistantStatus,
+      stopHintSeparator,
+      stopHintText,
+      suggestedDisabledKeyword,
+      suggestedFetchOnComplete,
+      warnOnSuggestedFetchFailure,
+    ],
   );
 
   /* ---------- 取消生成 ---------- */
@@ -407,6 +469,7 @@ export function ChatRuntimeProvider({
         next[idx] = {
           ...next[idx],
           content: partial ? `${partial}${stopHintSeparator}${stopHintText}` : stopHintText,
+          status: 'interrupted',
         };
         return { ...prev, [convId]: next };
       });
@@ -429,6 +492,7 @@ export function ChatRuntimeProvider({
               conversation_id: convId,
               sender: 'assistant',
               content: stopHintText,
+              status: 'interrupted',
               created_at: new Date().toISOString(),
             },
           ],
@@ -451,8 +515,205 @@ export function ChatRuntimeProvider({
 
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
-    setIsRunning(false);
   }, [setAllMessages, stopHintSeparator, stopHintText, stopMessageIdOffset, warnOnStopRemoteFailure]);
+
+  const onRegenerateLastAssistant = useCallback(async () => {
+    const conv = currentConvRef.current;
+    if (!conv) return;
+
+    const cid = conv.id;
+    const msgs = allMessages[cid] || [];
+    if (msgs.length === 0) return;
+
+    let assistantIdx = -1;
+    for (let i = msgs.length - 1; i >= 0; i -= 1) {
+      if (msgs[i].sender === 'assistant') {
+        assistantIdx = i;
+        break;
+      }
+    }
+    if (assistantIdx === -1) return;
+
+    let userIdx = -1;
+    for (let i = assistantIdx - 1; i >= 0; i -= 1) {
+      if (msgs[i].sender === 'user') {
+        userIdx = i;
+        break;
+      }
+    }
+    if (userIdx === -1) return;
+
+    const userText = msgs[userIdx].content?.trim();
+    if (!userText) return;
+
+    userCanceledRef.current = false;
+    cancelInFlightRef.current = false;
+    streamingContentRef.current = '';
+    streamingTaskIdRef.current = null;
+    streamingProviderMessageIdRef.current = null;
+    onSuggestedQuestionsChange([]);
+
+    abortControllerRef.current?.abort();
+    abortControllerRef.current = null;
+
+    const tempAssistantId = Date.now() + assistantTempMessageIdOffset;
+    const streamKey = `${cid}:${tempAssistantId}:regenerate`;
+    activeStreamKeyRef.current = streamKey;
+
+    setAllMessages((prev) => {
+      const list = [...(prev[cid] || [])];
+
+      let latestAssistantIdx = -1;
+      for (let i = list.length - 1; i >= 0; i -= 1) {
+        if (list[i].sender === 'assistant') {
+          latestAssistantIdx = i;
+          break;
+        }
+      }
+      if (latestAssistantIdx === -1) return prev;
+
+      list[latestAssistantIdx] = {
+        id: tempAssistantId,
+        conversation_id: cid,
+        sender: 'assistant',
+        content: '',
+        status: 'pending',
+        created_at: new Date().toISOString(),
+      };
+
+      return {
+        ...prev,
+        [cid]: list,
+      };
+    });
+
+    streamingMsgIdRef.current = tempAssistantId;
+    streamingConvIdRef.current = cid;
+    abortControllerRef.current = new AbortController();
+
+    try {
+      await api.sendMessageStream(
+        { conversation_id: cid, message: userText },
+        (event) => {
+          if (activeStreamKeyRef.current !== streamKey) return;
+
+          if (event.task_id) {
+            streamingTaskIdRef.current = event.task_id;
+          }
+          if (event.message_id) {
+            streamingProviderMessageIdRef.current = event.message_id;
+          }
+
+          if (userCanceledRef.current && event.event === 'message') {
+            return;
+          }
+
+          if (event.event === 'message') {
+            const newContent = event.answer || '';
+            const content = streamingContentRef.current;
+            const msgId = streamingMsgIdRef.current;
+            if (msgId == null || !newContent) return;
+            streamingContentRef.current = `${content}${newContent}`;
+            appendAssistantChunk(cid, msgId, newContent);
+          } else if (event.event === 'message_end') {
+            const msgId = streamingMsgIdRef.current;
+            if (msgId != null) {
+              setAssistantStatus(cid, msgId, 'completed');
+            }
+          } else if (event.event === 'error') {
+            const msgId = streamingMsgIdRef.current;
+            if (msgId != null) {
+              setAssistantStatus(cid, msgId, 'error');
+            }
+          }
+        },
+        (error) => {
+          console.error('重新生成逻辑错误:', error);
+          streamingContentRef.current = '';
+        },
+        abortControllerRef.current.signal,
+      );
+    } catch (error: unknown) {
+      const isAbort = error instanceof Error && error.name === 'AbortError';
+      if (!isAbort) {
+        console.error('重新生成网络错误:', error);
+      }
+      streamingContentRef.current = '';
+    } finally {
+      const isCurrentStream = activeStreamKeyRef.current === streamKey;
+      const canceledByUser = userCanceledRef.current;
+      const providerMessageId = streamingProviderMessageIdRef.current;
+      const convId = streamingConvIdRef.current;
+      const msgId = streamingMsgIdRef.current;
+
+      if (canceledByUser && convId != null && msgId != null) {
+        const partial = streamingContentRef.current.trim();
+        setAllMessages((prev) => {
+          const list = prev[convId] || [];
+          const idx = list.findIndex((m) => m.id === msgId);
+          if (idx === -1) return prev;
+
+          const current = list[idx].content || '';
+          if (current.includes(stopHintText)) return prev;
+
+          const next = [...list];
+          next[idx] = {
+            ...next[idx],
+            content: partial ? `${partial}${stopHintSeparator}${stopHintText}` : stopHintText,
+            status: 'interrupted',
+          };
+          return { ...prev, [convId]: next };
+        });
+      }
+
+      streamingMsgIdRef.current = null;
+      streamingConvIdRef.current = null;
+      abortControllerRef.current = null;
+      streamingTaskIdRef.current = null;
+      streamingProviderMessageIdRef.current = null;
+      userCanceledRef.current = false;
+      cancelInFlightRef.current = false;
+      if (isCurrentStream) {
+        activeStreamKeyRef.current = null;
+      }
+
+      if (suggestedFetchOnComplete && providerMessageId && !canceledByUser) {
+        try {
+          const suggested = await api.getSuggestedQuestions(providerMessageId);
+          onSuggestedQuestionsChange(suggested.data || []);
+        } catch (err) {
+          const msg = err instanceof Error ? err.message : String(err);
+          if (warnOnSuggestedFetchFailure && !msg.toLowerCase().includes(suggestedDisabledKeyword)) {
+            console.warn('获取建议问题失败:', err);
+          }
+          onSuggestedQuestionsChange([]);
+        }
+      }
+    }
+  }, [
+    allMessages,
+    appendAssistantChunk,
+    assistantTempMessageIdOffset,
+    onSuggestedQuestionsChange,
+    setAllMessages,
+    setAssistantStatus,
+    stopHintSeparator,
+    stopHintText,
+    suggestedDisabledKeyword,
+    suggestedFetchOnComplete,
+    warnOnSuggestedFetchFailure,
+  ]);
+
+  useEffect(() => {
+    const handler = () => {
+      void onRegenerateLastAssistant();
+    };
+
+    window.addEventListener('chat:regenerate-last-assistant', handler);
+    return () => {
+      window.removeEventListener('chat:regenerate-last-assistant', handler);
+    };
+  }, [onRegenerateLastAssistant]);
 
   /* ---------- 线程列表适配 ---------- */
   const threadListAdapter: ExternalStoreThreadListAdapter = {
@@ -463,8 +724,12 @@ export function ChatRuntimeProvider({
       status: 'regular' as const,
       id: String(c.id),
     })),
-    onSwitchToNewThread: () => onConversationChange(null),
+    onSwitchToNewThread: () => {
+      void onCancel();
+      onConversationChange(null);
+    },
     onSwitchToThread: (threadId) => {
+      void onCancel();
       const conv = conversationsRef.current.find((c) => String(c.id) === threadId);
       if (conv) onConversationChange(conv);
     },
