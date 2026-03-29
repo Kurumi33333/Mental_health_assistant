@@ -293,6 +293,9 @@
     --severity-low: hsl(146 35% 48%);
     --severity-mid: hsl(38 85% 52%);
     --severity-high: hsl(5 75% 61%);
+
+    /* 数据可视化辅助色（仅用于图表标注，不参与主交互） */
+    --accent-data: #a78bfa;
     
     /* 圆角 - Squircle 风格 (加大圆角) */
     --radius: 1rem;           /* 16px - 更圆润 */
@@ -335,55 +338,56 @@
 
   /* ========== 深色模式 Token ========== */
   .dark {
-    --bg-base: #0e0e10;
-    --bg-panel: #161618;
-    --bg-card: #1e1e21;
-    --bg-hover: #252529;
+    --bg-base: #0f0f11;
+    --bg-panel: #17171a;
+    --bg-card: #1e1e24;
+    --bg-hover: #25252b;
     --accent-brand: #34d399;
+    --accent-data: #a78bfa;
     --bg: var(--bg-base);
     
     --panel: rgba(20, 30, 25, 0.4);
     --panel-hover: rgba(40, 50, 45, 0.5);
 
-    --border-subtle: rgba(255, 255, 255, 0.10);
-    --border-muted: rgba(255, 255, 255, 0.06);
+    --border-subtle: #27272a;
+    --border-muted: rgba(39, 39, 42, 0.72);
 
-    --text-primary: hsl(160 15% 90%);
-    --text-secondary: hsl(160 10% 70%);
-    --text-tertiary: hsl(160 10% 50%);
+    --text-primary: #f3f4f6;
+    --text-secondary: #9ca3af;
+    --text-tertiary: #6b7280;
 
     /* 深色模式严重程度语义色 */
     --severity-low: hsl(146 52% 56%);
     --severity-mid: hsl(39 92% 60%);
     --severity-high: hsl(5 85% 66%);
 
-    --primary: 146 25% 60%;        /* Lighter Safe for Dark Mode */
-    --primary-foreground: 160 20% 10%;
+    --primary: 158 64% 52%;
+    --primary-foreground: 220 20% 8%;
 
-    --background: 160 15% 8%;
-    --foreground: 160 10% 90%;
+    --background: 240 5% 7%;
+    --foreground: 220 15% 96%;
     
-    --card: 160 15% 10%;           /* Slightly lighter than bg */
-    --card-foreground: 160 10% 90%;
+    --card: 240 6% 10%;
+    --card-foreground: 220 15% 96%;
     
-    --popover: 160 15% 10%;
-    --popover-foreground: 160 10% 90%;
+    --popover: 240 6% 10%;
+    --popover-foreground: 220 15% 96%;
     
-    --secondary: 160 10% 15%;
-    --secondary-foreground: 160 10% 80%;
+    --secondary: 240 6% 12%;
+    --secondary-foreground: 220 14% 90%;
     
-    --muted: 160 10% 15%;
-    --muted-foreground: 160 10% 60%;
+    --muted: 240 6% 12%;
+    --muted-foreground: 215 11% 65%;
     
-    --accent: 160 15% 16%;
-    --accent-foreground: 146 30% 80%;
+    --accent: 240 6% 13%;
+    --accent-foreground: 220 14% 90%;
     
     --destructive: 0 60% 60%;
     --destructive-foreground: 0 0% 100%;
     
-    --border: 160 10% 18%;
-    --input: 160 10% 18%;
-    --ring: 146 30% 40%;
+    --border: 240 6% 18%;
+    --input: 240 6% 18%;
+    --ring: 158 64% 52%;
   }
 }
 

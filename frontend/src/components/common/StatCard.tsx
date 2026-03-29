@@ -36,7 +36,7 @@ export function StatCard({
     <Card
       className={cn(
         // 基础样式：统一圆角（8px）和极细边框
-        "rounded-xl border-black/[0.04] dark:border-white/[0.08] overflow-hidden bg-gradient-to-br from-slate-50/50 to-transparent dark:from-slate-900/30 dark:to-transparent",
+        "rounded-xl border-black/[0.04] dark:border-white/[0.08] overflow-hidden bg-gradient-to-br from-white/45 to-transparent dark:from-white/[0.04] dark:to-transparent",
         // 基础阴影：极轻的阴影营造高级感
         "shadow-sm dark:shadow-none",
         // 高级交互反馈：背景渐进填充、阴影绽放、上浮效果、颜色反转
@@ -59,10 +59,10 @@ export function StatCard({
           
           {/* 标题与描述 */}
           <div className="text-right flex-1">
-            <p className="text-xs font-medium text-slate-600 dark:text-slate-300 uppercase tracking-wider letter-spacing">
+            <p className="text-xs font-medium uppercase tracking-wider text-foreground/70">
               {title}
             </p>
-            <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-1">
+            <p className="text-[11px] text-foreground/50 mt-1">
               {description}
             </p>
           </div>
@@ -70,12 +70,12 @@ export function StatCard({
 
         {/* 数值区域：强化数据展示 */}
         <div className="space-y-2 pt-1">
-          <div className="text-[2.5rem] leading-none font-bold tracking-tighter text-slate-900 dark:text-slate-50 tabular-nums">
+          <div className="text-[2.5rem] leading-none font-bold tracking-tighter text-foreground tabular-nums">
             {value}
           </div>
           
           {/* 副标题：优化视觉层级 */}
-          <div className="flex items-center gap-2 text-[0.75rem] text-slate-500 dark:text-slate-400">
+          <div className="flex items-center gap-2 text-[0.75rem] text-foreground/58">
             <span className="inline-block w-1 h-1 rounded-full bg-primary/50 flex-shrink-0" />
             <span className="truncate">{subtitle}</span>
           </div>
