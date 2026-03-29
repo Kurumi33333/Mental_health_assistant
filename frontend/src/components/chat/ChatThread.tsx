@@ -4,15 +4,8 @@
  * 完全基于 assistant-ui 原语 (primitives) 构建。
  */
 
-import type { FC } from 'react';
-import { motion } from 'framer-motion';
-
-/* 消息气泡统一入场动画 */
-const msgEnterVariants = {
-  initial: { opacity: 0, scale: 0.98, y: 8 },
-  animate: { opacity: 1, scale: 1, y: 0 },
-  transition: { duration: 0.5, ease: [0.23, 1, 0.32, 1] as const },
-};
+import { useEffect, useState, type FC, type ReactNode } from 'react';
+import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
 import {
   ThreadPrimitive,
   ComposerPrimitive,
@@ -22,25 +15,100 @@ import {
 } from '@assistant-ui/react';
 import { MarkdownRenderer } from '@/components/chat/MarkdownRenderer';
 import { ActionCard } from '@/components/common/ActionCard';
+import { CHAT_UX } from '@/lib/chat-ux-config';
 import { ArrowDown, Send, Square, Copy, Loader2 } from 'lucide-react';
+
+/* ------------------------------------------------------------------ */
+/*  可复用：气泡柔和弹出动画                                             */
+/* ------------------------------------------------------------------ */
+const AnimatedBubble: FC<{ className?: string; children: ReactNode }> = ({ className, children }) => {
+  const prefersReducedMotion = useReducedMotion();
+  const noMotionState = { opacity: 1, scale: 1, y: 0 };
+
+  return (
+    <motion.div
+      initial={prefersReducedMotion ? noMotionState : CHAT_UX.bubbleMotion.initial}
+      animate={prefersReducedMotion ? noMotionState : CHAT_UX.bubbleMotion.animate}
+      transition={prefersReducedMotion ? { duration: 0 } : CHAT_UX.bubbleMotion.transition}
+      className={className}
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+/* ------------------------------------------------------------------ */
+/*  可复用：建议文本柔和入场动画                                         */
+/* ------------------------------------------------------------------ */
+const suggestionListMotion = {
+  hidden: { opacity: 0 },
+  show: {
+    opacity: 1,
+    transition: {
+      staggerChildren: CHAT_UX.suggestionMotion.list.staggerChildren,
+      delayChildren: CHAT_UX.suggestionMotion.list.delayChildren,
+    },
+  },
+};
+
+const suggestionItemMotion = {
+  hidden: CHAT_UX.suggestionMotion.item.initial,
+  show: {
+    ...CHAT_UX.suggestionMotion.item.animate,
+    transition: CHAT_UX.suggestionMotion.item.transition,
+  },
+};
+
+const SuggestionListMotion: FC<{ motionKey: string; children: ReactNode }> = ({ motionKey, children }) => {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <motion.div
+      key={motionKey}
+      initial={prefersReducedMotion ? false : 'hidden'}
+      animate={prefersReducedMotion ? undefined : 'show'}
+      variants={prefersReducedMotion ? undefined : suggestionListMotion}
+      className="flex flex-col items-start gap-1.5 md:gap-2"
+    >
+      {children}
+    </motion.div>
+  );
+};
+
+type SuggestionItemMotionProps = HTMLMotionProps<'button'> & {
+  children: ReactNode;
+};
+
+const SuggestionItemMotion: FC<SuggestionItemMotionProps> = ({ children, className, ...props }) => {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <motion.button
+      variants={prefersReducedMotion ? undefined : suggestionItemMotion}
+      whileHover={prefersReducedMotion ? undefined : { x: CHAT_UX.suggestionMotion.item.hoverShiftX }}
+      whileFocus={prefersReducedMotion ? undefined : { x: CHAT_UX.suggestionMotion.item.hoverShiftX }}
+      transition={{ duration: CHAT_UX.suggestionMotion.item.hoverDuration, ease: 'easeOut' }}
+      type="button"
+      className={className}
+      {...props}
+    >
+      {children}
+    </motion.button>
+  );
+};
 
 /* ------------------------------------------------------------------ */
 /*  用户消息                                                            */
 /* ------------------------------------------------------------------ */
 const UserMessage: FC = () => (
   <MessagePrimitive.Root className="py-2 group relative justify-end w-full flex">
-    <motion.div
-      initial={msgEnterVariants.initial}
-      animate={msgEnterVariants.animate}
-      transition={msgEnterVariants.transition}
-      className="flex justify-end w-full"
-    >
-      <div className="message-bubble-user max-w-[85%] md:max-w-[75%]">
+    <div className="flex justify-end w-full">
+      <AnimatedBubble className="message-bubble-user max-w-[85%] md:max-w-[75%]">
         <div className="text-foreground/95 chat-message-text leading-relaxed tracking-wide">
           <MessagePrimitive.Content />
         </div>
-      </div>
-    </motion.div>
+      </AnimatedBubble>
+    </div>
   </MessagePrimitive.Root>
 );
 
@@ -48,12 +116,27 @@ const UserMessage: FC = () => (
 /*  思考中指示器 — 通过 MessagePrimitive.Content 的 Empty 插槽自动渲染     */
 /* ------------------------------------------------------------------ */
 const ThinkingIndicator: FC<{ status: { type: string } }> = ({ status }) => {
-  if (status.type !== 'running') return null;
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    if (status.type !== 'running') return;
+
+    const timer = window.setTimeout(() => {
+      setVisible(true);
+    }, CHAT_UX.thinkingIndicatorDelayMs);
+
+    return () => window.clearTimeout(timer);
+  }, [status.type]);
+
+  if (status.type !== 'running' || !visible) return null;
+
   return (
-    <div className="flex items-center gap-2.5 py-2 px-1">
-      <Loader2 className="w-4 h-4 animate-spin text-primary/70" />
-      <span className="text-sm text-foreground/45 animate-pulse">思考中...</span>
-    </div>
+    <AnimatedBubble className="message-bubble-assistant w-full max-w-[90%] md:max-w-[82%] px-5 py-4 md:px-8 md:py-6 bg-white/40 dark:bg-white/[0.03] border border-white/50 dark:border-white/[0.05] shadow-sm backdrop-blur-sm">
+      <div className="flex items-center gap-2.5 py-2 px-1">
+        <Loader2 className="w-4 h-4 animate-spin text-primary/70" />
+        <span className="text-sm text-foreground/45 animate-pulse">思考中...</span>
+      </div>
+    </AnimatedBubble>
   );
 };
 
@@ -62,42 +145,37 @@ const ThinkingIndicator: FC<{ status: { type: string } }> = ({ status }) => {
 /* ------------------------------------------------------------------ */
 const AssistantMessage: FC = () => (
   <MessagePrimitive.Root className="py-4 md:py-6 group relative w-full flex justify-center">
-    <motion.div
-      initial={msgEnterVariants.initial}
-      animate={msgEnterVariants.animate}
-      transition={msgEnterVariants.transition}
-      className="w-full flex justify-center"
-    >
-      <div className="message-bubble-assistant w-full max-w-[90%] md:max-w-[82%] relative px-5 py-4 md:px-8 md:py-6 bg-white/40 dark:bg-white/[0.03] border border-white/50 dark:border-white/[0.05] shadow-sm backdrop-blur-sm transition-all duration-500 hover:shadow-md hover:bg-white/60 dark:hover:bg-white/[0.06]">
-        <MessagePrimitive.Content
-          components={{
-            Text: AssistantMessageText,
-            Empty: ThinkingIndicator,
-          }}
-        />
-        
-        {/* 操作栏 — 柔和浮现 */}
-        <ActionBarPrimitive.Root className="absolute top-4 right-4 md:right-6 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0">
-          <ActionBarPrimitive.Copy asChild>
-            <button
-              className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-muted-foreground transition-colors"
-              title="复制消息"
-            >
-              <Copy className="w-3.5 h-3.5" />
-            </button>
-          </ActionBarPrimitive.Copy>
-        </ActionBarPrimitive.Root>
-      </div>
-    </motion.div>
+    <div className="w-full flex justify-center">
+      <MessagePrimitive.Content
+        components={{
+          Text: AssistantMessageText,
+          Empty: ThinkingIndicator,
+        }}
+      />
+    </div>
   </MessagePrimitive.Root>
 );
 
 /** 助手消息文本 — 复用项目已有的 MarkdownRenderer */
 const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
-  <MarkdownRenderer
-    content={text}
-    className="text-foreground/85 md:text-lg leading-relaxed tracking-wide chat-markdown text-left font-light"
-  />
+  <AnimatedBubble className="message-bubble-assistant w-full max-w-[90%] md:max-w-[82%] relative px-5 py-4 md:px-8 md:py-6 bg-white/40 dark:bg-white/[0.03] border border-white/50 dark:border-white/[0.05] shadow-sm backdrop-blur-sm transition-all duration-500 hover:shadow-md hover:bg-white/60 dark:hover:bg-white/[0.06]">
+    <MarkdownRenderer
+      content={text}
+      className="text-foreground/85 md:text-lg leading-relaxed tracking-wide chat-markdown text-left font-light"
+    />
+
+    {/* 操作栏 — 柔和浮现 */}
+    <ActionBarPrimitive.Root className="absolute top-4 right-4 md:right-6 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-1 group-hover:translate-y-0">
+      <ActionBarPrimitive.Copy asChild>
+        <button
+          className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-muted-foreground transition-colors"
+          title="复制消息"
+        >
+          <Copy className="w-3.5 h-3.5" />
+        </button>
+      </ActionBarPrimitive.Copy>
+    </ActionBarPrimitive.Root>
+  </AnimatedBubble>
 );
 
 /* ------------------------------------------------------------------ */
@@ -196,6 +274,8 @@ interface ChatThreadProps {
 }
 
 export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
+  const visibleSuggestedQuestions = suggestedQuestions.slice(0, CHAT_UX.runtime.maxSuggestedQuestions);
+
   return (
     <ThreadPrimitive.Root className="flex h-full flex-col">
       {/* 可滚动区域 — 库自动管理 autoScroll / scrollToBottom */}
@@ -221,10 +301,36 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
             transition={{ duration: 0.4, ease: 'easeOut' }}
             className="max-w-[1040px] mx-auto w-full px-6 md:px-8 py-8"
           >
-            <div className="space-y-6">
+            <div>
               <ThreadPrimitive.Messages
                 components={{ UserMessage, AssistantMessage }}
               />
+
+              {suggestedQuestions.length > 0 && (
+                <AuiIf condition={(s) => !s.thread.isRunning}>
+                  <div className="w-full mt-3 md:mt-0">
+                    <div className="mx-auto w-full max-w-[90%] md:max-w-[82%] px-1 md:px-2">
+                      <SuggestionListMotion motionKey={visibleSuggestedQuestions.join('|')}>
+                        {visibleSuggestedQuestions.map((question, index) => (
+                          <ThreadPrimitive.Suggestion
+                            key={`${question}-${index}`}
+                            prompt={question}
+                            autoSend
+                            asChild
+                          >
+                            <SuggestionItemMotion
+                              className="group inline-flex items-start gap-3 w-auto max-w-[94%] md:max-w-[82%] px-0 py-0 text-sm md:text-base font-light tracking-wide text-left leading-relaxed whitespace-normal text-foreground/62 hover:text-foreground/80 transition-colors outline-none focus-visible:text-foreground/88 focus-visible:underline focus-visible:underline-offset-4"
+                            >
+                              <span className="pt-[1px] text-foreground/45 transition-colors group-hover:text-foreground/58 group-focus-visible:text-foreground/68">-</span>
+                              <span>{question}</span>
+                            </SuggestionItemMotion>
+                          </ThreadPrimitive.Suggestion>
+                        ))}
+                      </SuggestionListMotion>
+                    </div>
+                  </div>
+                </AuiIf>
+              )}
             </div>
           </motion.div>
         </AuiIf>
@@ -235,28 +341,6 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
         </AuiIf>
 
         <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-[1040px] flex-col items-center gap-4 pb-6 px-4 md:px-8">
-          {suggestedQuestions.length > 0 && (
-            <AuiIf condition={(s) => !s.thread.isRunning && !s.thread.isEmpty}>
-              <div className="w-full max-w-2xl flex flex-wrap gap-2 justify-start">
-                {suggestedQuestions.slice(0, 4).map((question, index) => (
-                  <ThreadPrimitive.Suggestion
-                    key={`${question}-${index}`}
-                    prompt={question}
-                    autoSend
-                    asChild
-                  >
-                    <button
-                      type="button"
-                      className="px-3 py-1.5 rounded-full text-xs md:text-sm border border-black/10 dark:border-white/15 bg-white/75 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 text-foreground/75 transition-colors"
-                    >
-                      {question}
-                    </button>
-                  </ThreadPrimitive.Suggestion>
-                ))}
-              </div>
-            </AuiIf>
-          )}
-
           {/* 滚动到底部 — 库自动在非底部时显示 */}
           <ThreadPrimitive.ScrollToBottom asChild>
             <button

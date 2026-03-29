@@ -3,9 +3,24 @@ API 端点基础测试
 
 使用 FastAPI TestClient 验证核心端点的可达性与基本响应格式。
 """
+from types import SimpleNamespace
+
 import pytest
 
-from app.core.exceptions import AuthenticationError
+from app.core.exceptions import AuthenticationError, ExternalServiceError
+from app.core.deps import get_current_user
+from app.main import app
+
+
+@pytest.fixture
+def authed_client(client):
+    """提供一个已认证用户上下文的测试客户端。"""
+
+    app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=1)
+    try:
+        yield client
+    finally:
+        app.dependency_overrides.pop(get_current_user, None)
 
 
 class TestHealthAndDocs:
@@ -96,3 +111,100 @@ class TestChatEndpoints:
         """未提供 token 获取建议问题应返回 401"""
         response = client.get("/api/v1/chat/messages/test-message-id/suggested")
         assert response.status_code == 401
+
+    def test_stop_generation_with_token_success(self, authed_client, monkeypatch):
+        """已认证时停止生成应返回成功结果。"""
+
+        monkeypatch.setattr(
+            "app.api.v1.chat.ChatService.stop_message_generation",
+            lambda *args, **kwargs: {"result": "success"},
+        )
+
+        response = authed_client.post("/api/v1/chat/messages/test-task-id/stop")
+        assert response.status_code == 200
+        assert response.json() == {"result": "success"}
+
+    def test_stop_generation_with_token_idempotent_same_task(self, authed_client, monkeypatch):
+        """同一 task_id 重复停止应保持幂等成功。"""
+
+        called_task_ids: list[str] = []
+
+        def _stop_once_or_more(*args, **kwargs):
+            if "task_id" in kwargs:
+                called_task_ids.append(kwargs.get("task_id"))
+            elif len(args) >= 2:
+                called_task_ids.append(args[1])
+            else:
+                called_task_ids.append(None)
+            return {"result": "success"}
+
+        monkeypatch.setattr(
+            "app.api.v1.chat.ChatService.stop_message_generation",
+            _stop_once_or_more,
+        )
+
+        first = authed_client.post("/api/v1/chat/messages/repeat-task-id/stop")
+        second = authed_client.post("/api/v1/chat/messages/repeat-task-id/stop")
+
+        assert first.status_code == 200
+        assert second.status_code == 200
+        assert first.json() == {"result": "success"}
+        assert second.json() == {"result": "success"}
+        assert called_task_ids == ["repeat-task-id", "repeat-task-id"]
+
+    def test_get_suggested_questions_with_token_success(self, authed_client, monkeypatch):
+        """已认证时获取建议问题应返回建议列表。"""
+
+        monkeypatch.setattr(
+            "app.api.v1.chat.ChatService.get_suggested_questions",
+            lambda *args, **kwargs: ["继续聊聊今天让你最累的时刻"],
+        )
+
+        response = authed_client.get("/api/v1/chat/messages/test-message-id/suggested")
+        assert response.status_code == 200
+        assert response.json() == {
+            "result": "success",
+            "data": ["继续聊聊今天让你最累的时刻"],
+        }
+
+    def test_get_suggested_questions_with_token_fallback_empty(self, authed_client, monkeypatch):
+        """已认证时建议问题降级为空列表应返回 success + 空数组。"""
+
+        monkeypatch.setattr(
+            "app.api.v1.chat.ChatService.get_suggested_questions",
+            lambda *args, **kwargs: [],
+        )
+
+        response = authed_client.get("/api/v1/chat/messages/test-message-id/suggested")
+        assert response.status_code == 200
+        assert response.json() == {"result": "success", "data": []}
+
+    def test_stop_generation_with_token_external_error(self, authed_client, monkeypatch):
+        """已认证时停止生成遇到外部服务异常应返回 502。"""
+
+        def _raise_external_error(*args, **kwargs):
+            raise ExternalServiceError("停止生成失败: upstream unavailable")
+
+        monkeypatch.setattr(
+            "app.api.v1.chat.ChatService.stop_message_generation",
+            _raise_external_error,
+        )
+
+        response = authed_client.post("/api/v1/chat/messages/test-task-id/stop")
+        assert response.status_code == 502
+        assert "停止生成失败" in response.json().get("detail", "")
+
+    def test_get_suggested_questions_with_token_external_error(self, authed_client, monkeypatch):
+        """已认证时获取建议问题遇到外部服务异常应返回 502。"""
+
+        def _raise_external_error(*args, **kwargs):
+            raise ExternalServiceError("获取建议问题失败: upstream unavailable")
+
+        monkeypatch.setattr(
+            "app.api.v1.chat.ChatService.get_suggested_questions",
+            _raise_external_error,
+        )
+
+        response = authed_client.get("/api/v1/chat/messages/test-message-id/suggested")
+        assert response.status_code == 502
+        assert "获取建议问题失败" in response.json().get("detail", "")
