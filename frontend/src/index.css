@@ -13,7 +13,8 @@
 
   /* 基础玻璃面板 — 内容卡片、侧边栏、导航栏 */
   .glass-panel {
-    @apply bg-white/70 dark:bg-white/[0.06] backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.10];
+    @apply border border-border/70 bg-card backdrop-blur-xl;
+    background-color: hsl(var(--card) / 0.72);
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.6),
       0 1px 3px 0 rgba(0, 0, 0, 0.04),
@@ -28,7 +29,8 @@
 
   /* 基础玻璃卡片背板 (纯静态) */
   .glass-card {
-    @apply bg-white/70 dark:bg-white/[0.06] backdrop-blur-xl border border-black/[0.06] dark:border-white/[0.10];
+    @apply border border-border/70 bg-card backdrop-blur-xl;
+    background-color: hsl(var(--card) / 0.72);
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.6),
       0 1px 3px 0 rgba(0, 0, 0, 0.04),
@@ -47,7 +49,8 @@
     @apply will-change-transform;
   }
   .glass-card-interactive:hover {
-    @apply bg-white/80 dark:bg-white/[0.10] border-black/[0.10] dark:border-white/[0.18] -translate-y-0.5;
+    @apply -translate-y-0.5 border-border/90 bg-card;
+    background-color: hsl(var(--card) / 0.84);
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.7),
       0 4px 20px -4px rgba(0, 0, 0, 0.08),
@@ -63,7 +66,8 @@
 
   /* 特殊场景：强调玻璃（用于登录卡片、弹窗） */
   .glass-elevated {
-    @apply bg-white/80 dark:bg-white/[0.08] backdrop-blur-2xl border border-black/[0.08] dark:border-white/[0.12];
+    @apply border border-border/75 bg-card backdrop-blur-2xl;
+    background-color: hsl(var(--card) / 0.82);
     box-shadow:
       inset 0 1px 0 0 rgba(255, 255, 255, 0.7),
       0 8px 32px -8px rgba(0, 0, 0, 0.10),
@@ -79,19 +83,20 @@
   
   /* 幽灵图标按钮 (用于次要操作：编辑/复制/关闭) */
   .btn-ghost-icon {
-    @apply h-7 w-7 p-0 text-black/35 dark:text-white/40 hover:text-black/70 dark:hover:text-white/80 hover:bg-black/[0.06] dark:hover:bg-white/10 transition-colors rounded-md flex items-center justify-center;
+    @apply flex h-7 w-7 items-center justify-center rounded-md p-0 text-muted-foreground transition-colors hover:bg-accent/65 hover:text-foreground;
   }
 
   /* 危险操作图标按钮 (用于删除) */
   .btn-ghost-danger {
-    @apply h-7 w-7 p-0 text-black/35 dark:text-white/40 hover:text-red-500 dark:hover:text-red-400 hover:bg-red-500/10 transition-colors rounded-md flex items-center justify-center;
+    @apply flex h-7 w-7 items-center justify-center rounded-md p-0 text-muted-foreground transition-colors hover:bg-red-500/12 hover:text-red-500 dark:hover:text-red-400;
   }
 
   /* 聊天输入框胶囊容器 */
   .input-capsule {
-    @apply flex items-end gap-2 bg-white/80 dark:bg-[#0c0e12]/90 backdrop-blur-md border border-black/[0.08] dark:border-white/10 rounded-[24px] pl-4 pr-2 py-2;
-    @apply shadow-lg hover:border-black/[0.12] dark:hover:border-white/20 transition-all duration-200;
-    @apply focus-within:border-primary/50 focus-within:ring-1 focus-within:ring-primary/20;
+    @apply flex items-end gap-2 rounded-[24px] border border-border/70 bg-card px-0 py-2 pl-4 pr-2 backdrop-blur-md;
+    background-color: hsl(var(--card) / 0.82);
+    @apply shadow-lg transition-all duration-200 hover:border-border;
+    @apply focus-within:border-primary/55 focus-within:ring-1 focus-within:ring-ring/30;
   }
 
   /* 聊天气泡基础 */
@@ -129,7 +134,8 @@
   .app-toast,
   :where([data-sonner-toaster]) :where([data-sonner-toast]) {
     @apply rounded-xl backdrop-blur-xl;
-    @apply bg-white/[0.08] dark:bg-[#0b1220]/[0.08];
+    @apply bg-card;
+    background-color: hsl(var(--card) / 0.20);
     @apply px-3.5 py-3;
     position: relative;
     display: flex;
@@ -204,11 +210,13 @@
   }
 
   .app-toast-cancel {
-    @apply border-black/[0.10] dark:border-white/[0.12] bg-black/[0.02] dark:bg-white/[0.05];
+    @apply border-border/70 bg-accent;
+    background-color: hsl(var(--accent) / 0.28);
     color: hsl(var(--foreground) / 0.72);
   }
 
   .app-toast-cancel:hover {
+    background: hsl(var(--accent) / 0.5);
     color: hsl(var(--foreground) / 0.88);
   }
 

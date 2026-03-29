@@ -80,7 +80,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
     <div className="relative h-screen w-full overflow-hidden bg-background">
       {/* 背景层 - 极光动画 */}
       <div className="absolute inset-0 z-0">
-         <AuroraBackground className="bg-[#f0f4f2] dark:bg-[#0c0e12]" showRadialGradient={true}>
+        <AuroraBackground className="bg-background" showRadialGradient={true}>
             {/* AuroraBackground 需要 children 来正确渲染结构，但我们可以传空或者仅仅作为背景使用 */}
             <span /> 
          </AuroraBackground>
@@ -96,7 +96,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
           <div
             ref={sidebarRef}
             className={cn(
-              'absolute top-0 left-0 h-full w-[260px] bg-white/65 dark:bg-white/[0.05] backdrop-blur-2xl border-r border-black/[0.06] dark:border-white/[0.08] transition-transform duration-300 ease-in-out z-10',
+              'absolute top-0 left-0 z-10 h-full w-[260px] border-r border-border/65 bg-card/66 backdrop-blur-2xl transition-transform duration-300 ease-in-out dark:bg-card/52',
               showSidebar ? 'translate-x-0' : '-translate-x-full'
             )}
             aria-hidden={!showSidebar}
@@ -111,7 +111,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
             variant="ghost"
             size="icon"
             onClick={onToggleSidebar}
-            className="absolute z-20 w-7 h-7 rounded-full bg-white/80 dark:bg-[#0c0e12]/80 backdrop-blur-lg border border-black/[0.08] dark:border-white/[0.12] hover:bg-black/[0.06] dark:hover:bg-white/[0.06] transition-all duration-300 ease-in-out"
+            className="absolute z-20 h-7 w-7 rounded-full border border-border/70 bg-card/78 backdrop-blur-lg transition-all duration-300 ease-in-out hover:bg-accent/65 dark:bg-card/70"
             style={{ top: '16px', left: showSidebar ? '220px' : '12px' }}
             title={showSidebar ? '收起侧栏' : '展开侧栏'}
           >
