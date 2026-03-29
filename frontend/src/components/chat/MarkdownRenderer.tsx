@@ -263,7 +263,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           // 引用块
           blockquote({ children }: MdChildren) {
             return (
-              <blockquote className="border-l-3 border-black/[0.10] dark:border-white/[0.12] pl-4 py-2 my-3 bg-black/[0.02] dark:bg-white/[0.02] text-foreground/65">
+              <blockquote className="my-3 border-l-3 border-border/80 bg-accent/28 py-2 pl-4 text-foreground/65">
                 {children}
               </blockquote>
             );
@@ -272,32 +272,32 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           table({ children }: MdChildren) {
             return (
               <div className="overflow-x-auto my-4">
-                <table className="min-w-full border-collapse border border-black/[0.08] dark:border-white/[0.10]">
+                <table className="min-w-full border-collapse border border-border/70">
                   {children}
                 </table>
               </div>
             );
           },
           thead({ children }: MdChildren) {
-            return <thead className="bg-black/[0.03] dark:bg-white/[0.04]">{children}</thead>;
+            return <thead className="bg-accent/40">{children}</thead>;
           },
           th({ children }: MdChildren) {
             return (
-              <th className="border border-black/[0.08] dark:border-white/[0.10] px-4 py-2 text-left font-semibold text-foreground/88">
+              <th className="border border-border/70 px-4 py-2 text-left font-semibold text-foreground/88">
                 {children}
               </th>
             );
           },
           td({ children }: MdChildren) {
             return (
-              <td className="border border-black/[0.08] dark:border-white/[0.10] px-4 py-2 text-foreground/82">
+              <td className="border border-border/70 px-4 py-2 text-foreground/82">
                 {children}
               </td>
             );
           },
           // 分割线
           hr() {
-            return <hr className="border-t border-black/[0.08] dark:border-white/[0.10] my-6" />;
+            return <hr className="my-6 border-t border-border/70" />;
           },
           // 强调
           strong({ children }: MdChildren) {

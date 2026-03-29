@@ -97,7 +97,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
     return (
       <div
         className={`relative w-full px-3 py-2 rounded-[var(--radius-lg)] ${
-          isActive ? "bg-black/[0.06] dark:bg-white/[0.08]" : "bg-black/[0.03] dark:bg-white/[0.04]"
+          isActive ? "bg-accent/70" : "bg-accent/45"
         }`}
         onClick={(e) => e.stopPropagation()}
       >
@@ -109,7 +109,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
             disabled={isSaving}
-            className="h-7 text-[13px] bg-black/[0.03] dark:bg-white/5 border-black/[0.10] dark:border-white/20 focus:border-primary"
+            className="h-7 border-input/80 bg-background/45 text-[13px] focus-visible:border-primary/55"
             maxLength={100}
           />
           <div className="flex gap-1">
@@ -146,7 +146,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
     <>
       <div
         className={`group relative w-full text-left px-3 py-2.5 transition-[background-color] duration-150 cursor-pointer ${
-          isActive ? "bg-black/[0.06] dark:bg-white/[0.08]" : "hover:bg-black/[0.03] dark:hover:bg-white/[0.05]"
+          isActive ? "bg-accent/70" : "hover:bg-accent/45"
         } rounded-[var(--radius-lg)]`}
         onClick={onClick}
       >
