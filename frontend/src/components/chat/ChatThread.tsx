@@ -4,7 +4,7 @@
  * 完全基于 assistant-ui 原语 (primitives) 构建。
  */
 
-import { useEffect, useState, type FC, type ReactNode } from 'react';
+import { type FC, type ReactNode } from 'react';
 import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
 import {
   ThreadPrimitive,
@@ -22,7 +22,6 @@ import {
   Send,
   Square,
   Copy,
-  Loader2,
   RefreshCw,
   ThumbsUp,
   ThumbsDown,
@@ -112,6 +111,38 @@ const showActionToast = (message: string) => {
   toast.message(message, { duration: 2200 });
 };
 
+const AssistantThinkingInline: FC<{ status?: { type: string } }> = ({ status }) => {
+  const prefersReducedMotion = useReducedMotion();
+  if (status?.type !== 'running') return null;
+
+  return (
+    <div className="w-full max-w-[90%] px-2 py-2 md:max-w-[82%]">
+      <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/70">
+        <span className="tracking-wide">思考中</span>
+        <span className="inline-flex items-center gap-1" aria-hidden>
+          {[0, 1, 2].map((index) => (
+            <motion.span
+              // 用 index 生成稳定 key，避免运行时重复重建动画节点
+              key={`thinking-dot-${index}`}
+              className="h-1.5 w-1.5 rounded-full bg-muted-foreground/55"
+              animate={
+                prefersReducedMotion
+                  ? { opacity: 0.55 }
+                  : { y: [0, -3, 0], opacity: [0.35, 0.9, 0.35] }
+              }
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { duration: 0.9, ease: 'easeInOut', repeat: Infinity, delay: index * 0.12 }
+              }
+            />
+          ))}
+        </span>
+      </div>
+    </div>
+  );
+};
+
 /* ------------------------------------------------------------------ */
 /*  用户消息                                                            */
 /* ------------------------------------------------------------------ */
@@ -128,34 +159,6 @@ const UserMessage: FC = () => (
 );
 
 /* ------------------------------------------------------------------ */
-/*  思考中指示器 — 通过 MessagePrimitive.Content 的 Empty 插槽自动渲染     */
-/* ------------------------------------------------------------------ */
-const ThinkingIndicator: FC<{ status: { type: string } }> = ({ status }) => {
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (status.type !== 'running') return;
-
-    const timer = window.setTimeout(() => {
-      setVisible(true);
-    }, CHAT_UX.thinkingIndicatorDelayMs);
-
-    return () => window.clearTimeout(timer);
-  }, [status.type]);
-
-  if (status.type !== 'running' || !visible) return null;
-
-  return (
-    <AnimatedBubble className="message-bubble-assistant w-full max-w-[90%] md:max-w-[82%] border border-border/60 bg-card/55 px-5 py-4 shadow-sm backdrop-blur-sm md:px-8 md:py-6 dark:bg-card/40">
-      <div className="flex items-center gap-2.5 py-2 px-1">
-        <Loader2 className="w-4 h-4 animate-spin text-primary/70" />
-        <span className="text-sm text-foreground/45 animate-pulse">思考中...</span>
-      </div>
-    </AnimatedBubble>
-  );
-};
-
-/* ------------------------------------------------------------------ */
 /*  助手消息                                                            */
 /* ------------------------------------------------------------------ */
 const AssistantMessage: FC = () => (
@@ -164,7 +167,7 @@ const AssistantMessage: FC = () => (
       <MessagePrimitive.Content
         components={{
           Text: AssistantMessageText,
-          Empty: ThinkingIndicator,
+          Empty: AssistantThinkingInline,
         }}
       />
     </div>

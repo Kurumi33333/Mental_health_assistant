@@ -182,7 +182,7 @@ export const CSS_TRANSITIONS = {
  */
 export const CARD_HOVER = {
   className: 'transition-[transform,border-color,box-shadow] duration-250 ease-out',
-  hover: '-translate-y-0.5 border-black/[0.12] dark:border-white/[0.16] shadow-md',
+  hover: '-translate-y-0.5 border-border shadow-md',
 } as const;
 
 /**
