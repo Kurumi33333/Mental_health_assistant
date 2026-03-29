@@ -20,7 +20,7 @@ const buttonVariants = cva(
   // 过渡：温和的250ms过渡，不过快
   "transition-[background-color,border-color,color,box-shadow] duration-250 ease-out " +
   // 焦点状态：柔和的焦点环
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/20 focus-visible:ring-offset-2 " +
+  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
   // 禁用状态：降低透明度但保持清晰的视觉反馈
   "disabled:pointer-events-none disabled:opacity-40 " +
   // 图标样式
@@ -30,40 +30,39 @@ const buttonVariants = cva(
       variant: {
         // 主按钮：使用设计系统的trust主色（柔和蓝），确保可点击性
         default:
-          "bg-primary text-white shadow-sm " +
+          "bg-primary text-primary-foreground shadow-sm " +
           "hover:bg-primary/90 hover:shadow-md " +
-          "active:bg-primary/80",
+          "active:bg-primary/85",
         
         // 发光主按钮：带有着色发光效果的主按钮（推荐用于重要CTA）
         glow:
-          "bg-primary/10 text-primary border border-primary/20 shadow-none " +
-          "hover:bg-primary hover:text-primary-foreground hover:shadow-xl hover:shadow-primary/20 " +
+          "bg-primary/10 text-primary border border-primary/30 shadow-none " +
+          "hover:bg-primary hover:text-primary-foreground hover:shadow-xl hover:shadow-primary/25 " +
           "active:bg-primary/90 " +
           "transition-all duration-500",
         
         // 危险/删除按钮：使用柔和红色，降低侵略性
         destructive:
-          "bg-[hsl(4,62%,62%)] text-white shadow-sm " +
-          "hover:bg-[hsl(4,62%,58%)] hover:shadow-md " +
-          "active:bg-[hsl(4,62%,54%)]",
+          "bg-destructive text-destructive-foreground shadow-sm " +
+          "hover:bg-destructive/90 hover:shadow-md " +
+          "active:bg-destructive/85",
         
         // 轮廓按钮：适度对比度，确保边框可见
         outline:
-          "border border-black/[0.12] dark:border-white/[0.14] bg-transparent " +
-          "hover:bg-black/[0.04] dark:hover:bg-white/[0.06] " +
-          "hover:border-black/[0.16] dark:hover:border-white/[0.18] " +
-          "active:bg-black/[0.06] dark:active:bg-white/[0.08]",
+          "border border-input/80 bg-background/40 " +
+          "hover:bg-accent/55 hover:border-border " +
+          "active:bg-accent/70",
         
         // 次要按钮：柔和的灰色背景
         secondary:
-          "bg-black/[0.05] dark:bg-white/[0.08] text-foreground " +
-          "hover:bg-black/[0.08] dark:hover:bg-white/[0.12] " +
-          "active:bg-black/[0.10] dark:active:bg-white/[0.14]",
+          "bg-secondary/80 text-secondary-foreground " +
+          "hover:bg-secondary " +
+          "active:bg-secondary/90",
         
         // 幽灵按钮：极轻的hover反馈
         ghost: 
-          "hover:bg-black/[0.05] dark:hover:bg-white/[0.06] " +
-          "active:bg-black/[0.08] dark:active:bg-white/[0.08]",
+          "hover:bg-accent/55 hover:text-accent-foreground " +
+          "active:bg-accent/70",
         
         // 链接按钮
         link: 

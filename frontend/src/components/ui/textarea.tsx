@@ -22,22 +22,21 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         className={cn(
           // 基础样式：最小80px高度 + 12px圆角
           "flex min-h-[80px] w-full rounded-xl",
-          // 边框与背景：极低对比度
-          "border border-black/[0.08] dark:border-white/[0.10]",
-          "bg-white/70 dark:bg-white/[0.06] backdrop-blur-sm",
+          // 边框与背景：语义 token 驱动
+          "border border-input/80 bg-card/70 backdrop-blur-sm",
           // 内边距与字体
           "px-4 py-3 text-[15px] text-foreground leading-relaxed",
           // 温和的过渡效果
           "transition-[border-color,background-color,box-shadow] duration-250 ease-out",
           // 占位符：低对比度
-          "placeholder:text-muted-foreground/50",
+          "placeholder:text-muted-foreground/60",
           // 焦点状态：柔和的主色边框 + 轻微背景变亮
           "focus-visible:outline-none",
-          "focus-visible:border-primary/50",
-          "focus-visible:bg-white/90 dark:focus-visible:bg-white/[0.10]",
-          "focus-visible:ring-2 focus-visible:ring-primary/15",
+          "focus-visible:border-primary/55",
+          "focus-visible:bg-card/90",
+          "focus-visible:ring-2 focus-visible:ring-ring/35",
           // 禁用状态
-          "disabled:cursor-not-allowed disabled:opacity-40 disabled:bg-muted/30",
+          "disabled:cursor-not-allowed disabled:opacity-45 disabled:bg-muted/40",
           // 禁用拖动调整大小，保持布局稳定
           "resize-none",
           className
