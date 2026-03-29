@@ -84,7 +84,7 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
         date: dateKey,
         formattedDate: formatChartDate(dateKey),
         [item.template_name]: item.score,
-        level: item.level
+        level: item.level ?? undefined,
       });
     }
 

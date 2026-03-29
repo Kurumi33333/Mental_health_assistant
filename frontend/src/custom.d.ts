@@ -4,3 +4,5 @@ declare namespace React {
     inert?: boolean;
   }
 }
+
+declare module 'react-syntax-highlighter/dist/esm/*';

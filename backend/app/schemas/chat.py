@@ -36,3 +36,14 @@ class ChatMessageResponse(BaseModel):
     conversation_id: int
     user_message: MessageResponse
     assistant_message: MessageResponse
+
+
+class StopMessageResponse(BaseModel):
+    """停止生成响应"""
+    result: str = Field(..., description="操作结果，成功时为 success")
+
+
+class SuggestedQuestionsResponse(BaseModel):
+    """建议问题响应"""
+    result: str = Field(..., description="操作结果，成功时为 success")
+    data: list[str] = Field(default_factory=list, description="建议问题列表")

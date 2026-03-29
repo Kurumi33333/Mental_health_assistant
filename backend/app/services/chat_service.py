@@ -287,7 +287,24 @@ class ChatService:
             filters={'conversation_id': conversation_id},
             limit=limit,
             offset=offset,
-        )    
+        )
+
+    @staticmethod
+    def stop_message_generation(user: User, task_id: str) -> dict:
+        """停止指定流式任务。"""
+        try:
+            return _get_llm().stop_chat_generation(task_id=task_id, user_id=str(user.id))
+        except LLMProviderError as e:
+            raise ExternalServiceError(f"停止生成失败: {e.detail}")
+
+    @staticmethod
+    def get_suggested_questions(user: User, message_id: str) -> list[str]:
+        """获取某条消息的下一步建议问题。"""
+        try:
+            return _get_llm().get_suggested_questions(message_id=message_id, user_id=str(user.id))
+        except LLMProviderError as e:
+            raise ExternalServiceError(f"获取建议问题失败: {e.detail}")
+
     @staticmethod
     def _generate_conversation_title(message: str, max_length: int = MAX_TITLE_LENGTH) -> str:
         """
@@ -340,6 +357,7 @@ class ChatService:
 
         conversation = None
         is_new_conversation = False
+        dify_task_id: str | None = None
 
         try:
             # 1. 获取或创建会话
@@ -357,6 +375,13 @@ class ChatService:
                     user_id=user.id
                 )
                 is_new_conversation = True
+
+            logger.info(
+                "stream start: user_id=%s conversation_id=%s is_new=%s",
+                user.id,
+                conversation.id,
+                is_new_conversation,
+            )
 
             # 2. 保存用户消息（先 flush 获取 ID，流结束后统一 commit）
             user_message = Message(
@@ -390,6 +415,9 @@ class ChatService:
                     inputs={},
                 ):
                     event_type = event_data.get("event", "")
+                    event_task_id = event_data.get("task_id")
+                    if event_task_id:
+                        dify_task_id = event_task_id
 
                     if event_type == "workflow_started":
                         yield f"data: {json.dumps(event_data)}\n\n"
@@ -418,15 +446,25 @@ class ChatService:
 
                     elif event_type == "message":
                         answer = event_data.get("answer", "")
+                        event_message_id = event_data.get("message_id") or event_data.get("id")
+                        if event_message_id:
+                            dify_message_id = event_message_id
                         if answer:
                             assistant_reply_text += answer
-                        yield f"data: {json.dumps(event_data)}\n\n"
+                        normalized = dict(event_data)
+                        if event_message_id and not normalized.get("message_id"):
+                            normalized["message_id"] = event_message_id
+                        yield f"data: {json.dumps(normalized)}\n\n"
 
                     elif event_type == "message_end":
                         dify_conversation_id = event_data.get("conversation_id")
-                        dify_message_id = event_data.get("id")
+                        event_message_id = event_data.get("message_id") or event_data.get("id")
+                        dify_message_id = event_message_id
                         has_native_message_end = True
-                        yield f"data: {json.dumps(event_data)}\n\n"
+                        normalized = dict(event_data)
+                        if event_message_id and not normalized.get("message_id"):
+                            normalized["message_id"] = event_message_id
+                        yield f"data: {json.dumps(normalized)}\n\n"
 
                     elif event_type == "tts_message":
                         yield f"data: {json.dumps(event_data)}\n\n"
@@ -445,13 +483,21 @@ class ChatService:
             except LLMProviderError as e:
                 # LLM 调用失败，回滚未提交的用户消息
                 db.rollback()
+                logger.error(
+                    "stream failed: user_id=%s conversation_id=%s task_id=%s message_id=%s detail=%s",
+                    user.id,
+                    conversation.id if conversation else None,
+                    dify_task_id,
+                    dify_message_id,
+                    e.detail,
+                )
                 error_data = json.dumps({'event': 'error', 'message': f"AI 服务调用失败: {e.detail}"})
                 yield f"data: {error_data}\n\n"
                 return
 
             # 5. Chatflow 不发原生 message_end，补发合成终止信号
             if not has_native_message_end:
-                yield f"data: {json.dumps({'event': 'message_end', 'conversation_id': conversation.id})}\n\n"
+                yield f"data: {json.dumps({'event': 'message_end', 'conversation_id': conversation.id, 'task_id': dify_task_id, 'message_id': dify_message_id})}\n\n"
 
             # 6. 统一 commit（用户消息 + AI 回复 + 会话元数据）
             try:
@@ -467,6 +513,14 @@ class ChatService:
                     conversation.dify_conversation_id = dify_conversation_id
 
                 db.commit()
+                logger.info(
+                    "stream commit: user_id=%s conversation_id=%s task_id=%s message_id=%s reply_chars=%s",
+                    user.id,
+                    conversation.id,
+                    dify_task_id,
+                    dify_message_id,
+                    len(assistant_reply_text),
+                )
             except Exception as e:
                 logger.error("保存 AI 回复到数据库失败: %s", e, exc_info=True)
                 db.rollback()

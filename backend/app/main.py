@@ -2,6 +2,7 @@
 FastAPI 主应用入口
 """
 import sys
+import os
 import locale
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
@@ -24,7 +25,12 @@ from app.core.exceptions import (
 from app.api.v1.router import api_router
 
 # 设置 Windows 控制台编码为 UTF-8
-if sys.platform == 'win32':
+# pytest 运行时会接管 stdout/stderr，重包会触发 capture 关闭文件异常。
+if (
+    sys.platform == 'win32'
+    and 'PYTEST_CURRENT_TEST' not in os.environ
+    and 'pytest' not in sys.modules
+):
     try:
         import io
         sys.stdout = io.TextIOWrapper(sys.stdout.buffer, encoding='utf-8')

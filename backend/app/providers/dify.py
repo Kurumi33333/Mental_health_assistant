@@ -90,6 +90,60 @@ class DifyClient:
         except httpx.RequestError as e:
             raise DifyAPIException(500, f"Dify API 请求失败: {str(e)}")
 
+    def stop_chat_message_generation(self, *, task_id: str, user_id: str) -> Dict[str, Any]:
+        """停止指定任务的生成。"""
+        url = f"{self.base_url}/v1/chat-messages/{task_id}/stop"
+        payload = {"user": str(user_id)}
+
+        try:
+            with httpx.Client(timeout=self.timeout) as client:
+                response = client.post(url, json=payload, headers=self.headers)
+                if response.status_code != 200:
+                    error_detail = response.text
+                    try:
+                        error_detail = response.json().get("message", error_detail)
+                    except (json.JSONDecodeError, ValueError):
+                        pass
+                    raise DifyAPIException(response.status_code, error_detail)
+                return response.json()
+        except httpx.TimeoutException:
+            raise DifyAPIException(408, "Dify 停止生成请求超时")
+        except httpx.RequestError as e:
+            raise DifyAPIException(500, f"Dify 停止生成请求失败: {str(e)}")
+
+    def get_next_suggested_questions(self, *, message_id: str, user_id: str) -> list[str]:
+        """获取下一步建议问题列表。"""
+        url = f"{self.base_url}/v1/messages/{message_id}/suggested"
+        params = {"user": str(user_id)}
+
+        try:
+            with httpx.Client(timeout=self.timeout) as client:
+                response = client.get(url, params=params, headers=self.headers)
+                if response.status_code != 200:
+                    error_detail = response.text
+                    try:
+                        error_detail = response.json().get("message", error_detail)
+                    except (json.JSONDecodeError, ValueError):
+                        pass
+
+                    # Dify 关闭 Suggested Questions 功能时，返回空列表而非抛错，
+                    # 保证前端 UI 优雅降级且不产生 502 噪音。
+                    normalized = str(error_detail).lower()
+                    if "suggested questions is disabled" in normalized:
+                        return []
+
+                    raise DifyAPIException(response.status_code, error_detail)
+
+                data = response.json()
+                questions = data.get("data", [])
+                if not isinstance(questions, list):
+                    return []
+                return [q for q in questions if isinstance(q, str)]
+        except httpx.TimeoutException:
+            raise DifyAPIException(408, "Dify 获取建议问题请求超时")
+        except httpx.RequestError as e:
+            raise DifyAPIException(500, f"Dify 获取建议问题请求失败: {str(e)}")
+
     # ---- 流式 ----
 
     async def stream_chat_message(
@@ -238,6 +292,22 @@ class DifyProvider(LLMProvider):
             inputs=inputs,
         ):
             yield event
+
+    def stop_chat_generation(
+        self,
+        *,
+        task_id: str,
+        user_id: str,
+    ) -> Dict[str, Any]:
+        return self._client.stop_chat_message_generation(task_id=task_id, user_id=user_id)
+
+    def get_suggested_questions(
+        self,
+        *,
+        message_id: str,
+        user_id: str,
+    ) -> list[str]:
+        return self._client.get_next_suggested_questions(message_id=message_id, user_id=user_id)
 
 
 # ============================================================

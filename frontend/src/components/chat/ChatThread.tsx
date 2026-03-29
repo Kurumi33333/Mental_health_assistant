@@ -191,7 +191,11 @@ const WelcomeScreen: FC = () => (
 /* ------------------------------------------------------------------ */
 /*  主 Thread 组件                                                      */
 /* ------------------------------------------------------------------ */
-export function ChatThread() {
+interface ChatThreadProps {
+  suggestedQuestions?: string[];
+}
+
+export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
   return (
     <ThreadPrimitive.Root className="flex h-full flex-col">
       {/* 可滚动区域 — 库自动管理 autoScroll / scrollToBottom */}
@@ -231,6 +235,28 @@ export function ChatThread() {
         </AuiIf>
 
         <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-[1040px] flex-col items-center gap-4 pb-6 px-4 md:px-8">
+          {suggestedQuestions.length > 0 && (
+            <AuiIf condition={(s) => !s.thread.isRunning && !s.thread.isEmpty}>
+              <div className="w-full max-w-2xl flex flex-wrap gap-2 justify-start">
+                {suggestedQuestions.slice(0, 4).map((question, index) => (
+                  <ThreadPrimitive.Suggestion
+                    key={`${question}-${index}`}
+                    prompt={question}
+                    autoSend
+                    asChild
+                  >
+                    <button
+                      type="button"
+                      className="px-3 py-1.5 rounded-full text-xs md:text-sm border border-black/10 dark:border-white/15 bg-white/75 dark:bg-white/5 hover:bg-white dark:hover:bg-white/10 text-foreground/75 transition-colors"
+                    >
+                      {question}
+                    </button>
+                  </ThreadPrimitive.Suggestion>
+                ))}
+              </div>
+            </AuiIf>
+          )}
+
           {/* 滚动到底部 — 库自动在非底部时显示 */}
           <ThreadPrimitive.ScrollToBottom asChild>
             <button

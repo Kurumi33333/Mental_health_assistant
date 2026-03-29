@@ -102,3 +102,47 @@ class LLMProvider(ABC):
             LLMProviderError: 调用失败时
         """
         ...
+
+    @abstractmethod
+    def stop_chat_generation(
+        self,
+        *,
+        task_id: str,
+        user_id: str,
+    ) -> Dict[str, Any]:
+        """
+        停止指定任务的流式生成。
+
+        Args:
+            task_id: 流式任务 ID
+            user_id: 业务系统用户 ID
+
+        Returns:
+            平台返回结果（通常包含 result 字段）
+
+        Raises:
+            LLMProviderError: 调用失败时
+        """
+        ...
+
+    @abstractmethod
+    def get_suggested_questions(
+        self,
+        *,
+        message_id: str,
+        user_id: str,
+    ) -> list[str]:
+        """
+        获取某条消息的下一步建议问题。
+
+        Args:
+            message_id: 消息 ID
+            user_id: 业务系统用户 ID
+
+        Returns:
+            建议问题列表
+
+        Raises:
+            LLMProviderError: 调用失败时
+        """
+        ...

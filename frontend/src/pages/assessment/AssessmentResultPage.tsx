@@ -41,6 +41,7 @@ export default function AssessmentResultPage() {
     return null;
   }
 
+  const resultLevel = result.result_level ?? '';
   const maxScore = getCategoryMaxScore(result.category ?? '');
   const scorePercentage = Math.min((result.total_score / maxScore) * 100, 100);
 
@@ -79,7 +80,7 @@ export default function AssessmentResultPage() {
                   <div className="max-w-md mx-auto mb-6">
                     <div className="h-3 bg-muted rounded-full overflow-hidden">
                       <div
-                        className={`h-full transition-all duration-500 ${getLevelBgColor(result.result_level)}`}
+                        className={`h-full transition-all duration-500 ${getLevelBgColor(resultLevel)}`}
                         style={{ width: `${scorePercentage}%` }}
                       />
                     </div>
@@ -87,8 +88,8 @@ export default function AssessmentResultPage() {
 
                   {/* 等级标签 */}
                   <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2">
-                    <span className={`text-xl font-semibold ${getLevelColor(result.result_level)}`}>
-                      {getLevelText(result.result_level)}
+                    <span className={`text-xl font-semibold ${getLevelColor(resultLevel)}`}>
+                      {getLevelText(resultLevel)}
                     </span>
                   </div>
                 </div>

@@ -16,6 +16,8 @@ export type {
   SendMessageRequest,
   StreamEventType,
   StreamMessageEvent,
+  StopMessageResponse,
+  SuggestedQuestionsResponse,
 } from '@/types/chat';
 
 export type {
@@ -45,7 +47,14 @@ export type {
 
 // 导入供 ApiClient 方法签名使用
 import type { LoginRequest, RegisterRequest, AuthResponse, User } from '@/types/auth';
-import type { Conversation, Message, SendMessageRequest, StreamMessageEvent } from '@/types/chat';
+import type {
+  Conversation,
+  Message,
+  SendMessageRequest,
+  StreamMessageEvent,
+  StopMessageResponse,
+  SuggestedQuestionsResponse,
+} from '@/types/chat';
 import type {
   AssessmentTemplate,
   AssessmentTemplateDetail,
@@ -263,6 +272,19 @@ class ApiClient {
   async getMessages(conversationId: number): Promise<Message[]> {
     return this.request(`/chat/conversations/${conversationId}/messages`, {
       errorMsg: '获取消息列表失败',
+    });
+  }
+
+  async stopMessageGeneration(taskId: string): Promise<StopMessageResponse> {
+    return this.request(`/chat/messages/${taskId}/stop`, {
+      method: 'POST',
+      errorMsg: '停止生成失败',
+    });
+  }
+
+  async getSuggestedQuestions(messageId: string): Promise<SuggestedQuestionsResponse> {
+    return this.request(`/chat/messages/${messageId}/suggested`, {
+      errorMsg: '获取建议问题失败',
     });
   }
 

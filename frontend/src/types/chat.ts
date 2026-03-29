@@ -23,10 +23,20 @@ export interface SendMessageRequest {
   message: string;
 }
 
+export interface StopMessageResponse {
+  result: string;
+}
+
+export interface SuggestedQuestionsResponse {
+  result: string;
+  data: string[];
+}
+
 export type StreamEventType =
   | 'message'
   | 'message_end'
   | 'error'
+  | 'db_error'
   | 'conversation_id'
   | 'title'
   | 'workflow_started'
@@ -34,10 +44,34 @@ export type StreamEventType =
   | 'node_finished'
   | 'workflow_finished';
 
+export interface UsageMetadata {
+  prompt_tokens?: number;
+  completion_tokens?: number;
+  total_tokens?: number;
+  latency?: number;
+  total_price?: string;
+  currency?: string;
+}
+
+export interface RetrieverResource {
+  dataset_name?: string;
+  document_name?: string;
+  score?: number;
+  content?: string;
+}
+
+export interface StreamMetadata {
+  usage?: UsageMetadata;
+  retriever_resources?: RetrieverResource[];
+}
+
 export interface StreamMessageEvent {
   event: StreamEventType;
+  task_id?: string;
+  message_id?: string;
   conversation_id?: number;
   title?: string;
   answer?: string;
   message?: string;
+  metadata?: StreamMetadata;
 }

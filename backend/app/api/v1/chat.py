@@ -16,7 +16,9 @@ from app.schemas.chat import (
     ConversationUpdate,
     ChatMessageRequest,
     ChatMessageResponse,
-    MessageResponse
+    MessageResponse,
+    StopMessageResponse,
+    SuggestedQuestionsResponse,
 )
 from app.services.chat_service import ChatService
 
@@ -175,3 +177,23 @@ def get_conversation_messages(
         limit=pagination.limit, offset=pagination.offset
     )
     return messages
+
+
+@router.post("/messages/{task_id}/stop", response_model=StopMessageResponse)
+def stop_message_generation(
+    task_id: str,
+    current_user: User = Depends(get_current_user),
+):
+    """停止指定流式任务。"""
+    result = ChatService.stop_message_generation(current_user, task_id)
+    return StopMessageResponse.model_validate(result)
+
+
+@router.get("/messages/{message_id}/suggested", response_model=SuggestedQuestionsResponse)
+def get_suggested_questions(
+    message_id: str,
+    current_user: User = Depends(get_current_user),
+):
+    """获取某条消息的下一步建议问题。"""
+    questions = ChatService.get_suggested_questions(current_user, message_id)
+    return SuggestedQuestionsResponse(result="success", data=questions)

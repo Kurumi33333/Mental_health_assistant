@@ -51,6 +51,7 @@ export interface ChatRuntimeProviderProps {
   onRefreshConversations: () => void;
   /** 将新建会话追加到列表（不触发全量刷新） */
   onPrependConversation: (conv: Conversation) => void;
+  onSuggestedQuestionsChange: (questions: string[]) => void;
 }
 
 // 向后兼容
@@ -68,6 +69,7 @@ export function ChatRuntimeProvider({
   onUpdateConversationTitle,
   onRefreshConversations,
   onPrependConversation,
+  onSuggestedQuestionsChange,
 }: ChatRuntimeProviderProps) {
   /* ---------- 消息缓存（加载 + 清理） ---------- */
   const { allMessages, setAllMessages, clearConversation } = useMessageCache(
@@ -80,6 +82,10 @@ export function ChatRuntimeProvider({
   const streamingContentRef = useRef('');
   const streamingMsgIdRef = useRef<number | null>(null);
   const streamingConvIdRef = useRef<number | null>(null);
+  const streamingTaskIdRef = useRef<string | null>(null);
+  const streamingProviderMessageIdRef = useRef<string | null>(null);
+  const userCanceledRef = useRef(false);
+  const cancelInFlightRef = useRef(false);
 
   // ★ 用 ref 持有最新值，避免回调中的闭包过期问题
   const currentConvRef = useRef(currentConversation);
@@ -91,6 +97,10 @@ export function ChatRuntimeProvider({
   useEffect(() => {
     conversationsRef.current = conversations;
   }, [conversations]);
+
+  useEffect(() => {
+    onSuggestedQuestionsChange([]);
+  }, [currentConversation?.id, onSuggestedQuestionsChange]);
 
   /* ---------- 加载历史消息 & 监听删除（已移至 useMessageCache） ---------- */
 
@@ -148,6 +158,11 @@ export function ChatRuntimeProvider({
 
       const userText = message.content[0].text;
       streamingContentRef.current = '';
+      streamingTaskIdRef.current = null;
+      streamingProviderMessageIdRef.current = null;
+      userCanceledRef.current = false;
+      cancelInFlightRef.current = false;
+      onSuggestedQuestionsChange([]);
 
       // 如果没有当前会话，先创建
       let convId = currentConvRef.current?.id;
@@ -220,6 +235,13 @@ export function ChatRuntimeProvider({
         await api.sendMessageStream(
           { conversation_id: cid, message: userText },
           (event) => {
+            if (event.task_id) {
+              streamingTaskIdRef.current = event.task_id;
+            }
+            if (event.message_id) {
+              streamingProviderMessageIdRef.current = event.message_id;
+            }
+
             if (event.event === 'conversation_id') {
               // ★ 使用 ref 读取最新值，避免闭包过期
               if (event.title) {
@@ -266,12 +288,55 @@ export function ChatRuntimeProvider({
         }
         streamingContentRef.current = '';
       } finally {
+        const canceledByUser = userCanceledRef.current;
+        const providerMessageId = streamingProviderMessageIdRef.current;
+        const convId = streamingConvIdRef.current;
+        const msgId = streamingMsgIdRef.current;
+
+        if (canceledByUser && convId != null && msgId != null) {
+          const partial = streamingContentRef.current.trim();
+          const stopHint = '已停止生成';
+          setAllMessages((prev) => {
+            const msgs = prev[convId] || [];
+            const idx = msgs.findIndex((m) => m.id === msgId);
+            if (idx === -1) return prev;
+
+            const current = msgs[idx].content || '';
+            if (current.includes(stopHint)) return prev;
+
+            const next = [...msgs];
+            next[idx] = {
+              ...next[idx],
+              content: partial ? `${partial}\n\n${stopHint}` : stopHint,
+            };
+            return { ...prev, [convId]: next };
+          });
+        }
+
         // ★ 无论流如何结束（正常/message_end/Chatflow/abort/报错），
         //   都保证 isRunning 归 false、所有 ref 清零
         setIsRunning(false);
         streamingMsgIdRef.current = null;
         streamingConvIdRef.current = null;
         abortControllerRef.current = null;
+        streamingTaskIdRef.current = null;
+        streamingProviderMessageIdRef.current = null;
+        userCanceledRef.current = false;
+        cancelInFlightRef.current = false;
+
+        if (providerMessageId && !canceledByUser) {
+          try {
+            const suggested = await api.getSuggestedQuestions(providerMessageId);
+            onSuggestedQuestionsChange(suggested.data || []);
+          } catch (err) {
+            const msg = err instanceof Error ? err.message : String(err);
+            if (!msg.toLowerCase().includes('suggested questions is disabled')) {
+              console.warn('获取建议问题失败:', err);
+            }
+            onSuggestedQuestionsChange([]);
+          }
+        }
+
         // 新建会话完成后刷新列表（对 Chat 和 Chatflow 均有效）
         if (isNewConversation) {
           onRefreshConversations();
@@ -279,16 +344,52 @@ export function ChatRuntimeProvider({
       }
     },
     // ★ 减少不必要的依赖 — 通过 ref 读取最新值
-    [onConversationChange, onRefreshConversations, onUpdateConversationTitle, onPrependConversation],
+    [onConversationChange, onRefreshConversations, onSuggestedQuestionsChange, onUpdateConversationTitle, onPrependConversation, setAllMessages],
   );
 
   /* ---------- 取消生成 ---------- */
   const onCancel = useCallback(async () => {
+    if (cancelInFlightRef.current) return;
+    cancelInFlightRef.current = true;
+    userCanceledRef.current = true;
+
+    const convId = streamingConvIdRef.current;
+    const msgId = streamingMsgIdRef.current;
+    const partial = streamingContentRef.current.trim();
+    const stopHint = '已停止生成';
+
+    // 提前写入可视反馈，避免中止时出现空白气泡。
+    if (convId != null && msgId != null) {
+      setAllMessages((prev) => {
+        const msgs = prev[convId] || [];
+        const idx = msgs.findIndex((m) => m.id === msgId);
+        if (idx === -1) return prev;
+
+        const current = msgs[idx].content || '';
+        if (current.includes(stopHint)) return prev;
+
+        const next = [...msgs];
+        next[idx] = {
+          ...next[idx],
+          content: partial ? `${partial}\n\n${stopHint}` : stopHint,
+        };
+        return { ...prev, [convId]: next };
+      });
+    }
+
+    const taskId = streamingTaskIdRef.current;
+    if (taskId) {
+      try {
+        await api.stopMessageGeneration(taskId);
+      } catch (err) {
+        console.warn('停止远端生成失败，将执行本地中止:', err);
+      }
+    }
+
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
     setIsRunning(false);
-    streamingMsgIdRef.current = null;
-  }, []);
+  }, [setAllMessages]);
 
   /* ---------- 线程列表适配 ---------- */
   const threadListAdapter: ExternalStoreThreadListAdapter = {
@@ -330,5 +431,3 @@ export function ChatRuntimeProvider({
     </AssistantRuntimeProvider>
   );
 }
-
-export { convertMessage };

@@ -13,7 +13,9 @@ type MdChildren = { children?: React.ReactNode };
 type MarkdownLibs = {
   ReactMarkdown: React.ComponentType<any>;
   remarkGfm?: object;
-  SyntaxHighlighter?: React.ComponentType<any>;
+  SyntaxHighlighter?: React.ComponentType<any> & {
+    registerLanguage?: (name: string, language: unknown) => void;
+  };
   oneDark?: Record<string, React.CSSProperties>;
 };
 
@@ -29,12 +31,44 @@ const loadMarkdownLibs = async (): Promise<MarkdownLibs | null> => {
     markdownLibsPromise = Promise.all([
       import('react-markdown').then(mod => mod.default).catch(() => null),
       import('remark-gfm').then(mod => mod.default).catch(() => null),
-      import('react-syntax-highlighter').then(mod => mod.Prism).catch(() => null),
+      import('react-syntax-highlighter/dist/esm/prism-async-light').then(mod => mod.default).catch(() => null),
       import('react-syntax-highlighter/dist/esm/styles/prism').then(mod => mod.oneDark).catch(() => null),
+      import('react-syntax-highlighter/dist/esm/languages/prism/javascript').then(mod => mod.default).catch(() => null),
+      import('react-syntax-highlighter/dist/esm/languages/prism/jsx').then(mod => mod.default).catch(() => null),
+      import('react-syntax-highlighter/dist/esm/languages/prism/typescript').then(mod => mod.default).catch(() => null),
+      import('react-syntax-highlighter/dist/esm/languages/prism/tsx').then(mod => mod.default).catch(() => null),
+      import('react-syntax-highlighter/dist/esm/languages/prism/json').then(mod => mod.default).catch(() => null),
+      import('react-syntax-highlighter/dist/esm/languages/prism/bash').then(mod => mod.default).catch(() => null),
+      import('react-syntax-highlighter/dist/esm/languages/prism/python').then(mod => mod.default).catch(() => null),
+      import('react-syntax-highlighter/dist/esm/languages/prism/markdown').then(mod => mod.default).catch(() => null),
     ])
-      .then(([markdown, gfm, highlighter, theme]) => {
+      .then(([
+        markdown,
+        gfm,
+        highlighter,
+        theme,
+        jsLang,
+        jsxLang,
+        tsLang,
+        tsxLang,
+        jsonLang,
+        bashLang,
+        pyLang,
+        mdLang,
+      ]) => {
         if (!markdown) {
           return null;
+        }
+
+        if (highlighter?.registerLanguage) {
+          if (jsLang) highlighter.registerLanguage('javascript', jsLang);
+          if (jsxLang) highlighter.registerLanguage('jsx', jsxLang);
+          if (tsLang) highlighter.registerLanguage('typescript', tsLang);
+          if (tsxLang) highlighter.registerLanguage('tsx', tsxLang);
+          if (jsonLang) highlighter.registerLanguage('json', jsonLang);
+          if (bashLang) highlighter.registerLanguage('bash', bashLang);
+          if (pyLang) highlighter.registerLanguage('python', pyLang);
+          if (mdLang) highlighter.registerLanguage('markdown', mdLang);
         }
 
         cachedMarkdownLibs = {
@@ -54,11 +88,6 @@ const loadMarkdownLibs = async (): Promise<MarkdownLibs | null> => {
 
   return markdownLibsPromise;
 };
-
-// 预加载 Markdown 库，减少首次渲染的布局跳动
-if (typeof window !== 'undefined') {
-  void loadMarkdownLibs();
-}
 
 /**
  * MarkdownRenderer - 完整支持 Markdown 的渲染器
@@ -154,15 +183,20 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           // 链接
           a({ href, children }: { href?: string; children?: React.ReactNode }) {
             // 获取链接文本
-            const linkText = typeof children === 'string' ? children : 
-                           Array.isArray(children) ? children.join('') : href;
+            const rawLinkText = typeof children === 'string'
+              ? children
+              : Array.isArray(children)
+                ? children.join('')
+                : href;
+            const linkText = rawLinkText ?? '';
             
             // 判断是否为长 URL（超过 50 个字符）
             const isLongUrl = linkText.length > 50 && linkText.startsWith('http');
             
             // 提取域名用于显示
-            const getDisplayText = (url: string) => {
+            const getDisplayText = (url?: string) => {
               if (!isLongUrl) return linkText;
+              if (!url) return linkText;
               
               try {
                 const urlObj = new URL(url);
