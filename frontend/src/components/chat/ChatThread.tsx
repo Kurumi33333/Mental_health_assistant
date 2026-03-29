@@ -108,6 +108,10 @@ const SuggestionItemMotion: FC<SuggestionItemMotionProps> = ({ children, classNa
   );
 };
 
+const showActionToast = (message: string) => {
+  toast.message(message, { duration: 2200 });
+};
+
 /* ------------------------------------------------------------------ */
 /*  用户消息                                                            */
 /* ------------------------------------------------------------------ */
@@ -188,6 +192,7 @@ const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
         <button
           className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 text-muted-foreground transition-colors"
           title="复制消息"
+          onClick={() => showActionToast('已复制消息')}
         >
           <Copy className="w-3.5 h-3.5" />
         </button>
@@ -199,7 +204,7 @@ const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
         title="重新生成"
         onClick={() => {
           window.dispatchEvent(new CustomEvent('chat:regenerate-last-assistant'));
-          toast.message('正在重新生成回答...');
+          showActionToast('正在重新生成回答...');
         }}
       >
         <RefreshCw className="w-3.5 h-3.5" />
@@ -209,7 +214,7 @@ const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
         <button
           className="p-1.5 rounded-full hover:bg-emerald-500/12 text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
           title="有帮助"
-          onClick={() => toast.success('已收到你的正向反馈')}
+          onClick={() => showActionToast('已收到你的正向反馈')}
         >
           <ThumbsUp className="w-3.5 h-3.5" />
         </button>
@@ -219,7 +224,7 @@ const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
         <button
           className="p-1.5 rounded-full hover:bg-amber-500/12 text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
           title="需要改进"
-          onClick={() => toast('感谢反馈，我会继续优化回答')}
+          onClick={() => showActionToast('感谢反馈，我会继续优化回答')}
         >
           <ThumbsDown className="w-3.5 h-3.5" />
         </button>

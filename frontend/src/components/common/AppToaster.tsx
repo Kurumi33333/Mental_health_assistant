@@ -10,12 +10,13 @@ export function AppToaster() {
       position="top-center"
       theme={theme}
       richColors={false}
-      closeButton
-      expand
-      visibleToasts={4}
-      gap={10}
+      visibleToasts={3}
+      gap={8}
+      offset={20}
+      mobileOffset={14}
+      className="app-toaster"
       toastOptions={{
-        duration: 3600,
+        duration: 3200,
         unstyled: true,
         classNames: {
           toast: 'app-toast',
@@ -35,11 +36,11 @@ export function AppToaster() {
         },
       }}
       icons={{
-        success: <CheckCircle2 className="h-4 w-4" />,
-        error: <XCircle className="h-4 w-4" />,
-        info: <Info className="h-4 w-4" />,
-        warning: <AlertCircle className="h-4 w-4" />,
-        loading: <Loader2 className="h-4 w-4 animate-spin" />,
+        success: <CheckCircle2 className="h-3.5 w-3.5" />,
+        error: <XCircle className="h-3.5 w-3.5" />,
+        info: <Info className="h-3.5 w-3.5" />,
+        warning: <AlertCircle className="h-3.5 w-3.5" />,
+        loading: <Loader2 className="h-3.5 w-3.5 animate-spin" />,
       }}
     />
   );

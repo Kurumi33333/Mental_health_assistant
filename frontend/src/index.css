@@ -121,108 +121,107 @@
     border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) var(--radius-sm);
   }
 
-  /* 全局提示（Sonner）与站点玻璃风格统一 */
-  .app-toast {
-    @apply border border-black/[0.08] dark:border-white/[0.12] bg-white/[0.82] dark:bg-[#14171d]/[0.88] backdrop-blur-xl rounded-xl shadow-lg;
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.65),
-      0 10px 24px -10px rgba(0, 0, 0, 0.18),
-      0 0 0 1px rgba(255, 255, 255, 0.18);
+  /* 全局提示（Sonner）与站点风格统一：更轻、更克制 */
+  .app-toaster {
+    --toast-accent: hsl(var(--primary));
   }
 
+  .app-toast,
   :where([data-sonner-toaster]) :where([data-sonner-toast]) {
-    @apply border border-black/[0.08] dark:border-white/[0.12] bg-white/[0.82] dark:bg-[#14171d]/[0.88] backdrop-blur-xl rounded-xl shadow-lg;
+    @apply rounded-xl backdrop-blur-xl;
+    @apply bg-white/[0.08] dark:bg-[#0b1220]/[0.08];
+    @apply px-3.5 py-3;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    backdrop-filter: blur(16px) saturate(150%);
+    -webkit-backdrop-filter: blur(16px) saturate(150%);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.65),
-      0 10px 24px -10px rgba(0, 0, 0, 0.18),
-      0 0 0 1px rgba(255, 255, 255, 0.18);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.04),
+      0 12px 28px -24px rgba(8, 15, 30, 0.24);
   }
 
+  :is(.dark .app-toast),
   :is(.dark :where([data-sonner-toaster]) :where([data-sonner-toast])) {
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-      0 14px 32px -12px rgba(0, 0, 0, 0.5),
-      0 0 0 1px rgba(255, 255, 255, 0.04);
-  }
-
-  :is(.dark .app-toast) {
-    box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-      0 14px 32px -12px rgba(0, 0, 0, 0.5),
-      0 0 0 1px rgba(255, 255, 255, 0.04);
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.08),
+      inset 0 -1px 0 0 rgba(255, 255, 255, 0.03),
+      0 16px 36px -28px rgba(0, 0, 0, 0.72);
   }
 
   .app-toast-content {
-    @apply gap-1.5;
+    @apply pr-0;
+    display: block;
   }
 
   .app-toast-title {
-    @apply text-[13px] font-medium tracking-[0.01em];
-    color: hsl(var(--foreground) / 0.9);
+    @apply text-[12.5px] font-semibold leading-tight tracking-[0.01em];
+    color: hsl(var(--foreground) / 0.92);
+    text-align: center;
   }
 
   .app-toast-description {
-    @apply text-xs leading-relaxed;
+    @apply text-[12px] leading-relaxed;
     color: hsl(var(--foreground) / 0.62);
+    text-align: center;
   }
 
   .app-toast-icon {
-    color: hsl(var(--foreground) / 0.65);
+    margin-top: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: hsl(var(--foreground) / 0.54);
   }
 
   .app-toast-close {
-    @apply h-6 w-6 rounded-md border border-black/[0.08] dark:border-white/[0.14] bg-white/70 dark:bg-white/[0.06] hover:bg-white/90 dark:hover:bg-white/[0.12] transition-colors;
-    color: hsl(var(--foreground) / 0.55);
+    @apply h-5 w-5 bg-transparent transition-colors;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    border: 0;
+    padding: 0;
+    color: hsl(var(--foreground) / 0.35);
+    border-radius: 0;
   }
 
   .app-toast-close:hover {
-    color: hsl(var(--foreground) / 0.85);
+    background: transparent;
+    color: hsl(var(--foreground) / 0.62);
   }
 
   .app-toast-action,
   .app-toast-cancel {
-    @apply text-xs rounded-md border px-2.5 py-1.5 transition-colors;
+    @apply text-[11px] rounded-md border px-2 py-1 transition-colors;
   }
 
   .app-toast-action {
-    @apply border-primary/25 bg-primary/10 text-primary hover:bg-primary/20;
+    @apply border-primary/20 bg-primary/10 text-primary hover:bg-primary/15;
   }
 
   .app-toast-cancel {
-    @apply border-black/[0.10] dark:border-white/[0.12] bg-black/[0.03] dark:bg-white/[0.06];
-    color: hsl(var(--foreground) / 0.7);
+    @apply border-black/[0.10] dark:border-white/[0.12] bg-black/[0.02] dark:bg-white/[0.05];
+    color: hsl(var(--foreground) / 0.72);
   }
 
   .app-toast-cancel:hover {
     color: hsl(var(--foreground) / 0.88);
   }
 
-  .app-toast-success {
-    @apply border-emerald-500/30;
-  }
-
   .app-toast-success .app-toast-icon {
     @apply text-emerald-600 dark:text-emerald-400;
-  }
-
-  .app-toast-error {
-    @apply border-rose-500/30;
   }
 
   .app-toast-error .app-toast-icon {
     @apply text-rose-600 dark:text-rose-400;
   }
 
-  .app-toast-info {
-    @apply border-sky-500/30;
-  }
-
   .app-toast-info .app-toast-icon {
     @apply text-sky-600 dark:text-sky-400;
-  }
-
-  .app-toast-warning {
-    @apply border-amber-500/30;
   }
 
   .app-toast-warning .app-toast-icon {
