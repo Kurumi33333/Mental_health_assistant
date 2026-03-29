@@ -174,8 +174,6 @@ const AssistantMessage: FC = () => (
 /** 助手消息文本 — 复用项目已有的 MarkdownRenderer */
 const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
   <AnimatedBubble className="message-bubble-assistant w-full max-w-[90%] md:max-w-[82%] relative pl-6 pr-5 py-4 md:pl-8 md:pr-8 md:py-6 bg-gradient-to-b from-white/55 to-white/38 dark:from-white/[0.045] dark:to-white/[0.02] border border-white/60 dark:border-white/[0.06] shadow-sm backdrop-blur-sm transition-all duration-500 hover:shadow-md hover:from-white/70 hover:to-white/46 dark:hover:from-white/[0.06] dark:hover:to-white/[0.03]">
-    <div className="pointer-events-none absolute left-0 top-3 bottom-3 w-[3px] rounded-full bg-gradient-to-b from-primary/55 via-primary/35 to-transparent" />
-
     <div className="mb-2 inline-flex items-center gap-1.5 text-[11px] tracking-[0.12em] uppercase text-foreground/40">
       <Sparkles className="w-3 h-3" />
       <span>心理助手</span>
