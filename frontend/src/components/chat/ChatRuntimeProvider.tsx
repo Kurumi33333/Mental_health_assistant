@@ -74,9 +74,15 @@ export function ChatRuntimeProvider({
 }: ChatRuntimeProviderProps) {
   const {
     stopHintText,
+    stopHintSeparator,
     stopMessageIdOffset,
+    assistantTempMessageIdOffset,
     suggestedDisabledKeyword,
+    suggestedFetchOnComplete,
+    clearSuggestionsOnConversationSwitch,
     enableDebugLogs,
+    warnOnStopRemoteFailure,
+    warnOnSuggestedFetchFailure,
   } = CHAT_UX.runtime;
 
   /* ---------- 消息缓存（加载 + 清理） ---------- */
@@ -107,8 +113,9 @@ export function ChatRuntimeProvider({
   }, [conversations]);
 
   useEffect(() => {
+    if (!clearSuggestionsOnConversationSwitch) return;
     onSuggestedQuestionsChange([]);
-  }, [currentConversation?.id, onSuggestedQuestionsChange]);
+  }, [clearSuggestionsOnConversationSwitch, currentConversation?.id, onSuggestedQuestionsChange]);
 
   /* ---------- 加载历史消息 & 监听删除（已移至 useMessageCache） ---------- */
 
@@ -215,7 +222,7 @@ export function ChatRuntimeProvider({
 
       // 创建临时消息对
       const tempUserId = Date.now();
-      const tempAssistantId = tempUserId + 1;
+      const tempAssistantId = tempUserId + assistantTempMessageIdOffset;
 
       const tempUserMsg: Message = {
         id: tempUserId,
@@ -336,7 +343,7 @@ export function ChatRuntimeProvider({
             const next = [...msgs];
             next[idx] = {
               ...next[idx],
-              content: partial ? `${partial}\n\n${stopHintText}` : stopHintText,
+              content: partial ? `${partial}${stopHintSeparator}${stopHintText}` : stopHintText,
             };
             return { ...prev, [convId]: next };
           });
@@ -353,13 +360,13 @@ export function ChatRuntimeProvider({
         userCanceledRef.current = false;
         cancelInFlightRef.current = false;
 
-        if (providerMessageId && !canceledByUser) {
+        if (suggestedFetchOnComplete && providerMessageId && !canceledByUser) {
           try {
             const suggested = await api.getSuggestedQuestions(providerMessageId);
             onSuggestedQuestionsChange(suggested.data || []);
           } catch (err) {
             const msg = err instanceof Error ? err.message : String(err);
-            if (!msg.toLowerCase().includes(suggestedDisabledKeyword)) {
+            if (warnOnSuggestedFetchFailure && !msg.toLowerCase().includes(suggestedDisabledKeyword)) {
               console.warn('获取建议问题失败:', err);
             }
             onSuggestedQuestionsChange([]);
@@ -373,7 +380,7 @@ export function ChatRuntimeProvider({
       }
     },
     // ★ 减少不必要的依赖 — 通过 ref 读取最新值
-    [enableDebugLogs, onConversationChange, onRefreshConversations, onSuggestedQuestionsChange, onUpdateConversationTitle, onPrependConversation, setAllMessages, stopHintText, suggestedDisabledKeyword],
+    [assistantTempMessageIdOffset, enableDebugLogs, onConversationChange, onRefreshConversations, onSuggestedQuestionsChange, onUpdateConversationTitle, onPrependConversation, setAllMessages, stopHintSeparator, stopHintText, suggestedDisabledKeyword, suggestedFetchOnComplete, warnOnSuggestedFetchFailure],
   );
 
   /* ---------- 取消生成 ---------- */
@@ -399,7 +406,7 @@ export function ChatRuntimeProvider({
         const next = [...msgs];
         next[idx] = {
           ...next[idx],
-          content: partial ? `${partial}\n\n${stopHintText}` : stopHintText,
+          content: partial ? `${partial}${stopHintSeparator}${stopHintText}` : stopHintText,
         };
         return { ...prev, [convId]: next };
       });
@@ -436,14 +443,16 @@ export function ChatRuntimeProvider({
       try {
         await api.stopMessageGeneration(taskId);
       } catch (err) {
-        console.warn('停止远端生成失败，将执行本地中止:', err);
+        if (warnOnStopRemoteFailure) {
+          console.warn('停止远端生成失败，将执行本地中止:', err);
+        }
       }
     }
 
     abortControllerRef.current?.abort();
     abortControllerRef.current = null;
     setIsRunning(false);
-  }, [setAllMessages, stopHintText, stopMessageIdOffset]);
+  }, [setAllMessages, stopHintSeparator, stopHintText, stopMessageIdOffset, warnOnStopRemoteFailure]);
 
   /* ---------- 线程列表适配 ---------- */
   const threadListAdapter: ExternalStoreThreadListAdapter = {

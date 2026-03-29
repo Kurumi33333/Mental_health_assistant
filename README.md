@@ -7,7 +7,7 @@
 本项目是一个完整的 AI 心理咨询系统，由以下部分组成：
 
 - **后端**: FastAPI + SQLAlchemy + PostgreSQL + Dify API
-- **前端**: React + TypeScript + Vite（待开发）
+- **前端**: React + TypeScript + Vite（已上线聊天主流程，持续迭代）
 
 ## 🏗️ 项目结构
 
@@ -33,22 +33,57 @@ Mental_health_assistant/
 
 ## ✨ 核心功能
 
-### 已实现（后端）
+### 已实现（后端 + 前端核心）
 
 - ✅ 用户注册与登录（JWT 认证）
 - ✅ 会话管理（创建、列表）
-- ✅ AI 对话（通过 Dify API）
+- ✅ AI 对话（SSE 流式 + Dify Provider 边界）
 - ✅ 消息历史存储与查询
 - ✅ 完整的 RESTful API
+- ✅ 前端聊天主链路（欢迎态、流式消息、停止生成、建议问题）
+- ✅ 中断一致性（停止后忽略迟到 token、首 token 前停止有明确反馈）
 
-### 计划开发
+### 持续迭代（当前主线）
+
+- 🛡️ 稳定性优先：每批次必须通过前后端回归门禁
+- 🔌 可外包能力优先走 Dify：停止生成、建议问题等统一经 Provider
+- 🎯 体验增强后置：在不引入第二状态通道前提下做前端体验升级
+
+### 规划中能力
 
 - 📝 心理测评量表系统
 - 📊 用户画像与情绪分析
-- 🎨 前端 UI 界面
 - 💬 实时聊天（WebSocket）
 - 📈 数据统计与可视化
 - 👨‍⚕️ 专业咨询师管理后台
+
+## 🧭 前端演进目标（对标 OpenWebUI 级别）
+
+达成顺序固定为：**先稳系统，再扩展 Dify 外包能力，最后做体验跃迁**。
+
+### 阶段 A：稳定性达标（Gate First）
+
+- 目标：核心聊天链路在成功/失败/中断三类场景可重复通过。
+- 验收门槛：
+    - 后端：`pytest backend/tests/test_api.py -q` 通过
+    - 前端：`npm run build`（frontend）通过
+    - 手工：按 `REGRESSION_CHECKLIST.md` 完成回归
+
+### 阶段 B：能力外包收敛（Provider First）
+
+- 目标：可外包能力优先交给 Dify，业务层不直连模型 HTTP。
+- 范围：stop generation、suggested questions、后续可扩展的检索/工具调用能力。
+- 约束：保持单一聊天状态源，不新增平行通道。
+
+### 阶段 C：OpenWebUI 级前端体验（UX Upgrade）
+
+- 目标：在稳定基线下逐步靠近 OpenWebUI 级体验，而非一次性重构。
+- 里程碑：
+    - 信息架构：会话管理、消息操作、输入区交互一致性
+    - 体验细节：动效参数化、可访问性（reduced motion）、错误可理解性
+    - 可扩展性：配置驱动的运行时策略，支持后续功能无痛扩展
+
+> 说明：本项目采用“小步快跑 + 强门禁”策略，不追求一次性大改版。
 
 ## 🚀 快速开始
 
@@ -76,7 +111,7 @@ python -m app.main
 
 访问 API 文档: http://localhost:8000/docs
 
-### 前端应用（开发中）
+### 前端应用
 
 ```bash
 cd frontend
@@ -107,8 +142,8 @@ npm run dev
 - **框架**: React 18
 - **语言**: TypeScript
 - **构建工具**: Vite
-- **状态管理**: TBD
-- **UI 组件**: TBD
+- **状态管理**: Hook + assistant-ui runtime（单一聊天状态源）
+- **UI 组件**: TailwindCSS + 组件化动效封装（持续完善）
 
 ## 📦 安装依赖
 
@@ -155,12 +190,13 @@ DIFY_BASE_URL=https://api.dify.ai
 ## 🧪 测试
 
 ```bash
-# 后端 API 测试
+# 后端 API 回归（建议）
 cd backend
-python test_api.py
+pytest tests/test_api.py -q
 
-# 或使用 pytest（待完善）
-pytest tests/
+# 前端构建门禁
+cd ../frontend
+npm run build
 ```
 
 ## 📝 API 端点

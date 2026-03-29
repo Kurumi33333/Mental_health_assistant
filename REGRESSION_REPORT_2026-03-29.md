@@ -98,6 +98,26 @@ Based on `REGRESSION_CHECKLIST.md`.
 	- `frontend/src/components/chat/ChatRuntimeProvider.tsx`
 	- `frontend/src/components/chat/ChatThread.tsx`
 
+## Batch 10 Delta (Runtime Policy Extraction)
+
+1. Refactor scope:
+- Further extracted remaining runtime policies into `CHAT_UX.runtime`:
+	- stop hint separator
+	- assistant temporary message id offset
+	- suggested fetch on completion switch
+	- clear suggestions on conversation switch switch
+	- warning switches for stop/suggested fallback logs
+- `ChatRuntimeProvider` now reads these policies from shared config while preserving current behavior.
+
+2. Verification:
+- Frontend: `npm run build` => PASS
+- Backend: `pytest tests/test_api.py -q` => PASS (`16 passed, 1 warning`)
+
+3. Rollback point:
+- File-level rollback:
+	- `frontend/src/lib/chat-ux-config.ts`
+	- `frontend/src/components/chat/ChatRuntimeProvider.tsx`
+
 ## Decision
 
 Current automated gates are green. Manual chat interaction checks are required for final sign-off.
