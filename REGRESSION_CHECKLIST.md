@@ -73,6 +73,26 @@ This checklist validates chat core stability after each small iteration.
 - Run: `npm run build` in `frontend/`
 - Expected: build passes.
 
+## E. Assessment Expansion Smoke Check
+
+1. Open assessment list page and verify categories.
+- Expected:
+  - Category tabs include depression, anxiety, stress, sleep, wellbeing.
+  - Switching each category can load list without crash.
+
+2. Validate new template visibility.
+- Expected:
+  - PHQ-2 and GAD-2 are visible in corresponding categories.
+  - PSS-10 appears in stress category.
+  - ISI appears in sleep category.
+  - WHO-5 appears in wellbeing category.
+
+3. Submit one new template end-to-end.
+- Expected:
+  - Assessment can be completed and submitted successfully.
+  - Result page renders score, level, interpretation, recommendations.
+  - History and analytics endpoints still return data successfully.
+
 ## Pass Criteria
 
 1. A/B/C sections pass without blocker.

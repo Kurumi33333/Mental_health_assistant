@@ -27,6 +27,7 @@ class AssessmentService:
     def get_templates(
         db: Session, 
         category: str | None = None, 
+        track: str | None = None,
         is_active: bool = True
     ) -> list[AssessmentTemplate]:
         """
@@ -47,6 +48,9 @@ class AssessmentService:
             
         if category:
             query = query.filter(AssessmentTemplate.category == category)
+
+        if track:
+            query = query.filter(AssessmentTemplate.track == track)
             
         templates = query.order_by(AssessmentTemplate.created_at.desc()).all()
         return templates
@@ -107,6 +111,7 @@ class AssessmentService:
             name=template.name,
             description=template.description,
             category=template.category,
+            track=template.track,
             total_questions=template.total_questions,
             is_active=template.is_active,
             created_at=template.created_at,

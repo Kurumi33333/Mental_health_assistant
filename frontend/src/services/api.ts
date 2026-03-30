@@ -290,9 +290,9 @@ class ApiClient {
 
   // ============== 量表相关 ==============
 
-  async getAssessmentTemplates(category?: string): Promise<AssessmentTemplate[]> {
+  async getAssessmentTemplates(category?: string, track?: string): Promise<AssessmentTemplate[]> {
     return this.request('/assessments/templates', {
-      params: { category },
+      params: { category, track },
       errorMsg: '获取量表列表失败',
     });
   }

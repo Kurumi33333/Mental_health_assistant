@@ -21,6 +21,7 @@ export interface AssessmentTemplate {
   name: string;
   description: string | null;
   category: string | null;
+  track: 'quick' | 'standard' | string;
   total_questions: number;
   is_active: boolean;
   created_at: string;

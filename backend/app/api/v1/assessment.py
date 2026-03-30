@@ -26,7 +26,8 @@ router = APIRouter(prefix="/assessments", tags=["心理评估"])
 
 @router.get("/templates", response_model=List[AssessmentTemplateListResponse])
 def get_assessment_templates(
-    category: Optional[str] = Query(None, description="按分类筛选 (depression/anxiety/stress)"),
+    category: Optional[str] = Query(None, description="按分类筛选 (depression/anxiety/stress/sleep/wellbeing)"),
+    track: Optional[str] = Query(None, description="按轨道筛选 (quick/standard)"),
     is_active: bool = Query(True, description="是否只显示启用的量表"),
     db: Session = Depends(get_db),
     current_user: Optional[User] = Depends(get_current_user_optional)
@@ -39,7 +40,7 @@ def get_assessment_templates(
     
     返回量表的基本信息列表
     """
-    templates = AssessmentService.get_templates(db, category, is_active)
+    templates = AssessmentService.get_templates(db, category, track, is_active)
     return templates
 
 
@@ -157,7 +158,7 @@ def get_assessment_statistics(
 @router.get("/analytics", response_model=AnalyticsResponse)
 def get_analytics_data(
     days: int = Query(0, ge=0, description="时间范围（天数），0表示全部"),
-    category: Optional[str] = Query(None, description="按分类筛选 (depression/anxiety/stress)"),
+    category: Optional[str] = Query(None, description="按分类筛选 (depression/anxiety/stress/sleep/wellbeing)"),
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user)
 ):

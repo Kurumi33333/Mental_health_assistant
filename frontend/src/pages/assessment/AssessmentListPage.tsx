@@ -13,13 +13,14 @@ import { getCategoryIcon } from '@/lib/assessment-constants';
 export default function AssessmentListPage() {
   const navigate = useNavigate();
   const [selectedCategory, setSelectedCategory] = useState<string | undefined>(undefined);
+  const [selectedTrack, setSelectedTrack] = useState<string | undefined>(undefined);
   const [showTipsDialog, setShowTipsDialog] = useState(false);
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
 
   // 使用 TanStack Query 获取量表列表
   const { data: rawTemplates, isLoading, error, refetch } = useQuery({
-    queryKey: ['assessmentTemplates', selectedCategory],
-    queryFn: () => api.getAssessmentTemplates(selectedCategory),
+    queryKey: ['assessmentTemplates', selectedCategory, selectedTrack],
+    queryFn: () => api.getAssessmentTemplates(selectedCategory, selectedTrack),
   });
 
   const templates = rawTemplates || [];
@@ -48,7 +49,9 @@ export default function AssessmentListPage() {
                 { label: '全部', value: undefined },
                 { label: '抑郁', value: 'depression' },
                 { label: '焦虑', value: 'anxiety' },
-                { label: '压力', value: 'stress' }
+                { label: '压力', value: 'stress' },
+                { label: '睡眠', value: 'sleep' },
+                { label: '幸福感', value: 'wellbeing' }
               ].map((cat) => (
                 <Button
                   key={cat.label || 'all'}
@@ -58,6 +61,24 @@ export default function AssessmentListPage() {
                   onClick={() => setSelectedCategory(cat.value)}
                 >
                   {cat.label}
+                </Button>
+              ))}
+            </div>
+
+            <div className="flex flex-wrap gap-2 mb-8">
+              {[
+                { label: '全部轨道', value: undefined },
+                { label: '快速筛查', value: 'quick' },
+                { label: '标准评估', value: 'standard' },
+              ].map((track) => (
+                <Button
+                  key={track.label}
+                  variant={selectedTrack === track.value ? "default" : "outline"}
+                  size="sm"
+                  className="min-w-[88px] rounded-xl font-medium transition-all duration-300"
+                  onClick={() => setSelectedTrack(track.value)}
+                >
+                  {track.label}
                 </Button>
               ))}
             </div>

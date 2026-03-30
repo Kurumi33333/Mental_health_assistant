@@ -43,6 +43,7 @@ class AssessmentTemplateBase(BaseModel):
     name: str = Field(..., description="量表名称")
     description: str | None = Field(None, description="量表描述")
     category: str | None = Field(None, description="分类")
+    track: str = Field("standard", description="量表轨道（quick/standard）")
     total_questions: int = Field(..., description="总题数")
 
 

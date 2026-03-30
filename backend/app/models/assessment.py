@@ -18,6 +18,7 @@ class AssessmentTemplate(Base):
     name = Column(String(255), nullable=False, unique=True)  # 量表名称（如"PHQ-9抑郁量表"）
     description = Column(Text, nullable=True)  # 量表描述
     category = Column(String(50), nullable=True)  # 分类（depression/anxiety/stress等）
+    track = Column(String(20), nullable=False, default="standard")  # 分流轨道（quick/standard）
     total_questions = Column(Integer, nullable=False)  # 总题数
     scoring_rules = Column(Text, nullable=True)  # 评分规则（JSON格式）
     interpretation_rules = Column(Text, nullable=True)  # 结果解释（JSON格式）

@@ -9,13 +9,13 @@ import { COLORS } from './design-system';
 export const CATEGORY_CONFIG = {
   depression: {
     icon: '😔',
-    label: 'PHQ-9 抑郁',
+    label: '抑郁评估',
     color: COLORS.violet.main,      // 柔和紫 #8b78c9
     maxScore: 27
   },
   anxiety: {
     icon: '😰',
-    label: 'GAD-7 焦虑',
+    label: '焦虑评估',
     color: COLORS.cyan.main,        // 柔和青 #4bb8c9
     maxScore: 21
   },
@@ -24,6 +24,18 @@ export const CATEGORY_CONFIG = {
     label: '压力量表',
     color: COLORS.pink.main,        // 柔和粉 #d678ab
     maxScore: 40
+  },
+  sleep: {
+    icon: '😴',
+    label: '睡眠评估',
+    color: COLORS.trust.main,
+    maxScore: 28
+  },
+  wellbeing: {
+    icon: '🌱',
+    label: '幸福感评估',
+    color: COLORS.safe.main,
+    maxScore: 25
   }
 } as const;
 
