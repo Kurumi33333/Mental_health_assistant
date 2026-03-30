@@ -12,10 +12,10 @@ import { useQuery } from '@tanstack/react-query';
 
 import { AnalyticsFilters } from '@/components/analytics/AnalyticsFilters';
 import { StatsCards } from '@/components/analytics/StatsCards';
-import { TrendLineChart, LevelPieChart, CategoryBarChart } from '@/components/analytics';
+import { TrendLineChart } from '@/components/analytics';
 
 export default function AnalyticsPage() {
-  const [selectedDays, setSelectedDays] = useState<number>(30);
+  const [selectedDays, setSelectedDays] = useState<number>(0);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   // 使用 TanStack Query 获取分析数据
@@ -72,11 +72,7 @@ export default function AnalyticsPage() {
                       </div>
                     </div>
                   )}
-                  <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-                    <TrendLineChart data={analyticsData.trend_data} />
-                    <LevelPieChart data={analyticsData.level_distribution} />
-                  </div>
-                  <CategoryBarChart data={analyticsData.category_comparison} />
+                  <TrendLineChart data={analyticsData.trend_data} />
                 </div>
               )}
             </div>

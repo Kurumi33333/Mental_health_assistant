@@ -1,13 +1,9 @@
 /**
  * 趋势折线图组件
- * 显示分数随时间的变化趋势
- * 
- * 设计优化：
- * - 使用统一的TooltipBox组件
- * - 折线颜色使用低饱和度配色
- * - 数据点清晰但不过度强调
+ * 以统一、克制的视觉风格展示分数变化趋势
  */
 import {
+  Area,
   LineChart,
   Line,
   XAxis,
@@ -21,6 +17,7 @@ import type { TrendDataPoint } from '@/services/api';
 import { CHART_CONFIG, ASSESSMENT_CATEGORIES, formatChartDate } from '@/lib/analytics-config';
 import { BaseChart } from './BaseChart';
 import { TooltipBox, TooltipTitle, TooltipDataRow } from '@/components/common/TooltipBox';
+import { TrendingUp } from 'lucide-react';
 
 interface TrendLineChartProps {
   data: TrendDataPoint[];
@@ -94,32 +91,67 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
   // 获取所有模板名称
   const templateNames = Array.from(new Set(data.map(d => d.template_name)));
 
+  const latest = data[data.length - 1];
+  const previous = data.length > 1 ? data[data.length - 2] : null;
+  const delta = latest && previous ? latest.score - previous.score : null;
+
+  const uniqueTemplates = new Set(data.map((item) => item.template_name)).size;
+
   return (
     <BaseChart
       title="分数趋势"
-      description="查看测评分数随时间的变化"
+      description="关注分数变化节奏，优先观察长期走向"
       isLoading={isLoading}
       isEmpty={data.length === 0}
       emptyText="还没有测评记录"
       className={className}
     >
+      <div className="mb-5 rounded-2xl border border-border/60 bg-muted/25 px-4 py-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
+          <div className="flex items-center gap-2 text-muted-foreground">
+            <TrendingUp className="h-4 w-4 text-primary" />
+            <span>筛选范围样本数 {data.length}</span>
+          </div>
+          <div className="text-muted-foreground">量表数 {uniqueTemplates}</div>
+          {latest && (
+            <div className="text-muted-foreground">
+              最近一次 {latest.template_name}: <span className="font-medium text-foreground">{latest.score} 分</span>
+            </div>
+          )}
+          {delta !== null && (
+            <div className={delta <= 0 ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}>
+              较上次 {delta <= 0 ? '下降' : '上升'} {Math.abs(delta)} 分
+            </div>
+          )}
+        </div>
+      </div>
+
       <ResponsiveContainer width="100%" height={CHART_CONFIG.container.minHeight}>
-        <LineChart data={chartData} margin={{ top: 5, right: 30, left: 20, bottom: 5 }}>
-          <CartesianGrid {...CHART_CONFIG.grid} />
+        <LineChart data={chartData} margin={{ top: 8, right: 20, left: 6, bottom: 6 }}>
+          <CartesianGrid stroke="hsl(215 15% 88% / 0.45)" vertical={false} />
           <XAxis
             dataKey="formattedDate"
             {...CHART_CONFIG.axis}
             tick={{ fontSize: 12 }}
+            tickLine={false}
+            axisLine={false}
           />
           <YAxis
             {...CHART_CONFIG.axis}
-            label={{ value: '分数', angle: -90, position: 'insideLeft', style: CHART_CONFIG.axis.style }}
+            tickLine={false}
+            axisLine={false}
+            width={36}
           />
-          <Tooltip 
-            content={<CustomTooltip />} 
+          <Tooltip
+            content={<CustomTooltip />}
             {...CHART_CONFIG.tooltip.defaultProps}
           />
-          <Legend {...CHART_CONFIG.legend} />
+          <Legend
+            verticalAlign="top"
+            align="left"
+            iconType="circle"
+            wrapperStyle={{ paddingBottom: '10px' }}
+          />
 
           {templateNames.map((name) => {
             const category = data.find(d => d.template_name === name)?.category;
@@ -127,18 +159,26 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
               ? ASSESSMENT_CATEGORIES[category as keyof typeof ASSESSMENT_CATEGORIES].color
               : CHART_CONFIG.colors.primary;
 
-            return (
+            return [
+              <Area
+                key={`${name}-area`}
+                type="monotone"
+                dataKey={name}
+                fill={color}
+                fillOpacity={0.08}
+                stroke="none"
+              />,
               <Line
-                key={name}
+                key={`${name}-line`}
                 type="monotone"
                 dataKey={name}
                 name={name}
                 stroke={color}
-                strokeWidth={CHART_CONFIG.lineChart.strokeWidth}
-                dot={CHART_CONFIG.lineChart.dot}
-                activeDot={CHART_CONFIG.lineChart.activeDot}
-              />
-            );
+                strokeWidth={2}
+                dot={{ r: 2.5, strokeWidth: 0, fill: color }}
+                activeDot={{ r: 4.5, strokeWidth: 0, fill: color }}
+              />,
+            ];
           })}
         </LineChart>
       </ResponsiveContainer>
