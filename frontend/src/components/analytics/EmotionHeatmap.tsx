@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, useCallback } from 'react';
 import type { TrendDataPoint } from '@/services/api';
 import { BaseChart } from './BaseChart';
 import { HeatmapCell } from './HeatmapCell';
@@ -6,7 +6,9 @@ import { HeatmapLegend } from './HeatmapLegend';
 import { HeatmapTooltip } from './HeatmapTooltip';
 import { HEATMAP_CONFIG, getHeatmapLevelByScore } from '@/lib/analytics-config';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
+import { BORDER_RADIUS, SHADOWS } from '@/lib/design-system';
+import { cn } from '@/lib/utils';
 
 interface EmotionHeatmapProps {
   data: TrendDataPoint[];
@@ -71,12 +73,11 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
   const [hover, setHover] = useState<HoverState>({ x: 0, y: 0, cell: null, visible: false });
   const [monthOffsetFromLatest, setMonthOffsetFromLatest] = useState(0);
 
+  // 1. 数据处理逻辑持久化
   const { months, scoreMap, startDate, endDate } = useMemo(() => {
     const scoreMap = buildDailyScoreMap(data);
-
     const rangeEnd = new Date();
     rangeEnd.setHours(0, 0, 0, 0);
-
     const rangeStart = new Date(rangeEnd);
     rangeStart.setDate(rangeEnd.getDate() - (days - 1));
 
@@ -86,7 +87,6 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
     while (cursor <= rangeEnd) {
       const monthStart = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
       const monthEnd = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
-
       const boundedStart = monthStart < rangeStart ? new Date(rangeStart) : monthStart;
       const boundedEnd = monthEnd > rangeEnd ? new Date(rangeEnd) : monthEnd;
 
@@ -103,24 +103,16 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
       cursor.setDate(1);
     }
 
-    return {
-      months: monthList,
-      scoreMap,
-      startDate: rangeStart,
-      endDate: rangeEnd,
-    };
+    return { months: monthList, scoreMap, startDate: rangeStart, endDate: rangeEnd };
   }, [data, days]);
 
   const latestMonthIndex = months.length - 1;
-  const selectedMonthIndex = latestMonthIndex < 0
-    ? -1
-    : Math.max(0, latestMonthIndex - monthOffsetFromLatest);
+  const selectedMonthIndex = latestMonthIndex < 0 ? -1 : Math.max(0, latestMonthIndex - monthOffsetFromLatest);
   const selectedMonth = selectedMonthIndex >= 0 ? months[selectedMonthIndex] : null;
 
+  // 2. 网格生成优化
   const { cells, activeDays } = useMemo(() => {
-    if (!selectedMonth) {
-      return { cells: [] as DayCell[], activeDays: 0 };
-    }
+    if (!selectedMonth) return { cells: [], activeDays: 0 };
 
     const firstDay = new Date(selectedMonth.year, selectedMonth.month, 1);
     const gridStart = new Date(firstDay);
@@ -139,9 +131,7 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
       const rawScore = inRange ? scoreMap.get(dateKey) ?? null : null;
       const level = getHeatmapLevelByScore(rawScore);
 
-      if (inMonth && rawScore !== null) {
-        countWithData += 1;
-      }
+      if (inMonth && rawScore !== null) countWithData += 1;
 
       allCells.push({
         dateKey,
@@ -156,87 +146,94 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
     return { cells: allCells, activeDays: countWithData };
   }, [selectedMonth, scoreMap, startDate, endDate]);
 
+  // 3. 性能优化：持久化事件处理
+  const handleCellHover = useCallback((e: React.MouseEvent<HTMLButtonElement> | React.FocusEvent<HTMLButtonElement>, cell: DayCell) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setHover({
+      x: rect.left + rect.width / 2,
+      y: rect.top,
+      cell,
+      visible: true
+    });
+  }, []);
+
+  const handleCellLeave = useCallback(() => {
+    setHover(prev => ({ ...prev, visible: false }));
+  }, []);
+
   return (
     <BaseChart
-      title="情绪热力图"
-      description="按月查看每日情绪负担强度"
+      title="情绪负荷热力图"
+      description="基于每日交互强度的心理状态全景"
       isLoading={isLoading}
       isEmpty={months.length === 0}
-      emptyText="暂无可用于热力图的数据"
-      className={className}
+      className={cn("transition-all duration-300", className)}
     >
-      <div className="mx-auto w-full max-w-[430px]">
-        <div className="mb-4 rounded-2xl border border-border/60 bg-muted/25 px-3.5 py-3">
-          <div className="flex items-center justify-between gap-2">
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-8 w-8 rounded-lg p-0"
-              disabled={selectedMonthIndex <= 0}
-              onClick={() => setMonthOffsetFromLatest((value) => Math.min(latestMonthIndex, value + 1))}
-            >
-              <ChevronLeft className="h-4 w-4" />
-            </Button>
+      <div className="mx-auto w-full max-w-[460px]">
+        {/* 精致的控制台 */}
+        <div 
+          className="mb-8 p-4 flex items-center justify-between border border-border/40 bg-muted/20"
+          style={{ borderRadius: BORDER_RADIUS.lg, boxShadow: SHADOWS.card.light }}
+        >
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 hover:bg-background/80"
+            disabled={selectedMonthIndex <= 0}
+            onClick={() => setMonthOffsetFromLatest(v => Math.min(latestMonthIndex, v + 1))}
+          >
+            <ChevronLeft className="h-5 w-5" />
+          </Button>
 
-            <div className="text-center">
-              <div className="text-sm font-semibold text-foreground">{selectedMonth?.label ?? '-'}</div>
-              <div className="text-[11px] text-muted-foreground">
-                {selectedMonth
-                  ? `${formatDisplayDate(formatDateKey(selectedMonth.startDate))} - ${formatDisplayDate(formatDateKey(selectedMonth.endDate))}`
-                  : '-'}
-              </div>
+          <div className="flex flex-col items-center gap-1">
+            <div className="flex items-center gap-2 text-sm font-semibold text-foreground tracking-tight">
+              <Calendar className="h-3.5 w-3.5 text-primary opacity-70" />
+              {selectedMonth?.label ?? '-'}
             </div>
-
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              className="h-8 w-8 rounded-lg p-0"
-              disabled={selectedMonthIndex >= latestMonthIndex}
-              onClick={() => setMonthOffsetFromLatest((value) => Math.max(0, value - 1))}
-            >
-              <ChevronRight className="h-4 w-4" />
-            </Button>
+            <div className="text-[11px] font-medium text-muted-foreground/70 uppercase tracking-widest leading-none">
+              {activeDays} 日有效记录
+            </div>
           </div>
 
-          <div className="mt-2 text-center text-[11px] text-muted-foreground">
-            已记录天数 {activeDays} / {selectedMonth ? new Date(selectedMonth.year, selectedMonth.month + 1, 0).getDate() : 0}
-          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="h-9 w-9 hover:bg-background/80"
+            disabled={selectedMonthIndex >= latestMonthIndex}
+            onClick={() => setMonthOffsetFromLatest(v => Math.max(0, v - 1))}
+          >
+            <ChevronRight className="h-5 w-5" />
+          </Button>
         </div>
 
-        <div className="grid grid-cols-7 gap-1.5 rounded-2xl border border-border/60 bg-card/45 p-3">
-          {WEEKDAY_LABELS.map((day) => (
-            <div key={day} className="text-center text-[11px] font-medium text-muted-foreground/90">
-              {day}
-            </div>
+        {/* 优化的网格布局 */}
+        <div className="grid grid-cols-7 gap-2 justify-items-center mb-6">
+          {WEEKDAY_LABELS.map(label => (
+            <span key={label} className="text-[11px] font-bold text-muted-foreground/50 uppercase">
+              {label}
+            </span>
           ))}
-
           {cells.map((cell) => (
-            <div key={cell.dateKey} className="flex items-center justify-center">
-              <HeatmapCell
-                date={cell.displayDate}
-                color={cell.color}
-                hasData={cell.score !== null && cell.inMonth}
-                intensityLabel={cell.inMonth ? cell.level : '非本月'}
-                onHover={(event) => setHover({ x: event.clientX, y: event.clientY, cell, visible: true })}
-                onSelect={(event) => setHover({ x: event.clientX, y: event.clientY, cell, visible: true })}
-                onFocusSelect={(event) => {
-                  const rect = event.currentTarget.getBoundingClientRect();
-                  setHover({ x: rect.left + rect.width / 2, y: rect.top, cell, visible: true });
-                }}
-                onLeave={() => setHover((prev) => ({ ...prev, visible: false }))}
-                className={cell.inMonth ? '' : 'opacity-35'}
-              />
-            </div>
+            <HeatmapCell
+              key={cell.dateKey}
+              date={cell.dateKey}
+              color={cell.color}
+              hasData={cell.score !== null}
+              intensityLabel={cell.level}
+              inMonth={cell.inMonth}
+              onHover={(e) => handleCellHover(e, cell)}
+              onLeave={handleCellLeave}
+              onSelect={() => {}}
+              onFocusSelect={(e) => handleCellHover(e, cell)}
+            />
           ))}
         </div>
 
-        <div className="mt-4">
-          <HeatmapLegend compact />
+        {/* 增强的图例 */}
+        <div className="pt-4 border-t border-border/40">
+          <HeatmapLegend />
         </div>
       </div>
-
 
       <HeatmapTooltip
         visible={hover.visible && !!hover.cell}

@@ -277,7 +277,7 @@ export default function ProfilePage() {
 
   return (
     <MainLayout>
-      <div className="flex-1 overflow-auto scrollbar-hide">
+      <div className="flex-1 overflow-y-scroll overflow-x-hidden">
         <div className="max-w-4xl mx-auto p-8">
           <PageEntrance>
             <PageHeader title="个人中心" description="查看您的个人信息和使用记录" />

@@ -15,8 +15,8 @@ import { cn } from "@/lib/utils"
  * - 最小高度：44px (符合WCAG可访问性标准)
  */
 const buttonVariants = cva(
-  // 基础样式
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-[14px] font-medium " +
+  // 基础样式：添加 border border-transparent 保持不同 variant 切换时的尺寸稳定性
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-[14px] font-medium border border-transparent " +
   // 过渡：温和的250ms过渡，不过快
   "transition-[background-color,border-color,color,box-shadow] duration-250 ease-out " +
   // 焦点状态：柔和的焦点环

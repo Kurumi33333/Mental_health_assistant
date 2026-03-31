@@ -1,8 +1,9 @@
 import { ClipboardList } from 'lucide-react';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { GlassCard } from '@/components/common/GlassCard';
 import { AssessmentInfoBadges } from './AssessmentInfoBadges';
 import { cn } from '@/lib/utils';
+import { MOTION } from '@/lib/design-system';
 
 export interface AssessmentCardProps {
   /** 量表ID */
@@ -28,13 +29,12 @@ export interface AssessmentCardProps {
 }
 
 /**
- * 通用量表卡片组件
+ * 现代版量表卡片组件 (Refactored)
  * 
- * 设计原则：
- * - 高度复用：适配不同场景（列表页、推荐卡片等）
- * - 信息清晰：标题、描述、统计信息层级分明
- * - 交互友好：微妙的悬浮效果和动画反馈
- * - 响应式布局：自适应不同屏幕尺寸
+ * 优化点：
+ * 1. 样式复用: 收敛大量零散的 hardcode tailwind 到 <GlassCard> 中，保证统一微质感。
+ * 2. 和谐动效: 使用统一的卡片延迟入场 (animate-in slide-in) 和贝塞尔曲线。
+ * 3. 视觉呼吸感: 合理调配内联间距与文本层级。
  */
 export function AssessmentCard({
   id,
@@ -48,45 +48,39 @@ export function AssessmentCard({
   index = 0,
 }: AssessmentCardProps) {
   return (
-    <Card
-      className={cn(
-        // 基础样式：圆角和边框
-        'overflow-hidden rounded-2xl border-border/60',
-        // 玻璃态背景
-        'bg-gradient-to-br from-card/78 to-card/45 backdrop-blur-sm dark:from-card/60 dark:to-card/35',
-        // 阴影和过渡效果
-        'shadow-sm dark:shadow-none transition-all duration-500 ease-out group h-full',
-        // 悬浮效果：阴影加深、边框高亮、轻微上浮
-        'hover:shadow-xl dark:hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1',
-        'hover:border-primary/20 dark:hover:border-primary/30',
-        className
-      )}
+    <div
+      className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both h-full"
       style={{
-        animationDelay: `${index * 50}ms`,
+        animationDuration: MOTION.duration.slow,
+        animationTimingFunction: MOTION.easing.soft,
+        animationDelay: `${index * 80}ms`,
       }}
     >
-      <CardContent className="p-6 flex flex-col h-full">
+      <GlassCard
+        className={cn("h-full p-6 group", className)}
+        contentClassName="p-0"
+      >
         {/* 顶部：分类图标和标题 */}
-        <div className="flex items-start gap-3 mb-4">
+        <header className="flex items-start gap-4 mb-4">
           {categoryIcon && (
-            <span className="text-2xl flex-shrink-0 filter group-hover:brightness-125 transition-all text-shadow-sm">
+            <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 text-2xl transition-transform duration-300 group-hover:scale-110">
               {categoryIcon}
-            </span>
+            </div>
           )}
-          <div className="flex-1 min-w-0">
-            <h3 className="truncate text-lg font-semibold text-foreground transition-colors group-hover:text-primary">
+          <div className="flex-1 min-w-0 mt-1">
+            <h3 className="truncate text-lg font-semibold text-foreground/90 transition-colors duration-300 group-hover:text-primary">
               {title}
             </h3>
           </div>
-        </div>
+        </header>
 
-        {/* 描述 */}
-        <p className="mb-6 line-clamp-2 flex-shrink-0 text-sm text-muted-foreground">
+        {/* 描述 - 限制2行，保证高度一致性 */}
+        <p className="mb-6 line-clamp-2 text-[14px] leading-relaxed text-muted-foreground/80 flex-shrink-0">
           {description}
         </p>
 
-        {/* 统计信息 - 占据剩余空间 */}
-        <div className="flex-1">
+        {/* 统计信息 - 占据剩余空间，推动底部按钮到底部 */}
+        <div className="flex-1 mt-auto">
           <AssessmentInfoBadges
             duration={duration}
             questionCount={questionCount}
@@ -96,13 +90,14 @@ export function AssessmentCard({
         {/* 底部：操作按钮 */}
         <Button
           variant="glow"
-          className="w-full mt-4 py-6"
+          className="w-full mt-6 h-11"
           onClick={() => onStart(id)}
         >
           <ClipboardList className="w-4 h-4 mr-2" />
           开始测评
         </Button>
-      </CardContent>
-    </Card>
+      </GlassCard>
+    </div>
   );
 }
+

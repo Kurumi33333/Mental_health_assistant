@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { Card, CardContent } from '@/components/ui/card';
+import { GlassCard } from '@/components/common/GlassCard';
+import { MOTION } from '@/lib/design-system';
 
 interface StatCardProps {
   icon: LucideIcon;
@@ -14,14 +15,12 @@ interface StatCardProps {
 }
 
 /**
- * 统计卡片组件 - 现代 SaaS 仪表盘风格
+ * 现代版统计卡片组件 (Refactored)
  * 
- * 设计原则：
- * - 极简主义：弱化装饰性元素，强调数据本身
- * - 精致的微差感：精心调控阴影和边框，营造高级感
- * - 避免过度动画和强烈交互反馈（降低心理负担）
- * - 清晰的信息层级：图标、标题、数值的关系协调
- * - 现代悬浮效果：轻柔的阴影变化，不使用缩放
+ * 优化点：
+ * 1. 样式系统融合: 完全采用 <GlassCard> 作为底层物理容器。
+ * 2. 动效解耦: 为 wrapper 增加 `animate-in` 以获得稳定的级联进入动画。
+ * 3. 视觉降噪: 弱化标题文本对比度，把最高对比度留给核心数据。
  */
 export function StatCard({
   icon: Icon,
@@ -33,54 +32,50 @@ export function StatCard({
   index = 0,
 }: StatCardProps) {
   return (
-    <Card
-      className={cn(
-        // 基础样式：统一圆角（8px）和极细边框
-        "overflow-hidden rounded-xl border-border/60 bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36",
-        // 基础阴影：极轻的阴影营造高级感
-        "shadow-sm dark:shadow-none",
-        // 高级交互反馈：背景渐进填充、阴影绽放、上浮效果、颜色反转
-        "transition-all duration-500 ease-out group",
-        "hover:shadow-xl dark:hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1",
-        "hover:border-primary/20 dark:hover:border-primary/30",
-        className
-      )}
+    <div
+      className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both h-full"
       style={{
-        animationDelay: `${index * 50}ms`,
+        animationDuration: MOTION.duration.normal,
+        animationDelay: `${index * 80}ms`,
       }}
     >
-      <CardContent className="p-6">
+      <GlassCard 
+        className={cn("p-5 sm:p-6 group h-full justify-between", className)}
+        contentClassName="p-0 flex flex-col h-full"
+      >
         {/* 顶部：图标与标题区域 */}
-        <div className="flex justify-between items-start mb-5 gap-3">
-          {/* 图标容器：浅绿色底纹 + 深绿色图标，在卡片hover时深化 */}
-          <div className="flex-shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-xl bg-primary/15 dark:bg-primary/20 text-primary transition-all duration-500 group-hover:bg-primary/25 dark:group-hover:bg-primary/35">
-            <Icon className="w-5 h-5 transition-all duration-500 group-hover:brightness-125" strokeWidth={2} />
+        <header className="flex justify-between items-start mb-6 gap-3">
+          {/* 交互反馈容器 */}
+          <div className="flex-shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-[12px] bg-primary/10 text-primary transition-all duration-300 group-hover:scale-110 group-hover:bg-primary/20">
+            <Icon className="w-5 h-5 transition-transform duration-300" strokeWidth={2} />
           </div>
           
-          {/* 标题与描述 */}
-          <div className="text-right flex-1">
-            <p className="text-xs font-medium uppercase tracking-wider text-foreground/70">
+          {/* 标题 */}
+          <div className="text-right flex-1 min-w-0">
+            <h4 className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/80 truncate">
               {title}
-            </p>
-            <p className="text-[11px] text-foreground/50 mt-1">
+            </h4>
+            <p className="text-[11px] font-medium text-muted-foreground/50 mt-1 line-clamp-1">
               {description}
             </p>
           </div>
-        </div>
+        </header>
 
-        {/* 数值区域：强化数据展示 */}
-        <div className="space-y-2 pt-1">
-          <div className="text-[2.5rem] leading-none font-bold tracking-tighter text-foreground tabular-nums">
+        {/* 数值与副标题区域 */}
+        <div className="space-y-2 mt-auto">
+          {/* 数据展示：极强的视觉冲击力 */}
+          <div className="text-[2.25rem] sm:text-[2.5rem] leading-none font-bold tracking-tighter text-foreground tabular-nums drop-shadow-sm">
             {value}
           </div>
           
-          {/* 副标题：优化视觉层级 */}
-          <div className="flex items-center gap-2 text-[0.75rem] text-foreground/58">
-            <span className="inline-block w-1 h-1 rounded-full bg-primary/50 flex-shrink-0" />
+          {/* 副标题：以微量点缀作为进度暗示 */}
+          <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground/70">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary/60 flex-shrink-0 shadow-[0_0_8px_hsl(var(--primary))]" />
             <span className="truncate">{subtitle}</span>
           </div>
         </div>
-      </CardContent>
-    </Card>
+      </GlassCard>
+    </div>
   );
 }
+

@@ -4,7 +4,7 @@ import MainLayout from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ClipboardList, AlertCircle } from 'lucide-react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { api } from '@/services/api';
 import { PageHeader, EmptyState, PageEntrance, EntrancePart } from '@/components/common';
 import { AssessmentCard } from '@/components/assessment';
@@ -18,9 +18,10 @@ export default function AssessmentListPage() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<number | null>(null);
 
   // 使用 TanStack Query 获取量表列表
-  const { data: rawTemplates, isLoading, error, refetch } = useQuery({
+  const { data: rawTemplates, isLoading, isFetching, error, refetch } = useQuery({
     queryKey: ['assessmentTemplates', selectedCategory, selectedTrack],
     queryFn: () => api.getAssessmentTemplates(selectedCategory, selectedTrack),
+    placeholderData: keepPreviousData,
   });
 
   const templates = rawTemplates || [];
@@ -39,7 +40,7 @@ export default function AssessmentListPage() {
 
   return (
     <MainLayout>
-      <div className="flex-1 overflow-auto scrollbar-hide">
+      <div className="flex-1 overflow-y-scroll overflow-x-hidden">
         <div className="max-w-5xl mx-auto p-8">
           <PageEntrance>
             <PageHeader title="心理自测量表" description="通过标准化的心理量表，了解您的心理健康状态" />
@@ -94,7 +95,7 @@ export default function AssessmentListPage() {
               ) : !isLoading && templates.length === 0 ? (
                 <EmptyState icon={ClipboardList} title="暂无量表" description="该分类下暂时没有可用的心理量表" />
               ) : !isLoading ? (
-                <div className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12">
+                <div className={`grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12 transition-opacity duration-300 ${isFetching ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
                   {templates.map((template, index) => (
                     <EntrancePart key={template.id} delay={index * 50}>
                       <AssessmentCard

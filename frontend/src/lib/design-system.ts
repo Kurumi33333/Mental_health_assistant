@@ -138,12 +138,24 @@ export const SHADOWS = {
   },
 } as const;
 
-// ============ 过渡动画时长 ============
+// ============ 过渡动画时长与动效体系 ============
 export const TRANSITIONS = {
   fast: '150ms',
   default: '250ms',
   slow: '350ms',
   ease: 'cubic-bezier(0.4, 0, 0.2, 1)',
+} as const;
+
+export const MOTION = {
+  duration: {
+    fast: '150ms',   // 瞬发反馈
+    normal: '300ms', // 标准过渡
+    slow: '500ms',   // 深度引导
+  },
+  easing: {
+    standard: 'cubic-bezier(0.4, 0, 0.2, 1)', 
+    soft: 'cubic-bezier(0.22, 1, 0.36, 1)',
+  }
 } as const;
 
 // ============ 最小可点击区域 ============

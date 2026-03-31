@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
-import type { FocusEvent, MouseEvent } from 'react';
+import { BORDER_RADIUS, TRANSITIONS } from '@/lib/design-system';
+import { memo, type FocusEvent, type MouseEvent } from 'react';
 
 interface HeatmapCellProps {
   date: string;
@@ -11,9 +12,19 @@ interface HeatmapCellProps {
   onSelect: (event: MouseEvent<HTMLButtonElement>) => void;
   onFocusSelect: (event: FocusEvent<HTMLButtonElement>) => void;
   className?: string;
+  inMonth?: boolean;
 }
 
-export function HeatmapCell({
+/**
+ * 优化后的热力图格点组件
+ * 
+ * 改进点：
+ * 1. 使用 React.memo 减少 42 个格子在大图表中的冗余渲染
+ * 2. 引入设计系统中的 BORDER_RADIUS 和 TRANSITIONS 变量
+ * 3. 增强了对非当月格子的视觉处理 (inMonth)
+ * 4. 优化了交互曲线，使其符合心理健康产品的温和感
+ */
+export const HeatmapCell = memo(({
   date,
   color,
   hasData,
@@ -23,7 +34,8 @@ export function HeatmapCell({
   onSelect,
   onFocusSelect,
   className,
-}: HeatmapCellProps) {
+  inMonth = true,
+}: HeatmapCellProps) => {
   return (
     <button
       type="button"
@@ -34,13 +46,22 @@ export function HeatmapCell({
       onClick={onSelect}
       onMouseLeave={onLeave}
       onBlur={onLeave}
+      disabled={!inMonth}
       className={cn(
-        'h-8 w-8 rounded-md border border-black/5 transition-transform duration-150',
-        'hover:scale-[1.06] focus-visible:scale-[1.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/35',
-        !hasData && 'opacity-75',
+        'h-8 w-8 border border-black/5 outline-none',
+        'transition-all duration-300',
+        inMonth ? 'cursor-pointer hover:scale-110 hover:shadow-sm' : 'opacity-10 cursor-default',
+        'focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:z-10',
+        !hasData && 'opacity-70',
         className
       )}
-      style={{ backgroundColor: color }}
+      style={{ 
+        backgroundColor: color,
+        borderRadius: BORDER_RADIUS.xs,
+        transitionTimingFunction: TRANSITIONS.ease
+      }}
     />
   );
-}
+});
+
+HeatmapCell.displayName = 'HeatmapCell';

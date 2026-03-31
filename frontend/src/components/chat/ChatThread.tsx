@@ -4,6 +4,7 @@
  * 完全基于 assistant-ui 原语 (primitives) 构建。
  */
 
+import { cn } from '@/lib/utils';
 import { type FC, type ReactNode } from 'react';
 import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
 import {
@@ -38,8 +39,11 @@ const AnimatedBubble: FC<{ className?: string; children: ReactNode }> = ({ class
     <motion.div
       initial={prefersReducedMotion ? noMotionState : CHAT_UX.bubbleMotion.initial}
       animate={prefersReducedMotion ? noMotionState : CHAT_UX.bubbleMotion.animate}
-      transition={prefersReducedMotion ? { duration: 0 } : CHAT_UX.bubbleMotion.transition}
-      className={className}
+      transition={{
+        ...(prefersReducedMotion ? { duration: 0 } : CHAT_UX.bubbleMotion.transition),
+        ease: [0.22, 1, 0.36, 1] // 引入设计要求的更柔和的 easeOutExpo 曲线
+      }}
+      className={cn("will-change-transform shadow-sm", className)}
     >
       {children}
     </motion.div>
@@ -330,7 +334,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
   return (
     <ThreadPrimitive.Root className="flex h-full flex-col">
       {/* 可滚动区域 — 库自动管理 autoScroll / scrollToBottom */}
-      <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-auto scroll-smooth scrollbar-hide">
+      <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-scroll overflow-x-hidden scroll-smooth">
         {/* 1. 欢迎界面 — 仅当消息为空时显示（无论对话是否存在） */}
         <AuiIf condition={(s) => s.thread.isEmpty}>
           <motion.div

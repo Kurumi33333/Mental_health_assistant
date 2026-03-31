@@ -44,7 +44,7 @@ export default function AnalyticsPage() {
 
   return (
     <MainLayout>
-      <div className="container mx-auto px-4 py-6 h-full overflow-y-auto scrollbar-hide">
+      <div className="container mx-auto px-4 py-6 h-full overflow-y-scroll overflow-x-hidden">
         <PageEntrance>
           <PageHeader title="数据分析" description="查看您的心理健康评估数据分析" />
 
