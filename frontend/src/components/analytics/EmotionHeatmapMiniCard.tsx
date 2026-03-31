@@ -1,0 +1,190 @@
+import { useMemo, useState } from 'react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
+import type { TrendDataPoint } from '@/services/api';
+import { cn } from '@/lib/utils';
+import { getHeatmapLevelByScore } from '@/lib/analytics-config';
+
+interface EmotionHeatmapMiniCardProps {
+  data: TrendDataPoint[];
+  days: number;
+  index?: number;
+  className?: string;
+}
+
+interface MonthOption {
+  year: number;
+  month: number;
+  label: string;
+  startDate: Date;
+  endDate: Date;
+}
+
+const WEEKDAY_LABELS = ['周一', '周二', '周三', '周四', '周五', '周六', '周日'];
+
+function formatDateKey(date: Date): string {
+  const y = date.getFullYear();
+  const m = `${date.getMonth() + 1}`.padStart(2, '0');
+  const d = `${date.getDate()}`.padStart(2, '0');
+  return `${y}-${m}-${d}`;
+}
+
+function buildDailyScoreMap(data: TrendDataPoint[]): Map<string, number> {
+  const map = new Map<string, number>();
+  for (const item of data) {
+    const current = map.get(item.date);
+    if (current === undefined || item.score > current) {
+      map.set(item.date, item.score);
+    }
+  }
+  return map;
+}
+
+export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: EmotionHeatmapMiniCardProps) {
+  const [monthOffsetFromLatest, setMonthOffsetFromLatest] = useState(0);
+
+  const { months, scoreMap, rangeStart, rangeEnd } = useMemo(() => {
+    const map = buildDailyScoreMap(data);
+    const end = new Date();
+    end.setHours(0, 0, 0, 0);
+
+    const safeDays = days <= 0 ? 365 : days;
+    const start = new Date(end);
+    start.setDate(end.getDate() - (safeDays - 1));
+
+    const monthList: MonthOption[] = [];
+    const cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+    while (cursor <= end) {
+      const monthStart = new Date(cursor.getFullYear(), cursor.getMonth(), 1);
+      const monthEnd = new Date(cursor.getFullYear(), cursor.getMonth() + 1, 0);
+      monthList.push({
+        year: cursor.getFullYear(),
+        month: cursor.getMonth(),
+        label: `${cursor.getFullYear()}-${String(cursor.getMonth() + 1).padStart(2, '0')}`,
+        startDate: monthStart < start ? new Date(start) : monthStart,
+        endDate: monthEnd > end ? new Date(end) : monthEnd,
+      });
+      cursor.setMonth(cursor.getMonth() + 1);
+      cursor.setDate(1);
+    }
+
+    return { months: monthList, scoreMap: map, rangeStart: start, rangeEnd: end };
+  }, [data, days]);
+
+  const latestMonthIndex = months.length - 1;
+  const selectedMonthIndex = latestMonthIndex < 0
+    ? -1
+    : Math.max(0, latestMonthIndex - monthOffsetFromLatest);
+  const selectedMonth = selectedMonthIndex >= 0 ? months[selectedMonthIndex] : null;
+
+  const { cells, activeDays } = useMemo(() => {
+    if (!selectedMonth) {
+      return {
+        cells: [] as Array<{ key: string; color: string; inMonth: boolean; isToday: boolean; score: number | null }>,
+        activeDays: 0,
+      };
+    }
+
+    const first = new Date(selectedMonth.year, selectedMonth.month, 1);
+    const gridStart = new Date(first);
+    const mondayOffset = (first.getDay() + 6) % 7;
+    gridStart.setDate(first.getDate() - mondayOffset);
+
+    const todayKey = formatDateKey(new Date());
+
+    const list: Array<{ key: string; color: string; inMonth: boolean; isToday: boolean; score: number | null }> = [];
+    let count = 0;
+
+    for (let i = 0; i < 42; i += 1) {
+      const day = new Date(gridStart);
+      day.setDate(gridStart.getDate() + i);
+      const key = formatDateKey(day);
+      const inRange = day >= rangeStart && day <= rangeEnd;
+      const inMonth = day.getMonth() === selectedMonth.month;
+      const score = inRange ? scoreMap.get(key) ?? null : null;
+      if (inMonth && score !== null) count += 1;
+      const level = getHeatmapLevelByScore(score);
+      list.push({ key, color: level.color, inMonth, isToday: key === todayKey, score });
+    }
+
+    return { cells: list, activeDays: count };
+  }, [selectedMonth, rangeStart, rangeEnd, scoreMap]);
+
+  return (
+    <Card
+      className={cn(
+        'overflow-hidden rounded-xl border-border/60 bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
+        'shadow-sm dark:shadow-none transition-all duration-500 ease-out group',
+        'hover:shadow-xl dark:hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1',
+        'hover:border-primary/20 dark:hover:border-primary/30',
+        className
+      )}
+      style={{ animationDelay: `${index * 50}ms` }}
+    >
+      <CardContent className="p-5">
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <div className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary transition-all duration-500 group-hover:bg-primary/25">
+            <CalendarDays className="h-5 w-5" strokeWidth={2} />
+          </div>
+          <div className="text-right">
+            <p className="text-xs font-medium uppercase tracking-wider text-foreground/70">情绪热力图</p>
+            <p className="mt-1 text-[11px] text-foreground/50">月历切换</p>
+          </div>
+        </div>
+
+        <div className="mb-3 flex items-center justify-between rounded-lg border border-border/60 bg-background/45 px-2 py-1.5">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-6 w-6 rounded-md p-0"
+            disabled={selectedMonthIndex <= 0}
+            onClick={() => setMonthOffsetFromLatest((v) => Math.min(latestMonthIndex, v + 1))}
+          >
+            <ChevronLeft className="h-3.5 w-3.5" />
+          </Button>
+          <div className="text-center">
+            <div className="text-xs font-semibold text-foreground">{selectedMonth?.label ?? '-'}</div>
+            <div className="text-[10px] text-muted-foreground">{selectedMonth ? `${activeDays} 天有记录` : '-'}</div>
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-6 w-6 rounded-md p-0"
+            disabled={selectedMonthIndex >= latestMonthIndex}
+            onClick={() => setMonthOffsetFromLatest((v) => Math.max(0, v - 1))}
+          >
+            <ChevronRight className="h-3.5 w-3.5" />
+          </Button>
+        </div>
+
+        <div className="mb-1 grid grid-cols-7 justify-items-center gap-1">
+          {WEEKDAY_LABELS.map((label) => (
+            <div key={label} className="w-4 text-center text-[9px] leading-none text-muted-foreground/85">
+              {label}
+            </div>
+          ))}
+        </div>
+
+        <div className="grid grid-cols-7 justify-items-center gap-1">
+          {cells.map((cell) => (
+            <button
+              key={cell.key}
+              type="button"
+              aria-label={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score}分`}`}
+              className={cn(
+                'block h-4 w-4 rounded-[4px] border border-black/5 transition-colors duration-200',
+                cell.isToday && 'border-primary/70',
+                !cell.inMonth && 'opacity-30'
+              )}
+              style={{ backgroundColor: cell.color }}
+              title={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score} 分`}`}
+            />
+          ))}
+        </div>
+      </CardContent>
+    </Card>
+  );
+}

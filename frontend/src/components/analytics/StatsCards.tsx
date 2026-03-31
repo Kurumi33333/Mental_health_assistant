@@ -6,16 +6,19 @@
  * - 移除冗余的color属性（StatCard内部已统一使用primary色）
  * - 保持简洁的数据结构
  */
-import { ClipboardList, TrendingUp, Calendar, Clock } from 'lucide-react';
+import { ClipboardList, TrendingUp, Calendar } from 'lucide-react';
 import { StatCard } from '@/components/common';
 import type { StatisticsOverview } from '@/services/api';
-import { formatFullDate } from '@/lib/analytics-config';
+import type { TrendDataPoint } from '@/services/api';
+import { EmotionHeatmapMiniCard } from './EmotionHeatmapMiniCard';
 
 interface StatsCardsProps {
   data: StatisticsOverview;
+  trendData: TrendDataPoint[];
+  selectedDays: number;
 }
 
-export function StatsCards({ data }: StatsCardsProps) {
+export function StatsCards({ data, trendData, selectedDays }: StatsCardsProps) {
   const cards = [
     {
       title: '总测评次数',
@@ -37,13 +40,6 @@ export function StatsCards({ data }: StatsCardsProps) {
       subtitle: '每周平均测评次数',
       icon: Calendar,
       description: '保持规律监测',
-    },
-    {
-      title: '最近得分',
-      value: data.latest_score ?? '-',
-      subtitle: data.latest_date ? formatFullDate(data.latest_date) : '暂无记录',
-      icon: Clock,
-      description: '最新一次测评',
     }
   ];
 
@@ -60,6 +56,7 @@ export function StatsCards({ data }: StatsCardsProps) {
           description={card.description}
         />
       ))}
+      <EmotionHeatmapMiniCard data={trendData} days={selectedDays} index={3} />
     </div>
   );
 }

@@ -15,7 +15,7 @@ import { StatsCards } from '@/components/analytics/StatsCards';
 import { TrendLineChart } from '@/components/analytics';
 
 export default function AnalyticsPage() {
-  const [selectedDays, setSelectedDays] = useState<number>(0);
+  const [selectedDays, setSelectedDays] = useState<number>(365);
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   // 使用 TanStack Query 获取分析数据
@@ -63,7 +63,7 @@ export default function AnalyticsPage() {
                 !isLoading && <EmptyState icon={TrendingUp} title="暂无测评数据" description="完成一次心理评估测试后，这里将为您展示深度的数据洞察" />
               ) : (
                 <div className="space-y-8">
-                  <StatsCards data={analyticsData.overview} />
+                  <StatsCards data={analyticsData.overview} trendData={analyticsData.trend_data} selectedDays={selectedDays} />
                   {!hasSufficientData && (
                     <div className="flex items-start gap-3 rounded-xl border border-amber-300/30 bg-amber-100/40 dark:bg-amber-400/10 px-4 py-3 text-amber-900/80 dark:text-amber-200/90">
                       <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />

@@ -139,6 +139,38 @@ export const CHART_CONFIG = {
   }
 } as const;
 
+// ============ 情绪热力图配置 (GitHub风格日历网格) ============
+export const HEATMAP_CONFIG = {
+  defaultDays: 365,
+  emptyColor: 'hsl(140 14% 92%)',
+  levels: [
+    { key: 'very_low', label: '轻微波动', min: 1, max: 20, color: 'hsl(140 40% 78%)' },
+    { key: 'low', label: '轻度负担', min: 21, max: 40, color: 'hsl(110 45% 64%)' },
+    { key: 'medium', label: '中等负担', min: 41, max: 60, color: 'hsl(78 56% 56%)' },
+    { key: 'high', label: '较高负担', min: 61, max: 80, color: 'hsl(34 82% 60%)' },
+    { key: 'very_high', label: '高负担', min: 81, max: 100, color: 'hsl(9 78% 57%)' }
+  ]
+} as const;
+
+export function getHeatmapLevelByScore(score: number | null) {
+  if (score === null || score <= 0) {
+    return {
+      key: 'empty',
+      label: '无记录',
+      color: HEATMAP_CONFIG.emptyColor,
+    } as const;
+  }
+
+  const safeScore = Math.max(1, Math.min(100, score));
+  const matched = HEATMAP_CONFIG.levels.find((level) => safeScore >= level.min && safeScore <= level.max);
+
+  if (matched) {
+    return matched;
+  }
+
+  return HEATMAP_CONFIG.levels[HEATMAP_CONFIG.levels.length - 1];
+}
+
 // ============ 时间范围配置 ============
 export const TIME_RANGES = [
   { value: 7, label: '最近7天' },

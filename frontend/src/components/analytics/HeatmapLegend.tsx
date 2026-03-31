@@ -1,0 +1,31 @@
+import { HEATMAP_CONFIG } from '@/lib/analytics-config';
+
+interface HeatmapLegendProps {
+  compact?: boolean;
+}
+
+export function HeatmapLegend({ compact = false }: HeatmapLegendProps) {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
+      {!compact && <div className="text-xs text-muted-foreground">强度由绿到红，代表情绪负担由轻到重</div>}
+      <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+        <span>少</span>
+        <span
+          className="h-3 w-3 rounded-[3px] border border-black/5"
+          style={{ backgroundColor: HEATMAP_CONFIG.emptyColor }}
+          aria-label="无数据"
+        />
+        {HEATMAP_CONFIG.levels.map((level) => (
+          <span
+            key={level.key}
+            className="h-3 w-3 rounded-[3px] border border-black/5"
+            style={{ backgroundColor: level.color }}
+            aria-label={level.label}
+            title={level.label}
+          />
+        ))}
+        <span>多</span>
+      </div>
+    </div>
+  );
+}
