@@ -16,7 +16,7 @@ export const CHAT_UX = {
   bubbleMotion: {
     initial: { opacity: 0, scale: 0.985, y: 7 },
     animate: { opacity: 1, scale: 1, y: 0 },
-    transition: { duration: 0.42, ease: [0.22, 1, 0.36, 1] as const },
+    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const },
   },
   suggestionMotion: {
     list: {
@@ -26,9 +26,9 @@ export const CHAT_UX = {
     item: {
       initial: { opacity: 0, y: 6 },
       animate: { opacity: 1, y: 0 },
-      transition: { duration: 0.32, ease: [0.22, 1, 0.36, 1] as const },
+      transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] as const },
       hoverShiftX: 2,
-      hoverDuration: 0.14,
+      hoverDuration: 0.15,
     },
   },
 } as const;

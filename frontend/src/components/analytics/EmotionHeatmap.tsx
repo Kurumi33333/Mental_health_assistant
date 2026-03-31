@@ -167,7 +167,7 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
       description="基于每日交互强度的心理状态全景"
       isLoading={isLoading}
       isEmpty={months.length === 0}
-      className={cn("transition-all duration-300", className)}
+      className={cn("transition-[background-color,color,box-shadow] duration-250", className)}
     >
       <div className="mx-auto w-full max-w-[460px]">
         {/* 精致的控制台 */}

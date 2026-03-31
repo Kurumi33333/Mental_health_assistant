@@ -11,7 +11,7 @@ export const INPUT_AREA_HEIGHT = 112;
 
 // 动画时长（ms）
 export const MESSAGE_FADE_DURATION = 200;
-export const PAGE_TRANSITION_DURATION = 280;
+export const PAGE_TRANSITION_DURATION = 250;
 export const BOUNCE_ANIMATION_DURATION = 1000;
 
 // 文本常量

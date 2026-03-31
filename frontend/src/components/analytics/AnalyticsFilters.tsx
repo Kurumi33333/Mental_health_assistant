@@ -40,7 +40,7 @@ export function AnalyticsFilters({
             value={selectedDays.toString()}
             onValueChange={(value) => onDaysChange(Number(value))}
           >
-            <SelectTrigger className="h-auto w-full rounded-2xl border-border/70 bg-card/65 px-4 py-2.5 text-sm transition-all hover:bg-card/82 focus:border-primary/55 focus:ring-2 focus:ring-ring/35">
+            <SelectTrigger className="h-auto w-full rounded-2xl border-border/70 bg-card/65 px-4 py-2.5 text-sm transition-[background-color,border-color,box-shadow] duration-250 hover:bg-card/82 focus:border-primary/55 focus:ring-2 focus:ring-ring/35">
               <SelectValue placeholder="选择时间范围" />
             </SelectTrigger>
             <SelectContent className={SELECT_CONTENT_CLASSNAME}>
@@ -65,7 +65,7 @@ export function AnalyticsFilters({
             value={selectedCategory}
             onValueChange={onCategoryChange}
           >
-            <SelectTrigger className="h-auto w-full rounded-2xl border-border/70 bg-card/65 px-4 py-2.5 text-sm transition-all hover:bg-card/82 focus:border-primary/55 focus:ring-2 focus:ring-ring/35">
+            <SelectTrigger className="h-auto w-full rounded-2xl border-border/70 bg-card/65 px-4 py-2.5 text-sm transition-[background-color,border-color,box-shadow] duration-250 hover:bg-card/82 focus:border-primary/55 focus:ring-2 focus:ring-ring/35">
               <SelectValue placeholder="选择类别" />
             </SelectTrigger>
             <SelectContent className={SELECT_CONTENT_CLASSNAME}>

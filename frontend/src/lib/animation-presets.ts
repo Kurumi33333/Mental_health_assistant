@@ -23,14 +23,14 @@ export const ANIMATION_CONFIG = {
   duration: {
     fast: 150,
     default: 250,
-    slow: 350,
+    slow: 400,
   },
   
   // 缓动曲线
   easing: {
     easeOut: 'cubic-bezier(0.4, 0, 0.2, 1)',     // 温和的ease-out
-    easeInOut: 'cubic-bezier(0.4, 0, 0.6, 1)',   // 柔和的ease-in-out
-    gentle: 'cubic-bezier(0.25, 0.1, 0.25, 1)',  // 极度温和
+    easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)',   // 与全局标准一致
+    gentle: 'cubic-bezier(0.22, 1, 0.36, 1)',    // 极度温和
   },
 } as const;
 
@@ -155,7 +155,7 @@ export function staggerFadeIn(index: number, delayStep = 50) {
  */
 export const CSS_TRANSITIONS = {
   // 标准过渡
-  default: 'transition-all duration-250 ease-out',
+  default: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-250 ease-out',
   
   // 仅颜色过渡（性能更好）
   colors: 'transition-[color,background-color,border-color] duration-250 ease-out',
@@ -167,10 +167,10 @@ export const CSS_TRANSITIONS = {
   opacity: 'transition-opacity duration-250 ease-out',
   
   // 快速过渡（按钮等微交互）
-  fast: 'transition-all duration-150 ease-out',
+  fast: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150 ease-out',
   
   // 慢速过渡（大型容器）
-  slow: 'transition-all duration-350 ease-out',
+  slow: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-400 ease-out',
 } as const;
 
 // ============ Hover动画预设 ============

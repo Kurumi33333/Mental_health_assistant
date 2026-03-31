@@ -348,14 +348,14 @@ export default function ProfilePage() {
                 <div className="mt-8 flex gap-4">
                   <Button
                     variant="outline"
-                    className="flex-1 rounded-xl border-border/70 py-6 transition-all hover:bg-accent/45"
+                    className="flex-1 rounded-xl border-border/70 py-6 transition-[background-color,border-color,color,box-shadow] duration-250 hover:bg-accent/45"
                     onClick={() => setEditOpen(true)}
                   >
                     编辑资料
                   </Button>
                   <Button
                     variant="outline"
-                    className="flex-1 rounded-xl border-border/70 py-6 transition-all hover:bg-accent/45"
+                    className="flex-1 rounded-xl border-border/70 py-6 transition-[background-color,border-color,color,box-shadow] duration-250 hover:bg-accent/45"
                     onClick={() => setPwOpen(true)}
                   >
                     修改密码

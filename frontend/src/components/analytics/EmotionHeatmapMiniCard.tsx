@@ -115,7 +115,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
     <Card
       className={cn(
         'overflow-hidden rounded-xl border-border/60 bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
-        'shadow-sm dark:shadow-none transition-all duration-500 ease-out group',
+        'shadow-sm dark:shadow-none transition-[transform,box-shadow,border-color,background-color] duration-400 ease-out group',
         'hover:shadow-xl dark:hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1',
         'hover:border-primary/20 dark:hover:border-primary/30',
         className
@@ -124,7 +124,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
     >
       <CardContent className="p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
-          <div className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary transition-all duration-500 group-hover:bg-primary/25">
+          <div className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary transition-[background-color,color] duration-250 group-hover:bg-primary/25">
             <CalendarDays className="h-5 w-5" strokeWidth={2} />
           </div>
           <div className="text-right">

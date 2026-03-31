@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { MOTION } from '@/lib/design-system';
 
 interface PageEntranceProps {
     children: ReactNode;
@@ -17,17 +18,20 @@ export function PageEntrance({
     speed = 'normal'
 }: PageEntranceProps) {
     const durations = {
-        fast: 'duration-300',
-        normal: 'duration-700',
-        slow: 'duration-1000'
+        fast: MOTION.duration.normal,
+        normal: MOTION.duration.slow,
+        slow: MOTION.duration.xslow,
     };
 
     return (
         <div className={cn(
-            "animate-in fade-in slide-in-from-bottom-4 ease-out fill-mode-both",
-            durations[speed],
+            "animate-in fade-in slide-in-from-bottom-4 fill-mode-both",
             className
-        )}>
+        )}
+        style={{
+            animationDuration: durations[speed],
+            animationTimingFunction: MOTION.easing.soft,
+        }}>
             {children}
         </div>
     );
@@ -58,9 +62,13 @@ export function EntrancePart({
 
     return (
         <div
-            className={cn(animations[type], "fill-mode-both duration-700", className)}
-            style={{ animationDelay: `${delay}ms` }}
-        >
+            className={cn(animations[type], "fill-mode-both", className)}
+            style={{
+                animationDelay: `${delay}ms`,
+                animationDuration: MOTION.duration.slow,
+                animationTimingFunction: MOTION.easing.soft,
+                }}
+            >
             {children}
         </div>
     );

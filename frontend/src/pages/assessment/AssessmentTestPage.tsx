@@ -72,7 +72,7 @@ export default function AssessmentTestPage() {
                   <button
                     key={option.value}
                     onClick={() => assessment.handleAnswerSelect(currentQuestion.id, option.value)}
-                    className={`w-full text-left p-4 rounded-lg border-2 transition-all ${
+                    className={`w-full text-left p-4 rounded-lg border-2 transition-[background-color,border-color,color] duration-250 ${
                       assessment.currentAnswer === option.value
                         ? 'border-primary bg-primary/10'
                         : 'border-border hover:border-primary/40 hover:bg-accent'
@@ -80,7 +80,7 @@ export default function AssessmentTestPage() {
                   >
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-all ${
+                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-[background-color,border-color] duration-250 ${
                           assessment.currentAnswer === option.value
                             ? 'border-primary bg-primary'
                             : 'border-muted-foreground/30'

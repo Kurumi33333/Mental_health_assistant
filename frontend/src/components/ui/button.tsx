@@ -39,7 +39,7 @@ const buttonVariants = cva(
           "bg-primary/10 text-primary border border-primary/30 shadow-none " +
           "hover:bg-primary hover:text-primary-foreground hover:shadow-xl hover:shadow-primary/25 " +
           "active:bg-primary/90 " +
-          "transition-all duration-500",
+          "transition-[background-color,color,border-color,box-shadow] duration-400",
         
         // 危险/删除按钮：使用柔和红色，降低侵略性
         destructive:

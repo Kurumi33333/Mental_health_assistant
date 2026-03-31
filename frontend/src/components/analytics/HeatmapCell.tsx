@@ -49,7 +49,7 @@ export const HeatmapCell = memo(({
       disabled={!inMonth}
       className={cn(
         'h-8 w-8 border border-black/5 outline-none',
-        'transition-all duration-300',
+        'transition-[transform,opacity,box-shadow,background-color,border-color] duration-250',
         inMonth ? 'cursor-pointer hover:scale-110 hover:shadow-sm' : 'opacity-10 cursor-default',
         'focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:z-10',
         !hasData && 'opacity-70',

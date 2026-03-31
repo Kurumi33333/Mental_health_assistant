@@ -80,7 +80,7 @@ export default function AssessmentResultPage() {
                   <div className="max-w-md mx-auto mb-6">
                     <div className="h-3 bg-muted rounded-full overflow-hidden">
                       <div
-                        className={`h-full transition-all duration-500 ${getLevelBgColor(resultLevel)}`}
+                        className={`h-full transition-[width] duration-400 ${getLevelBgColor(resultLevel)}`}
                         style={{ width: `${scorePercentage}%` }}
                       />
                     </div>

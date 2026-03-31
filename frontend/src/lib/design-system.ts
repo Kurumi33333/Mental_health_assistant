@@ -142,15 +142,17 @@ export const SHADOWS = {
 export const TRANSITIONS = {
   fast: '150ms',
   default: '250ms',
-  slow: '350ms',
+  slow: '400ms',
   ease: 'cubic-bezier(0.4, 0, 0.2, 1)',
 } as const;
 
 export const MOTION = {
   duration: {
+    instant: '0ms',
     fast: '150ms',   // 瞬发反馈
-    normal: '300ms', // 标准过渡
-    slow: '500ms',   // 深度引导
+    normal: '250ms', // 标准过渡
+    slow: '400ms',   // 深度引导
+    xslow: '600ms',  // 大容器/页面级引导
   },
   easing: {
     standard: 'cubic-bezier(0.4, 0, 0.2, 1)', 

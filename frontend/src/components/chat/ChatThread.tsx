@@ -179,14 +179,14 @@ const AssistantMessage: FC = () => (
 
 /** 助手消息文本 — 复用项目已有的 MarkdownRenderer */
 const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
-  <AnimatedBubble className="message-bubble-assistant relative w-full max-w-[90%] border border-border/65 bg-gradient-to-b from-card/70 to-card/52 pl-6 pr-5 py-4 pb-14 shadow-sm backdrop-blur-sm transition-all duration-500 hover:from-card/82 hover:to-card/62 hover:shadow-md md:max-w-[82%] md:pl-8 md:pr-8 md:py-6 md:pb-16 dark:from-card/58 dark:to-card/40 dark:hover:from-card/66 dark:hover:to-card/46">
+  <AnimatedBubble className="message-bubble-assistant relative w-full max-w-[90%] border border-border/65 bg-gradient-to-b from-card/70 to-card/52 pl-6 pr-5 py-4 pb-14 shadow-sm backdrop-blur-sm transition-[background-color,box-shadow] duration-400 hover:from-card/82 hover:to-card/62 hover:shadow-md md:max-w-[82%] md:pl-8 md:pr-8 md:py-6 md:pb-16 dark:from-card/58 dark:to-card/40 dark:hover:from-card/66 dark:hover:to-card/46">
     <MarkdownRenderer
       content={text}
       className="text-foreground/85 md:text-lg leading-relaxed tracking-wide chat-markdown text-left font-light"
     />
 
     {/* 操作栏 — 柔和浮现 */}
-    <ActionBarPrimitive.Root className="absolute bottom-3 right-3 inline-flex translate-y-1 items-center gap-1 rounded-full border border-border/65 bg-card/80 px-1 py-1 opacity-0 shadow-sm backdrop-blur-md transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100 md:bottom-4 md:right-5 dark:bg-card/72">
+    <ActionBarPrimitive.Root className="absolute bottom-3 right-3 inline-flex translate-y-1 items-center gap-1 rounded-full border border-border/65 bg-card/80 px-1 py-1 opacity-0 shadow-sm backdrop-blur-md transition-[opacity,transform] duration-250 group-hover:translate-y-0 group-hover:opacity-100 md:bottom-4 md:right-5 dark:bg-card/72">
       <ActionBarPrimitive.Copy asChild>
         <button
           className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent/65"
@@ -236,7 +236,7 @@ const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
 /*  Composer（输入框）— 使用库原生 focus / autosize / Enter 提交          */
 /* ------------------------------------------------------------------ */
 const Composer: FC = () => (
-  <ComposerPrimitive.Root className="mx-auto flex w-full max-w-2xl flex-col rounded-[24px] border border-border/70 bg-card/75 px-4 py-2 pr-2 shadow-lg backdrop-blur-md transition-all duration-300 ease-out hover:bg-card/85 hover:shadow-xl has-[textarea:focus-visible]:border-primary/55 has-[textarea:focus-visible]:bg-card/90 has-[textarea:focus-visible]:shadow-[0_0_0_3px_hsl(var(--ring)/0.22)] has-[textarea:focus-visible]:hover:border-primary/55 dark:bg-card/70 dark:hover:bg-card/82">
+  <ComposerPrimitive.Root className="mx-auto flex w-full max-w-2xl flex-col rounded-[24px] border border-border/70 bg-card/75 px-4 py-2 pr-2 shadow-lg backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-250 hover:bg-card/85 hover:shadow-xl has-[textarea:focus-visible]:border-primary/55 has-[textarea:focus-visible]:bg-card/90 has-[textarea:focus-visible]:shadow-[0_0_0_3px_hsl(var(--ring)/0.22)] has-[textarea:focus-visible]:hover:border-primary/55 dark:bg-card/70 dark:hover:bg-card/82">
     <div className="flex items-center gap-2">
       <ComposerPrimitive.Input
         autoFocus
@@ -249,7 +249,7 @@ const Composer: FC = () => (
           <ComposerPrimitive.Cancel asChild>
             <button
               type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/45 transition-all duration-200 hover:bg-accent/65 hover:text-foreground"
+              className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/45 transition-[background-color,color] duration-150 hover:bg-accent/65 hover:text-foreground"
               title="停止生成"
             >
               <Square className="w-4 h-4 fill-current" />
@@ -260,7 +260,7 @@ const Composer: FC = () => (
           <ComposerPrimitive.Send asChild>
             <button
               type="submit"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-all duration-200 hover:scale-105 hover:bg-primary/90 active:scale-95 disabled:cursor-not-allowed disabled:bg-muted/60 disabled:text-muted-foreground/45 disabled:shadow-none"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-[background-color,transform,box-shadow,color] duration-150 hover:scale-105 hover:bg-primary/90 active:scale-95 disabled:cursor-not-allowed disabled:bg-muted/60 disabled:text-muted-foreground/45 disabled:shadow-none"
             >
               <Send className="w-4 h-4 ml-0.5" />
             </button>
@@ -400,7 +400,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
           <ThreadPrimitive.ScrollToBottom asChild>
             <button
               type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-card/80 text-foreground shadow-lg transition-all duration-200 hover:scale-110 hover:bg-card/95 active:scale-95 disabled:invisible dark:bg-card/72 dark:hover:bg-card/88"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-card/80 text-foreground shadow-lg transition-[background-color,transform,box-shadow] duration-150 hover:scale-110 hover:bg-card/95 active:scale-95 disabled:invisible dark:bg-card/72 dark:hover:bg-card/88"
             >
               <ArrowDown className="w-4 h-4" />
             </button>

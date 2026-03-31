@@ -24,7 +24,7 @@ export default function ChatPage() {
   const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
 
   const sidebarFallback = (
-    <div className="h-full w-full animate-pulse bg-muted/40" />
+    <div className="h-full w-full animate-in fade-in duration-300 bg-muted/35" />
   );
 
   const threadFallback = (
