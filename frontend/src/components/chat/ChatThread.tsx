@@ -8,16 +8,14 @@ import { type FC, type ReactNode } from 'react';
 import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
 import {
   ThreadPrimitive,
-  ComposerPrimitive,
   AuiIf,
 } from '@assistant-ui/react';
 import { ActionCard } from '@/components/common/ActionCard';
 import { AssistantMessageBubble, UserMessageBubble } from '@/components/chat/MessageBubble';
+import { MessageInput } from '@/components/chat/MessageInput';
 import { CHAT_UX } from '@/lib/chat-ux-config';
 import {
   ArrowDown,
-  Send,
-  Square,
 } from 'lucide-react';
 
 /* ------------------------------------------------------------------ */
@@ -79,45 +77,6 @@ const SuggestionItemMotion: FC<SuggestionItemMotionProps> = ({ children, classNa
     </motion.button>
   );
 };
-
-/* ------------------------------------------------------------------ */
-/*  Composer（输入框）— 使用库原生 focus / autosize / Enter 提交          */
-/* ------------------------------------------------------------------ */
-const Composer: FC = () => (
-  <ComposerPrimitive.Root className="mx-auto flex w-full max-w-2xl flex-col rounded-[24px] border border-border/70 bg-card/75 px-4 py-2 pr-2 shadow-lg backdrop-blur-md transition-[background-color,border-color,box-shadow] duration-250 hover:bg-card/85 hover:shadow-xl has-[textarea:focus-visible]:border-primary/55 has-[textarea:focus-visible]:bg-card/90 has-[textarea:focus-visible]:shadow-[0_0_0_3px_hsl(var(--ring)/0.22)] has-[textarea:focus-visible]:hover:border-primary/55 dark:bg-card/70 dark:hover:bg-card/82">
-    <div className="flex items-center gap-2">
-      <ComposerPrimitive.Input
-        autoFocus
-        placeholder="输入您的消息..."
-        rows={1}
-        className="min-h-[44px] max-h-[160px] flex-1 resize-none bg-transparent py-3 text-foreground text-sm outline-none placeholder:text-muted-foreground/60"
-      />
-      <div className="pr-1">
-        <AuiIf condition={(s) => s.thread.isRunning}>
-          <ComposerPrimitive.Cancel asChild>
-            <button
-              type="button"
-              className="flex h-9 w-9 items-center justify-center rounded-full text-foreground/45 transition-[background-color,color] duration-150 hover:bg-accent/65 hover:text-foreground"
-              title="停止生成"
-            >
-              <Square className="w-4 h-4 fill-current" />
-            </button>
-          </ComposerPrimitive.Cancel>
-        </AuiIf>
-        <AuiIf condition={(s) => !s.thread.isRunning}>
-          <ComposerPrimitive.Send asChild>
-            <button
-              type="submit"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg shadow-primary/20 transition-[background-color,transform,box-shadow,color] duration-150 hover:scale-105 hover:bg-primary/90 active:scale-95 disabled:cursor-not-allowed disabled:bg-muted/60 disabled:text-muted-foreground/45 disabled:shadow-none"
-            >
-              <Send className="w-4 h-4 ml-0.5" />
-            </button>
-          </ComposerPrimitive.Send>
-        </AuiIf>
-      </div>
-    </div>
-  </ComposerPrimitive.Root>
-);
 
 /* ------------------------------------------------------------------ */
 /*  快捷提问 + 欢迎页                                                   */
@@ -254,7 +213,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
             </button>
           </ThreadPrimitive.ScrollToBottom>
 
-          <Composer />
+          <MessageInput />
         </ThreadPrimitive.ViewportFooter>
       </ThreadPrimitive.Viewport>
     </ThreadPrimitive.Root>
