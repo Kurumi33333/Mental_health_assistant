@@ -4,51 +4,21 @@
  * 完全基于 assistant-ui 原语 (primitives) 构建。
  */
 
-import { cn } from '@/lib/utils';
 import { type FC, type ReactNode } from 'react';
 import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
 import {
   ThreadPrimitive,
   ComposerPrimitive,
-  MessagePrimitive,
-  ActionBarPrimitive,
   AuiIf,
 } from '@assistant-ui/react';
 import { ActionCard } from '@/components/common/ActionCard';
-import { Prose } from '@/components/ui/Typography';
+import { AssistantMessageBubble, UserMessageBubble } from '@/components/chat/MessageBubble';
 import { CHAT_UX } from '@/lib/chat-ux-config';
-import { toast } from 'sonner';
 import {
   ArrowDown,
   Send,
   Square,
-  Copy,
-  RefreshCw,
-  ThumbsUp,
-  ThumbsDown,
 } from 'lucide-react';
-
-/* ------------------------------------------------------------------ */
-/*  可复用：气泡柔和弹出动画                                             */
-/* ------------------------------------------------------------------ */
-const AnimatedBubble: FC<{ className?: string; children: ReactNode }> = ({ className, children }) => {
-  const prefersReducedMotion = useReducedMotion();
-  const noMotionState = { opacity: 1, scale: 1, y: 0 };
-
-  return (
-    <motion.div
-      initial={prefersReducedMotion ? noMotionState : CHAT_UX.bubbleMotion.initial}
-      animate={prefersReducedMotion ? noMotionState : CHAT_UX.bubbleMotion.animate}
-      transition={{
-        ...(prefersReducedMotion ? { duration: 0 } : CHAT_UX.bubbleMotion.transition),
-        ease: [0.22, 1, 0.36, 1] // 引入设计要求的更柔和的 easeOutExpo 曲线
-      }}
-      className={cn("will-change-transform shadow-sm", className)}
-    >
-      {children}
-    </motion.div>
-  );
-};
 
 /* ------------------------------------------------------------------ */
 /*  可复用：建议文本柔和入场动画                                         */
@@ -109,128 +79,6 @@ const SuggestionItemMotion: FC<SuggestionItemMotionProps> = ({ children, classNa
     </motion.button>
   );
 };
-
-const showActionToast = (message: string) => {
-  toast.message(message, { duration: 2200 });
-};
-
-const AssistantThinkingInline: FC<{ status?: { type: string } }> = ({ status }) => {
-  const prefersReducedMotion = useReducedMotion();
-  if (status?.type !== 'running') return null;
-
-  return (
-    <div className="w-full max-w-[90%] px-2 py-2 md:max-w-[82%]">
-      <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground/70">
-        <span className="tracking-wide">思考中</span>
-        <span className="inline-flex items-center gap-1" aria-hidden>
-          {[0, 1, 2].map((index) => (
-            <motion.span
-              // 用 index 生成稳定 key，避免运行时重复重建动画节点
-              key={`thinking-dot-${index}`}
-              className="h-1.5 w-1.5 rounded-full bg-muted-foreground/55"
-              animate={
-                prefersReducedMotion
-                  ? { opacity: 0.55 }
-                  : { y: [0, -3, 0], opacity: [0.35, 0.9, 0.35] }
-              }
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : { duration: 0.9, ease: 'easeInOut', repeat: Infinity, delay: index * 0.12 }
-              }
-            />
-          ))}
-        </span>
-      </div>
-    </div>
-  );
-};
-
-/* ------------------------------------------------------------------ */
-/*  用户消息                                                            */
-/* ------------------------------------------------------------------ */
-const UserMessage: FC = () => (
-  <MessagePrimitive.Root className="py-2 group relative justify-end w-full flex">
-    <div className="flex justify-end w-full">
-      <AnimatedBubble className="message-bubble-user max-w-[85%] md:max-w-[75%]">
-        <div className="text-foreground/95 chat-message-text leading-relaxed tracking-wide">
-          <MessagePrimitive.Content />
-        </div>
-      </AnimatedBubble>
-    </div>
-  </MessagePrimitive.Root>
-);
-
-/* ------------------------------------------------------------------ */
-/*  助手消息                                                            */
-/* ------------------------------------------------------------------ */
-const AssistantMessage: FC = () => (
-  <MessagePrimitive.Root className="py-4 md:py-6 group relative w-full flex justify-center">
-    <div className="w-full flex justify-center">
-      <MessagePrimitive.Content
-        components={{
-          Text: AssistantMessageText,
-          Empty: AssistantThinkingInline,
-        }}
-      />
-    </div>
-  </MessagePrimitive.Root>
-);
-
-/** 助手消息文本 — 复用项目已有的 MarkdownRenderer */
-const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
-  <AnimatedBubble className="message-bubble-assistant relative w-full max-w-[90%] border border-border/65 bg-gradient-to-b from-card/70 to-card/52 pl-6 pr-5 py-4 pb-14 shadow-sm backdrop-blur-sm transition-[background-color,box-shadow] duration-400 hover:from-card/82 hover:to-card/62 hover:shadow-md md:max-w-[82%] md:pl-8 md:pr-8 md:py-6 md:pb-16 dark:from-card/58 dark:to-card/40 dark:hover:from-card/66 dark:hover:to-card/46">
-    <Prose
-      markdown={text}
-      className="text-foreground/85 md:text-lg leading-relaxed tracking-wide chat-markdown text-left font-light"
-    />
-
-    {/* 操作栏 — 柔和浮现 */}
-    <ActionBarPrimitive.Root className="absolute bottom-3 right-3 inline-flex translate-y-1 items-center gap-1 rounded-full border border-border/65 bg-card/80 px-1 py-1 opacity-0 shadow-sm backdrop-blur-md transition-[opacity,transform] duration-250 group-hover:translate-y-0 group-hover:opacity-100 md:bottom-4 md:right-5 dark:bg-card/72">
-      <ActionBarPrimitive.Copy asChild>
-        <button
-          className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent/65"
-          title="复制消息"
-          onClick={() => showActionToast('已复制消息')}
-        >
-          <Copy className="w-3.5 h-3.5" />
-        </button>
-      </ActionBarPrimitive.Copy>
-
-      <button
-        type="button"
-        className="rounded-full p-1.5 text-muted-foreground transition-colors hover:bg-accent/65"
-        title="重新生成"
-        onClick={() => {
-          window.dispatchEvent(new CustomEvent('chat:regenerate-last-assistant'));
-          showActionToast('正在重新生成回答...');
-        }}
-      >
-        <RefreshCw className="w-3.5 h-3.5" />
-      </button>
-
-      <ActionBarPrimitive.FeedbackPositive asChild>
-        <button
-          className="p-1.5 rounded-full hover:bg-emerald-500/12 text-muted-foreground hover:text-emerald-600 dark:hover:text-emerald-400 transition-colors"
-          title="有帮助"
-          onClick={() => showActionToast('已收到你的正向反馈')}
-        >
-          <ThumbsUp className="w-3.5 h-3.5" />
-        </button>
-      </ActionBarPrimitive.FeedbackPositive>
-
-      <ActionBarPrimitive.FeedbackNegative asChild>
-        <button
-          className="p-1.5 rounded-full hover:bg-amber-500/12 text-muted-foreground hover:text-amber-600 dark:hover:text-amber-400 transition-colors"
-          title="需要改进"
-          onClick={() => showActionToast('感谢反馈，我会继续优化回答')}
-        >
-          <ThumbsDown className="w-3.5 h-3.5" />
-        </button>
-      </ActionBarPrimitive.FeedbackNegative>
-    </ActionBarPrimitive.Root>
-  </AnimatedBubble>
-);
 
 /* ------------------------------------------------------------------ */
 /*  Composer（输入框）— 使用库原生 focus / autosize / Enter 提交          */
@@ -358,7 +206,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
           >
             <div>
               <ThreadPrimitive.Messages
-                components={{ UserMessage, AssistantMessage }}
+                components={{ UserMessage: UserMessageBubble, AssistantMessage: AssistantMessageBubble }}
               />
 
               {suggestedQuestions.length > 0 && (
