@@ -1,10 +1,12 @@
+import { useMemo, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageSquarePlus } from 'lucide-react';
+import { MessageSquarePlus, Search } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import ChatItem from '@/components/chat/ChatItem';
 import { LoadingState } from '@/components/common';
 import type { Conversation } from '@/services/api';
+import styles from './ConversationList.module.css';
 
 /**
  * ConversationList — 纯受控展示组件
@@ -41,49 +43,108 @@ export default function ConversationList({
   onRenameConversation,
   onPinConversation,
 }: ConversationsListProps) {
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const groupedConversations = useMemo(() => {
+    const now = new Date();
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const yesterdayStart = new Date(todayStart);
+    yesterdayStart.setDate(todayStart.getDate() - 1);
+
+    const keyword = searchTerm.trim().toLowerCase();
+
+    const filtered = conversations
+      .filter((conv) => {
+        if (!keyword) return true;
+        const title = (conv.title || `会话 ${conv.id}`).toLowerCase();
+        return title.includes(keyword);
+      })
+      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+
+    const groups: Record<'今天' | '昨天' | '更早', Conversation[]> = {
+      今天: [],
+      昨天: [],
+      更早: [],
+    };
+
+    filtered.forEach((conv) => {
+      const date = new Date(conv.created_at);
+      if (Number.isNaN(date.getTime())) {
+        groups.更早.push(conv);
+        return;
+      }
+
+      if (date >= todayStart) {
+        groups.今天.push(conv);
+      } else if (date >= yesterdayStart) {
+        groups.昨天.push(conv);
+      } else {
+        groups.更早.push(conv);
+      }
+    });
+
+    return groups;
+  }, [conversations, searchTerm]);
+
+  const hasConversation = Object.values(groupedConversations).some((items) => items.length > 0);
+
   return (
-    <div className="w-[260px] flex flex-col">
+    <div className={styles.sidebar}>
       <Header />
 
-      <div className="px-2 pb-3">
+      <div className={styles.headerBlock}>
         <Button
           onClick={onCreateConversation}
-          variant="secondary"
-          className="w-full justify-start"
+          className={styles.newButton}
         >
           <MessageSquarePlus className="w-4 h-4 mr-2" />
           新建聊天
         </Button>
       </div>
 
-      <div className="px-3 py-2">
-        <h2 className="text-[11px] font-semibold text-foreground/45 uppercase tracking-wider">
-          你的聊天
-        </h2>
+      <div className={styles.searchWrap}>
+        <div className={styles.searchBox}>
+          <Search size={14} color="var(--text-muted)" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className={styles.searchInput}
+            placeholder="搜索会话"
+          />
+        </div>
       </div>
 
       <ScrollArea className="flex-1 px-2">
         <div className="space-y-0.5 pb-2">
           {isLoading ? (
             <LoadingState className="py-4" />
-          ) : conversations.length === 0 ? (
-            <div className="text-center text-foreground/35 py-8 text-[13px]">
-              暂无会话
-            </div>
+          ) : !hasConversation ? (
+            <div className={styles.empty}>暂无会话</div>
           ) : (
-            conversations.map((conv) => (
-              <ChatItem
-                key={conv.id}
-                id={conv.id}
-                title={conv.title || `会话 ${conv.id}`}
-                timestamp={conv.created_at}
-                isActive={currentConversation?.id === conv.id}
-                onClick={() => onSelectConversation(conv)}
-                onDelete={onDeleteConversation}
-                onRename={onRenameConversation}
-                onPin={onPinConversation}
-              />
-            ))
+            (['今天', '昨天', '更早'] as const).map((group) => {
+              const items = groupedConversations[group];
+              if (items.length === 0) return null;
+
+              return (
+                <div key={group}>
+                  <div className={styles.groupHeader}>{group}</div>
+                  {items.map((conv) => (
+                    <ChatItem
+                      key={conv.id}
+                      id={conv.id}
+                      title={conv.title || `会话 ${conv.id}`}
+                      timestamp={conv.created_at}
+                      isActive={currentConversation?.id === conv.id}
+                      onClick={() => onSelectConversation(conv)}
+                      onDelete={onDeleteConversation}
+                      onRename={onRenameConversation}
+                      onPin={onPinConversation}
+                    />
+                  ))}
+                </div>
+              );
+            })
           )}
         </div>
       </ScrollArea>

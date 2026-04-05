@@ -1,8 +1,7 @@
-import React, { useRef, useEffect, useCallback, useMemo } from "react";
+import React, { useRef, useEffect, useCallback } from "react";
 import { Trash2, Pencil, Check, X, Pin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Dropdown, type DropdownMenuItem } from "@/components/common/ActionDropdown";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { MessageTime } from "@/components/ui/Typography";
 import { useEditState } from "@/hooks/useEditState";
@@ -66,32 +65,8 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
     saveEdit();
   }, [saveEdit]);
 
-  // 构建下拉菜单项（useMemo 确保引用稳定）
-  const dropdownMenuItems: DropdownMenuItem[] = useMemo(() => [
-    {
-      id: 'pin',
-      label: '置顶',
-      icon: Pin,
-      onClick: () => onPin?.(id),
-      disabled: isSaving,
-    },
-    {
-      id: 'edit',
-      label: '编辑对话名',
-      icon: Pencil,
-      onClick: () => startEdit(),
-      disabled: isSaving,
-    },
-    {
-      id: 'delete',
-      label: '删除',
-      icon: Trash2,
-      variant: 'destructive',
-      // 点击删除先弹确认弹窗，而不是直接执行删除
-      onClick: () => startDelete(),
-      disabled: isSaving,
-    },
-  ], [id, onPin, isSaving, startEdit, startDelete]);
+  const itemBgClass = isActive ? "bg-[var(--sidebar-active)]" : "hover:bg-[var(--bg-elevated)]";
+  const titleColorClass = isActive ? "text-foreground/95" : "text-foreground/70";
 
   // 编辑模式
   if (isEditing) {
@@ -142,35 +117,56 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
     );
   }
 
-  // 非编辑模式：显示会话卡片和下拉菜单
+  // 非编辑模式：显示会话卡片和快速操作
   return (
     <>
       <div
-        className={`group relative w-full text-left px-3 py-2.5 transition-[background-color] duration-150 cursor-pointer ${
-          isActive ? "bg-accent/70" : "hover:bg-accent/45"
-        } rounded-[var(--radius-lg)]`}
+        className={`group relative w-full cursor-pointer rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] transition-[background-color] duration-150 ${itemBgClass}`}
         onClick={onClick}
       >
+        {isActive ? <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded bg-[var(--brand-primary)]" /> : null}
+
         <div className="flex items-start justify-between gap-2">
           <div className="flex-1 min-w-0 overflow-hidden">
-            <div
-              className={`text-[13px] font-medium leading-[1.4] transition-colors duration-150 ${
-                isActive ? "text-foreground/90" : "text-foreground/65"
-              } line-clamp-2 break-words`}
-              title={title}
-            >
-              {title}
+            <div className="flex items-start gap-2">
+              <div className={`min-w-0 flex-1 truncate text-[13px] font-medium ${titleColorClass}`} title={title}>
+                {title}
+              </div>
+              <MessageTime time={timestamp} className="shrink-0 text-[11px] text-foreground/35" />
             </div>
-            <MessageTime time={timestamp} className="mt-0.5 block text-foreground/35" />
           </div>
+
           <div
-            className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex-shrink-0 ml-1"
+            className="ml-1 flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
             onClick={(e) => e.stopPropagation()}
           >
-            <Dropdown
-              items={dropdownMenuItems}
-              triggerTitle="更多操作"
-            />
+            <button
+              type="button"
+              className="btn-ghost-icon"
+              title="置顶"
+              onClick={() => onPin?.(id)}
+              disabled={isSaving}
+            >
+              <Pin className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              className="btn-ghost-icon"
+              title="重命名"
+              onClick={() => startEdit()}
+              disabled={isSaving}
+            >
+              <Pencil className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              className="btn-ghost-danger"
+              title="删除"
+              onClick={() => startDelete()}
+              disabled={isSaving}
+            >
+              <Trash2 className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </div>
