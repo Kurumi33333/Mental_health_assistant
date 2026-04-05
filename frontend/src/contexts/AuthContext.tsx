@@ -2,6 +2,22 @@ import { createContext, useContext, useState, useEffect, type ReactNode } from '
 import { api } from '@/services/api';
 import type { User } from '@/services/api';
 
+let bootstrapUserRequest: Promise<User | null> | null = null;
+
+function getBootstrapUser(): Promise<User | null> {
+  if (!bootstrapUserRequest) {
+    bootstrapUserRequest = api
+      .getCurrentUser()
+      .then((currentUser) => currentUser)
+      .catch(() => null)
+      .finally(() => {
+        bootstrapUserRequest = null;
+      });
+  }
+
+  return bootstrapUserRequest;
+}
+
 interface AuthContextType {
   user: User | null;
   isAuthenticated: boolean;
@@ -22,16 +38,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     let isMounted = true;
     const token = localStorage.getItem('token');
     if (token) {
-      api.getCurrentUser()
-        .then(user => {
-          if (isMounted) {
-            setUser(user);
+      getBootstrapUser()
+        .then((currentUser) => {
+          if (!isMounted) return;
+
+          if (currentUser) {
+            setUser(currentUser);
+            return;
           }
-        })
-        .catch(() => {
-          if (isMounted) {
-            localStorage.removeItem('token');
-          }
+
+          localStorage.removeItem('token');
         })
         .finally(() => {
           if (isMounted) {

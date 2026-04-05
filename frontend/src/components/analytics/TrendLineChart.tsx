@@ -3,7 +3,6 @@
  * 以统一、克制的视觉风格展示分数变化趋势
  */
 import {
-  Area,
   LineChart,
   Line,
   XAxis,
@@ -194,18 +193,7 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
           {templateNames.map((name) => {
             const color = categoryColorMap.get(name) ?? CHART_CONFIG.colors.primary;
 
-            return [
-              <Area
-                key={`${name}-area`}
-                type="monotone"
-                dataKey={name}
-                name={name}
-                fill={color}
-                fillOpacity={0.08}
-                stroke="none"
-                legendType="none"
-                isAnimationActive={false}
-              />,
+            return (
               <Line
                 key={`${name}-line`}
                 type="monotone"
@@ -217,8 +205,8 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
                 activeDot={{ r: 4.5, strokeWidth: 0, fill: color }}
                 connectNulls
                 isAnimationActive={false}
-              />,
-            ];
+              />
+            );
           })}
         </LineChart>
       </ResponsiveContainer>
