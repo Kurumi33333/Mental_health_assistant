@@ -14,8 +14,8 @@ import {
   ActionBarPrimitive,
   AuiIf,
 } from '@assistant-ui/react';
-import { MarkdownRenderer } from '@/components/chat/MarkdownRenderer';
 import { ActionCard } from '@/components/common/ActionCard';
+import { Prose } from '@/components/ui/Typography';
 import { CHAT_UX } from '@/lib/chat-ux-config';
 import { toast } from 'sonner';
 import {
@@ -180,8 +180,8 @@ const AssistantMessage: FC = () => (
 /** 助手消息文本 — 复用项目已有的 MarkdownRenderer */
 const AssistantMessageText: FC<{ text: string }> = ({ text }) => (
   <AnimatedBubble className="message-bubble-assistant relative w-full max-w-[90%] border border-border/65 bg-gradient-to-b from-card/70 to-card/52 pl-6 pr-5 py-4 pb-14 shadow-sm backdrop-blur-sm transition-[background-color,box-shadow] duration-400 hover:from-card/82 hover:to-card/62 hover:shadow-md md:max-w-[82%] md:pl-8 md:pr-8 md:py-6 md:pb-16 dark:from-card/58 dark:to-card/40 dark:hover:from-card/66 dark:hover:to-card/46">
-    <MarkdownRenderer
-      content={text}
+    <Prose
+      markdown={text}
       className="text-foreground/85 md:text-lg leading-relaxed tracking-wide chat-markdown text-left font-light"
     />
 
