@@ -4,7 +4,6 @@ import { MessageSquarePlus } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import ChatItem from '@/components/chat/ChatItem';
 import { LoadingState } from '@/components/common';
-import { formatDate } from '@/lib/helpers';
 import type { Conversation } from '@/services/api';
 
 /**
@@ -77,7 +76,7 @@ export default function ConversationList({
                 key={conv.id}
                 id={conv.id}
                 title={conv.title || `会话 ${conv.id}`}
-                timestamp={formatDate(conv.created_at, 'relative')}
+                timestamp={conv.created_at}
                 isActive={currentConversation?.id === conv.id}
                 onClick={() => onSelectConversation(conv)}
                 onDelete={onDeleteConversation}

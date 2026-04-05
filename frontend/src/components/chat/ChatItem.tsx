@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dropdown, type DropdownMenuItem } from "@/components/common/ActionDropdown";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
+import { MessageTime } from "@/components/ui/Typography";
 import { useEditState } from "@/hooks/useEditState";
 
 interface ChatItemProps {
@@ -160,7 +161,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             >
               {title}
             </div>
-            <div className="text-[11px] text-foreground/35 mt-0.5">{timestamp}</div>
+            <MessageTime time={timestamp} className="mt-0.5 block text-foreground/35" />
           </div>
           <div
             className="opacity-0 group-hover:opacity-100 transition-opacity duration-150 flex-shrink-0 ml-1"
