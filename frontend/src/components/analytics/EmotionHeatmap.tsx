@@ -24,6 +24,7 @@ interface DayCell {
   level: string;
   color: string;
   inMonth: boolean;
+  isToday: boolean;
 }
 
 interface HoverState {
@@ -31,6 +32,11 @@ interface HoverState {
   y: number;
   cell: DayCell | null;
   visible: boolean;
+}
+
+interface DailyAggregate {
+  sum: number;
+  count: number;
 }
 
 interface MonthOption {
@@ -56,17 +62,32 @@ function formatDisplayDate(dateKey: string): string {
   return `${y}年${Number(m)}月${Number(d)}日`;
 }
 
+function toDateKey(rawDate: string): string {
+  return rawDate.length >= 10 ? rawDate.slice(0, 10) : rawDate;
+}
+
 function buildDailyScoreMap(data: TrendDataPoint[]): Map<string, number> {
-  const map = new Map<string, number>();
+  const aggregateMap = new Map<string, DailyAggregate>();
 
   for (const item of data) {
-    const current = map.get(item.date);
-    if (current === undefined || item.score > current) {
-      map.set(item.date, item.score);
-    }
+    if (!Number.isFinite(item.score)) continue;
+
+    const dateKey = toDateKey(item.date);
+    const current = aggregateMap.get(dateKey) ?? { sum: 0, count: 0 };
+
+    current.sum += item.score;
+    current.count += 1;
+    aggregateMap.set(dateKey, current);
   }
 
-  return map;
+  const result = new Map<string, number>();
+  aggregateMap.forEach((value, key) => {
+    if (value.count > 0) {
+      result.set(key, Math.round(value.sum / value.count));
+    }
+  });
+
+  return result;
 }
 
 export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoading = false, className }: EmotionHeatmapProps) {
@@ -120,6 +141,7 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
 
     const allCells: DayCell[] = [];
     let countWithData = 0;
+    const todayKey = formatDateKey(new Date());
 
     for (let i = 0; i < 42; i += 1) {
       const current = new Date(gridStart);
@@ -130,6 +152,7 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
       const inMonth = current.getMonth() === selectedMonth.month;
       const rawScore = inRange ? scoreMap.get(dateKey) ?? null : null;
       const level = getHeatmapLevelByScore(rawScore);
+      const isToday = inRange && inMonth && dateKey === todayKey;
 
       if (inMonth && rawScore !== null) countWithData += 1;
 
@@ -140,6 +163,7 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
         level: level.label,
         color: level.color,
         inMonth,
+        isToday,
       });
     }
 
@@ -220,6 +244,7 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
               color={cell.color}
               hasData={cell.score !== null}
               intensityLabel={cell.level}
+              isToday={cell.isToday}
               inMonth={cell.inMonth}
               onHover={(e) => handleCellHover(e, cell)}
               onLeave={handleCellLeave}

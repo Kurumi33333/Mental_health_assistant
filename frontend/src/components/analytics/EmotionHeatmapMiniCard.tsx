@@ -105,7 +105,8 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
       const score = inRange ? scoreMap.get(key) ?? null : null;
       if (inMonth && score !== null) count += 1;
       const level = getHeatmapLevelByScore(score);
-      list.push({ key, color: level.color, inMonth, isToday: key === todayKey, score });
+      // 仅在“当前选中月 + 有效数据范围”内展示今天焦点，避免相邻月份占位格误高亮。
+      list.push({ key, color: level.color, inMonth, isToday: inRange && inMonth && key === todayKey, score });
     }
 
     return { cells: list, activeDays: count };
@@ -176,7 +177,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
               aria-label={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score}分`}`}
               className={cn(
                 'block h-4 w-4 rounded-[4px] border border-black/5 transition-colors duration-200',
-                cell.isToday && 'border-primary/70',
+                cell.isToday && 'border-primary/80 ring-1 ring-primary/40',
                 !cell.inMonth && 'opacity-30'
               )}
               style={{ backgroundColor: cell.color }}

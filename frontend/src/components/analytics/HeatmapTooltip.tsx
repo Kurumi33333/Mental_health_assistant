@@ -14,10 +14,17 @@ export function HeatmapTooltip({ dateText, scoreText, levelText, visible, x, y }
     return null;
   }
 
+  const tooltipWidth = 190;
+  const horizontalGap = 12;
+  const minX = 8;
+  const maxX = Math.max(minX, window.innerWidth - tooltipWidth - 8);
+  const clampedLeft = Math.min(Math.max(x + horizontalGap, minX), maxX);
+  const clampedTop = Math.max(y - 10, 24);
+
   return (
     <div
       className="pointer-events-none fixed z-50"
-      style={{ left: x + 12, top: y - 10, transform: 'translateY(-100%)' }}
+      style={{ left: clampedLeft, top: clampedTop, transform: 'translateY(-100%)' }}
       role="status"
       aria-live="polite"
     >

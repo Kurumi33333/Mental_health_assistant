@@ -7,6 +7,7 @@ interface HeatmapCellProps {
   color: string;
   hasData: boolean;
   intensityLabel: string;
+  isToday?: boolean;
   onHover: (event: MouseEvent<HTMLButtonElement>) => void;
   onLeave: () => void;
   onSelect: (event: MouseEvent<HTMLButtonElement>) => void;
@@ -29,6 +30,7 @@ export const HeatmapCell = memo(({
   color,
   hasData,
   intensityLabel,
+  isToday = false,
   onHover,
   onLeave,
   onSelect,
@@ -39,7 +41,7 @@ export const HeatmapCell = memo(({
   return (
     <button
       type="button"
-      aria-label={`${date} ${hasData ? intensityLabel : '无数据'}`}
+      aria-label={`${date}${isToday ? '（今天）' : ''} ${hasData ? intensityLabel : '无数据'}`}
       title={`${date} ${hasData ? intensityLabel : '无数据'}`}
       onMouseEnter={onHover}
       onFocus={onFocusSelect}
@@ -51,6 +53,7 @@ export const HeatmapCell = memo(({
         'h-8 w-8 border border-black/5 outline-none',
         'transition-[transform,opacity,box-shadow,background-color,border-color] duration-250',
         inMonth ? 'cursor-pointer hover:scale-110 hover:shadow-sm' : 'opacity-10 cursor-default',
+        isToday && inMonth && 'border-primary/80 ring-1 ring-primary/35',
         'focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:z-10',
         !hasData && 'opacity-70',
         className

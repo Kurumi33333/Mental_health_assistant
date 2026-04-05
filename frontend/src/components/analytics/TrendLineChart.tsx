@@ -13,6 +13,7 @@ import {
   Legend,
   ResponsiveContainer
 } from 'recharts';
+import { useMemo } from 'react';
 import type { TrendDataPoint } from '@/services/api';
 import { CHART_CONFIG, ASSESSMENT_CATEGORIES, formatChartDate } from '@/lib/analytics-config';
 import { BaseChart } from './BaseChart';
@@ -28,7 +29,6 @@ interface TrendLineChartProps {
 interface ChartDataPoint {
   date: string;
   formattedDate: string;
-  level?: string;
   [key: string]: string | number | undefined;
 }
 
@@ -46,11 +46,18 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: Toolti
     return null;
   }
 
+  const dedupedPayload = payload.filter((entry, index, arr) => {
+    if (!Number.isFinite(entry.value)) return false;
+    return arr.findIndex((item) => item.dataKey === entry.dataKey) === index;
+  });
+
+  if (dedupedPayload.length === 0) return null;
+
   return (
     <TooltipBox className="min-w-[150px]">
-      <TooltipTitle title={payload[0].payload.date} />
+      <TooltipTitle title={dedupedPayload[0].payload.date} />
       <div className="space-y-1.5">
-        {payload.map((entry) => (
+        {dedupedPayload.map((entry) => (
           <TooltipDataRow
             key={entry.dataKey}
             label={entry.name}
@@ -59,43 +66,74 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: Toolti
           />
         ))}
       </div>
-      {payload[0].payload.level && (
-        <div className="mt-2 border-t border-border/70 pt-2">
-          <TooltipDataRow label="等级" value={payload[0].payload.level} />
-        </div>
-      )}
     </TooltipBox>
   );
 }
 
 export function TrendLineChart({ data, isLoading = false, className }: TrendLineChartProps) {
-  // 转换数据格式以支持多条线
-  const chartData = data.reduce((acc, item) => {
-    const dateKey = item.date;
-    const existing = acc.find(d => d.date === dateKey);
+  const normalizedData = useMemo(
+    () =>
+      data
+        .filter((item) => Number.isFinite(item.score))
+        .map((item) => ({
+          ...item,
+          date: item.date.length >= 10 ? item.date.slice(0, 10) : item.date,
+        }))
+        .sort((a, b) => a.date.localeCompare(b.date)),
+    [data]
+  );
 
-    if (existing) {
-      existing[item.template_name] = item.score;
-    } else {
-      acc.push({
-        date: dateKey,
-        formattedDate: formatChartDate(dateKey),
-        [item.template_name]: item.score,
-        level: item.level ?? undefined,
-      });
+  const templateNames = useMemo(
+    () => Array.from(new Set(normalizedData.map((d) => d.template_name))),
+    [normalizedData]
+  );
+
+  // 转换数据格式以支持多条线（O(n)），避免 reduce + find 的 O(n^2)
+  const chartData = useMemo(() => {
+    const groupedByDate = new Map<string, ChartDataPoint>();
+    const scoreAccumulator = new Map<string, { sum: number; count: number }>();
+
+    for (const item of normalizedData) {
+      const existing = groupedByDate.get(item.date) ?? {
+        date: item.date,
+        formattedDate: formatChartDate(item.date),
+      };
+
+      const aggKey = `${item.date}__${item.template_name}`;
+      const agg = scoreAccumulator.get(aggKey) ?? { sum: 0, count: 0 };
+      agg.sum += item.score;
+      agg.count += 1;
+      scoreAccumulator.set(aggKey, agg);
+
+      existing[item.template_name] = Math.round(agg.sum / agg.count);
+      groupedByDate.set(item.date, existing);
     }
 
-    return acc;
-  }, [] as ChartDataPoint[]);
+    return Array.from(groupedByDate.values()).sort((a, b) => a.date.localeCompare(b.date));
+  }, [normalizedData]);
 
-  // 获取所有模板名称
-  const templateNames = Array.from(new Set(data.map(d => d.template_name)));
+  const latest = normalizedData.length > 0 ? normalizedData[normalizedData.length - 1] : null;
+  const previousSameTemplate = latest
+    ? [...normalizedData]
+        .reverse()
+        .find((item) => item.template_name === latest.template_name && item.date < latest.date)
+    : null;
+  const delta = latest && previousSameTemplate ? latest.score - previousSameTemplate.score : null;
 
-  const latest = data[data.length - 1];
-  const previous = data.length > 1 ? data[data.length - 2] : null;
-  const delta = latest && previous ? latest.score - previous.score : null;
+  const uniqueTemplates = templateNames.length;
 
-  const uniqueTemplates = new Set(data.map((item) => item.template_name)).size;
+  const categoryColorMap = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const item of normalizedData) {
+      if (map.has(item.template_name)) continue;
+      const category = item.category;
+      const color = category && category in ASSESSMENT_CATEGORIES
+        ? ASSESSMENT_CATEGORIES[category as keyof typeof ASSESSMENT_CATEGORIES].color
+        : CHART_CONFIG.colors.primary;
+      map.set(item.template_name, color);
+    }
+    return map;
+  }, [normalizedData]);
 
   return (
     <BaseChart
@@ -120,7 +158,7 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
           )}
           {delta !== null && (
             <div className={delta <= 0 ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}>
-              较上次 {delta <= 0 ? '下降' : '上升'} {Math.abs(delta)} 分
+              较该量表上次 {delta <= 0 ? '下降' : '上升'} {Math.abs(delta)} 分
             </div>
           )}
         </div>
@@ -154,19 +192,19 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
           />
 
           {templateNames.map((name) => {
-            const category = data.find(d => d.template_name === name)?.category;
-            const color = category && category in ASSESSMENT_CATEGORIES
-              ? ASSESSMENT_CATEGORIES[category as keyof typeof ASSESSMENT_CATEGORIES].color
-              : CHART_CONFIG.colors.primary;
+            const color = categoryColorMap.get(name) ?? CHART_CONFIG.colors.primary;
 
             return [
               <Area
                 key={`${name}-area`}
                 type="monotone"
                 dataKey={name}
+                name={name}
                 fill={color}
                 fillOpacity={0.08}
                 stroke="none"
+                legendType="none"
+                isAnimationActive={false}
               />,
               <Line
                 key={`${name}-line`}
@@ -177,6 +215,8 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
                 strokeWidth={2}
                 dot={{ r: 2.5, strokeWidth: 0, fill: color }}
                 activeDot={{ r: 4.5, strokeWidth: 0, fill: color }}
+                connectNulls
+                isAnimationActive={false}
               />,
             ];
           })}
