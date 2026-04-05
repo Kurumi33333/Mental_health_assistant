@@ -9,10 +9,13 @@ import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
 import {
   ThreadPrimitive,
   AuiIf,
+  useMessage,
+  useThread,
 } from '@assistant-ui/react';
 import { ActionCard } from '@/components/common/ActionCard';
 import { AssistantMessageBubble, UserMessageBubble } from '@/components/chat/MessageBubble';
 import { MessageInput } from '@/components/chat/MessageInput';
+import { AnimatedMount } from '@/components/ui/AnimatedMount';
 import { CHAT_UX } from '@/lib/chat-ux-config';
 import {
   ArrowDown,
@@ -75,6 +78,34 @@ const SuggestionItemMotion: FC<SuggestionItemMotionProps> = ({ children, classNa
     >
       {children}
     </motion.button>
+  );
+};
+
+const AnimatedUserMessageBubble: FC = () => {
+  const messageIndex = useMessage((state) => state.index);
+  const messageCount = useThread((state) => state.messages.length);
+  const isThreadRunning = useThread((state) => state.isRunning);
+
+  const isNew = isThreadRunning && messageIndex >= Math.max(0, messageCount - 2);
+
+  return (
+    <AnimatedMount direction="up" isNew={isNew}>
+      <UserMessageBubble />
+    </AnimatedMount>
+  );
+};
+
+const AnimatedAssistantMessageBubble: FC = () => {
+  const messageIndex = useMessage((state) => state.index);
+  const messageCount = useThread((state) => state.messages.length);
+  const isThreadRunning = useThread((state) => state.isRunning);
+
+  const isNew = isThreadRunning && messageIndex === messageCount - 1;
+
+  return (
+    <AnimatedMount direction="up" isNew={isNew}>
+      <AssistantMessageBubble />
+    </AnimatedMount>
   );
 };
 
@@ -165,7 +196,10 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
           >
             <div>
               <ThreadPrimitive.Messages
-                components={{ UserMessage: UserMessageBubble, AssistantMessage: AssistantMessageBubble }}
+                components={{
+                  UserMessage: AnimatedUserMessageBubble,
+                  AssistantMessage: AnimatedAssistantMessageBubble,
+                }}
               />
 
               {suggestedQuestions.length > 0 && (

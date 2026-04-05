@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageSquarePlus, Search } from 'lucide-react';
@@ -129,19 +130,28 @@ export default function ConversationList({
               return (
                 <div key={group}>
                   <div className={styles.groupHeader}>{group}</div>
-                  {items.map((conv) => (
-                    <ChatItem
-                      key={conv.id}
-                      id={conv.id}
-                      title={conv.title || `会话 ${conv.id}`}
-                      timestamp={conv.created_at}
-                      isActive={currentConversation?.id === conv.id}
-                      onClick={() => onSelectConversation(conv)}
-                      onDelete={onDeleteConversation}
-                      onRename={onRenameConversation}
-                      onPin={onPinConversation}
-                    />
-                  ))}
+                  <AnimatePresence initial={false}>
+                    {items.map((conv) => (
+                      <motion.div
+                        key={conv.id}
+                        initial={{ opacity: 0, x: -6 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        exit={{ opacity: 0, x: -10 }}
+                        transition={{ duration: 0.15 }}
+                      >
+                        <ChatItem
+                          id={conv.id}
+                          title={conv.title || `会话 ${conv.id}`}
+                          timestamp={conv.created_at}
+                          isActive={currentConversation?.id === conv.id}
+                          onClick={() => onSelectConversation(conv)}
+                          onDelete={onDeleteConversation}
+                          onRename={onRenameConversation}
+                          onPin={onPinConversation}
+                        />
+                      </motion.div>
+                    ))}
+                  </AnimatePresence>
                 </div>
               );
             })
