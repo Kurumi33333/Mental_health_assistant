@@ -1,0 +1,149 @@
+# Copilot Instructions — Mental Health Assistant
+
+## 1. 项目结构与组织方式
+
+本仓库是前后端同仓（monorepo）：
+
+- `backend/`：FastAPI + SQLAlchemy 后端
+- `frontend/`：React + TypeScript + Vite 前端
+- `docker-compose.yml`：本地/容器化编排
+- `REGRESSION_CHECKLIST.md`：手工回归清单
+
+后端采用**分层架构**（API → Service → Repository → Model）并通过 Provider 抽象外部 LLM；前端采用**页面组装 + Hook 管状态 + 组件负责渲染**模式。
+
+## 2. 技术栈与核心依赖
+
+### 后端（Python）
+
+- FastAPI, Uvicorn
+- SQLAlchemy 2.x
+- Pydantic v2 + pydantic-settings
+- python-jose + passlib/bcrypt（JWT 与密码哈希）
+- httpx（Dify 调用，含同步/流式）
+- slowapi（限流）
+- pytest（测试）
+
+### 前端（TypeScript）
+
+- React 19 + React Router
+- Vite + TypeScript（`strict: true`）
+- TanStack Query
+- TailwindCSS + shadcn/ui + Radix UI
+- assistant-ui（聊天运行时）
+- framer-motion（动效）
+- sonner（通知）
+- recharts（图表）
+
+## 3. 架构约定（必须遵守）
+
+### 后端分层职责
+
+1. `api/v1/*.py`：只做路由、参数绑定、调用 Service，不写业务规则。
+2. `services/*.py`：承载业务逻辑，抛领域异常，不直接暴露 HTTP 细节。
+3. `repositories/*.py`：统一 CRUD 访问，优先复用 `CRUDBase`。
+4. `providers/*.py`：LLM 抽象层，业务层只依赖 `LLMProvider` 接口。
+
+**示例（API 层薄路由）：**
+
+```python
+# backend/app/api/v1/assessment.py
+@router.post("/submit", response_model=AssessmentResultResponse, status_code=status.HTTP_201_CREATED)
+def submit_assessment(data: AssessmentSubmit, db: Session = Depends(get_db), current_user: User = Depends(get_current_user)):
+    result = AssessmentService.submit_assessment(db, current_user, data)
+    return result
+```
+
+### 前端职责拆分
+
+1. `pages/`：路由页，主要负责组装，不承载复杂状态逻辑。
+2. `hooks/`：状态与副作用（如 `useChatState`、`useMessageCache`）。
+3. `components/`：展示与交互组件。
+4. `services/api.ts`：统一 API 出口；业务组件不要直接 `fetch`。
+
+**示例（统一 API 封装）：**
+
+```ts
+// frontend/src/services/api.ts
+private async request<T>(path: string, options = {}): Promise<T> { ... }
+```
+
+## 4. 命名与代码风格
+
+### Python 约定
+
+- 文件/函数/变量：`snake_case`
+- 类名：`PascalCase`（如 `AuthService`, `AssessmentService`）
+- 常量：`UPPER_SNAKE_CASE`（如 `MAX_MESSAGE_LENGTH`）
+- 广泛使用类型标注与 `X | None` 联合类型。
+- 以中文 docstring 解释模块/方法意图。
+
+### TypeScript/React 约定
+
+- 页面与业务组件文件：`PascalCase.tsx`（如 `ChatPage.tsx`）。
+- Hook 文件：`camelCase` 且以 `use` 开头（如 `useChatState.ts`）。
+- `components/ui` 内存在 shadcn 风格文件（如 `button.tsx`, `input.tsx`），保持现有命名方式。
+- 类型定义集中在 `src/types/*.ts`，接口名 `PascalCase`。
+- 路径别名统一使用 `@/`（见 `tsconfig.app.json` 与 `vite.config.ts`）。
+
+**重要：**不同文件存在单双引号/分号风格差异，修改时以**当前文件既有风格**为准，不做无关格式化。
+
+## 5. 注释与文档规范
+
+- 后端：模块级 docstring + 关键方法 docstring（中文为主）。
+- 前端：关键 Hook/组件用 JSDoc 注释职责与边界。
+- API Schema 字段优先使用 `Field(..., description="...")` 增强可读性与文档质量。
+
+**示例（Schema 描述）：**
+
+```python
+# backend/app/schemas/chat.py
+message: str = Field(..., min_length=1, max_length=MAX_MESSAGE_LENGTH, description="用户消息内容")
+```
+
+## 6. 配置与环境变量管理
+
+- 后端配置统一在 `backend/app/core/config.py`（`BaseSettings` + `.env`）。
+- 前端配置通过 `import.meta.env`（如 `VITE_API_BASE_URL`）。
+- 使用 `.env.example` 作为模板，真实密钥仅放 `.env`（禁止硬编码）。
+- Docker 通过 `docker-compose.yml` 注入环境变量并提供默认值。
+
+## 7. 错误处理与日志模式
+
+### 后端
+
+- 使用领域异常体系：`AppError` 及其子类（`AuthenticationError`、`NotFoundError`、`ExternalServiceError` 等）。
+- 在 `app/main.py` 统一映射为 HTTP 响应；业务层避免直接抛 `HTTPException`。
+- 外部依赖错误（Dify/LLM）统一包装后上抛。
+- 日志使用 `logging.getLogger(__name__)` 与结构化占位符。
+
+**示例（统一异常映射）：**
+
+```python
+# backend/app/main.py
+@app.exception_handler(ExternalServiceError)
+async def external_service_error_handler(request: Request, exc: ExternalServiceError) -> JSONResponse:
+    return JSONResponse(status_code=502, content={"detail": exc.detail})
+```
+
+### 前端
+
+- API 失败统一经 `lib/api-error.ts` 解析。
+- `401` 通过全局事件 `auth:unauthorized` 触发 AuthContext 自动登出。
+- 组件中 `catch (error: unknown)` 后转换为可展示消息（toast）。
+
+## 8. 测试策略与组织
+
+- 自动化测试目前集中在后端：`backend/tests/test_*.py` + `conftest.py`。
+- 以 API 可达性、认证门禁、聊天流式状态、CORS 为主要覆盖面。
+- 常见模式：`monkeypatch` 替换 Service/Provider，隔离外部依赖。
+- 前端当前无 `*.test.*` 文件；质量门禁以 `npm run build` + `REGRESSION_CHECKLIST.md` 手工回归为主。
+
+## 9. Copilot 生成代码硬规则
+
+1. **优先复用现有层与工具**：`CRUDBase`、`api.ts`、`useForm`、`useChatState`、`useMessageCache`、`api-error.ts`。
+2. **保持分层边界**：不要把业务逻辑塞进 FastAPI 路由或 React 页面组件。
+3. **遵循现有异常链路**：后端新增错误优先挂到 `AppError` 体系并由全局处理器映射。
+4. **保持聊天单一状态源**：围绕 `useChatState` 与 `ChatRuntimeProvider`，不要引入并行状态通道。
+5. **配置与密钥规范**：新配置项进入 `.env.example` + `config.py`/`env.d.ts`，禁止硬编码真实密钥。
+6. **仅做任务相关改动**：避免大规模重命名/格式化/跨层重构。
+
