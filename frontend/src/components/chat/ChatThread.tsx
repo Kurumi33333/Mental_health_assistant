@@ -12,9 +12,9 @@ import {
   useMessage,
   useThread,
 } from '@assistant-ui/react';
-import { ActionCard } from '@/components/common/ActionCard';
 import { AssistantMessageBubble, UserMessageBubble } from '@/components/chat/MessageBubble';
 import { MessageInput } from '@/components/chat/MessageInput';
+import { WelcomeScreen } from '@/components/chat/WelcomeScreen';
 import { AnimatedMount } from '@/components/ui/AnimatedMount';
 import { CHAT_UX } from '@/lib/chat-ux-config';
 import {
@@ -110,56 +110,6 @@ const AnimatedAssistantMessageBubble: FC = () => {
 };
 
 /* ------------------------------------------------------------------ */
-/*  快捷提问 + 欢迎页                                                   */
-/* ------------------------------------------------------------------ */
-const QUICK_PROMPTS = [
-  { icon: '💭', label: '缓解焦虑', text: '我最近感到有些焦虑，该怎么缓解？' },
-  { icon: '😴', label: '改善睡眠', text: '如何改善睡眠质量？' },
-  { icon: '💪', label: '调节压力', text: '工作压力很大，如何调节情绪？' },
-  { icon: '🌱', label: '积极心态', text: '如何培养积极的心态？' },
-];
-
-const WelcomeScreen: FC = () => (
-  <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center px-6 py-8">
-    {/* 1. 增加顶部弹性空间，实现整体内容的下移 */}
-    <div className="flex-[5]" />
-
-    {/* 2. 标题区 — 增加底部间距，让卡片更靠近中央 */}
-    <div className="text-center flex-shrink-0 mb-10 animate-fade-in">
-      <h1 className="text-4xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-foreground via-foreground/90 to-foreground/80 mb-3 tracking-tight leading-tight">
-        你好，我是心理健康助手
-      </h1>
-      <p className="text-foreground/50 text-[15.5px] leading-relaxed max-w-md mx-auto">
-        <span className="block">在这里，我们一起探索情绪，缓解压力，改善睡眠。</span>
-        <span className="block mt-1">你不需要独自面对，我会陪你一步步走。</span>
-      </p>
-    </div>
-
-    {/* 3. 快捷提问区域 — 调整间距，使其大致处于界面垂直平衡点 */}
-    <div className="flex gap-4 w-full justify-center flex-shrink-0 mb-8">
-      {QUICK_PROMPTS.map((prompt, index) => (
-        <ThreadPrimitive.Suggestion
-          key={index}
-          prompt={prompt.text}
-          autoSend
-          asChild
-        >
-          <ActionCard
-            icon={prompt.icon}
-            label={prompt.label}
-            animationDelay={index * 100 + 400} // 400ms 是标题动画后的基础偏置，100ms 是卡片间的间隔
-            className="animate-fade-in"
-          />
-        </ThreadPrimitive.Suggestion>
-      ))}
-    </div>
-
-    {/* 4. 底部弹性空间 — 辅助定位，并为输入框留出呼吸感 */}
-    <div className="flex-1" />
-  </div>
-);
-
-/* ------------------------------------------------------------------ */
 /*  主 Thread 组件                                                      */
 /* ------------------------------------------------------------------ */
 interface ChatThreadProps {
@@ -180,7 +130,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
             animate={{ opacity: 1 }}
             className="flex-1 flex flex-col"
           >
-            <WelcomeScreen />
+            <WelcomeScreen suggestedQuestions={visibleSuggestedQuestions} />
           </motion.div>
         </AuiIf>
 
