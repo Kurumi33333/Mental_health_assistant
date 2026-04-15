@@ -47,7 +47,7 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
             <ThreadPrimitive.Suggestion prompt={question} autoSend asChild>
               <button
                 type="button"
-                className="w-full rounded-[var(--radius-md)] border px-4 py-3 text-left text-sm transition-[border-color,background-color] duration-200"
+                className="chat-message-text w-full rounded-[var(--radius-md)] border px-4 py-3 text-left transition-[border-color,background-color] duration-200"
                 style={{
                   background: 'var(--bg-elevated)',
                   borderColor: 'var(--border-default)',

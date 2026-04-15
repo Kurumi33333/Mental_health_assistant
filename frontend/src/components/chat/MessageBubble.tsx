@@ -32,7 +32,7 @@ const resolveCrisisLevel = (input: unknown): CrisisLevel => {
 
 const AssistantThinkingInline: FC<{ status?: { type: string } }> = ({ status }) => {
   if (status?.type !== 'running') return null;
-  return <div className="text-xs text-muted-foreground/70">思考中...</div>;
+  return <div className="chat-message-text text-muted-foreground/70">思考中...</div>;
 };
 
 const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
@@ -83,14 +83,14 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                 Text: ({ text }) => (
                   <Prose
                     markdown={text}
-                    className={`text-[color:var(--text-primary)] ${styles.messageText}`}
+                    className="chat-message-text chat-markdown text-[color:var(--text-primary)]"
                   />
                 ),
                 Empty: AssistantThinkingInline,
               }}
             />
           ) : (
-            <div className={`${styles.userText} ${styles.messageText}`}>
+            <div className={`${styles.userText} chat-message-text`}>
               <MessagePrimitive.Content />
             </div>
           )}

@@ -18,7 +18,7 @@ export function Prose({ markdown, children, className }: ProseProps) {
   const content = markdown ?? children ?? '';
 
   return (
-    <div className={cn('prose-wrapper text-[color:var(--msg-ai-text)] leading-7', className)}>
+    <div className={cn('prose-wrapper text-[color:var(--msg-ai-text)]', className)}>
       <ReactMarkdown
         remarkPlugins={[remarkGfm]}
         components={{
