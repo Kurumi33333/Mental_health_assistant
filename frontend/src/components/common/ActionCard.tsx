@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 
 interface ActionCardProps {
   icon?: ReactNode;
@@ -30,7 +31,9 @@ export function ActionCard({
   children,
 }: ActionCardProps) {
   return (
-    <button
+    <Button
+      type="button"
+      variant="ghost"
       onClick={onClick}
       disabled={disabled}
       className={cn(
@@ -82,6 +85,6 @@ export function ActionCard({
 
       {/* 点击反馈 */}
       <div className="absolute inset-0 bg-primary/0 group-active:bg-primary/5 rounded-[var(--radius-lg)] transition-colors duration-150 pointer-events-none" />
-    </button>
+    </Button>
   );
 }

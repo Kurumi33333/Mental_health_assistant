@@ -168,7 +168,7 @@ export default function AssessmentResultPage() {
           <FadeIn delay={350}>
             <div className="flex gap-4 justify-center mb-6">
               <Button variant="outline" onClick={() => navigate('/assessment')}>查看其他量表</Button>
-              <Button variant="glow" onClick={() => navigate(`/assessment/${result.template_id}`)}>重新测评</Button>
+              <Button variant="cta" onClick={() => navigate(`/assessment/${result.template_id}`)}>重新测评</Button>
             </div>
           </FadeIn>
 

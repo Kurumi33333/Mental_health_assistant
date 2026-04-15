@@ -171,12 +171,14 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
 
         <div className="grid grid-cols-7 justify-items-center gap-1">
           {cells.map((cell) => (
-            <button
+            <Button
               key={cell.key}
               type="button"
+              variant="ghost"
+              size="iconXs"
               aria-label={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score}分`}`}
               className={cn(
-                'block h-4 w-4 rounded-[4px] border border-black/5 transition-colors duration-200',
+                'h-4 w-4 min-h-0 min-w-0 rounded-[4px] border border-black/5 p-0 transition-colors duration-200',
                 cell.isToday && 'border-primary/80 ring-1 ring-primary/40',
                 !cell.inMonth && 'opacity-30'
               )}

@@ -69,12 +69,14 @@ export default function AssessmentTestPage() {
               {/* 选项 */}
               <div className="space-y-3">
                 {currentQuestion.options.map((option) => (
-                  <button
+                  <Button
                     key={option.value}
+                    type="button"
+                    variant="outline"
                     onClick={() => assessment.handleAnswerSelect(currentQuestion.id, option.value)}
-                    className={`w-full text-left p-4 rounded-lg border-2 transition-[background-color,border-color,color] duration-250 ${
+                    className={`h-auto w-full justify-start p-4 text-left transition-[background-color,border-color,color] duration-250 ${
                       assessment.currentAnswer === option.value
-                        ? 'border-primary bg-primary/10'
+                        ? 'border-primary bg-primary/10 hover:bg-primary/10'
                         : 'border-border hover:border-primary/40 hover:bg-accent'
                     }`}
                   >
@@ -92,7 +94,7 @@ export default function AssessmentTestPage() {
                       </div>
                       <span className="flex-1 text-sm">{option.label}</span>
                     </div>
-                  </button>
+                  </Button>
                 ))}
               </div>
             </CardContent>
@@ -115,7 +117,7 @@ export default function AssessmentTestPage() {
 
             {assessment.isLastQuestion && (
               <Button
-                variant="glow"
+                variant="cta"
                 onClick={assessment.handleConfirmSubmit}
                 disabled={!assessment.allAnswered || assessment.isSubmitting}
               >

@@ -137,7 +137,7 @@ export default function AuthPage() {
               )}
             </div>
 
-            <Button variant="glow" type="submit" className="w-full" disabled={isSubmitting}>
+            <Button variant="cta" type="submit" className="w-full" disabled={isSubmitting}>
               {isSubmitting ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
@@ -150,15 +150,17 @@ export default function AuthPage() {
 
             <div className="text-center text-sm text-muted-foreground">
               {isLogin ? '还没有账号？' : '已有账号？'}
-              <button
+              <Button
                 type="button"
+                variant="link"
+                size="sm"
                 onClick={() => {
                   setIsLogin(!isLogin);
                 }}
-                className="ml-1 text-primary hover:underline font-medium"
+                className="ml-1 h-auto px-0 py-0 font-medium"
               >
                 {isLogin ? '立即注册' : '立即登录'}
-              </button>
+              </Button>
             </div>
           </form>
         </CardContent>

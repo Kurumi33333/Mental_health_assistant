@@ -89,7 +89,7 @@ export function AssessmentCard({
 
         {/* 底部：操作按钮 */}
         <Button
-          variant="glow"
+          variant="cta"
           className="w-full mt-6 h-11"
           onClick={() => onStart(id)}
         >

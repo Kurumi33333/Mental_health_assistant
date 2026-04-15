@@ -151,7 +151,7 @@ export default function AssessmentListPage() {
           </div>
           <DialogFooter className="sm:justify-end">
             <Button variant="outline" onClick={() => setShowTipsDialog(false)}>取消</Button>
-            <Button variant="glow" onClick={handleConfirmStart}>开始答题</Button>
+            <Button variant="cta" onClick={handleConfirmStart}>开始答题</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>

@@ -95,6 +95,7 @@ export default function ConversationList({
 
       <div className={styles.headerBlock}>
         <Button
+          variant="cta"
           onClick={onCreateConversation}
           className={styles.newButton}
         >

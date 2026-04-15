@@ -2,6 +2,7 @@ import { type FC } from 'react';
 import { ActionBarPrimitive, AuiIf, MessagePrimitive, useMessage } from '@assistant-ui/react';
 import { Copy, RefreshCw, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
 import { MessageTime, Prose } from '@/components/ui/Typography';
 import styles from './MessageBubble.module.css';
 
@@ -114,19 +115,24 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
           <AuiIf condition={(s) => !s.thread.isRunning}>
             <ActionBarPrimitive.Root className={styles.actions}>
               <ActionBarPrimitive.Copy asChild>
-                <button
+                <Button
+                  type="button"
+                  variant="iconGhost"
+                  size="iconXs"
                   className={styles.actionBtn}
                   title="复制消息"
                   onClick={() => showActionToast('已复制消息')}
                 >
                   <Copy size={12} />
-                </button>
+                </Button>
               </ActionBarPrimitive.Copy>
 
               {isAssistant ? (
                 <>
-                  <button
+                  <Button
                     type="button"
+                    variant="iconGhost"
+                    size="iconXs"
                     className={styles.actionBtn}
                     title="重新生成"
                     onClick={() => {
@@ -135,26 +141,32 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                     }}
                   >
                     <RefreshCw size={12} />
-                  </button>
+                  </Button>
 
                   <ActionBarPrimitive.FeedbackPositive asChild>
-                    <button
+                    <Button
+                      type="button"
+                      variant="iconGhost"
+                      size="iconXs"
                       className={styles.actionBtn}
                       title="有帮助"
                       onClick={() => showActionToast('已收到你的正向反馈')}
                     >
                       <ThumbsUp size={12} />
-                    </button>
+                    </Button>
                   </ActionBarPrimitive.FeedbackPositive>
 
                   <ActionBarPrimitive.FeedbackNegative asChild>
-                    <button
+                    <Button
+                      type="button"
+                      variant="iconGhost"
+                      size="iconXs"
                       className={styles.actionBtn}
                       title="需要改进"
                       onClick={() => showActionToast('感谢反馈，我会继续优化回答')}
                     >
                       <ThumbsDown size={12} />
-                    </button>
+                    </Button>
                   </ActionBarPrimitive.FeedbackNegative>
                 </>
               ) : null}

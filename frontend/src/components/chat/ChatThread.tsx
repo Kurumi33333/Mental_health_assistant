@@ -16,6 +16,7 @@ import { AssistantMessageBubble, UserMessageBubble } from '@/components/chat/Mes
 import { MessageInput } from '@/components/chat/MessageInput';
 import { WelcomeScreen } from '@/components/chat/WelcomeScreen';
 import { AnimatedMount } from '@/components/ui/AnimatedMount';
+import { Button } from '@/components/ui/button';
 import { CHAT_UX } from '@/lib/chat-ux-config';
 import {
   ArrowDown,
@@ -191,12 +192,14 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
         <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-[1040px] flex-col items-center gap-4 px-4 pb-12 md:px-8">
           {/* 滚动到底部 — 库自动在非底部时显示 */}
           <ThreadPrimitive.ScrollToBottom asChild>
-            <button
+            <Button
               type="button"
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-border/70 bg-card/80 text-foreground shadow-lg transition-[background-color,transform,box-shadow] duration-150 hover:scale-110 hover:bg-card/95 active:scale-95 disabled:invisible dark:bg-card/72 dark:hover:bg-card/88"
+              variant="outline"
+              size="icon"
+              className="h-10 w-10 rounded-full border-border/70 bg-card/80 text-foreground shadow-lg transition-[background-color,transform,box-shadow] duration-150 hover:scale-110 hover:bg-card/95 active:scale-95 disabled:invisible dark:bg-card/72 dark:hover:bg-card/88"
             >
               <ArrowDown className="w-4 h-4" />
-            </button>
+            </Button>
           </ThreadPrimitive.ScrollToBottom>
 
           <MessageInput />

@@ -1,4 +1,5 @@
 import React, { Component, type ReactNode } from 'react';
+import { Button } from '@/components/ui/button';
 
 interface Props {
     children: ReactNode;
@@ -77,20 +78,23 @@ class ErrorBoundary extends Component<Props, State> {
                         </div>
 
                         <div className="flex gap-3">
-                            <button
+                            <Button
+                                type="button"
                                 onClick={() => window.location.reload()}
-                                className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90 px-4 py-2 rounded-md text-sm font-medium transition-colors"
+                                className="flex-1"
                             >
                                 刷新页面
-                            </button>
-                            <button
+                            </Button>
+                            <Button
+                                type="button"
+                                variant="secondary"
                                 onClick={() => {
                                     this.setState({ hasError: false, error: null });
                                 }}
-                                className="flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/80 px-4 py-2 rounded-md text-sm font-medium transition-colors"
+                                className="flex-1"
                             >
                                 尝试恢复
-                            </button>
+                            </Button>
                         </div>
                     </div>
                 </div>

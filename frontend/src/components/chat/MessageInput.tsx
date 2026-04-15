@@ -1,6 +1,7 @@
 import { type FC, useCallback, useEffect, useRef } from 'react';
 import { AuiIf, ComposerPrimitive, useThreadComposer } from '@assistant-ui/react';
 import { ArrowUp, CircleX } from 'lucide-react';
+import { Button } from '@/components/ui/button';
 import styles from './MessageInput.module.css';
 
 const MAX_HEIGHT = 200;
@@ -43,19 +44,19 @@ export const MessageInput: FC = () => {
         <div className={styles.actions}>
           <AuiIf condition={(s) => s.thread.isRunning}>
             <ComposerPrimitive.Cancel asChild>
-              <button type="button" className={`${styles.stopBtn} focus-ring-soft`} title="停止生成">
+              <Button type="button" variant="iconDanger" size="icon" className={styles.stopBtn} title="停止生成">
                 {/* 停止按钮图标：可在此替换图标与 size */}
                 <CircleX size={16} />
-              </button>
+              </Button>
             </ComposerPrimitive.Cancel>
           </AuiIf>
 
           <AuiIf condition={(s) => !s.thread.isRunning}>
             <ComposerPrimitive.Send asChild>
-              <button type="submit" className={`${styles.sendBtn} focus-ring-soft`} title="发送消息">
+              <Button type="submit" variant="cta" size="icon" className={styles.sendBtn} title="发送消息">
                 {/* 发送按钮图标：可在此替换图标与 size */}
                 <ArrowUp size={18} />
-              </button>
+              </Button>
             </ComposerPrimitive.Send>
           </AuiIf>
         </div>

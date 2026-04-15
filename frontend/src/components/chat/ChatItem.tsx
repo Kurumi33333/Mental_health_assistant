@@ -90,23 +90,24 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
           />
           <div className="flex gap-1">
             <Button
-              variant="ghost"
-              size="icon"
+              variant="iconGhost"
+              size="iconSm"
+              type="button"
               onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
               onClick={saveEdit}
               disabled={isSaving}
-              className="btn-ghost-icon text-green-400 hover:text-green-300 hover:bg-green-500/10"
+              className="text-green-400 hover:text-green-300 hover:bg-green-500/10"
               title="保存"
             >
               <Check className="w-3.5 h-3.5" />
             </Button>
             <Button
-              variant="ghost"
-              size="icon"
+              variant="iconGhost"
+              size="iconSm"
+              type="button"
               onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
               onClick={cancelEdit}
               disabled={isSaving}
-              className="btn-ghost-icon"
               title="取消"
             >
               <X className="w-3.5 h-3.5" />
@@ -137,33 +138,36 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
           className="absolute right-2 top-1/2 z-10 -translate-y-1/2 flex items-center gap-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-surface)]/92 px-0.5 opacity-0 shadow-sm ring-1 ring-[var(--border-default)] transition-opacity duration-150 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
-          <button
+          <Button
             type="button"
-            className="btn-ghost-icon"
+            variant="iconGhost"
+            size="iconSm"
             title="置顶"
             onClick={() => onPin?.(id)}
             disabled={isSaving}
           >
             <Pin className="h-3.5 w-3.5" />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="btn-ghost-icon"
+            variant="iconGhost"
+            size="iconSm"
             title="重命名"
             onClick={() => startEdit()}
             disabled={isSaving}
           >
             <Pencil className="h-3.5 w-3.5" />
-          </button>
-          <button
+          </Button>
+          <Button
             type="button"
-            className="btn-ghost-danger"
+            variant="iconDanger"
+            size="iconSm"
             title="删除"
             onClick={() => startDelete()}
             disabled={isSaving}
           >
             <Trash2 className="h-3.5 w-3.5" />
-          </button>
+          </Button>
         </div>
       </div>
 

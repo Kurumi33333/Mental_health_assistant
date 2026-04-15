@@ -2,6 +2,7 @@ import { type FC } from 'react';
 import { motion } from 'framer-motion';
 import { ThreadPrimitive } from '@assistant-ui/react';
 import { AnimatedMount } from '@/components/ui/AnimatedMount';
+import { Button } from '@/components/ui/button';
 
 interface WelcomeScreenProps {
   suggestedQuestions: string[];
@@ -45,22 +46,13 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
         {displayQuestions.map((question, index) => (
           <AnimatedMount key={`${question}-${index}`} delay={index * 80}>
             <ThreadPrimitive.Suggestion prompt={question} autoSend asChild>
-              <button
+              <Button
                 type="button"
-                className="focus-ring-soft chat-message-text w-full rounded-[var(--radius-md)] border px-4 py-3 text-left transition-[border-color,background-color,box-shadow] duration-200 focus:outline-none focus:ring-2 focus:ring-ring/40 focus:ring-offset-2 focus:ring-offset-background"
-                style={{
-                  background: 'var(--bg-elevated)',
-                  borderColor: 'var(--border-default)',
-                }}
-                onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--brand-primary)';
-                }}
-                onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = 'var(--border-default)';
-                }}
+                variant="outline"
+                className="chat-message-text h-auto w-full justify-start border-border/80 bg-[var(--bg-elevated)] px-4 py-3 text-left font-normal text-[color:var(--text-primary)] transition-[border-color,background-color,box-shadow] duration-200 hover:border-primary/55 hover:bg-accent/45"
               >
                 {question}
-              </button>
+              </Button>
             </ThreadPrimitive.Suggestion>
           </AnimatedMount>
         ))}

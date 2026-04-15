@@ -35,7 +35,14 @@ const buttonVariants = cva(
           "hover:bg-primary/90 hover:shadow-md " +
           "active:bg-primary/85",
         
-        // 发光主按钮：带有着色发光效果的主按钮（推荐用于重要CTA）
+        // 主 CTA：沿用「开始测评」视觉语义，作为全局关键操作样式
+        cta:
+          "bg-primary/10 text-primary border border-primary/30 shadow-none " +
+          "hover:bg-primary hover:text-primary-foreground hover:shadow-xl hover:shadow-primary/25 " +
+          "active:bg-primary/90 " +
+          "transition-[background-color,color,border-color,box-shadow] duration-400",
+
+        // 兼容旧用法（逐步迁移到 cta）
         glow:
           "bg-primary/10 text-primary border border-primary/30 shadow-none " +
           "hover:bg-primary hover:text-primary-foreground hover:shadow-xl hover:shadow-primary/25 " +
@@ -64,6 +71,18 @@ const buttonVariants = cva(
         ghost: 
           "hover:bg-accent/55 hover:text-accent-foreground " +
           "active:bg-accent/70",
+
+        // 图标幽灵按钮：用于列表行内轻操作（编辑/复制/置顶）
+        iconGhost:
+          "text-muted-foreground shadow-none " +
+          "hover:bg-accent/65 hover:text-foreground " +
+          "active:bg-accent/75",
+
+        // 图标危险按钮：用于删除等高风险轻操作
+        iconDanger:
+          "text-muted-foreground shadow-none " +
+          "hover:bg-destructive/15 hover:text-destructive " +
+          "active:bg-destructive/20",
         
         // 链接按钮
         link: 
@@ -71,10 +90,12 @@ const buttonVariants = cva(
       },
       size: {
         // 按钮尺寸：遵循MD圆角（12px）和最小44px高度
-        default: "h-11 px-5 py-2.5 rounded-xl",  // 44px高度
-        sm: "h-9 px-3.5 text-[13px] rounded-xl", // 36px高度
-        lg: "h-12 px-6 rounded-xl",              // 48px高度
-        icon: "h-11 w-11 rounded-xl",            // 正方形图标按钮
+        default: "h-11 px-5 py-2.5 rounded-[var(--radius-md)]",  // 44px高度
+        sm: "h-9 px-3.5 text-[13px] rounded-[var(--radius-md)]", // 36px高度
+        lg: "h-12 px-6 rounded-[var(--radius-md)]",              // 48px高度
+        icon: "h-11 w-11 rounded-[var(--radius-md)]",            // 标准图标按钮
+        iconSm: "h-7 w-7 rounded-[var(--radius-sm)] p-0",        // 紧凑图标按钮
+        iconXs: "h-6 w-6 rounded-[var(--radius-sm)] p-0",        // 超紧凑图标按钮
       },
     },
     defaultVariants: {
@@ -104,4 +125,4 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
 )
 Button.displayName = "Button"
 
-export { Button, buttonVariants }
+export { Button }

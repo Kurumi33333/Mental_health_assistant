@@ -1,6 +1,7 @@
 import { cn } from '@/lib/utils';
 import { BORDER_RADIUS, TRANSITIONS } from '@/lib/design-system';
 import { memo, type FocusEvent, type MouseEvent } from 'react';
+import { Button } from '@/components/ui/button';
 
 interface HeatmapCellProps {
   date: string;
@@ -39,8 +40,10 @@ export const HeatmapCell = memo(({
   inMonth = true,
 }: HeatmapCellProps) => {
   return (
-    <button
+    <Button
       type="button"
+      variant="ghost"
+      size="icon"
       aria-label={`${date}${isToday ? '（今天）' : ''} ${hasData ? intensityLabel : '无数据'}`}
       title={`${date} ${hasData ? intensityLabel : '无数据'}`}
       onMouseEnter={onHover}
@@ -50,7 +53,7 @@ export const HeatmapCell = memo(({
       onBlur={onLeave}
       disabled={!inMonth}
       className={cn(
-        'h-8 w-8 border border-black/5 outline-none',
+        'h-8 w-8 border border-black/5 p-0 outline-none',
         'transition-[transform,opacity,box-shadow,background-color,border-color] duration-250',
         inMonth ? 'cursor-pointer hover:scale-110 hover:shadow-sm' : 'opacity-10 cursor-default',
         isToday && inMonth && 'border-primary/80 ring-1 ring-primary/35',

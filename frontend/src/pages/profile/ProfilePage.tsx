@@ -68,15 +68,17 @@ const PasswordInputField: React.FC<PasswordInputFieldProps> = ({
         autoComplete={id === 'old-pw' ? 'current-password' : 'new-password'}
         className="pr-10"
       />
-      <button
+      <Button
         type="button"
+        variant="iconGhost"
+        size="iconSm"
         onClick={onToggle}
-        className="absolute right-3 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground transition-colors"
+        className="absolute right-2 top-1/2 h-7 w-7 -translate-y-1/2"
         tabIndex={-1}
         aria-label={show ? '隐藏密码' : '显示密码'}
       >
         {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-      </button>
+      </Button>
     </div>
     {error && <p className="text-xs text-destructive">{error}</p>}
   </div>
