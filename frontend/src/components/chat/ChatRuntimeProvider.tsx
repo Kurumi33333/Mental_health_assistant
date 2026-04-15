@@ -736,6 +736,15 @@ export function ChatRuntimeProvider({
     onDelete: (threadId) => cleanupDeletedConversation(Number(threadId)),
   };
 
+  /* ---------- 反馈适配（避免未配置时报错） ---------- */
+  const feedbackAdapter = {
+    submit: async (feedback: unknown) => {
+      if (enableDebugLogs) {
+        console.debug('消息反馈已提交（本地）:', feedback);
+      }
+    },
+  };
+
   /* ---------- Runtime ---------- */
   const runtime = useExternalStoreRuntime({
     messages: threadMessages,
@@ -743,7 +752,10 @@ export function ChatRuntimeProvider({
     convertMessage: (m: ThreadMessageLike) => m,
     onNew,
     onCancel,
-    adapters: { threadList: threadListAdapter },
+    adapters: {
+      threadList: threadListAdapter,
+      feedback: feedbackAdapter,
+    },
   });
 
   /* ---------- 卸载清理 ---------- */
