@@ -35,6 +35,7 @@
   --input-border: var(--border-strong);
   --sidebar-bg: var(--bg-primary);
   --sidebar-active: var(--brand-subtle);
+  --chat-input-max-width: 768px;
 
   /* Spacing */
   --space-1: 4px;

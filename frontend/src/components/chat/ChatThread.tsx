@@ -122,7 +122,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
   return (
     <ThreadPrimitive.Root className="flex h-full flex-col">
       {/* 可滚动区域 — 库自动管理 autoScroll / scrollToBottom */}
-      <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-scroll overflow-x-hidden scroll-smooth">
+      <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-scroll overflow-x-hidden scroll-smooth bg-gray-950">
         {/* 1. 欢迎界面 — 仅当消息为空时显示（无论对话是否存在） */}
         <AuiIf condition={(s) => s.thread.isEmpty}>
           <motion.div
@@ -142,15 +142,17 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, ease: 'easeOut' }}
-            className="max-w-[1040px] mx-auto w-full px-6 md:px-8 py-8"
+            className="mx-auto w-full max-w-[1040px] px-4 py-8 md:px-8"
           >
             <div>
-              <ThreadPrimitive.Messages
-                components={{
-                  UserMessage: AnimatedUserMessageBubble,
-                  AssistantMessage: AnimatedAssistantMessageBubble,
-                }}
-              />
+              <div className="mx-auto w-full max-w-[var(--chat-input-max-width)]">
+                <ThreadPrimitive.Messages
+                  components={{
+                    UserMessage: AnimatedUserMessageBubble,
+                    AssistantMessage: AnimatedAssistantMessageBubble,
+                  }}
+                />
+              </div>
 
               {suggestedQuestions.length > 0 && (
                 <AuiIf condition={(s) => !s.thread.isRunning}>
@@ -186,7 +188,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
           <div className="min-h-8 grow" />
         </AuiIf>
 
-        <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-[1040px] flex-col items-center gap-4 pb-6 px-4 md:px-8">
+        <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-[1040px] flex-col items-center gap-4 px-4 pb-6 md:px-8">
           {/* 滚动到底部 — 库自动在非底部时显示 */}
           <ThreadPrimitive.ScrollToBottom asChild>
             <button

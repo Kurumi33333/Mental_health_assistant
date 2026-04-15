@@ -57,6 +57,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
   const bubbleClassName = [
     styles.bubble,
     isAssistant ? styles.assistantBubble : styles.userBubble,
+    isAssistant ? 'glass-panel' : '',
     crisisLevel === 'high' ? styles.crisisHigh : '',
     crisisLevel === 'medium' ? styles.crisisMedium : '',
   ]
@@ -67,18 +68,13 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
     styles.contentCol,
     isAssistant ? styles.assistantContentCol : styles.userContentCol,
   ].join(' ');
+  const metaRowClassName = [
+    styles.metaRow,
+    isAssistant ? styles.assistantMetaRow : styles.userMetaRow,
+  ].join(' ');
 
   return (
     <MessagePrimitive.Root className={rowClassName}>
-      {isAssistant ? (
-        <span className={styles.assistantIcon} aria-hidden>
-          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M12 21.2L10.7 20C5.5 15.3 2 12.1 2 8.2C2 5.1 4.4 3 7.4 3C9.1 3 10.8 3.8 12 5.2C13.2 3.8 14.9 3 16.6 3C19.6 3 22 5.1 22 8.2C22 12.1 18.5 15.3 13.3 20L12 21.2Z" fill="currentColor" fillOpacity="0.22" />
-            <path d="M8.4 12.3H10.5L11.7 9.6L13.4 14.5L14.7 11.9H16.6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
-          </svg>
-        </span>
-      ) : null}
-
       <div className={contentColClassName}>
         <div className={bubbleClassName}>
           {isAssistant ? (
@@ -87,7 +83,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                 Text: ({ text }) => (
                   <Prose
                     markdown={text}
-                    className="text-[color:var(--msg-ai-text)]"
+                    className="text-[color:var(--text-primary)] leading-relaxed"
                   />
                 ),
                 Empty: AssistantThinkingInline,
@@ -156,16 +152,10 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
           </AuiIf>
         </div>
 
-        <div className={styles.metaRow}>
+        <div className={metaRowClassName}>
           <MessageTime time={timeValue} className={styles.time} />
         </div>
       </div>
-
-      {isAssistant ? null : (
-        <span className={styles.avatar} aria-label="用户头像">
-          U
-        </span>
-      )}
     </MessagePrimitive.Root>
   );
 };
