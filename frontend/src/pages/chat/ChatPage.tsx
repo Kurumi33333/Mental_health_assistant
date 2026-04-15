@@ -7,7 +7,8 @@
 
 import MainLayout from '@/components/layout/MainLayout';
 import { useChatState } from '@/hooks';
-import { lazy, Suspense, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useState } from 'react';
+import type { Conversation } from '@/services/api';
 
 const ConversationList = lazy(() => import('@/components/chat/ConversationList'));
 const ChatRuntimeProvider = lazy(async () => {
@@ -22,6 +23,7 @@ const ChatThread = lazy(async () => {
 export default function ChatPage() {
   const chat = useChatState();
   const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
+  const [threadKey, setThreadKey] = useState<string>('new');
 
   const sidebarFallback = (
     <div className="h-full w-full animate-in fade-in duration-300 bg-muted/35" />
@@ -33,16 +35,16 @@ export default function ChatPage() {
     </div>
   );
 
-  // ★ 使用稳定的 threadKey：从欢迎页发消息创建会话后不再变化，
-  //    避免 key 从 'new' → id 时组件整个重建导致闪烁。
-  const threadKeyRef = useRef<string>('new');
-  const convId = chat.currentConversation?.id;
-  if (convId != null) {
-    threadKeyRef.current = String(convId);
-  } else {
-    // 只有用户主动点"新建聊天"时才重置为 'new'
-    threadKeyRef.current = 'new';
-  }
+  // 使用状态维护稳定 threadKey，避免在 render 期读写 ref 触发 lint。
+  const handleSelectConversation = useCallback((conversation: Conversation | null) => {
+    setThreadKey(conversation?.id != null ? String(conversation.id) : 'new');
+    chat.setCurrentConversation(conversation);
+  }, [chat]);
+
+  const handleCreateConversation = useCallback(() => {
+    setThreadKey('new');
+    chat.handleCreateConversation();
+  }, [chat]);
 
   return (
     <Suspense fallback={threadFallback}>
@@ -64,8 +66,8 @@ export default function ChatPage() {
                 conversations={chat.conversations}
                 isLoading={chat.isLoadingConversations}
                 currentConversation={chat.currentConversation}
-                onSelectConversation={chat.setCurrentConversation}
-                onCreateConversation={chat.handleCreateConversation}
+                onSelectConversation={handleSelectConversation}
+                onCreateConversation={handleCreateConversation}
                 onDeleteConversation={chat.handleDeleteConversation}
                 onRenameConversation={chat.handleRenameConversation}
                 onPinConversation={chat.handlePinConversation}
@@ -74,7 +76,7 @@ export default function ChatPage() {
           }
         >
           <ChatThread
-            key={threadKeyRef.current}
+            key={threadKey}
             suggestedQuestions={suggestedQuestions}
           />
         </MainLayout>

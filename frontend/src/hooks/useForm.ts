@@ -54,7 +54,7 @@ export interface UseFormResult<T> {
 /**
  * 通用表单处理Hook
  */
-export function useForm<T extends Record<string, any>>(
+export function useForm<T extends object>(
   options: UseFormOptions<T>
 ): UseFormResult<T> {
   const { initialValues, validate, onSubmit, onSuccess, onError } = options;
@@ -196,7 +196,7 @@ export function useForm<T extends Record<string, any>>(
 /**
  * 简化版表单Hook（用于简单表单）
  */
-export function useSimpleForm<T extends Record<string, any>>(
+export function useSimpleForm<T extends object>(
   initialValues: T,
   onSubmit: (values: T) => Promise<void> | void
 ) {

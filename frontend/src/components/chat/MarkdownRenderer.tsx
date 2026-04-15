@@ -9,11 +9,25 @@ interface MarkdownRendererProps {
 /** react-markdown 组件覆盖的通用子元素属性 */
 type MdChildren = { children?: React.ReactNode };
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any -- 动态导入的第三方库，精确类型不可用
+type SyntaxHighlighterRuntimeProps = {
+  style?: React.CSSProperties | Record<string, React.CSSProperties>;
+  language?: string;
+  PreTag?: keyof React.JSX.IntrinsicElements | React.ComponentType<{ children?: React.ReactNode }>;
+  customStyle?: React.CSSProperties;
+  codeTagProps?: React.HTMLAttributes<HTMLElement>;
+  children?: React.ReactNode;
+} & Record<string, unknown>;
+
+type MarkdownCodeRendererProps = {
+  inline?: boolean;
+  className?: string;
+  children?: React.ReactNode;
+} & React.HTMLAttributes<HTMLElement>;
+
 type MarkdownLibs = {
-  ReactMarkdown: React.ComponentType<any>;
+  ReactMarkdown: typeof import('react-markdown').default;
   remarkGfm?: object;
-  SyntaxHighlighter?: React.ComponentType<any> & {
+  SyntaxHighlighter?: React.ComponentType<SyntaxHighlighterRuntimeProps> & {
     registerLanguage?: (name: string, language: unknown) => void;
   };
   oneDark?: Record<string, React.CSSProperties>;
@@ -141,9 +155,10 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
         remarkPlugins={remarkGfm ? [remarkGfm] : []}
         components={{
           // 代码块
-          code({ node, inline, className, children, ...props }: any) {
+          code({ inline, className, children, ...props }: MarkdownCodeRendererProps) {
             const match = /language-(\w+)/.exec(className || '');
             const language = match ? match[1] : '';
+            const codeProps = props as React.HTMLAttributes<HTMLElement>;
             
             return !inline && SyntaxHighlighter ? (
               <SyntaxHighlighter
@@ -175,7 +190,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                 {String(children).replace(/\n$/, '')}
               </SyntaxHighlighter>
             ) : (
-              <code {...props}>
+              <code {...codeProps}>
                 {children}
               </code>
             );

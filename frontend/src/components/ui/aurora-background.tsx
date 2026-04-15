@@ -69,6 +69,9 @@ export const AuroraBackground = ({
            }}
            className="aurora-blob aurora-blob-tertiary absolute bottom-[0%] left-[20%] h-[40%] w-[50%]"
         />
+        {showRadialGradient ? (
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,hsl(var(--background)/0.02),transparent_62%)]" />
+        ) : null}
       </div>
       <div className="relative z-10 w-full h-full">{children}</div>
     </div>

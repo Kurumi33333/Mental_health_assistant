@@ -32,7 +32,9 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const [isLoading, setIsLoading] = useState(
+    () => (typeof window !== 'undefined' ? Boolean(localStorage.getItem('token')) : false)
+  );
 
   useEffect(() => {
     let isMounted = true;
@@ -54,8 +56,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             setIsLoading(false);
           }
         });
-    } else {
-      setIsLoading(false);
     }
 
     // 监听 API 层派发的 401 事件，token 过期时自动清除会话并跳转登录
