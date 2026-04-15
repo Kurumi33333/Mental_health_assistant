@@ -147,3 +147,9 @@ async def external_service_error_handler(request: Request, exc: ExternalServiceE
 5. **配置与密钥规范**：新配置项进入 `.env.example` + `config.py`/`env.d.ts`，禁止硬编码真实密钥。
 6. **仅做任务相关改动**：避免大规模重命名/格式化/跨层重构。
 
+## 10. 前端视觉 Skill 强制规则
+
+- 只要任务涉及前端（`frontend/src/**/*.tsx`、`frontend/src/**/*.css`、页面/组件样式），必须先阅读并遵循：
+    - `.github/skills/frontend-style-system/SKILL.md`
+- 新增或修改 UI 时，优先复用语义 token 与统一圆角档位，禁止在业务组件中硬编码颜色和圆角魔法值。
+

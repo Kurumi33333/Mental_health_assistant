@@ -83,14 +83,14 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                 Text: ({ text }) => (
                   <Prose
                     markdown={text}
-                    className="text-[color:var(--text-primary)] leading-relaxed"
+                    className={`text-[color:var(--text-primary)] ${styles.messageText}`}
                   />
                 ),
                 Empty: AssistantThinkingInline,
               }}
             />
           ) : (
-            <div className={styles.userText}>
+            <div className={`${styles.userText} ${styles.messageText}`}>
               <MessagePrimitive.Content />
             </div>
           )}

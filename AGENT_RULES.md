@@ -514,6 +514,9 @@ import { cn } from '@/lib/utils';
 
 ### 5.3 调色板与主题规范
 
+> 前端任务强制要求：凡涉及 `frontend/src/**/*.tsx` 或 `frontend/src/**/*.css` 的视觉改动，必须先阅读：
+> `.github/skills/frontend-style-system/SKILL.md`
+
 本项目使用 **CSS 变量主题系统**（定义在 `index.css`），所有颜色必须引用语义化变量，禁止硬编码颜色值：
 
 ```typescript
@@ -543,6 +546,18 @@ import { cn } from '@/lib/utils';
 | `border` | 边框 |
 | `card` / `card-foreground` | 卡片背景 |
 | `popover` / `popover-foreground` | 弹出层 |
+
+**圆角统一规范（禁止魔法值）：**
+| Token | 推荐用途 |
+|-------|----------|
+| `--radius-sm` | 标签、小按钮、小输入 |
+| `--radius-md` | 默认按钮/输入框 |
+| `--radius-lg` | 卡片、抽屉、弹窗 |
+| `--radius-xl` | 强调容器 |
+| `--radius-pill` | 胶囊按钮/标签 |
+| `--radius-bubble` | 对话气泡 |
+
+禁止在业务组件中直接写 `borderRadius: '10px'` 或 `rounded-[13px]` 一类临时值，必须复用统一圆角 token。
 
 ### 5.4 动画规范
 

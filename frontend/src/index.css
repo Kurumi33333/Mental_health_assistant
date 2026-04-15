@@ -1,4 +1,4 @@
-﻿@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500;600&display=swap');
+﻿@import url('https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,300;0,400;0,500;0,600;0,700&family=JetBrains+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@300;400;500&display=swap');
 @import './styles/tokens.css';
 
 
@@ -301,6 +301,9 @@
 @layer base {
   :root {
     /* ========== Healing Design System / 治愈系设计语言 ========== */
+
+    /* 聊天文本专用字体：更适合中文长句阅读，字重偏细 */
+    --font-chat: 'Noto Sans SC', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei UI', 'Segoe UI', sans-serif;
     
     /* 核心色彩 - 莫兰迪/Sage Green 色系 */
     --primary-hue: 146;
