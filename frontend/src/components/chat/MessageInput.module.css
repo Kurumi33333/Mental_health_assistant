@@ -21,7 +21,8 @@
 }
 
 .root:focus-within {
-  /* 去掉 focus 发光：聚焦时保持与默认一致 */
+  /* 去掉发光，但保留清晰可见的聚焦态（仅边框加深） */
+  border-color: hsl(var(--ring) / 0.75);
   box-shadow:
     inset 0 1px 0 0 hsl(var(--background) / 0.55),
     0 6px 20px -12px hsl(var(--foreground) / 0.2),

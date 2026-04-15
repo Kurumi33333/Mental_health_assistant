@@ -121,53 +121,49 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
   return (
     <>
       <div
-        className={`group relative w-full cursor-pointer rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] transition-[background-color] duration-150 ${itemBgClass}`}
+        className={`group relative w-full cursor-pointer rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] pr-12 transition-[background-color] duration-150 ${itemBgClass}`}
         onClick={onClick}
       >
         {isActive ? <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded bg-[var(--brand-primary)]" /> : null}
 
-        <div className="flex items-start justify-between gap-2">
-          <div className="flex-1 min-w-0 overflow-hidden">
-            <div className="flex items-start gap-2">
-              <div className={`min-w-0 flex-1 truncate text-[13px] font-medium ${titleColorClass}`} title={title}>
-                {title}
-              </div>
-              <MessageTime time={timestamp} className="shrink-0 text-[11px] text-foreground/35" />
-            </div>
+        <div className="min-w-0 overflow-hidden">
+          <div className={`truncate text-[13px] font-medium ${titleColorClass}`} title={title}>
+            {title}
           </div>
+          <MessageTime time={timestamp} className="mt-0.5 block text-[11px] text-foreground/35" />
+        </div>
 
-          <div
-            className="ml-1 flex shrink-0 items-center gap-0.5 opacity-0 transition-opacity duration-150 group-hover:opacity-100"
-            onClick={(e) => e.stopPropagation()}
+        <div
+          className="absolute right-2 top-1/2 z-10 -translate-y-1/2 flex items-center gap-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-surface)]/92 px-0.5 opacity-0 shadow-sm ring-1 ring-[var(--border-default)] transition-opacity duration-150 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <button
+            type="button"
+            className="btn-ghost-icon"
+            title="置顶"
+            onClick={() => onPin?.(id)}
+            disabled={isSaving}
           >
-            <button
-              type="button"
-              className="btn-ghost-icon"
-              title="置顶"
-              onClick={() => onPin?.(id)}
-              disabled={isSaving}
-            >
-              <Pin className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              className="btn-ghost-icon"
-              title="重命名"
-              onClick={() => startEdit()}
-              disabled={isSaving}
-            >
-              <Pencil className="h-3.5 w-3.5" />
-            </button>
-            <button
-              type="button"
-              className="btn-ghost-danger"
-              title="删除"
-              onClick={() => startDelete()}
-              disabled={isSaving}
-            >
-              <Trash2 className="h-3.5 w-3.5" />
-            </button>
-          </div>
+            <Pin className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            className="btn-ghost-icon"
+            title="重命名"
+            onClick={() => startEdit()}
+            disabled={isSaving}
+          >
+            <Pencil className="h-3.5 w-3.5" />
+          </button>
+          <button
+            type="button"
+            className="btn-ghost-danger"
+            title="删除"
+            onClick={() => startDelete()}
+            disabled={isSaving}
+          >
+            <Trash2 className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
 

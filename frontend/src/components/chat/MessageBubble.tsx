@@ -32,18 +32,29 @@ const resolveCrisisLevel = (input: unknown): CrisisLevel => {
 
 const AssistantThinkingInline: FC<{ status?: { type: string } }> = ({ status }) => {
   if (status?.type !== 'running') return null;
-  return <div className="chat-message-text text-muted-foreground/70">思考中...</div>;
+  return (
+    <div className={`${styles.thinking} chat-message-text text-muted-foreground/70`} aria-live="polite">
+      <span>思考中</span>
+      <span className={styles.thinkingDots} aria-hidden>
+        <span>.</span>
+        <span>.</span>
+        <span>.</span>
+      </span>
+    </div>
+  );
 };
 
 const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
   const createdAt = useMessage((state) => state.createdAt);
   const isLast = useMessage((state) => state.isLast);
   const messageStatus = useMessage((state) => state.status?.type);
+  const messagePartCount = useMessage((state) => state.content.length);
   const metadataCustom = useMessage((state) => state.metadata?.custom);
 
   const crisisLevel = resolveCrisisLevel(metadataCustom);
   const isAssistant = role === 'assistant';
   const isStreaming = isAssistant && messageStatus === 'running';
+  const hasRenderedAssistantContent = isAssistant && messagePartCount > 0;
   const timeValue = createdAt instanceof Date ? createdAt.toISOString() : new Date().toISOString();
 
   const rowClassName = [
@@ -94,7 +105,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
             </div>
           )}
 
-          {isStreaming && isLast ? (
+          {isStreaming && isLast && hasRenderedAssistantContent ? (
             <span className={styles.streamingCursor} aria-hidden>
               |
             </span>

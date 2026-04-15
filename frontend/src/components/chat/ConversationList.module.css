@@ -1,8 +1,9 @@
 .sidebar {
-  width: 260px;
+  width: 280px;
   display: flex;
   flex-direction: column;
   background: var(--sidebar-bg);
+  border-right: 1px solid var(--border-default);
 }
 
 .headerBlock {
@@ -32,8 +33,14 @@
   gap: var(--space-2);
   border: 1px solid var(--border-default);
   border-radius: var(--radius-md);
-  background: var(--bg-surface);
+  background: hsl(var(--card) / 0.78);
   padding: 0 var(--space-2);
+  transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+}
+
+.searchBox:focus-within {
+  border-color: hsl(var(--ring) / 0.7);
+  background: hsl(var(--card) / 0.9);
 }
 
 .searchInput {
