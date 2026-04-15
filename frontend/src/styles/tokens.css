@@ -35,6 +35,8 @@
   --input-border: var(--border-strong);
   --sidebar-bg: var(--bg-primary);
   --sidebar-active: var(--brand-subtle);
+  --chat-sidebar-width: 260px;
+  --chat-sidebar-toggle-offset: 40px;
   --chat-input-max-width: 820px;
   --chat-user-bubble-max-width: 80%;
   --chat-assistant-bubble-max-width: 100%;

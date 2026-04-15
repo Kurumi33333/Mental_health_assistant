@@ -13,6 +13,9 @@ interface MainLayoutProps {
   onToggleSidebar?: () => void;
 }
 
+const SIDEBAR_WIDTH = 'var(--chat-sidebar-width)';
+const SIDEBAR_TOGGLE_OFFSET = 'var(--chat-sidebar-toggle-offset)';
+
 export default function MainLayout({ children, showSidebar = false, sidebar, onToggleSidebar }: MainLayoutProps) {
   const sidebarRef = useRef<HTMLDivElement>(null);
   const mainContentRef = useRef<HTMLDivElement>(null);
@@ -96,9 +99,10 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
           <div
             ref={sidebarRef}
             className={cn(
-              'absolute top-0 left-0 z-10 h-full w-[260px] border-r border-border/65 bg-card/66 backdrop-blur-2xl transition-transform duration-250 ease-out dark:bg-card/52',
+              'absolute top-0 left-0 z-10 h-full border-r border-border/65 bg-card/66 backdrop-blur-2xl transition-transform duration-250 ease-out dark:bg-card/52',
               showSidebar ? 'translate-x-0' : '-translate-x-full'
             )}
+            style={{ width: SIDEBAR_WIDTH }}
             aria-hidden={!showSidebar}
             inert={!showSidebar}
           >
@@ -112,7 +116,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
             size="icon"
             onClick={onToggleSidebar}
             className="absolute z-20 h-7 w-7 rounded-full border border-border/70 bg-card/78 backdrop-blur-lg transition-[left,background-color,border-color,box-shadow] duration-250 ease-out hover:bg-accent/65 dark:bg-card/70"
-            style={{ top: '16px', left: showSidebar ? '220px' : '12px' }}
+            style={{ top: '16px', left: showSidebar ? `calc(${SIDEBAR_WIDTH} - ${SIDEBAR_TOGGLE_OFFSET})` : '12px' }}
             title={showSidebar ? '收起侧栏' : '展开侧栏'}
           >
             <ChevronLeft 
@@ -131,7 +135,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
             'flex-1 flex flex-col overflow-hidden min-w-0 transition-[margin-left] duration-250 ease-out',
             'fade-in-page' // 新增淡入动画类
           )}
-          style={{ marginLeft: showSidebar ? '260px' : '0px' }}
+          style={{ marginLeft: showSidebar ? SIDEBAR_WIDTH : '0px' }}
           tabIndex={-1}
         >
           {children}
