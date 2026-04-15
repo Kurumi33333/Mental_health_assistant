@@ -1,34 +1,54 @@
 .root {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   width: 100%;
   max-width: var(--chat-input-max-width);
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
-  border-radius: var(--radius-lg);
-  box-shadow: 0 0 0 3px transparent;
+  background-color: hsl(var(--card) / 0.72);
+  border: 1px solid hsl(var(--border) / 0.7);
+  border-radius: var(--radius-pill);
+  backdrop-filter: blur(14px) saturate(145%);
+  -webkit-backdrop-filter: blur(14px) saturate(145%);
+  box-shadow:
+    inset 0 1px 0 0 hsl(var(--background) / 0.55),
+    0 6px 20px -12px hsl(var(--foreground) / 0.2),
+    0 0 0 3px transparent;
   transition: box-shadow var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
-  padding: var(--space-2) var(--space-3);
+  /* 输入框整体高度：改这个值可快速调高/调矮容器 */
+  min-height: 65px;
+  /* 容器内边距：右侧会影响按钮贴边程度 */
+  padding: 3px 6px 3px var(--space-3);
 }
 
 .root:focus-within {
-  box-shadow: 0 0 0 3px var(--brand-subtle);
+  /* 去掉 focus 发光：聚焦时保持与默认一致 */
+  box-shadow:
+    inset 0 1px 0 0 hsl(var(--background) / 0.55),
+    0 6px 20px -12px hsl(var(--foreground) / 0.2),
+    0 0 0 3px transparent;
 }
 
 .inputWrap {
+  flex: 1;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
+  min-width: 0;
 }
 
 .input {
   width: 100%;
-  min-height: 44px;
+  /* 文本区目标最小高度（按需求调到 8px） */
+  min-height: 8px;
+  /* 注意：最终可见高度还会受 rows、line-height、按钮尺寸与容器 min-height 共同限制 */
   max-height: 200px;
   border: 0;
   outline: 0;
   resize: none;
   background: transparent;
   color: var(--text-primary);
-  line-height: 1.6;
-  padding: var(--space-2) 0;
+  line-height: 1.45;
+  text-align: left;
+  padding: 0;
 }
 
 .input::placeholder {
@@ -36,36 +56,48 @@
 }
 
 .toolbar {
-  margin-top: var(--space-1);
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-2);
+  justify-content: flex-end;
+  gap: var(--space-1);
+  /* 按钮整体向左偏移：数值越大越往左 */
+  margin-right: 2px;
 }
 
 .counter {
-  min-height: 18px;
-  font-size: 12px;
+  display: none;
+  font-size: 11px;
   color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.counter:not(:empty) {
+  display: block;
 }
 
 .actions {
   display: inline-flex;
   align-items: center;
-  gap: var(--space-2);
+  gap: var(--space-1);
 }
 
 .stopBtn,
 .sendBtn {
-  width: 34px;
-  height: 34px;
+  /* 按钮统一尺寸：宽高保持一致可确保圆形 */
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px;
+  min-height: 40px;
+  max-width: 40px;
+  max-height: 40px;
+  flex: 0 0 40px;
   border: none;
-  border-radius: 9999px;
+  border-radius: var(--radius-pill);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: transform var(--duration-fast) var(--ease-out), opacity var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+  transition: opacity var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
 
 .stopBtn {
@@ -73,21 +105,42 @@
   color: var(--crisis-high);
 }
 
-.stopBtn:hover {
-  transform: scale(1.04);
-}
-
 .sendBtn {
   background: var(--brand-primary);
   color: #ffffff;
+  box-shadow: 0 6px 12px -8px hsl(var(--primary) / 0.6);
+}
+
+.stopBtn svg {
+  /* 停止图标大小 */
+  width: 16px;
+  height: 16px;
+}
+
+.sendBtn svg {
+  /* 发送图标大小 */
+  width: 20px;
+  height: 20px;
 }
 
 .sendBtn:hover {
-  transform: scale(1.04);
+  box-shadow: 0 8px 16px -10px hsl(var(--primary) / 0.7);
 }
 
 .sendBtn:disabled {
   opacity: 0.4;
   cursor: not-allowed;
-  transform: none;
+  box-shadow: none;
+}
+
+/* 输入区自定义按钮焦点样式：显式声明，避免被局部样式或层级覆盖 */
+.stopBtn:focus,
+.stopBtn:focus-visible,
+.sendBtn:focus,
+.sendBtn:focus-visible {
+  outline: 2px solid hsl(var(--ring) / 0.55);
+  outline-offset: 2px;
+  box-shadow:
+    0 0 0 2px hsl(var(--ring) / 0.4),
+    0 0 0 4px hsl(var(--background));
 }

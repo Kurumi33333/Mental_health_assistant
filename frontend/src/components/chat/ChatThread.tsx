@@ -188,7 +188,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
           <div className="min-h-8 grow" />
         </AuiIf>
 
-        <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-[1040px] flex-col items-center gap-4 px-4 pb-6 md:px-8">
+        <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-[1040px] flex-col items-center gap-4 px-4 pb-12 md:px-8">
           {/* 滚动到底部 — 库自动在非底部时显示 */}
           <ThreadPrimitive.ScrollToBottom asChild>
             <button

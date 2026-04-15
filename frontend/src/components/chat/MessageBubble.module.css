@@ -52,6 +52,7 @@
   color: var(--text-primary);
   border-color: hsl(var(--primary) / 0.2);
   max-width: min(100%, var(--chat-user-bubble-max-width, 80%));
+  border-radius: var(--radius-bubble) var(--radius-bubble) 0 var(--radius-bubble);
 }
 
 .assistantBubble {

@@ -35,7 +35,7 @@
   --input-border: var(--border-strong);
   --sidebar-bg: var(--bg-primary);
   --sidebar-active: var(--brand-subtle);
-  --chat-input-max-width: 768px;
+  --chat-input-max-width: 820px;
   --chat-user-bubble-max-width: 80%;
   --chat-assistant-bubble-max-width: 100%;
 
@@ -50,12 +50,13 @@
   --space-10: 40px;
 
   /* Radius */
-  --radius-sm: 6px;
-  --radius-md: 10px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
   --radius-lg: 16px;
   --radius-xl: 24px;
-  --radius-bubble: 18px 18px 4px 18px;
-  --radius-bubble-ai: 4px 18px 18px 18px;
+  --radius-pill: 9999px;
+  --radius-bubble: 20px 20px 8px 20px;
+  --radius-bubble-ai: 8px 20px 20px 20px;
 
   /* Motion */
   --duration-fast: 120ms;

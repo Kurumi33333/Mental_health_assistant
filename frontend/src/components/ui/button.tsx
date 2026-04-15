@@ -16,11 +16,12 @@ import { cn } from "@/lib/utils"
  */
 const buttonVariants = cva(
   // 基础样式：添加 border border-transparent 保持不同 variant 切换时的尺寸稳定性
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap text-[14px] font-medium border border-transparent " +
+  "focus-ring-soft inline-flex items-center justify-center gap-2 whitespace-nowrap text-[14px] font-medium border border-transparent " +
   // 过渡：温和的250ms过渡，不过快
   "transition-[background-color,border-color,color,box-shadow] duration-250 ease-out " +
-  // 焦点状态：柔和的焦点环
-  "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
+  // 焦点状态：组件内显式声明 + 全局 focus-ring-soft 双保险，确保所有场景稳定生效
+  "focus:ring-2 focus:ring-ring/40 focus:ring-offset-2 focus:ring-offset-background " +
+  "focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
   // 禁用状态：降低透明度但保持清晰的视觉反馈
   "disabled:pointer-events-none disabled:opacity-40 " +
   // 图标样式

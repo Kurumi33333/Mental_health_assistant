@@ -94,7 +94,7 @@
 
   /* 聊天输入框胶囊容器 */
   .input-capsule {
-    @apply flex items-end gap-2 rounded-[24px] border border-border/70 bg-card px-0 py-2 pl-4 pr-2 backdrop-blur-md;
+    @apply flex items-end gap-2 rounded-[var(--radius-pill)] border border-border/70 bg-card px-0 py-1.5 pl-4 pr-2 backdrop-blur-md;
     background-color: hsl(var(--card) / 0.82);
     @apply shadow-lg transition-all duration-200 hover:border-border;
     @apply focus-within:border-primary/55 focus-within:ring-1 focus-within:ring-ring/30;
@@ -472,6 +472,21 @@
     background: hsl(var(--primary) / 0.3);
     color: hsl(var(--primary-foreground));
   }
+
+}
+
+@layer utilities {
+  /* 全局按钮焦点样式：与量表页“开始测评”一致，统一到更高层级避免被 shadow 工具类覆盖 */
+  button:focus,
+  button:focus-visible,
+  .focus-ring-soft:focus,
+  .focus-ring-soft:focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.55) !important;
+    outline-offset: 2px !important;
+    box-shadow:
+      0 0 0 2px hsl(var(--ring) / 0.4),
+      0 0 0 4px hsl(var(--background)) !important;
+  }
 }
 
 /* ========== Markdown Typography（文档式排版） ========== */
@@ -842,4 +857,3 @@
 .animate-bounce-smooth {
   animation: bounce-smooth 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
-
