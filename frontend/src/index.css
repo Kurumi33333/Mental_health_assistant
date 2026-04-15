@@ -715,10 +715,6 @@
     overflow-wrap: anywhere;
   }
 
-  .chat-markdown {
-    font: inherit;
-  }
-
   .chat-markdown p,
   .chat-markdown li {
     font-size: inherit;
