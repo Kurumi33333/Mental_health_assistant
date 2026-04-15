@@ -56,7 +56,18 @@
 
 .assistantBubble {
   color: var(--text-primary);
+  width: 100%;
   max-width: min(100%, var(--chat-assistant-bubble-max-width, 100%));
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.assistantBubble .actions {
+  position: static;
+  width: fit-content;
+  margin-top: 8px;
 }
 
 .crisisHigh {

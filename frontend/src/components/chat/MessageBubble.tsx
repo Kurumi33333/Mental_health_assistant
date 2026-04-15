@@ -57,7 +57,6 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
   const bubbleClassName = [
     styles.bubble,
     isAssistant ? styles.assistantBubble : styles.userBubble,
-    isAssistant ? 'glass-panel' : '',
     crisisLevel === 'high' ? styles.crisisHigh : '',
     crisisLevel === 'medium' ? styles.crisisMedium : '',
   ]
