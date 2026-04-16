@@ -81,7 +81,25 @@ const buttonVariants = cva(
         iconDanger:
           "text-muted-foreground shadow-none " +
           "hover:bg-destructive/15 hover:text-destructive " +
-          "active:bg-destructive/20",
+          "active:bg-destructive/20 focus-visible:ring-destructive/40 focus-visible:border-destructive/45",
+
+        // 玻璃图标按钮：用于消息/会话等轻功能操作，复用全局毛玻璃定义
+        iconGlass:
+          "bg-transparent text-muted-foreground shadow-none " +
+          "hover:bg-card/68 hover:backdrop-blur-sm hover:text-foreground hover:shadow-[var(--shadow-glass-base)] " +
+          "active:bg-card/78 focus-visible:shadow-[var(--shadow-glass-interactive)]",
+
+        // 玻璃危险图标按钮：删除等高风险操作，保留危险 focus 提示
+        iconGlassDanger:
+          "bg-transparent text-muted-foreground shadow-none " +
+          "hover:bg-destructive/12 hover:backdrop-blur-sm hover:text-destructive hover:shadow-[var(--shadow-glass-base)] " +
+          "active:bg-destructive/18 focus-visible:ring-destructive/40 focus-visible:shadow-[var(--shadow-glass-interactive)]",
+
+        // 玻璃成功图标按钮：保存等确认操作
+        iconGlassSuccess:
+          "bg-transparent text-[color:var(--severity-low)] shadow-none " +
+          "hover:bg-[color:color-mix(in_oklab,var(--severity-low)_14%,transparent)] hover:backdrop-blur-sm hover:text-[color:var(--severity-low)] hover:shadow-[var(--shadow-glass-base)] " +
+          "active:bg-[color:color-mix(in_oklab,var(--severity-low)_20%,transparent)] focus-visible:shadow-[var(--shadow-glass-interactive)]",
 
         // 图标成功按钮：用于保存等低风险确认操作
         iconSuccess:

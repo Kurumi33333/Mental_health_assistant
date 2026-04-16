@@ -117,7 +117,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
               <ActionBarPrimitive.Copy asChild>
                 <Button
                   type="button"
-                  variant="iconGhost"
+                  variant="iconGlass"
                   size="iconXs"
                   title="复制消息"
                   onClick={() => showActionToast('已复制消息')}
@@ -130,7 +130,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                 <>
                   <Button
                     type="button"
-                    variant="iconGhost"
+                    variant="iconGlass"
                     size="iconXs"
                     title="重新生成"
                     onClick={() => {
@@ -144,7 +144,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                   <ActionBarPrimitive.FeedbackPositive asChild>
                     <Button
                       type="button"
-                      variant="iconGhost"
+                      variant="iconGlass"
                       size="iconXs"
                       title="有帮助"
                       onClick={() => showActionToast('已收到你的正向反馈')}
@@ -156,7 +156,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                   <ActionBarPrimitive.FeedbackNegative asChild>
                     <Button
                       type="button"
-                      variant="iconGhost"
+                      variant="iconGlass"
                       size="iconXs"
                       title="需要改进"
                       onClick={() => showActionToast('感谢反馈，我会继续优化回答')}
