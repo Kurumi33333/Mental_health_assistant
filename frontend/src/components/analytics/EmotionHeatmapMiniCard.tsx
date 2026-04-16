@@ -126,8 +126,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
         className={cn(
           'overflow-hidden rounded-xl border-border/60 bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
           'shadow-sm dark:shadow-none transition-[transform,box-shadow,border-color,background-color] group',
-          'hover:shadow-xl dark:hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1',
-          'hover:border-primary/20 dark:hover:border-primary/30',
+          'hover:shadow-xl dark:hover:shadow-lg hover:-translate-y-1',
           className
         )}
         style={{
