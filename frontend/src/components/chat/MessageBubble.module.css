@@ -48,14 +48,13 @@
 }
 
 .userBubble {
-  background: var(--brand-subtle);
-  color: var(--text-primary);
-  border-color: hsl(var(--primary) / 0.2);
-  max-width: min(100%, var(--chat-user-bubble-max-width, 80%));
-  border-radius: var(--radius-bubble);
-  /* 轻微收紧用户气泡高度（约 10%-15%） */
-  padding: 0.75rem 0.9rem;
-  line-height: 1.5;
+  background: var(--msg-user-bg);
+  color: var(--msg-user-text);
+  border-color: var(--msg-user-bg);
+  max-width: min(100%, var(--chat-user-bubble-max-width, 80%));/* 用户气泡最大宽度：改这个值可快速调节用户气泡的最大宽度，建议不超过 90% */
+  border-radius: var(--radius-bubble);/* 用户气泡圆角：改这个值可快速调节圆角大小 */
+  padding: 0.15rem 0.85rem;/* 用户气泡整体高度：改这个值可快速调高/调矮容器 */
+  line-height: 1.4;/* 用户气泡行距：改这个值可快速调节文本行距 */
 }
 
 .assistantBubble {

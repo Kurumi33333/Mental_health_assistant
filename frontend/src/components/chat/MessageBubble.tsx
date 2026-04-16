@@ -174,9 +174,11 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
           </AuiIf>
         </div>
 
-        <div className={metaRowClassName}>
-          <MessageTime time={timeValue} className={styles.time} />
-        </div>
+        {isAssistant ? (
+          <div className={metaRowClassName}>
+            <MessageTime time={timeValue} className={styles.time} />
+          </div>
+        ) : null}
       </div>
     </MessagePrimitive.Root>
   );
