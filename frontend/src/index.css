@@ -86,7 +86,7 @@
     @apply border border-primary/10 dark:border-primary/20;
     
     /* 形状 & 阴影 */
-    border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-sm) var(--radius-bubble);
+    border-radius: var(--radius-bubble);
     box-shadow: var(--shadow-message-user);
     
     /* 悬停：仅加深阴影，不位移不变色 */
@@ -98,7 +98,7 @@
 
   .message-bubble-assistant {
     /* AI 旁左尾巴：左下角使用 --radius-sm，与用户气泡对称 */
-    border-radius: var(--radius-bubble) var(--radius-bubble) var(--radius-bubble) var(--radius-sm);
+    border-radius: var(--radius-bubble-ai);
   }
 
   /* 全局提示（Sonner）与站点风格统一：更轻、更克制 */
@@ -318,9 +318,7 @@
 
 @layer utilities {
   /* 全局按钮焦点样式：与量表页“开始测评”一致，统一到更高层级避免被 shadow 工具类覆盖 */
-  button:focus,
   button:focus-visible,
-  .focus-ring-soft:focus,
   .focus-ring-soft:focus-visible {
     outline: 2px solid hsl(var(--ring) / 0.55);
     outline-offset: 2px;
