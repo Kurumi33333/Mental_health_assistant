@@ -127,25 +127,6 @@
   pointer-events: auto;
 }
 
-.actionBtn {
-  width: 22px;
-  height: 22px;
-  border: none;
-  border-radius: 9999px;
-  background: transparent;
-  color: var(--text-secondary);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  cursor: pointer;
-  transition: background-color var(--duration-fast) var(--ease-out), color var(--duration-fast) var(--ease-out);
-}
-
-.actionBtn:hover {
-  background: var(--brand-subtle);
-  color: var(--brand-primary);
-}
-
 .streamingCursor {
   margin-left: 2px;
   display: inline-block;

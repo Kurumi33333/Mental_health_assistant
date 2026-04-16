@@ -82,6 +82,12 @@ const buttonVariants = cva(
           "text-muted-foreground shadow-none " +
           "hover:bg-destructive/15 hover:text-destructive " +
           "active:bg-destructive/20",
+
+        // 图标成功按钮：用于保存等低风险确认操作
+        iconSuccess:
+          "text-[color:var(--severity-low)] shadow-none " +
+          "hover:bg-[color:color-mix(in_oklab,var(--severity-low)_14%,transparent)] hover:text-[color:var(--severity-low)] " +
+          "active:bg-[color:color-mix(in_oklab,var(--severity-low)_20%,transparent)]",
         
         // 链接按钮
         link: 

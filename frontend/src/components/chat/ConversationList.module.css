@@ -11,14 +11,6 @@
 
 .newButton {
   width: 100%;
-  justify-content: center;
-  border-radius: var(--radius-md);
-  background: var(--brand-primary);
-  color: var(--msg-user-text);
-}
-
-.newButton:hover {
-  filter: brightness(0.96);
 }
 
 .searchWrap {
@@ -27,33 +19,23 @@
 }
 
 .searchBox {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
-  background: hsl(var(--card) / 0.78);
-  padding: 0 var(--space-2);
-  transition: border-color var(--duration-fast) var(--ease-out), background-color var(--duration-fast) var(--ease-out);
+  position: relative;
 }
 
-.searchBox:focus-within {
-  border-color: hsl(var(--ring) / 0.7);
-  background: hsl(var(--card) / 0.9);
+.searchIcon {
+  position: absolute;
+  left: var(--space-2);
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--text-tertiary);
+  pointer-events: none;
 }
 
 .searchInput {
   width: 100%;
-  height: 34px;
-  border: 0;
-  outline: 0;
-  background: transparent;
-  color: var(--text-primary);
+  height: 36px;
+  padding-left: calc(var(--space-2) + 14px + var(--space-2));
   font-size: 13px;
-}
-
-.searchInput::placeholder {
-  color: var(--text-tertiary);
 }
 
 .groupHeader {

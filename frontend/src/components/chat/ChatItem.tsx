@@ -85,18 +85,17 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
             disabled={isSaving}
-            className="h-7 border-input/80 bg-background/45 text-[13px] focus-visible:border-primary/55"
+            className="h-7 text-[13px]"
             maxLength={100}
           />
           <div className="flex gap-1">
             <Button
-              variant="iconGhost"
+              variant="iconSuccess"
               size="iconSm"
               type="button"
               onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
               onClick={saveEdit}
               disabled={isSaving}
-              className="text-[color:var(--severity-low)] hover:text-[color:var(--severity-low)] hover:bg-[color:color-mix(in_oklab,var(--severity-low)_14%,transparent)]"
               title="保存"
             >
               <Check className="w-3.5 h-3.5" />

@@ -5,7 +5,6 @@
 import { Card } from '@/components/ui/card';
 import { TIME_RANGES } from '@/lib/analytics-config';
 import { CATEGORY_CONFIG } from '@/lib/assessment-constants';
-import { TRANSITIONS } from '@/lib/design-system';
 import {
   Select,
   SelectContent,
@@ -20,13 +19,6 @@ interface AnalyticsFiltersProps {
   onDaysChange: (days: number) => void;
   onCategoryChange: (category: string) => void;
 }
-
-// 统一的选择器内容样式
-const SELECT_CONTENT_CLASSNAME = "rounded-xl border-border/70 bg-card/90 backdrop-blur-xl shadow-xl";
-const TRIGGER_MOTION_STYLE = {
-  transitionDuration: TRANSITIONS.default,
-  transitionTimingFunction: TRANSITIONS.ease,
-} as const;
 
 export function AnalyticsFilters({
   selectedDays,
@@ -45,13 +37,10 @@ export function AnalyticsFilters({
             value={selectedDays.toString()}
             onValueChange={(value) => onDaysChange(Number(value))}
           >
-            <SelectTrigger
-              className="h-auto w-full rounded-2xl border-border/70 bg-card/65 px-4 py-2.5 text-sm transition-[background-color,border-color,box-shadow] hover:bg-card/82 focus-visible:border-primary/55 focus-visible:ring-2 focus-visible:ring-ring/35"
-              style={TRIGGER_MOTION_STYLE}
-            >
+            <SelectTrigger variant="analytics">
               <SelectValue placeholder="选择时间范围" />
             </SelectTrigger>
-            <SelectContent className={SELECT_CONTENT_CLASSNAME}>
+            <SelectContent variant="analytics">
               {TIME_RANGES.map((range) => (
                 <SelectItem
                   key={range.value}
@@ -73,13 +62,10 @@ export function AnalyticsFilters({
             value={selectedCategory}
             onValueChange={onCategoryChange}
           >
-            <SelectTrigger
-              className="h-auto w-full rounded-2xl border-border/70 bg-card/65 px-4 py-2.5 text-sm transition-[background-color,border-color,box-shadow] hover:bg-card/82 focus-visible:border-primary/55 focus-visible:ring-2 focus-visible:ring-ring/35"
-              style={TRIGGER_MOTION_STYLE}
-            >
+            <SelectTrigger variant="analytics">
               <SelectValue placeholder="选择类别" />
             </SelectTrigger>
-            <SelectContent className={SELECT_CONTENT_CLASSNAME}>
+            <SelectContent variant="analytics">
               <SelectItem
                 value="all"
                 className="pl-8"

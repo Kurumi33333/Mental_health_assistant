@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { MessageSquarePlus, Search } from 'lucide-react';
 import Header from '@/components/layout/Header';
@@ -107,8 +108,8 @@ export default function ConversationList({
 
       <div className={styles.searchWrap}>
         <div className={styles.searchBox}>
-          <Search size={14} color="var(--text-tertiary)" />
-          <input
+          <Search size={14} className={styles.searchIcon} />
+          <Input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
