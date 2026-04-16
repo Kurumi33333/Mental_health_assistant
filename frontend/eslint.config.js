@@ -44,7 +44,7 @@ export default defineConfig([
   },
   {
     files: ['src/**/*.{ts,tsx}'],
-    ignores: ['src/generated/**/*.{ts,tsx}'],
+    ignores: ['src/generated/**/*.{ts,tsx}', 'src/lib/motion-config.ts', 'src/lib/chat-ux-config.ts'],
     rules: {
       // 动效域强约束：禁止 className 中出现固定时长魔法值，必须走 motion token / design-system
       'no-restricted-syntax': [
@@ -73,24 +73,18 @@ export default defineConfig([
           selector: "Property[key.name='animationDuration'] > TemplateLiteral",
           message: '禁止直接写 animationDuration 模板字面量，请使用 MOTION.duration.* 或 token 变量。',
         },
-      ],
-
-      // 通用数值域弱约束：提醒提取常量，但不阻断构建
-      'no-magic-numbers': [
-        'warn',
         {
-          ignore: [
-            -1,
-            0,
-            1,
-            2,
-          ],
-          ignoreArrayIndexes: true,
-          enforceConst: true,
-          detectObjects: false,
-          ignoreDefaultValues: true,
+          selector: "Property[key.name='transition'] > ObjectExpression > Property[key.name='duration'] > Literal",
+          message: 'Framer Motion transition.duration 禁止字面量，请复用 FRAMER_MOTION / CHAT_UX 配置。',
+        },
+        {
+          selector: "Property[key.name='transition'] > ObjectExpression > Property[key.name='ease'] > ArrayExpression",
+          message: 'Framer Motion transition.ease 禁止数组字面量，请复用 FRAMER_MOTION.easing 或统一配置常量。',
         },
       ],
+
+      // 关闭通用魔法数字告警，避免与业务常量冲突；动效域由 no-restricted-syntax 强约束
+      'no-magic-numbers': 'off',
     },
   },
 ])

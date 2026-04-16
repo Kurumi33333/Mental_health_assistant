@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import React from "react";
 import type { ReactNode } from "react";
 import { motion } from "framer-motion";
+import { FRAMER_MOTION } from '@/lib/motion-config';
 
 interface AuroraBackgroundProps extends React.HTMLProps<HTMLDivElement> {
   children?: ReactNode;
@@ -18,7 +19,7 @@ export const AuroraBackground = ({
   return (
     <div
       className={cn(
-        "relative flex h-[100vh] flex-col items-center justify-center bg-background transition-colors duration-300",
+        "relative flex h-[100vh] flex-col items-center justify-center bg-background transition-colors motion-duration-normal",
         className
       )}
       {...props}
@@ -33,9 +34,9 @@ export const AuroraBackground = ({
              rotate: [0, 10, -10, 0]
            }}
            transition={{ 
-             duration: 10, 
+             duration: FRAMER_MOTION.aurora.primary.duration,
              repeat: Infinity, 
-             ease: "linear" 
+             ease: FRAMER_MOTION.aurora.primary.ease,
            }}
            className="aurora-blob aurora-blob-primary absolute -left-[10%] -top-[20%] h-[60%] w-[60%]"
         />
@@ -48,9 +49,9 @@ export const AuroraBackground = ({
              x: [0, 50, 0]
            }}
            transition={{ 
-             duration: 15, 
+             duration: FRAMER_MOTION.aurora.secondary.duration,
              repeat: Infinity, 
-             ease: "easeInOut" 
+             ease: FRAMER_MOTION.aurora.secondary.ease,
            }}
            className="aurora-blob aurora-blob-secondary absolute right-[0%] top-[20%] h-[60%] w-[45%]"
         />
@@ -63,9 +64,9 @@ export const AuroraBackground = ({
              x: [0, -30, 0]
            }}
            transition={{ 
-             duration: 12, 
+             duration: FRAMER_MOTION.aurora.tertiary.duration,
              repeat: Infinity, 
-             ease: "easeInOut" 
+             ease: FRAMER_MOTION.aurora.tertiary.ease,
            }}
            className="aurora-blob aurora-blob-tertiary absolute bottom-[0%] left-[20%] h-[40%] w-[50%]"
         />
@@ -77,3 +78,4 @@ export const AuroraBackground = ({
     </div>
   );
 };
+

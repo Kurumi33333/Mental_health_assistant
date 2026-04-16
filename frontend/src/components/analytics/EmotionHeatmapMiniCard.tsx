@@ -5,7 +5,8 @@ import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { TrendDataPoint } from '@/services/api';
 import { cn } from '@/lib/utils';
 import { getHeatmapLevelByScore } from '@/lib/analytics-config';
-import { TRANSITIONS } from '@/lib/design-system';
+import { MOTION, TRANSITIONS } from '@/lib/design-system';
+import { FRAMER_MOTION } from '@/lib/motion-config';
 
 interface EmotionHeatmapMiniCardProps {
   data: TrendDataPoint[];
@@ -114,20 +115,26 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
   }, [selectedMonth, rangeStart, rangeEnd, scoreMap]);
 
   return (
-    <Card
-      className={cn(
-        'overflow-hidden rounded-xl border-border/60 bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
-        'shadow-sm dark:shadow-none transition-[transform,box-shadow,border-color,background-color] group',
-        'hover:shadow-xl dark:hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1',
-        'hover:border-primary/20 dark:hover:border-primary/30',
-        className
-      )}
+    <div
+      className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both h-full"
       style={{
-        animationDelay: `${index * 50}ms`,
-        transitionDuration: TRANSITIONS.default,
-        transitionTimingFunction: TRANSITIONS.ease,
+        animationDuration: MOTION.duration.normal,
+        animationDelay: `${index * FRAMER_MOTION.stagger.analyticsCardDelayMs}ms`,
       }}
     >
+      <Card
+        className={cn(
+          'overflow-hidden rounded-xl border-border/60 bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
+          'shadow-sm dark:shadow-none transition-[transform,box-shadow,border-color,background-color] group',
+          'hover:shadow-xl dark:hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1',
+          'hover:border-primary/20 dark:hover:border-primary/30',
+          className
+        )}
+        style={{
+          transitionDuration: TRANSITIONS.default,
+          transitionTimingFunction: TRANSITIONS.ease,
+        }}
+      >
       <CardContent className="p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div
@@ -184,11 +191,15 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
               type="button"
               variant="ghost"
               size="iconXs"
+              disabled={!cell.inMonth}
               aria-label={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score}分`}`}
               className={cn(
                 'h-4 w-4 min-h-0 min-w-0 rounded-[calc(var(--radius-sm)/2)] border border-border/50 p-0 transition-colors',
+                cell.inMonth ? 'cursor-pointer' : 'opacity-30 cursor-default',
+                cell.inMonth && cell.score !== null && 'hover:scale-110 hover:ring-2 hover:ring-primary/35 hover:ring-offset-1 hover:ring-offset-background hover:z-10',
+                cell.inMonth && cell.score === null && 'hover:border-primary/40 hover:bg-muted/55',
                 cell.isToday && 'border-primary/80 ring-1 ring-primary/40',
-                !cell.inMonth && 'opacity-30'
+                'focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-1 focus-visible:ring-offset-background focus-visible:z-10'
               )}
               style={{
                 backgroundColor: cell.color,
@@ -200,6 +211,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
           ))}
         </div>
       </CardContent>
-    </Card>
+      </Card>
+    </div>
   );
 }

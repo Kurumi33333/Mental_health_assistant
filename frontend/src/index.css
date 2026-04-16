@@ -269,18 +269,22 @@
 @layer utilities {
   .motion-duration-fast {
     transition-duration: var(--motion-duration-fast);
+    animation-duration: var(--motion-duration-fast);
   }
 
   .motion-duration-normal {
     transition-duration: var(--motion-duration-normal);
+    animation-duration: var(--motion-duration-normal);
   }
 
   .motion-duration-slow {
     transition-duration: var(--motion-duration-slow);
+    animation-duration: var(--motion-duration-slow);
   }
 
   .motion-ease-out {
     transition-timing-function: var(--motion-easing-out);
+    animation-timing-function: var(--motion-easing-out);
   }
 }
 

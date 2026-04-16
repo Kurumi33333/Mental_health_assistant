@@ -122,7 +122,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
   return (
     <>
       <div
-        className={`group relative w-full cursor-pointer rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] pr-12 transition-[background-color] duration-150 ${itemBgClass}`}
+        className={`group relative w-full cursor-pointer rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] pr-12 transition-[background-color] motion-duration-fast ${itemBgClass}`}
         onClick={onClick}
       >
         {isActive ? <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded bg-[var(--brand-primary)]" /> : null}
@@ -135,7 +135,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
         </div>
 
         <div
-          className="absolute right-2 top-1/2 z-10 -translate-y-1/2 flex items-center gap-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-surface)]/92 px-0.5 opacity-0 shadow-sm ring-1 ring-[var(--border-default)] transition-opacity duration-150 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto"
+          className="absolute right-2 top-1/2 z-10 -translate-y-1/2 flex items-center gap-0.5 rounded-[var(--radius-sm)] bg-[var(--bg-surface)]/92 px-0.5 opacity-0 shadow-sm ring-1 ring-[var(--border-default)] transition-opacity motion-duration-fast pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
           <Button
@@ -184,3 +184,4 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
 };
 
 export default ChatItem;
+

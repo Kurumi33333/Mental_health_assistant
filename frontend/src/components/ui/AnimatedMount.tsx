@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+import { CHAT_UX } from '@/lib/chat-ux-config';
 
 export interface AnimatedMountProps {
   children: ReactNode;
@@ -32,7 +33,11 @@ export function AnimatedMount({ children, direction = 'up', delay = 0, isNew = t
       <motion.div
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ duration: 0.1, ease: [0.16, 1, 0.3, 1], delay: delay / 1000 }}
+        transition={{
+          duration: CHAT_UX.mountMotion.reducedDuration,
+          ease: CHAT_UX.mountMotion.ease,
+          delay: delay / CHAT_UX.mountMotion.delayDivisor,
+        }}
       >
         {children}
       </motion.div>
@@ -45,7 +50,11 @@ export function AnimatedMount({ children, direction = 'up', delay = 0, isNew = t
     <motion.div
       initial={{ opacity: 0, x: offset.x, y: offset.y }}
       animate={{ opacity: 1, x: 0, y: 0 }}
-      transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1], delay: delay / 1000 }}
+      transition={{
+        duration: CHAT_UX.mountMotion.duration,
+        ease: CHAT_UX.mountMotion.ease,
+        delay: delay / CHAT_UX.mountMotion.delayDivisor,
+      }}
     >
       {children}
     </motion.div>

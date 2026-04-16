@@ -1,3 +1,5 @@
+import { FRAMER_MOTION } from '@/lib/motion-config';
+
 export const CHAT_UX = {
   thinkingIndicatorDelayMs: 600,
   runtime: {
@@ -16,7 +18,10 @@ export const CHAT_UX = {
   bubbleMotion: {
     initial: { opacity: 0, scale: 0.985, y: 7 },
     animate: { opacity: 1, scale: 1, y: 0 },
-    transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] as const },
+    transition: {
+      duration: FRAMER_MOTION.chat.threadReveal.duration,
+      ease: FRAMER_MOTION.easing.gentle,
+    },
   },
   suggestionMotion: {
     list: {
@@ -26,9 +31,28 @@ export const CHAT_UX = {
     item: {
       initial: { opacity: 0, y: 6 },
       animate: { opacity: 1, y: 0 },
-      transition: { duration: 0.25, ease: [0.22, 1, 0.36, 1] as const },
+      transition: {
+        duration: FRAMER_MOTION.time.normalSeconds,
+        ease: FRAMER_MOTION.easing.gentle,
+      },
       hoverShiftX: 2,
-      hoverDuration: 0.15,
+      hoverDuration: FRAMER_MOTION.time.fastSeconds,
     },
+  },
+  welcomeMotion: {
+    icon: FRAMER_MOTION.chat.welcome,
+    suggestionDelayStepMs: FRAMER_MOTION.chat.welcome.suggestionDelayStepMs,
+  },
+  mountMotion: {
+    delayDivisor: FRAMER_MOTION.time.msPerSecond,
+    reducedDuration: FRAMER_MOTION.chat.mount.reducedDuration,
+    duration: FRAMER_MOTION.chat.mount.duration,
+    ease: FRAMER_MOTION.chat.mount.ease,
+  },
+  conversationListMotion: {
+    duration: FRAMER_MOTION.chat.conversationListItem.duration,
+  },
+  threadMotion: {
+    reveal: FRAMER_MOTION.chat.threadReveal,
   },
 } as const;

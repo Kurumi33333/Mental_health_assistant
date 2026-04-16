@@ -7,6 +7,7 @@ import Header from '@/components/layout/Header';
 import ChatItem from '@/components/chat/ChatItem';
 import { LoadingState } from '@/components/common';
 import type { Conversation } from '@/services/api';
+import { CHAT_UX } from '@/lib/chat-ux-config';
 import styles from './ConversationList.module.css';
 
 /**
@@ -138,7 +139,7 @@ export default function ConversationList({
                         initial={{ opacity: 0, x: -6 }}
                         animate={{ opacity: 1, x: 0 }}
                         exit={{ opacity: 0, x: -10 }}
-                        transition={{ duration: 0.15 }}
+                        transition={{ duration: CHAT_UX.conversationListMotion.duration }}
                       >
                         <ChatItem
                           id={conv.id}

@@ -28,7 +28,7 @@ export function FadeIn({
     <div
       className={`transition-opacity ${className}`}
       style={{
-        transitionDuration: `${duration}ms`,
+        transition: `opacity ${duration}ms var(--motion-easing-out)`,
         opacity: isVisible ? 1 : 0,
       }}
     >

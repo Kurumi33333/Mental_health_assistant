@@ -26,7 +26,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           // 内边距与字体
           "px-4 py-3 text-[15px] text-foreground leading-relaxed",
           // 温和的过渡效果
-          "transition-[border-color,background-color,box-shadow] duration-250 ease-out",
+          "transition-[border-color,background-color,box-shadow] motion-duration-normal ease-out",
           // 占位符：低对比度
           "placeholder:text-muted-foreground/60",
           // 焦点状态：柔和的主色边框 + 轻微背景变亮
@@ -49,3 +49,4 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
 Textarea.displayName = "Textarea"
 
 export { Textarea }
+

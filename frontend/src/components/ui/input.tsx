@@ -24,7 +24,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           // 内边距与字体
           "px-4 py-2.5 text-[15px] text-foreground",
           // 温和的过渡效果
-          "transition-[border-color,background-color,box-shadow] duration-250 ease-out",
+          "transition-[border-color,background-color,box-shadow] motion-duration-normal ease-out",
           // 文件输入样式
           "file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
           // 占位符：低对比度
@@ -47,3 +47,4 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
 Input.displayName = "Input"
 
 export { Input }
+

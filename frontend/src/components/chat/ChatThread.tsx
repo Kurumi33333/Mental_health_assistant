@@ -142,7 +142,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
           <motion.div
             initial={{ opacity: 0, y: 5 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, ease: 'easeOut' }}
+            transition={CHAT_UX.threadMotion.reveal}
             className="mx-auto w-full max-w-[1040px] px-4 py-8 md:px-8"
           >
             <div>
@@ -196,7 +196,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
               type="button"
               variant="outline"
               size="icon"
-              className="h-10 w-10 rounded-full border-border/70 bg-card/80 text-foreground shadow-lg transition-[background-color,transform,box-shadow] duration-150 hover:scale-110 hover:bg-card/95 active:scale-95 disabled:invisible dark:bg-card/72 dark:hover:bg-card/88"
+              className="h-10 w-10 rounded-full border-border/70 bg-card/80 text-foreground shadow-lg transition-[background-color,transform,box-shadow] motion-duration-fast hover:scale-110 hover:bg-card/95 active:scale-95 disabled:invisible dark:bg-card/72 dark:hover:bg-card/88"
             >
               <ArrowDown className="w-4 h-4" />
             </Button>
@@ -208,3 +208,4 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
     </ThreadPrimitive.Root>
   );
 }
+

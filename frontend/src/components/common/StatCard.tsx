@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { GlassCard } from '@/components/common/GlassCard';
 import { MOTION } from '@/lib/design-system';
+import { FRAMER_MOTION } from '@/lib/motion-config';
 
 interface StatCardProps {
   icon: LucideIcon;
@@ -36,7 +37,7 @@ export function StatCard({
       className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both h-full"
       style={{
         animationDuration: MOTION.duration.normal,
-        animationDelay: `${index * 80}ms`,
+        animationDelay: `${index * FRAMER_MOTION.stagger.analyticsCardDelayMs}ms`,
       }}
     >
       <GlassCard 
@@ -46,8 +47,8 @@ export function StatCard({
         {/* 顶部：图标与标题区域 */}
         <header className="flex justify-between items-start mb-6 gap-3">
           {/* 交互反馈容器 */}
-          <div className="flex-shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-[var(--radius-md)] bg-primary/10 text-primary transition-[transform,background-color,color] duration-250 group-hover:scale-110 group-hover:bg-primary/20">
-            <Icon className="w-5 h-5 transition-transform duration-300" strokeWidth={2} />
+          <div className="flex-shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-[var(--radius-md)] bg-primary/10 text-primary transition-[transform,background-color,color] motion-duration-normal group-hover:scale-110 group-hover:bg-primary/20">
+            <Icon className="w-5 h-5 transition-transform motion-duration-normal" strokeWidth={2} />
           </div>
           
           {/* 标题 */}
@@ -78,4 +79,5 @@ export function StatCard({
     </div>
   );
 }
+
 

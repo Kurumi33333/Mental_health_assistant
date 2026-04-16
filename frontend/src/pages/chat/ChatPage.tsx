@@ -26,7 +26,7 @@ export default function ChatPage() {
   const [threadKey, setThreadKey] = useState<string>('new');
 
   const sidebarFallback = (
-    <div className="h-full w-full animate-in fade-in duration-300 bg-muted/35" />
+    <div className="h-full w-full animate-in fade-in motion-duration-normal bg-muted/35" />
   );
 
   const threadFallback = (
@@ -84,3 +84,4 @@ export default function ChatPage() {
     </Suspense>
   );
 }
+

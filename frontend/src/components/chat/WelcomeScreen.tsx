@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { ThreadPrimitive } from '@assistant-ui/react';
 import { AnimatedMount } from '@/components/ui/AnimatedMount';
 import { Button } from '@/components/ui/button';
+import { CHAT_UX } from '@/lib/chat-ux-config';
 
 interface WelcomeScreenProps {
   suggestedQuestions: string[];
@@ -21,9 +22,9 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-[var(--space-6)] px-6 py-8">
       <motion.div
-        initial={{ scale: 0.8, opacity: 0 }}
-        animate={{ scale: 1, opacity: 1 }}
-        transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
+        initial={CHAT_UX.welcomeMotion.icon.initial}
+        animate={CHAT_UX.welcomeMotion.icon.animate}
+        transition={CHAT_UX.welcomeMotion.icon.transition}
         className="relative flex h-20 w-20 items-center justify-center rounded-full"
         style={{
           background: 'radial-gradient(circle at 30% 30%, hsl(var(--primary) / 0.35), hsl(var(--primary) / 0.15) 70%, transparent 100%)',
@@ -44,12 +45,12 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
 
       <div className="w-full space-y-2">
         {displayQuestions.map((question, index) => (
-          <AnimatedMount key={`${question}-${index}`} delay={index * 80}>
+          <AnimatedMount key={`${question}-${index}`} delay={index * CHAT_UX.welcomeMotion.suggestionDelayStepMs}>
             <ThreadPrimitive.Suggestion prompt={question} autoSend asChild>
               <Button
                 type="button"
                 variant="outline"
-                className="chat-message-text h-auto w-full justify-start border-border/80 bg-[var(--bg-elevated)] px-4 py-3 text-left font-normal text-[color:var(--text-primary)] transition-[border-color,background-color,box-shadow] duration-200 hover:border-primary/55 hover:bg-accent/45"
+                className="chat-message-text h-auto w-full justify-start border-border/80 bg-[var(--bg-elevated)] px-4 py-3 text-left font-normal text-[color:var(--text-primary)] transition-[border-color,background-color,box-shadow] motion-duration-fast hover:border-primary/55 hover:bg-accent/45"
               >
                 {question}
               </Button>
@@ -60,3 +61,4 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
     </div>
   );
 };
+

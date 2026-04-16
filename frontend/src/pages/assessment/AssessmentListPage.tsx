@@ -1,3 +1,4 @@
+import { FRAMER_MOTION } from '@/lib/motion-config';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
@@ -58,7 +59,7 @@ export default function AssessmentListPage() {
                   key={cat.label || 'all'}
                   variant={selectedCategory === cat.value ? "default" : "outline"}
                   size="sm"
-                  className="min-w-[64px] rounded-xl font-medium transition-[background-color,border-color,color,box-shadow] duration-250"
+                  className="min-w-[64px] rounded-xl font-medium transition-[background-color,border-color,color,box-shadow] motion-duration-normal"
                   onClick={() => setSelectedCategory(cat.value)}
                 >
                   {cat.label}
@@ -76,7 +77,7 @@ export default function AssessmentListPage() {
                   key={track.label}
                   variant={selectedTrack === track.value ? "default" : "outline"}
                   size="sm"
-                  className="min-w-[88px] rounded-xl font-medium transition-[background-color,border-color,color,box-shadow] duration-250"
+                  className="min-w-[88px] rounded-xl font-medium transition-[background-color,border-color,color,box-shadow] motion-duration-normal"
                   onClick={() => setSelectedTrack(track.value)}
                 >
                   {track.label}
@@ -95,9 +96,9 @@ export default function AssessmentListPage() {
               ) : !isLoading && templates.length === 0 ? (
                 <EmptyState icon={ClipboardList} title="暂无量表" description="该分类下暂时没有可用的心理量表" />
               ) : !isLoading ? (
-                <div className={`grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12 transition-opacity duration-300 ${isFetching ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
+                <div className={`grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12 transition-opacity motion-duration-normal ${isFetching ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
                   {templates.map((template, index) => (
-                    <EntrancePart key={template.id} delay={index * 50}>
+                    <EntrancePart key={template.id} delay={index * FRAMER_MOTION.stagger.assessmentListCardDelayMs}>
                       <AssessmentCard
                         id={template.id}
                         title={template.name}
@@ -158,3 +159,4 @@ export default function AssessmentListPage() {
     </MainLayout>
   );
 }
+

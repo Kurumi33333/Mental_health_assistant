@@ -158,4 +158,9 @@ async def external_service_error_handler(request: Request, exc: ExternalServiceE
 - `frontend/src/lib/analytics-config.ts` 中颜色、圆角、阴影必须走 token 或 `design-system` 映射，不允许直接硬编码 hex/rgb/hsl 魔法值。
 - `frontend/src/lib/design-system.ts` 与 `frontend/src/index.css` 的阴影值同样必须走 token（`--shadow-*` 或 `TOKENS.light/dark['shadow-*']`），禁止新增 rgba/hsla 阴影字面量。
 - 除 `frontend/tokens/tokens.json`（以及必要的 data URI 内容）外，禁止在前端源码新增颜色字面量；需要新颜色时必须先加 token 再消费。
+- 动效参数必须单一真相源：优先复用 `frontend/src/lib/design-system.ts`（`TRANSITIONS`/`MOTION`）与 `frontend/src/lib/motion-config.ts`、`frontend/src/lib/chat-ux-config.ts`，禁止在业务组件重复定义近似动画参数。
+- Framer Motion 的 `transition.duration` / `transition.ease` 在业务消费层禁止字面量；统一从中心配置读取（中心配置文件本身除外）。
+- 同一视觉域（例如 analytics 卡片组、聊天列表）必须使用同一入场协议：delay step、duration、ease 要来自同一配置源，避免 A/B 组件节奏不一致。
+- 网格类 Button 交互（如热力图日期格）必须显式声明 focus-visible contract，不得只依赖 Button 默认焦点样式。
+- 日期/热力图类网格对“非当前范围单元”（如非当月）必须统一策略：明确 `disabled` 或一致的 tabbable 规则，禁止隐式可聚焦导致视觉与交互不一致。
 

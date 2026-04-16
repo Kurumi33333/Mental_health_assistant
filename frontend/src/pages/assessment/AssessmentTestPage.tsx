@@ -35,7 +35,7 @@ export default function AssessmentTestPage() {
       <div className="flex-1 overflow-auto">
         <div className="max-w-3xl mx-auto p-8">
           {/* 标题和进度 */}
-          <div className={`mb-8 transition-opacity duration-300 ${assessment.isAnimating ? 'opacity-100' : 'opacity-0'}`}>
+          <div className={`mb-8 transition-opacity motion-duration-normal ${assessment.isAnimating ? 'opacity-100' : 'opacity-0'}`}>
             <div className="flex items-center justify-between mb-4">
               <Button variant="ghost" onClick={assessment.handleNavigateBack} size="sm">
                 <ChevronLeft className="w-4 h-4 mr-2" />
@@ -55,7 +55,7 @@ export default function AssessmentTestPage() {
           </div>
 
           {/* 题目卡片 */}
-          <Card className={`mb-8 border border-border transition-opacity duration-300 delay-75 ${assessment.isAnimating ? 'opacity-100' : 'opacity-0'}`}>
+          <Card className={`mb-8 border border-border transition-opacity motion-duration-normal delay-75 ${assessment.isAnimating ? 'opacity-100' : 'opacity-0'}`}>
             <CardContent className="pt-6 pb-6">
               <div className="mb-6">
                 <div className="text-base font-semibold mb-4 text-muted-foreground">
@@ -74,7 +74,7 @@ export default function AssessmentTestPage() {
                     type="button"
                     variant="outline"
                     onClick={() => assessment.handleAnswerSelect(currentQuestion.id, option.value)}
-                    className={`h-auto w-full justify-start p-4 text-left transition-[background-color,border-color,color] duration-250 ${
+                    className={`h-auto w-full justify-start p-4 text-left transition-[background-color,border-color,color] motion-duration-normal ${
                       assessment.currentAnswer === option.value
                         ? 'border-primary bg-primary/10 hover:bg-primary/10'
                         : 'border-border hover:border-primary/40 hover:bg-accent'
@@ -82,7 +82,7 @@ export default function AssessmentTestPage() {
                   >
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-[background-color,border-color] duration-250 ${
+                        className={`w-5 h-5 rounded-full border-2 flex items-center justify-center transition-[background-color,border-color] motion-duration-normal ${
                           assessment.currentAnswer === option.value
                             ? 'border-primary bg-primary'
                             : 'border-muted-foreground/30'
@@ -145,3 +145,4 @@ export default function AssessmentTestPage() {
     </MainLayout>
   );
 }
+

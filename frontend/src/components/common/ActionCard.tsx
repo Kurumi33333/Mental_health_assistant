@@ -46,14 +46,14 @@ export function ActionCard({
         // 边框
         'border border-border/65',
         // 过渡效果
-        'transition-[transform,background-color,border-color,box-shadow,color] duration-250 ease-out',
+        'transition-[transform,background-color,border-color,box-shadow,color] motion-duration-normal ease-out',
         // 悬浮效果：背景升亮、边框主色高亮、阴影加深、轻微上浮
         'hover:bg-card/75 hover:border-primary/35',
         'hover:shadow-[var(--shadow-action-card-hover)] hover:-translate-y-1',
         // 禁用态
         'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:border-border/65',
         // 高光效果
-        'before:absolute before:inset-0 before:rounded-[var(--radius-lg)] before:bg-gradient-to-b before:from-foreground/[0.04] before:to-transparent before:opacity-0 before:transition-opacity before:duration-300 group-hover:before:opacity-100',
+        'before:absolute before:inset-0 before:rounded-[var(--radius-lg)] before:bg-gradient-to-b before:from-foreground/[0.04] before:to-transparent before:opacity-0 before:transition-opacity before:motion-duration-normal group-hover:before:opacity-100',
         className
       )}
       style={{
@@ -68,12 +68,12 @@ export function ActionCard({
           {(icon || label) && (
             <div className="relative z-10 flex flex-col items-center gap-2.5">
               {icon && (
-                <span className="text-2xl flex-shrink-0 transition-colors duration-250 group-hover:text-primary/90">
+                <span className="text-2xl flex-shrink-0 transition-colors motion-duration-normal group-hover:text-primary/90">
                   {icon}
                 </span>
               )}
               {label && (
-                <span className="text-sm font-semibold text-foreground/75 group-hover:text-foreground transition-colors duration-200 leading-tight">
+                <span className="text-sm font-semibold text-foreground/75 group-hover:text-foreground transition-colors motion-duration-fast leading-tight">
                   {label}
                 </span>
               )}
@@ -83,7 +83,8 @@ export function ActionCard({
       )}
 
       {/* 点击反馈 */}
-      <div className="absolute inset-0 bg-primary/0 group-active:bg-primary/5 rounded-[var(--radius-lg)] transition-colors duration-150 pointer-events-none" />
+      <div className="absolute inset-0 bg-primary/0 group-active:bg-primary/5 rounded-[var(--radius-lg)] transition-colors motion-duration-fast pointer-events-none" />
     </Button>
   );
 }
+

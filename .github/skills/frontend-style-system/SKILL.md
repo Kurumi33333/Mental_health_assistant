@@ -52,6 +52,7 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - 动效时长与缓动只允许来自：
 	- `frontend/src/generated/tokens.css` 中的 `--motion-*` 变量；
 	- `frontend/src/lib/design-system.ts` 的 `TRANSITIONS` / `MOTION`；
+	- `frontend/src/lib/motion-config.ts` / `frontend/src/lib/chat-ux-config.ts` 的集中配置；
 	- `frontend/src/index.css` 的 `motion-duration-*` / `motion-ease-out` 工具类。
 - 禁止在 `src/**/*.ts(x)` 中新增动效魔法值：
 	- `duration-150|200|250|300|400`
@@ -60,7 +61,16 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - 允许：
 	- `style={{ transitionDuration: TRANSITIONS.default }}`
 	- `style={{ animationDuration: MOTION.duration.slow }}`
+	- `transition={{ duration: FRAMER_MOTION.chat.mount.duration, ease: FRAMER_MOTION.easing.standard }}`
 	- `className="... motion-duration-normal motion-ease-out ..."`
+
+复用与一致性规则（防重复定义）：
+- 同一视觉域（例如 analytics 卡片组、聊天消息列表）的入场动画协议必须复用同一来源：
+	- delay step 统一从集中配置读取（如 `FRAMER_MOTION.stagger.*`）；
+	- duration/ease 统一从 `MOTION` / `TRANSITIONS` / `FRAMER_MOTION` 读取。
+- 禁止在同一域组件内重复定义近似但不一致的动画参数（例如 A 用 `80ms`、B 用 `50ms`）。
+- 组件使用 `Button` 承载网格交互时，必须显式声明该场景的 focus-visible contract；不要只依赖 Button 默认焦点样式。
+- 日期网格/热力图类组件，非当前范围单元（如非当月）必须明确 disabled 或统一 tabbable 策略，不允许隐式可聚焦导致交互不一致。
 
 ## Color Palette Table
 
