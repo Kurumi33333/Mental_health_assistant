@@ -50,7 +50,7 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
               <Button
                 type="button"
                 variant="outline"
-                className="chat-message-text h-auto w-full justify-start border-border/80 bg-[var(--bg-elevated)] px-4 py-3 text-left font-normal text-[color:var(--text-primary)] transition-[border-color,background-color,box-shadow] motion-duration-fast hover:border-primary/55 hover:bg-accent/45"
+                className="chat-message-text glass-surface h-auto w-full justify-start border-border/80 px-4 py-3 text-left font-normal text-[color:var(--text-primary)] transition-[border-color,background-color,box-shadow] motion-duration-fast hover:border-border/90 hover:bg-[var(--interactive-hover-bg-soft)]"
               >
                 {question}
               </Button>
