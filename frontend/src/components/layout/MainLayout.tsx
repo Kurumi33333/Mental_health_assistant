@@ -99,7 +99,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
           <div
             ref={sidebarRef}
             className={cn(
-              'absolute top-0 left-0 z-10 h-full border-r border-border/65 bg-card/66 backdrop-blur-2xl transition-transform motion-duration-normal ease-out dark:bg-card/52',
+              'glass-surface absolute top-0 left-0 z-10 h-full border-r border-border/65 transition-transform motion-duration-normal ease-out',
               showSidebar ? 'translate-x-0' : '-translate-x-full'
             )}
             style={{ width: SIDEBAR_WIDTH }}
@@ -115,7 +115,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
             variant="ghost"
             size="icon"
             onClick={onToggleSidebar}
-            className="absolute z-20 h-7 w-7 rounded-full border border-border/70 bg-card/78 backdrop-blur-lg transition-[left,background-color,border-color,box-shadow] motion-duration-normal ease-out hover:bg-accent/65 dark:bg-card/70"
+            className="glass-pill absolute z-20 h-7 w-7 transition-[left,background-color,border-color,box-shadow] motion-duration-normal ease-out hover:bg-[var(--glass-bg-unified-hover)]"
             style={{ top: '16px', left: showSidebar ? `calc(${SIDEBAR_WIDTH} - ${SIDEBAR_TOGGLE_OFFSET})` : '12px' }}
             title={showSidebar ? '收起侧栏' : '展开侧栏'}
           >

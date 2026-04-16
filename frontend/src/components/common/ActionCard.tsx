@@ -41,14 +41,12 @@ export function ActionCard({
         'group relative flex flex-col items-center justify-center gap-2 px-3 py-3 h-auto aspect-[2/3] text-center overflow-hidden',
         // 圆角：统一项目规范
         'rounded-[var(--radius-lg)]',
-        // 玻璃态背景
-        'bg-card/55 backdrop-blur-md dark:bg-card/45',
-        // 边框
-        'border border-border/65',
+        // 玻璃态背景（统一协议）
+        'glass-surface border-border/65',
         // 过渡效果
         'transition-[transform,background-color,border-color,box-shadow,color] motion-duration-normal ease-out',
         // 悬浮效果：背景升亮、边框主色高亮、阴影加深、轻微上浮
-        'hover:bg-card/75 hover:border-primary/35',
+        'hover:bg-[var(--glass-bg-unified-hover)] hover:border-primary/35',
         'hover:shadow-[var(--shadow-action-card-hover)] hover:-translate-y-1',
         // 禁用态
         'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:border-border/65',

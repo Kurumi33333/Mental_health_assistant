@@ -68,6 +68,7 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - 同一视觉域（例如 analytics 卡片组、聊天消息列表）的入场动画协议必须复用同一来源：
 	- delay step 统一从集中配置读取（如 `FRAMER_MOTION.stagger.*`）；
 	- duration/ease 统一从 `MOTION` / `TRANSITIONS` / `FRAMER_MOTION` 读取。
+- 全站毛玻璃效果必须复用 `frontend/src/index.css` 的统一玻璃协议：`--glass-*` 变量与 `.glass-*` 语义类（如 `.glass-surface`、`.glass-pill`）；禁止在业务组件重复定义 `background/backdrop-filter/box-shadow` 的玻璃参数。
 - 禁止在同一域组件内重复定义近似但不一致的动画参数（例如 A 用 `80ms`、B 用 `50ms`）。
 - 组件使用 `Button` 承载网格交互时，必须显式声明该场景的 focus-visible contract；不要只依赖 Button 默认焦点样式。
 - 日期网格/热力图类组件，非当前范围单元（如非当月）必须明确 disabled 或统一 tabbable 策略，不允许隐式可聚焦导致交互不一致。

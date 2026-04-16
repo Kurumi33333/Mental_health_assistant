@@ -157,6 +157,7 @@ async def external_service_error_handler(request: Request, exc: ExternalServiceE
 - `!important` 仅允许用于第三方库样式覆盖且必须附带注释说明原因；禁止在常规组件样式与通用排版中滥用。
 - `frontend/src/lib/analytics-config.ts` 中颜色、圆角、阴影必须走 token 或 `design-system` 映射，不允许直接硬编码 hex/rgb/hsl 魔法值。
 - `frontend/src/lib/design-system.ts` 与 `frontend/src/index.css` 的阴影值同样必须走 token（`--shadow-*` 或 `TOKENS.light/dark['shadow-*']`），禁止新增 rgba/hsla 阴影字面量。
+- 全站毛玻璃参数必须单一真相源：统一复用 `frontend/src/index.css` 的 `--glass-*` 变量与 `.glass-*` 语义类；禁止在业务组件中新增玻璃背景透明度、`backdrop-filter`、玻璃阴影字面量。
 - 除 `frontend/tokens/tokens.json`（以及必要的 data URI 内容）外，禁止在前端源码新增颜色字面量；需要新颜色时必须先加 token 再消费。
 - 动效参数必须单一真相源：优先复用 `frontend/src/lib/design-system.ts`（`TRANSITIONS`/`MOTION`）与 `frontend/src/lib/motion-config.ts`、`frontend/src/lib/chat-ux-config.ts`，禁止在业务组件重复定义近似动画参数。
 - Framer Motion 的 `transition.duration` / `transition.ease` 在业务消费层禁止字面量；统一从中心配置读取（中心配置文件本身除外）。
