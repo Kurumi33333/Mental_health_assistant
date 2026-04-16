@@ -53,7 +53,7 @@ export const HeatmapCell = memo(({
       onBlur={onLeave}
       disabled={!inMonth}
       className={cn(
-        'h-8 w-8 border border-black/5 p-0 outline-none',
+        'h-8 w-8 border border-border/50 p-0 outline-none',
         'transition-[transform,opacity,box-shadow,background-color,border-color] duration-250',
         inMonth ? 'cursor-pointer hover:scale-110 hover:shadow-sm' : 'opacity-10 cursor-default',
         isToday && inMonth && 'border-primary/80 ring-1 ring-primary/35',

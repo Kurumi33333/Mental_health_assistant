@@ -118,7 +118,7 @@ export default function AssessmentResultPage() {
               <Card className="mb-6 border border-border">
                 <CardContent className="pt-6">
                   <div className="flex items-start gap-3 mb-4">
-                    <CheckCircle2 className="w-5 h-5 text-green-500 mt-0.5 flex-shrink-0" />
+                    <CheckCircle2 className="w-5 h-5 text-[color:var(--severity-low)] mt-0.5 flex-shrink-0" />
                     <div className="flex-1">
                       <h2 className="text-lg font-semibold mb-4">专业建议</h2>
                       <div className="space-y-3">

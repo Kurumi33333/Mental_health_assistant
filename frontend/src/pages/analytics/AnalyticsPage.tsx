@@ -65,7 +65,12 @@ export default function AnalyticsPage() {
                 <div className="space-y-8">
                   <StatsCards data={analyticsData.overview} trendData={analyticsData.trend_data} selectedDays={selectedDays} />
                   {!hasSufficientData && (
-                    <div className="flex items-start gap-3 rounded-xl border border-amber-300/30 bg-amber-100/40 dark:bg-amber-400/10 px-4 py-3 text-amber-900/80 dark:text-amber-200/90">
+                    <div className="flex items-start gap-3 rounded-xl border px-4 py-3 text-[color:color-mix(in_oklab,var(--severity-mid)_78%,hsl(var(--foreground)))]"
+                      style={{
+                        borderColor: 'color-mix(in oklab, var(--severity-mid) 35%, transparent)',
+                        backgroundColor: 'color-mix(in oklab, var(--severity-mid) 16%, transparent)',
+                      }}
+                    >
                       <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
                       <div className="text-sm leading-relaxed">
                         当前测评样本较少，图表趋势仅供参考。继续完成测评后可获得更稳定的分析结果。

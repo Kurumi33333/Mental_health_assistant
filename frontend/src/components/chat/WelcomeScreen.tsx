@@ -26,7 +26,7 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
         transition={{ duration: 0.32, ease: [0.16, 1, 0.3, 1] }}
         className="relative flex h-20 w-20 items-center justify-center rounded-full"
         style={{
-          background: 'radial-gradient(circle at 30% 30%, rgba(20,184,166,0.35), rgba(13,148,136,0.15) 70%, transparent 100%)',
+          background: 'radial-gradient(circle at 30% 30%, hsl(var(--primary) / 0.35), hsl(var(--primary) / 0.15) 70%, transparent 100%)',
         }}
       >
         <svg viewBox="0 0 24 24" width="38" height="38" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden>

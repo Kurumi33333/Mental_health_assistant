@@ -5,7 +5,11 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
+    "token:build": "style-dictionary build --config style-dictionary.config.mjs",
+    "token:check": "node scripts/check-token-drift.mjs",
     "build": "tsc -b && vite build",
+    "build:strict": "npm run token:build && tsc -b && vite build && npm run token:check",
+    "quality": "npm run lint && npm run token:check && npm run build",
     "lint": "eslint .",
     "preview": "vite preview"
   },
@@ -53,6 +57,7 @@
     "globals": "^16.5.0",
     "playwright": "^1.59.1",
     "postcss": "^8.5.6",
+    "style-dictionary": "^4.4.0",
     "tailwindcss": "^3.4.16",
     "typescript": "~5.9.3",
     "typescript-eslint": "^8.46.4",

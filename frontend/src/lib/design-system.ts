@@ -8,6 +8,10 @@
  * - 克制、温和、理性、可信
  */
 
+import { TOKENS } from '@/generated/tokens';
+
+const SHARED = TOKENS.shared;
+
 // ============ 圆角体系 (四级递进系统) ============
 /**
  * XS: 4px  - 极小元素（点状指示器、小徽章）
@@ -19,9 +23,9 @@
  */
 export const BORDER_RADIUS = {
   xs: '4px',
-  sm: '8px',
-  md: '12px',
-  lg: '16px',
+  sm: SHARED['radius-sm'],
+  md: SHARED['radius-md'],
+  lg: SHARED['radius-lg'],
 } as const;
 
 // ============ 低饱和度柔和配色系统 ============
@@ -106,14 +110,14 @@ export const TYPOGRAPHY = {
 
 // ============ 间距系统 (基于4px网格) ============
 export const SPACING = {
-  xs: '4px',
-  sm: '8px',
-  md: '12px',
-  lg: '16px',
-  xl: '20px',
-  '2xl': '24px',
-  '3xl': '32px',
-  '4xl': '40px',
+  xs: SHARED['space-1'],
+  sm: SHARED['space-2'],
+  md: SHARED['space-3'],
+  lg: SHARED['space-4'],
+  xl: SHARED['space-5'],
+  '2xl': SHARED['space-6'],
+  '3xl': SHARED['space-8'],
+  '4xl': SHARED['space-10'],
 } as const;
 
 // ============ 阴影层级 (克制柔和) ============
@@ -140,23 +144,23 @@ export const SHADOWS = {
 
 // ============ 过渡动画时长与动效体系 ============
 export const TRANSITIONS = {
-  fast: '150ms',
-  default: '250ms',
-  slow: '400ms',
-  ease: 'cubic-bezier(0.4, 0, 0.2, 1)',
+  fast: SHARED['motion-duration-fast'],
+  default: SHARED['motion-duration-normal'],
+  slow: SHARED['motion-duration-slow'],
+  ease: SHARED['motion-easing-out'],
 } as const;
 
 export const MOTION = {
   duration: {
     instant: '0ms',
-    fast: '150ms',   // 瞬发反馈
-    normal: '250ms', // 标准过渡
-    slow: '400ms',   // 深度引导
+    fast: SHARED['motion-duration-fast'],   // 瞬发反馈
+    normal: SHARED['motion-duration-normal'], // 标准过渡
+    slow: SHARED['motion-duration-slow'],   // 深度引导
     xslow: '600ms',  // 大容器/页面级引导
   },
   easing: {
-    standard: 'cubic-bezier(0.4, 0, 0.2, 1)', 
-    soft: 'cubic-bezier(0.22, 1, 0.36, 1)',
+    standard: SHARED['motion-easing-out'], 
+    soft: SHARED['motion-easing-spring'],
   }
 } as const;
 

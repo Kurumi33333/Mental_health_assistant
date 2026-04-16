@@ -96,7 +96,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
               onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
               onClick={saveEdit}
               disabled={isSaving}
-              className="text-green-400 hover:text-green-300 hover:bg-green-500/10"
+              className="text-[color:var(--severity-low)] hover:text-[color:var(--severity-low)] hover:bg-[color:color-mix(in_oklab,var(--severity-low)_14%,transparent)]"
               title="保存"
             >
               <Check className="w-3.5 h-3.5" />

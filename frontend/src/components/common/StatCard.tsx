@@ -46,7 +46,7 @@ export function StatCard({
         {/* 顶部：图标与标题区域 */}
         <header className="flex justify-between items-start mb-6 gap-3">
           {/* 交互反馈容器 */}
-          <div className="flex-shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-[12px] bg-primary/10 text-primary transition-[transform,background-color,color] duration-250 group-hover:scale-110 group-hover:bg-primary/20">
+          <div className="flex-shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-[var(--radius-md)] bg-primary/10 text-primary transition-[transform,background-color,color] duration-250 group-hover:scale-110 group-hover:bg-primary/20">
             <Icon className="w-5 h-5 transition-transform duration-300" strokeWidth={2} />
           </div>
           

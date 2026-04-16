@@ -11,14 +11,14 @@ export function HeatmapLegend({ compact = false }: HeatmapLegendProps) {
       <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
         <span>少</span>
         <span
-          className="h-3 w-3 rounded-[3px] border border-black/5"
+          className="h-3 w-3 rounded-[calc(var(--radius-sm)/2)] border border-border/50"
           style={{ backgroundColor: HEATMAP_CONFIG.emptyColor }}
           aria-label="无数据"
         />
         {HEATMAP_CONFIG.levels.map((level) => (
           <span
             key={level.key}
-            className="h-3 w-3 rounded-[3px] border border-black/5"
+            className="h-3 w-3 rounded-[calc(var(--radius-sm)/2)] border border-border/50"
             style={{ backgroundColor: level.color }}
             aria-label={level.label}
             title={level.label}

@@ -178,7 +178,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
               size="iconXs"
               aria-label={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score}分`}`}
               className={cn(
-                'h-4 w-4 min-h-0 min-w-0 rounded-[4px] border border-black/5 p-0 transition-colors duration-200',
+                'h-4 w-4 min-h-0 min-w-0 rounded-[calc(var(--radius-sm)/2)] border border-border/50 p-0 transition-colors duration-200',
                 cell.isToday && 'border-primary/80 ring-1 ring-primary/40',
                 !cell.inMonth && 'opacity-30'
               )}

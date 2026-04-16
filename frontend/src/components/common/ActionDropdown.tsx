@@ -109,7 +109,7 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
                 }}
                 className={cn(
                   item.variant === 'destructive'
-                    ? 'text-red-600 dark:text-red-400 focus:bg-red-50 dark:focus:bg-red-900/20 focus:text-red-600 dark:focus:text-red-400'
+                    ? 'text-destructive focus:bg-destructive/10 focus:text-destructive'
                     : ''
                 )}
               >

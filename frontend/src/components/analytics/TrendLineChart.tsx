@@ -156,7 +156,7 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
             </div>
           )}
           {delta !== null && (
-            <div className={delta <= 0 ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'}>
+            <div className={delta <= 0 ? 'text-[color:var(--severity-low)]' : 'text-[color:var(--severity-high)]'}>
               较该量表上次 {delta <= 0 ? '下降' : '上升'} {Math.abs(delta)} 分
             </div>
           )}
@@ -165,7 +165,7 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
 
       <ResponsiveContainer width="100%" height={CHART_CONFIG.container.minHeight}>
         <LineChart data={chartData} margin={{ top: 8, right: 20, left: 6, bottom: 6 }}>
-          <CartesianGrid stroke="hsl(215 15% 88% / 0.45)" vertical={false} />
+          <CartesianGrid stroke="hsl(var(--border) / 0.55)" vertical={false} />
           <XAxis
             dataKey="formattedDate"
             {...CHART_CONFIG.axis}
