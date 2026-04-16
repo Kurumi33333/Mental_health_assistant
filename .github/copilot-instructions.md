@@ -152,4 +152,10 @@ async def external_service_error_handler(request: Request, exc: ExternalServiceE
 - 只要任务涉及前端（`frontend/src/**/*.tsx`、`frontend/src/**/*.css`、页面/组件样式），必须先阅读并遵循：
     - `.github/skills/frontend-style-system/SKILL.md`
 - 新增或修改 UI 时，优先复用语义 token 与统一圆角档位，禁止在业务组件中硬编码颜色和圆角魔法值。
+- Token 单一真相源为 `frontend/tokens/tokens.json`，消费端只允许使用 `frontend/src/generated/tokens.css` / `frontend/src/generated/tokens.ts` 中已生成的变量与映射。
+- 禁止使用未定义 CSS 变量（例如 `var(--text-muted)`、`var(--hover-bg)` 这类未在生成 token 中声明的变量）；提交前需通过 `npm run token:check`。
+- `!important` 仅允许用于第三方库样式覆盖且必须附带注释说明原因；禁止在常规组件样式与通用排版中滥用。
+- `frontend/src/lib/analytics-config.ts` 中颜色、圆角、阴影必须走 token 或 `design-system` 映射，不允许直接硬编码 hex/rgb/hsl 魔法值。
+- `frontend/src/lib/design-system.ts` 与 `frontend/src/index.css` 的阴影值同样必须走 token（`--shadow-*` 或 `TOKENS.light/dark['shadow-*']`），禁止新增 rgba/hsla 阴影字面量。
+- 除 `frontend/tokens/tokens.json`（以及必要的 data URI 内容）外，禁止在前端源码新增颜色字面量；需要新颜色时必须先加 token 再消费。
 

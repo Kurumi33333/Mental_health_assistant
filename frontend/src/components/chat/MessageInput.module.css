@@ -53,7 +53,7 @@
 }
 
 .input::placeholder {
-  color: var(--text-muted);
+  color: var(--text-tertiary);
 }
 
 .toolbar {
@@ -68,7 +68,7 @@
 .counter {
   display: none;
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-tertiary);
   white-space: nowrap;
 }
 

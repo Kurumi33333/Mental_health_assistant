@@ -53,20 +53,20 @@
 }
 
 .searchInput::placeholder {
-  color: var(--text-muted);
+  color: var(--text-tertiary);
 }
 
 .groupHeader {
   margin: var(--space-3) var(--space-2) var(--space-1);
   font-size: 11px;
-  color: var(--text-muted);
+  color: var(--text-tertiary);
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
 
 .empty {
   text-align: center;
-  color: var(--text-muted);
+  color: var(--text-tertiary);
   padding: var(--space-8) 0;
   font-size: 13px;
 }

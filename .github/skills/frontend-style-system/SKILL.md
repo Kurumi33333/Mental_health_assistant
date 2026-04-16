@@ -24,12 +24,29 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 ## Source Of Truth
 
 颜色与圆角 token 的权威来源如下：
-- 主语义 token：`frontend/src/index.css`（`@layer base` 下 `:root` 与 `.dark`）
-- 组件语义别名与聊天特化 token：`frontend/src/styles/tokens.css`
+- 真相源：`frontend/tokens/tokens.json`
+- 生成产物：`frontend/src/generated/tokens.css`、`frontend/src/generated/tokens.ts`
+- 全局样式层：`frontend/src/index.css`（仅消费 token，不重复定义基础语义 token）
 
-若两处有重叠语义：
-- 基础 UI（按钮、卡片、输入、边框）优先使用 `index.css` 的 `--primary` / `--background` 等 token
-- 聊天域（消息气泡、侧栏、输入容器）优先使用 `tokens.css` 的组件别名 token
+语义使用优先级：
+- 基础 UI（按钮、卡片、输入、边框）优先使用 `--primary` / `--background` / `--border` 等语义 token
+- 聊天域（消息气泡、侧栏、输入容器）优先使用 `--bg-*`、`--msg-*`、`--sidebar-*` 等聊天别名 token
+
+变量有效性规则：
+- 在 `.tsx/.css` 中引用 `var(--xxx)` 前，必须确认 `--xxx` 已在 `frontend/src/generated/tokens.css` 中声明。
+- 常见映射：`--text-tertiary` 用于弱化文本；`--bg-hover` 用于悬停背景。
+- 严禁引入未声明变量名（如 `--text-muted`、`--hover-bg`）。
+- 阴影必须使用 `--shadow-*` 变量或 `TOKENS.light/dark['shadow-*']` 映射，不允许在业务层新增 `rgba/hsla` 阴影字面量。
+
+颜色字面量白名单：
+- 允许：`frontend/tokens/tokens.json`（真相源定义）
+- 条件允许：data URI（如噪点纹理）中的内嵌值
+- 禁止：其余 `src/**/*.ts(x)|css` 中新增 `#hex` / `rgb(a)` / `hsl(a)` 颜色字面量
+
+优先级与覆盖规则：
+- 默认禁止使用 `!important`。
+- 仅第三方库覆写允许使用 `!important`，且必须在相邻注释中写明原因与影响范围。
+- Markdown 与基础排版优先通过选择器范围与层级解决冲突，不通过堆叠 `!important` 解决。
 
 ## Color Palette Table
 
@@ -129,6 +146,8 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - 圆角必须优先使用 `var(--radius-*)`，不要写固定像素值（除非修复遗留兼容问题）
 - Tailwind 场景优先使用语义类（如 `bg-card`、`text-foreground`、`border-border`、`rounded-lg`）
 - 若必须使用自定义色值，先在 token 文件声明，再在组件中引用
+- `frontend/src/lib/analytics-config.ts` 中的颜色、圆角、阴影必须来自 token 或 `design-system` 导出映射
+- `frontend/src/lib/design-system.ts` 与 `frontend/src/index.css` 中阴影必须由 token 驱动；不得新增未映射阴影值
 
 ## Forbidden Patterns
 

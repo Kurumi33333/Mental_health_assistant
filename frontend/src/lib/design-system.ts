@@ -36,49 +36,49 @@ export const BORDER_RADIUS = {
 export const COLORS = {
   // 安全感绿（正向状态）- 低饱和度
   safe: {
-    main: 'hsl(142, 42%, 52%)',      // 柔和绿 #55b37b
-    light: 'hsl(142, 45%, 85%)',     // 浅绿背景
-    subtle: 'hsl(142, 40%, 95%)',    // 极浅绿
+    main: SHARED['design-colors-safe-main'],      // 柔和绿 #55b37b
+    light: SHARED['design-colors-safe-light'],     // 浅绿背景
+    subtle: SHARED['design-colors-safe-subtle'],    // 极浅绿
   },
   // 信任蓝（系统主色）- 低饱和度
   trust: {
-    main: 'hsl(217, 50%, 58%)',      // 柔和蓝 #5b8dd6
-    light: 'hsl(217, 55%, 88%)',     // 浅蓝背景
-    subtle: 'hsl(217, 50%, 96%)',    // 极浅蓝
+    main: SHARED['design-colors-trust-main'],      // 柔和蓝 #5b8dd6
+    light: SHARED['design-colors-trust-light'],     // 浅蓝背景
+    subtle: SHARED['design-colors-trust-subtle'],    // 极浅蓝
   },
   // 关注橙（需要注意）- 低饱和度
   attention: {
-    main: 'hsl(38, 62%, 58%)',       // 柔和橙黄 #d9a04f
-    light: 'hsl(38, 58%, 88%)',      // 浅橙背景
-    subtle: 'hsl(38, 55%, 95%)',     // 极浅橙
+    main: SHARED['design-colors-attention-main'],       // 柔和橙黄 #d9a04f
+    light: SHARED['design-colors-attention-light'],      // 浅橙背景
+    subtle: SHARED['design-colors-attention-subtle'],     // 极浅橙
   },
   // 警示红（需要干预）- 降低侵略性
   alert: {
-    main: 'hsl(4, 62%, 62%)',        // 柔和红 #d66b5f
-    light: 'hsl(4, 55%, 90%)',       // 浅红背景
-    subtle: 'hsl(4, 50%, 96%)',      // 极浅红
+    main: SHARED['design-colors-alert-main'],        // 柔和红 #d66b5f
+    light: SHARED['design-colors-alert-light'],       // 浅红背景
+    subtle: SHARED['design-colors-alert-subtle'],      // 极浅红
   },
   // 中性灰（信息层级）
   neutral: {
-    main: 'hsl(215, 15%, 55%)',      // 深灰蓝
-    light: 'hsl(215, 15%, 75%)',     // 中灰
-    subtle: 'hsl(215, 12%, 92%)',    // 浅灰背景
+    main: SHARED['design-colors-neutral-main'],      // 深灰蓝
+    light: SHARED['design-colors-neutral-light'],     // 中灰
+    subtle: SHARED['design-colors-neutral-subtle'],    // 浅灰背景
   },
   // 紫系（测评类别区分）
   violet: {
-    main: 'hsl(263, 48%, 62%)',      // 柔和紫 #8b78c9
-    light: 'hsl(263, 45%, 88%)',
-    subtle: 'hsl(263, 40%, 95%)',
+    main: SHARED['design-colors-violet-main'],      // 柔和紫 #8b78c9
+    light: SHARED['design-colors-violet-light'],
+    subtle: SHARED['design-colors-violet-subtle'],
   },
   cyan: {
-    main: 'hsl(190, 58%, 55%)',      // 柔和青 #4bb8c9
-    light: 'hsl(190, 52%, 88%)',
-    subtle: 'hsl(190, 48%, 95%)',
+    main: SHARED['design-colors-cyan-main'],      // 柔和青 #4bb8c9
+    light: SHARED['design-colors-cyan-light'],
+    subtle: SHARED['design-colors-cyan-subtle'],
   },
   pink: {
-    main: 'hsl(330, 48%, 65%)',      // 柔和粉 #d678ab
-    light: 'hsl(330, 45%, 90%)',
-    subtle: 'hsl(330, 40%, 96%)',
+    main: SHARED['design-colors-pink-main'],      // 柔和粉 #d678ab
+    light: SHARED['design-colors-pink-light'],
+    subtle: SHARED['design-colors-pink-subtle'],
   },
 } as const;
 
@@ -127,18 +127,18 @@ export const SPACING = {
 export const SHADOWS = {
   // 卡片基础阴影
   card: {
-    light: '0 1px 3px 0 rgba(0, 0, 0, 0.04), 0 4px 16px -4px rgba(0, 0, 0, 0.06)',
-    dark: '0 0 0 0.5px rgba(0, 0, 0, 0.3), 0 4px 24px -4px rgba(0, 0, 0, 0.3)',
+    light: TOKENS.light['shadow-card'],
+    dark: TOKENS.dark['shadow-card'],
   },
   // 卡片悬浮阴影（交互）
   cardHover: {
-    light: '0 4px 20px -4px rgba(0, 0, 0, 0.08), 0 0 20px -8px hsla(217, 50%, 58%, 0.10)',
-    dark: '0 0 0 0.5px rgba(0, 0, 0, 0.3), 0 8px 32px -4px rgba(0, 0, 0, 0.4)',
+    light: TOKENS.light['shadow-card-hover'],
+    dark: TOKENS.dark['shadow-card-hover'],
   },
   // Tooltip/弹窗阴影
   elevated: {
-    light: '0 8px 32px -8px rgba(0, 0, 0, 0.10), 0 0 40px -12px hsla(217, 50%, 58%, 0.06)',
-    dark: '0 16px 48px -8px rgba(0, 0, 0, 0.5), 0 0 40px -12px hsla(217, 55%, 55%, 0.08)',
+    light: TOKENS.light['shadow-elevated'],
+    dark: TOKENS.dark['shadow-elevated'],
   },
 } as const;
 
@@ -166,11 +166,11 @@ export const MOTION = {
 
 // ============ 最小可点击区域 ============
 export const INTERACTION = {
-  minTouchTarget: '44px', // 符合WCAG可访问性标准
+  minTouchTarget: SHARED['interaction-min-touch-target'], // 符合WCAG可访问性标准
   buttonHeight: {
-    sm: '36px',
-    md: '44px',
-    lg: '48px',
+    sm: SHARED['interaction-button-height-sm'],
+    md: SHARED['interaction-button-height-md'],
+    lg: SHARED['interaction-button-height-lg'],
   },
 } as const;
 

@@ -81,7 +81,7 @@ export function MessageTime({ time, className }: MessageTimeProps) {
     <time
       dateTime={time}
       title={full}
-      className={cn('text-[11px] text-[color:var(--text-muted)]', className)}
+      className={cn('text-[11px] text-[color:var(--text-tertiary)]', className)}
     >
       {relative}
     </time>

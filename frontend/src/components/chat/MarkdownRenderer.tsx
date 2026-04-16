@@ -167,8 +167,8 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                 PreTag="div"
                 customStyle={{
                   margin: 0,
-                  background: 'transparent !important',
-                  border: 'none !important',
+                  background: 'transparent',
+                  border: 'none',
                   borderRadius: 0,
                   fontSize: '0.88em',
                   lineHeight: '2',
@@ -177,8 +177,8 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                 }}
                 codeTagProps={{
                   style: {
-                    background: 'transparent !important',
-                    border: 'none !important',
+                    background: 'transparent',
+                    border: 'none',
                     padding: 0,
                     margin: 0,
                     borderRadius: 0,

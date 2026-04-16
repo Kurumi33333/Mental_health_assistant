@@ -106,7 +106,7 @@ export default function ConversationList({
 
       <div className={styles.searchWrap}>
         <div className={styles.searchBox}>
-          <Search size={14} color="var(--text-muted)" />
+          <Search size={14} color="var(--text-tertiary)" />
           <input
             type="text"
             value={searchTerm}

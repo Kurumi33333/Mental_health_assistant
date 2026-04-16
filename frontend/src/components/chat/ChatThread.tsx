@@ -123,7 +123,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
   return (
     <ThreadPrimitive.Root className="flex h-full flex-col">
       {/* 可滚动区域 — 库自动管理 autoScroll / scrollToBottom */}
-      <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-scroll overflow-x-hidden scroll-smooth bg-gray-950">
+      <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-scroll overflow-x-hidden scroll-smooth bg-[var(--bg)]">
         {/* 1. 欢迎界面 — 仅当消息为空时显示（无论对话是否存在） */}
         <AuiIf condition={(s) => s.thread.isEmpty}>
           <motion.div

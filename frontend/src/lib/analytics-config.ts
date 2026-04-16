@@ -5,9 +5,11 @@
  * 设计原则：使用低饱和度柔和配色，降低视觉压力，传达专业与信任感
  */
 
-import { COLORS } from './design-system';
+import { BORDER_RADIUS, COLORS, SHADOWS, SPACING } from './design-system';
 import { formatShortDate, formatFullDate } from './helpers';
 import { CATEGORY_CONFIG, type Category } from './assessment-constants';
+
+const BAR_RADIUS = Number.parseInt(BORDER_RADIUS.md, 10);
 
 // ============ 结果等级配置 (低饱和度柔和配色) ============
 export const RESULT_LEVELS = {
@@ -31,8 +33,8 @@ export const RESULT_LEVELS = {
   },
   moderately_severe: {
     label: '中重度',
-    color: 'hsl(24, 58%, 62%)',     // 柔和橙红（介于橙和红之间）
-    bgColor: 'hsl(24, 52%, 94%)',   // 极浅橙红背景
+    color: 'var(--crisis-medium)',
+    bgColor: 'color-mix(in srgb, var(--crisis-medium) 16%, var(--background) 84%)',
     description: '需要干预'
   },
   severe: {
@@ -84,7 +86,7 @@ export const CHART_CONFIG = {
   
   // 柱状图配置 (统一使用12px圆角)
   barChart: {
-    radius: [12, 12, 0, 0] as [number, number, number, number],
+    radius: [BAR_RADIUS, BAR_RADIUS, 0, 0] as [number, number, number, number],
     barSize: 40
   },
   
@@ -97,29 +99,29 @@ export const CHART_CONFIG = {
   
   // 网格和坐标轴 (降低对比度，减少视觉噪音)
   grid: {
-    stroke: 'hsl(215 15% 90% / 0.55)',
+    stroke: 'var(--border-subtle)',
     strokeDasharray: '0'
   },
   
   axis: {
-    stroke: 'hsl(215, 15%, 70%)',   // 柔和的轴线颜色
+    stroke: 'var(--text-tertiary)',
     style: {
       fontSize: 12,
-      fill: 'hsl(215, 15%, 55%)'    // 柔和的文字颜色
+      fill: 'var(--text-secondary)'
     }
   },
   
   // Tooltip 样式 (使用12px圆角，符合MD层级)
   tooltip: {
     contentStyle: {
-      backgroundColor: 'rgba(255, 255, 255, 0.96)',
-      border: '1px solid rgba(0, 0, 0, 0.08)',
-      borderRadius: '12px',  // MD级圆角
-      boxShadow: '0 8px 32px -8px rgba(0, 0, 0, 0.10)',
-      padding: '12px'
+      backgroundColor: 'var(--bg-surface)',
+      border: '1px solid var(--border-default)',
+      borderRadius: BORDER_RADIUS.md,
+      boxShadow: SHADOWS.elevated.light,
+      padding: SPACING.md
     },
     labelStyle: {
-      color: 'hsl(215, 20%, 15%)',  // 深灰蓝文字
+      color: 'var(--text-primary)',
       fontWeight: 600,
       marginBottom: '4px'
     },
@@ -133,7 +135,7 @@ export const CHART_CONFIG = {
   // Legend 样式
   legend: {
     wrapperStyle: {
-      paddingTop: '20px'
+      paddingTop: SPACING.xl
     },
     iconType: 'circle' as const
   }
@@ -142,13 +144,13 @@ export const CHART_CONFIG = {
 // ============ 情绪热力图配置 (GitHub风格日历网格) ============
 export const HEATMAP_CONFIG = {
   defaultDays: 365,
-  emptyColor: 'hsl(140 14% 92%)',
+  emptyColor: 'var(--border-subtle)',
   levels: [
-    { key: 'very_low', label: '轻微波动', min: 1, max: 20, color: 'hsl(140 40% 78%)' },
-    { key: 'low', label: '轻度负担', min: 21, max: 40, color: 'hsl(110 45% 64%)' },
-    { key: 'medium', label: '中等负担', min: 41, max: 60, color: 'hsl(78 56% 56%)' },
-    { key: 'high', label: '较高负担', min: 61, max: 80, color: 'hsl(34 82% 60%)' },
-    { key: 'very_high', label: '高负担', min: 81, max: 100, color: 'hsl(9 78% 57%)' }
+    { key: 'very_low', label: '轻微波动', min: 1, max: 20, color: COLORS.safe.light },
+    { key: 'low', label: '轻度负担', min: 21, max: 40, color: COLORS.safe.main },
+    { key: 'medium', label: '中等负担', min: 41, max: 60, color: COLORS.attention.main },
+    { key: 'high', label: '较高负担', min: 61, max: 80, color: 'var(--crisis-medium)' },
+    { key: 'very_high', label: '高负担', min: 81, max: 100, color: 'var(--crisis-high)' }
   ]
 } as const;
 

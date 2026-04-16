@@ -48,6 +48,7 @@ StyleDictionary.registerFormat({
       '  --bg-primary: var(--chat-bg-primary);',
       '  --bg-surface: var(--chat-bg-surface);',
       '  --bg-elevated: var(--chat-bg-elevated);',
+      '  --radius: var(--radius-base);',
       '  --brand-primary: var(--chat-brand-primary);',
       '  --brand-subtle: var(--chat-brand-subtle);',
       '  --border-default: var(--chat-border-default);',

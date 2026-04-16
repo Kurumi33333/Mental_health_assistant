@@ -74,12 +74,12 @@ export function getCategoryMaxScore(category: string): number {
 // ============ 结果等级工具函数 ============
 
 const LEVEL_CONFIG: Record<string, { text: string; color: string; bg: string }> = {
-  normal:            { text: '正常',   color: 'text-green-600',  bg: 'bg-green-500' },
-  minimal:           { text: '最小',   color: 'text-green-600',  bg: 'bg-green-500' },
-  mild:              { text: '轻度',   color: 'text-blue-600',   bg: 'bg-blue-500'  },
-  moderate:          { text: '中度',   color: 'text-yellow-600', bg: 'bg-yellow-500'},
-  'moderately-severe': { text: '中重度', color: 'text-orange-600', bg: 'bg-orange-500'},
-  severe:            { text: '重度',   color: 'text-red-600',    bg: 'bg-red-500'   },
+  normal:              { text: '正常', color: 'text-[color:var(--severity-low)]', bg: 'bg-[color:var(--severity-low)]' },
+  minimal:             { text: '最小', color: 'text-[color:var(--severity-low)]', bg: 'bg-[color:var(--severity-low)]' },
+  mild:                { text: '轻度', color: 'text-[color:var(--primary)]', bg: 'bg-[color:var(--primary)]' },
+  moderate:            { text: '中度', color: 'text-[color:var(--severity-mid)]', bg: 'bg-[color:var(--severity-mid)]' },
+  'moderately-severe': { text: '中重度', color: 'text-[color:var(--crisis-medium)]', bg: 'bg-[color:var(--crisis-medium)]' },
+  severe:              { text: '重度', color: 'text-[color:var(--severity-high)]', bg: 'bg-[color:var(--severity-high)]' },
 };
 
 /**
@@ -93,12 +93,12 @@ export function getLevelText(level: string): string {
  * 获取等级文字颜色 class（Tailwind）
  */
 export function getLevelColor(level: string): string {
-  return LEVEL_CONFIG[level]?.color ?? 'text-gray-600';
+  return LEVEL_CONFIG[level]?.color ?? 'text-[color:var(--text-secondary)]';
 }
 
 /**
  * 获取等级进度条背景色 class（Tailwind）
  */
 export function getLevelBgColor(level: string): string {
-  return LEVEL_CONFIG[level]?.bg ?? 'bg-gray-500';
+  return LEVEL_CONFIG[level]?.bg ?? 'bg-[color:var(--border-default)]';
 }

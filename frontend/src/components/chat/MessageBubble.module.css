@@ -102,7 +102,7 @@
 
 .time {
   font-size: 0.75rem;
-  color: var(--text-muted);
+  color: var(--text-tertiary);
 }
 
 .actions {
