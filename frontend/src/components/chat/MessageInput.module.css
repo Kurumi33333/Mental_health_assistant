@@ -5,7 +5,7 @@
   width: 100%;
   max-width: var(--chat-input-max-width);
   background-color: var(--bg-surface);
-  border: 1px solid var(--border-default);
+  border: 1px solid transparent;
   border-radius: var(--radius-pill);
   backdrop-filter: blur(14px) saturate(145%);
   -webkit-backdrop-filter: blur(14px) saturate(145%);
@@ -18,8 +18,8 @@
 }
 
 .root:focus-within {
-  /* 去掉发光，但保留清晰可见的聚焦态（仅边框加深） */
-  border-color: hsl(var(--ring) / 0.75);
+  /* 保持无边框视觉，仅保留容器层次 */
+  border-color: transparent;
   box-shadow: var(--shadow-glass-interactive), 0 0 0 3px transparent;
 }
 
