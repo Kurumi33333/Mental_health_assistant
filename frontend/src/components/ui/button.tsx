@@ -4,6 +4,12 @@ import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
 
+const CTA_GLOW_VARIANT_STYLES =
+  "bg-primary/10 text-primary border border-primary/30 shadow-none " +
+  "hover:bg-primary/16 hover:text-primary hover:border-primary/42 hover:shadow-xl hover:shadow-primary/25 " +
+  "active:bg-primary/22 " +
+  "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out"
+
 /**
  * 按钮组件变体配置
  * 
@@ -35,18 +41,10 @@ const buttonVariants = cva(
           "active:bg-primary/85",
         
         // 主 CTA：沿用「开始测评」视觉语义，作为全局关键操作样式
-        cta:
-          "bg-primary/10 text-primary border border-primary/30 shadow-none " +
-          "hover:bg-primary hover:text-primary-foreground hover:shadow-xl hover:shadow-primary/25 " +
-          "active:bg-primary/90 " +
-          "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out",
+        cta: CTA_GLOW_VARIANT_STYLES,
 
         // 兼容旧用法（逐步迁移到 cta）
-        glow:
-          "bg-primary/10 text-primary border border-primary/30 shadow-none " +
-          "hover:bg-primary hover:text-primary-foreground hover:shadow-xl hover:shadow-primary/25 " +
-          "active:bg-primary/90 " +
-          "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out",
+        glow: CTA_GLOW_VARIANT_STYLES,
         
         // 危险/删除按钮：使用柔和红色，降低侵略性
         destructive:
@@ -86,20 +84,20 @@ const buttonVariants = cva(
         // 玻璃图标按钮：用于消息/会话等轻功能操作，复用全局毛玻璃定义
         iconGlass:
           "bg-transparent text-muted-foreground shadow-none " +
-          "hover:bg-card/68 hover:backdrop-blur-sm hover:text-foreground hover:shadow-[var(--shadow-glass-base)] " +
-          "active:bg-card/78 focus-visible:shadow-[var(--shadow-glass-interactive)]",
+          "hover:bg-transparent hover:text-primary hover:shadow-[0_0_14px_hsl(var(--primary)/0.20)] " +
+          "active:bg-transparent focus:bg-transparent focus:border-transparent focus:ring-0 focus:ring-offset-0 focus:outline-none focus:shadow-[0_0_0_1px_hsl(var(--background)/0.65),0_0_0_3px_hsl(var(--severity-low)/0.52),0_0_22px_hsl(var(--severity-low)/0.42)]",
 
         // 玻璃危险图标按钮：删除等高风险操作，保留危险 focus 提示
         iconGlassDanger:
           "bg-transparent text-muted-foreground shadow-none " +
-          "hover:bg-destructive/12 hover:backdrop-blur-sm hover:text-destructive hover:shadow-[var(--shadow-glass-base)] " +
-          "active:bg-destructive/18 focus-visible:ring-destructive/40 focus-visible:shadow-[var(--shadow-glass-interactive)]",
+          "hover:bg-transparent hover:text-destructive hover:shadow-[0_0_14px_hsl(var(--destructive)/0.26)] " +
+          "active:bg-transparent focus:bg-transparent focus:border-transparent focus:ring-0 focus:ring-offset-0 focus:outline-none focus:shadow-[0_0_0_1px_hsl(var(--background)/0.65),0_0_0_3px_hsl(var(--destructive)/0.52),0_0_22px_hsl(var(--destructive)/0.42)]",
 
         // 玻璃成功图标按钮：保存等确认操作
         iconGlassSuccess:
           "bg-transparent text-[color:var(--severity-low)] shadow-none " +
-          "hover:bg-[color:color-mix(in_oklab,var(--severity-low)_14%,transparent)] hover:backdrop-blur-sm hover:text-[color:var(--severity-low)] hover:shadow-[var(--shadow-glass-base)] " +
-          "active:bg-[color:color-mix(in_oklab,var(--severity-low)_20%,transparent)] focus-visible:shadow-[var(--shadow-glass-interactive)]",
+          "hover:bg-transparent hover:text-[color:var(--severity-low)] hover:shadow-[0_0_14px_color-mix(in_oklab,var(--severity-low)_40%,transparent)] " +
+          "active:bg-transparent focus:bg-transparent focus:border-transparent focus:ring-0 focus:ring-offset-0 focus:outline-none focus:shadow-[0_0_0_1px_hsl(var(--background)/0.65),0_0_0_3px_color-mix(in_oklab,var(--severity-low)_58%,transparent),0_0_22px_color-mix(in_oklab,var(--severity-low)_46%,transparent)]",
 
         // 图标成功按钮：用于保存等低风险确认操作
         iconSuccess:

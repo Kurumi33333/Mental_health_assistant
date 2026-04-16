@@ -67,12 +67,6 @@
   padding: 0;
 }
 
-.assistantBubble .actions {
-  position: static;
-  width: fit-content;
-  margin-top: 8px;
-}
-
 .crisisHigh {
   border-left: 3px solid var(--crisis-high);
 }
