@@ -113,7 +113,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
           ) : null}
 
           <AuiIf condition={(s) => !s.thread.isRunning}>
-            <ActionBarPrimitive.Root className={styles.actions}>
+            <ActionBarPrimitive.Root className={`glass-pill ${styles.actions}`}>
               <ActionBarPrimitive.Copy asChild>
                 <Button
                   type="button"

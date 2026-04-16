@@ -106,12 +106,6 @@
   align-items: center;
   gap: 4px;
   padding: 2px;
-  border-radius: 9999px;
-  border: 1px solid hsl(var(--border) / 0.7);
-  background: var(--glass-bg-unified);
-  backdrop-filter: var(--glass-filter-unified);
-  -webkit-backdrop-filter: var(--glass-filter-unified);
-  box-shadow: var(--glass-shadow-unified);
   opacity: 0;
   transform: translateY(4px);
   pointer-events: none;

@@ -338,6 +338,7 @@
     /* 全局玻璃协议（高透版）：所有组件毛玻璃效果统一复用 */
     --glass-bg-unified: hsl(var(--card) / 0.58);
     --glass-bg-unified-hover: hsl(var(--card) / 0.64);
+    --interactive-hover-bg-soft: var(--glass-bg-unified-hover);
     --glass-filter-unified: blur(14px) saturate(145%);
     --glass-shadow-unified: var(--shadow-glass-base), 0 0 0 3px transparent;
     --glass-shadow-unified-interactive: var(--shadow-glass-interactive), 0 0 0 3px transparent;
