@@ -49,8 +49,7 @@ export function ActionCard({
         'transition-[transform,background-color,border-color,box-shadow,color] duration-250 ease-out',
         // 悬浮效果：背景升亮、边框主色高亮、阴影加深、轻微上浮
         'hover:bg-card/75 hover:border-primary/35',
-        'hover:shadow-[0_0_0_3px_hsl(var(--ring)/0.20),0_8px_16px_hsl(var(--foreground)/0.12)] hover:-translate-y-1',
-        'dark:hover:shadow-[0_0_0_3px_hsl(var(--ring)/0.24),0_8px_16px_hsl(var(--background)/0.55)] dark:hover:-translate-y-1',
+        'hover:shadow-[var(--shadow-action-card-hover)] hover:-translate-y-1',
         // 禁用态
         'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:border-border/65',
         // 高光效果

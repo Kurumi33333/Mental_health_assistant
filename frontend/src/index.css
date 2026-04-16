@@ -266,6 +266,24 @@
   }
 }
 
+@layer utilities {
+  .motion-duration-fast {
+    transition-duration: var(--motion-duration-fast);
+  }
+
+  .motion-duration-normal {
+    transition-duration: var(--motion-duration-normal);
+  }
+
+  .motion-duration-slow {
+    transition-duration: var(--motion-duration-slow);
+  }
+
+  .motion-ease-out {
+    transition-timing-function: var(--motion-easing-out);
+  }
+}
+
 @layer base {
   :root {
     /* 保留项目特化变量：噪点纹理。基础 token 统一由 generated/tokens.css 提供。 */

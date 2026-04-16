@@ -18,7 +18,7 @@ const buttonVariants = cva(
   // 基础样式：添加 border border-transparent 保持不同 variant 切换时的尺寸稳定性
   "focus-ring-soft inline-flex items-center justify-center gap-2 whitespace-nowrap text-[14px] font-medium border border-transparent " +
   // 过渡：温和的250ms过渡，不过快
-  "transition-[background-color,border-color,color,box-shadow] duration-250 ease-out " +
+  "transition-[background-color,border-color,color,box-shadow] motion-duration-normal motion-ease-out " +
   // 焦点状态：组件内显式声明 + 全局 focus-ring-soft 双保险，确保所有场景稳定生效
   "focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background " +
   // 禁用状态：降低透明度但保持清晰的视觉反馈
@@ -39,14 +39,14 @@ const buttonVariants = cva(
           "bg-primary/10 text-primary border border-primary/30 shadow-none " +
           "hover:bg-primary hover:text-primary-foreground hover:shadow-xl hover:shadow-primary/25 " +
           "active:bg-primary/90 " +
-          "transition-[background-color,color,border-color,box-shadow] duration-400",
+          "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out",
 
         // 兼容旧用法（逐步迁移到 cta）
         glow:
           "bg-primary/10 text-primary border border-primary/30 shadow-none " +
           "hover:bg-primary hover:text-primary-foreground hover:shadow-xl hover:shadow-primary/25 " +
           "active:bg-primary/90 " +
-          "transition-[background-color,color,border-color,box-shadow] duration-400",
+          "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out",
         
         // 危险/删除按钮：使用柔和红色，降低侵略性
         destructive:
@@ -93,6 +93,7 @@ const buttonVariants = cva(
         sm: "h-9 px-3.5 text-[13px] rounded-[var(--radius-md)]", // 36px高度
         lg: "h-12 px-6 rounded-[var(--radius-md)]",              // 48px高度
         icon: "h-11 w-11 rounded-[var(--radius-md)]",            // 标准图标按钮
+        iconMd: "h-10 w-10 rounded-[var(--radius-pill)] p-0",    // 聊天发送/停止按钮（40px圆形）
         iconSm: "h-7 w-7 rounded-[var(--radius-sm)] p-0",        // 紧凑图标按钮
         iconXs: "h-6 w-6 rounded-[var(--radius-sm)] p-0",        // 超紧凑图标按钮
       },

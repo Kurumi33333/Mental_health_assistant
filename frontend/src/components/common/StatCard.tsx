@@ -70,7 +70,7 @@ export function StatCard({
           
           {/* 副标题：以微量点缀作为进度暗示 */}
           <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground/70">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary/60 flex-shrink-0 shadow-[0_0_8px_hsl(var(--primary))]" />
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary/60 flex-shrink-0 shadow-[var(--shadow-stat-indicator)]" />
             <span className="truncate">{subtitle}</span>
           </div>
         </div>

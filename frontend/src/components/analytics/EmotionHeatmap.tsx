@@ -1,4 +1,4 @@
-import { useMemo, useState, useCallback } from 'react';
+import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
 import type { TrendDataPoint } from '@/services/api';
 import { BaseChart } from './BaseChart';
 import { HeatmapCell } from './HeatmapCell';
@@ -93,6 +93,7 @@ function buildDailyScoreMap(data: TrendDataPoint[]): Map<string, number> {
 export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoading = false, className }: EmotionHeatmapProps) {
   const [hover, setHover] = useState<HoverState>({ x: 0, y: 0, cell: null, visible: false });
   const [monthOffsetFromLatest, setMonthOffsetFromLatest] = useState(0);
+  const hideTimerRef = useRef<number | null>(null);
 
   // 1. 数据处理逻辑持久化
   const { months, scoreMap, startDate, endDate } = useMemo(() => {
@@ -172,6 +173,10 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
 
   // 3. 性能优化：持久化事件处理
   const handleCellHover = useCallback((e: React.MouseEvent<HTMLButtonElement> | React.FocusEvent<HTMLButtonElement>, cell: DayCell) => {
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+      hideTimerRef.current = null;
+    }
     const rect = e.currentTarget.getBoundingClientRect();
     setHover({
       x: rect.left + rect.width / 2,
@@ -182,7 +187,22 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
   }, []);
 
   const handleCellLeave = useCallback(() => {
-    setHover(prev => ({ ...prev, visible: false }));
+    if (hideTimerRef.current !== null) {
+      window.clearTimeout(hideTimerRef.current);
+    }
+    // 延迟隐藏可避免在相邻格子移动时 tooltip 闪烁
+    hideTimerRef.current = window.setTimeout(() => {
+      setHover(prev => ({ ...prev, visible: false }));
+      hideTimerRef.current = null;
+    }, 90);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (hideTimerRef.current !== null) {
+        window.clearTimeout(hideTimerRef.current);
+      }
+    };
   }, []);
 
   return (
@@ -191,7 +211,10 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
       description="基于每日交互强度的心理状态全景"
       isLoading={isLoading}
       isEmpty={months.length === 0}
-      className={cn("transition-[background-color,color,box-shadow] duration-250", className)}
+      className={cn(
+        "transition-[background-color,color,box-shadow]",
+        className
+      )}
     >
       <div className="mx-auto w-full max-w-[460px]">
         {/* 精致的控制台 */}

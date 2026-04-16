@@ -84,15 +84,7 @@
 
 .stopBtn,
 .sendBtn {
-  /* 按钮统一尺寸：宽高保持一致可确保圆形 */
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px;
-  min-height: 40px;
-  max-width: 40px;
-  max-height: 40px;
-  flex: 0 0 40px;
-  border-radius: var(--radius-pill);
+  flex: 0 0 auto;
 }
 
 .stopBtn svg {

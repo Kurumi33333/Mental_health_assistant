@@ -54,8 +54,9 @@ export const HeatmapCell = memo(({
       disabled={!inMonth}
       className={cn(
         'h-8 w-8 border border-border/50 p-0 outline-none',
-        'transition-[transform,opacity,box-shadow,background-color,border-color] duration-250',
-        inMonth ? 'cursor-pointer hover:scale-110 hover:shadow-sm' : 'opacity-10 cursor-default',
+        inMonth ? 'cursor-pointer' : 'opacity-10 cursor-default',
+        inMonth && hasData && 'hover:scale-110 hover:ring-2 hover:ring-primary/35 hover:ring-offset-1 hover:ring-offset-background hover:z-10',
+        inMonth && !hasData && 'hover:scale-105 hover:border-primary/40 hover:bg-muted/55',
         isToday && inMonth && 'border-primary/80 ring-1 ring-primary/35',
         'focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:z-10',
         !hasData && 'opacity-70',
@@ -64,6 +65,8 @@ export const HeatmapCell = memo(({
       style={{ 
         backgroundColor: color,
         borderRadius: BORDER_RADIUS.xs,
+        transitionProperty: 'transform, opacity, box-shadow, background-color, border-color',
+        transitionDuration: TRANSITIONS.default,
         transitionTimingFunction: TRANSITIONS.ease
       }}
     />

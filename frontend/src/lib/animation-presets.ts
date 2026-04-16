@@ -8,29 +8,34 @@
  * - 稳定：保持视觉稳定性，不使用剧烈位移
  * 
  * 动画时长标准：
- * - fast:    150ms - 微交互（按钮hover）
- * - default: 250ms - 标准交互（展开/收起）
- * - slow:    350ms - 大型容器（模态框出现）
+ * - 统一从 design-system 的 motion token 读取
+ * - fast/default/slow 对应 motion-duration-fast/normal/slow
  * 
  * 缓动函数：
- * - ease-out: 适合元素出现（快进慢出，温和落地）
- * - ease-in-out: 适合状态切换（平滑过渡）
+ * - 统一从 design-system 的 motion token 读取
  */
+
+import { MOTION, TRANSITIONS } from '@/lib/design-system';
+
+function msToSeconds(ms: string): number {
+  const parsed = Number.parseFloat(ms.replace('ms', '').trim());
+  return Number.isFinite(parsed) ? parsed / 1000 : 0;
+}
 
 // ============ 基础动画配置 ============
 export const ANIMATION_CONFIG = {
   // 动画时长
   duration: {
-    fast: 150,
-    default: 250,
-    slow: 400,
+    fast: TRANSITIONS.fast,
+    default: TRANSITIONS.default,
+    slow: TRANSITIONS.slow,
   },
   
   // 缓动曲线
   easing: {
-    easeOut: 'cubic-bezier(0.4, 0, 0.2, 1)',     // 温和的ease-out
-    easeInOut: 'cubic-bezier(0.4, 0, 0.2, 1)',   // 与全局标准一致
-    gentle: 'cubic-bezier(0.22, 1, 0.36, 1)',    // 极度温和
+    easeOut: TRANSITIONS.ease,
+    easeInOut: TRANSITIONS.ease,
+    gentle: MOTION.easing.soft,
   },
 } as const;
 
@@ -44,7 +49,7 @@ export const fadeIn = {
   animate: { opacity: 1 },
   exit: { opacity: 0 },
   transition: {
-    duration: ANIMATION_CONFIG.duration.default / 1000,
+    duration: msToSeconds(ANIMATION_CONFIG.duration.default),
     ease: ANIMATION_CONFIG.easing.easeOut,
   },
 };
@@ -58,7 +63,7 @@ export const fadeInUp = {
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: -8 },
   transition: {
-    duration: ANIMATION_CONFIG.duration.default / 1000,
+    duration: msToSeconds(ANIMATION_CONFIG.duration.default),
     ease: ANIMATION_CONFIG.easing.easeOut,
   },
 };
@@ -72,7 +77,7 @@ export const fadeInDown = {
   animate: { opacity: 1, y: 0 },
   exit: { opacity: 0, y: 8 },
   transition: {
-    duration: ANIMATION_CONFIG.duration.default / 1000,
+    duration: msToSeconds(ANIMATION_CONFIG.duration.default),
     ease: ANIMATION_CONFIG.easing.easeOut,
   },
 };
@@ -88,7 +93,7 @@ export const scaleIn = {
   animate: { opacity: 1, scale: 1 },
   exit: { opacity: 0, scale: 0.98 },
   transition: {
-    duration: ANIMATION_CONFIG.duration.default / 1000,
+    duration: msToSeconds(ANIMATION_CONFIG.duration.default),
     ease: ANIMATION_CONFIG.easing.easeOut,
   },
 };
@@ -103,7 +108,7 @@ export const slideInRight = {
   animate: { x: 0, opacity: 1 },
   exit: { x: 12, opacity: 0 },
   transition: {
-    duration: ANIMATION_CONFIG.duration.slow / 1000,
+    duration: msToSeconds(ANIMATION_CONFIG.duration.slow),
     ease: ANIMATION_CONFIG.easing.easeOut,
   },
 };
@@ -116,7 +121,7 @@ export const slideInLeft = {
   animate: { x: 0, opacity: 1 },
   exit: { x: -12, opacity: 0 },
   transition: {
-    duration: ANIMATION_CONFIG.duration.slow / 1000,
+    duration: msToSeconds(ANIMATION_CONFIG.duration.slow),
     ease: ANIMATION_CONFIG.easing.easeOut,
   },
 };
@@ -141,7 +146,7 @@ export function staggerFadeIn(index: number, delayStep = 50) {
     initial: { opacity: 0, y: 8 },
     animate: { opacity: 1, y: 0 },
     transition: {
-      duration: ANIMATION_CONFIG.duration.default / 1000,
+      duration: msToSeconds(ANIMATION_CONFIG.duration.default),
       ease: ANIMATION_CONFIG.easing.easeOut,
       delay: index * (delayStep / 1000),
     },
@@ -155,22 +160,22 @@ export function staggerFadeIn(index: number, delayStep = 50) {
  */
 export const CSS_TRANSITIONS = {
   // 标准过渡
-  default: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-250 ease-out',
+  default: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] motion-duration-normal motion-ease-out',
   
   // 仅颜色过渡（性能更好）
-  colors: 'transition-[color,background-color,border-color] duration-250 ease-out',
+  colors: 'transition-[color,background-color,border-color] motion-duration-normal motion-ease-out',
   
   // 仅变换过渡（用于hover效果）
-  transform: 'transition-transform duration-250 ease-out',
+  transform: 'transition-transform motion-duration-normal motion-ease-out',
   
   // 仅透明度（淡入淡出）
-  opacity: 'transition-opacity duration-250 ease-out',
+  opacity: 'transition-opacity motion-duration-normal motion-ease-out',
   
   // 快速过渡（按钮等微交互）
-  fast: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-150 ease-out',
+  fast: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] motion-duration-fast motion-ease-out',
   
   // 慢速过渡（大型容器）
-  slow: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] duration-400 ease-out',
+  slow: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] motion-duration-slow motion-ease-out',
 } as const;
 
 // ============ Hover动画预设 ============
@@ -181,7 +186,7 @@ export const CSS_TRANSITIONS = {
  * - 阴影提升
  */
 export const CARD_HOVER = {
-  className: 'transition-[transform,border-color,box-shadow] duration-250 ease-out',
+  className: 'transition-[transform,border-color,box-shadow] motion-duration-normal motion-ease-out',
   hover: '-translate-y-0.5 border-border shadow-md',
 } as const;
 
@@ -191,7 +196,7 @@ export const CARD_HOVER = {
  * - 轻微阴影
  */
 export const BUTTON_HOVER = {
-  className: 'transition-[background-color,box-shadow] duration-250 ease-out',
+  className: 'transition-[background-color,box-shadow] motion-duration-normal motion-ease-out',
   hover: 'shadow-md',
 } as const;
 
@@ -205,7 +210,7 @@ export const PAGE_TRANSITION = {
   animate: { opacity: 1 },
   exit: { opacity: 0 },
   transition: {
-    duration: ANIMATION_CONFIG.duration.default / 1000,
+    duration: msToSeconds(ANIMATION_CONFIG.duration.default),
     ease: ANIMATION_CONFIG.easing.gentle,
   },
 };

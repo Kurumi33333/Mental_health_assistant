@@ -48,6 +48,20 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - 仅第三方库覆写允许使用 `!important`，且必须在相邻注释中写明原因与影响范围。
 - Markdown 与基础排版优先通过选择器范围与层级解决冲突，不通过堆叠 `!important` 解决。
 
+动效规则（单一真相源）：
+- 动效时长与缓动只允许来自：
+	- `frontend/src/generated/tokens.css` 中的 `--motion-*` 变量；
+	- `frontend/src/lib/design-system.ts` 的 `TRANSITIONS` / `MOTION`；
+	- `frontend/src/index.css` 的 `motion-duration-*` / `motion-ease-out` 工具类。
+- 禁止在 `src/**/*.ts(x)` 中新增动效魔法值：
+	- `duration-150|200|250|300|400`
+	- `transitionDuration: '250ms'` / ``transitionDuration: `${x}ms` ``
+	- `animationDuration: '300ms'` / ``animationDuration: `${x}ms` ``
+- 允许：
+	- `style={{ transitionDuration: TRANSITIONS.default }}`
+	- `style={{ animationDuration: MOTION.duration.slow }}`
+	- `className="... motion-duration-normal motion-ease-out ..."`
+
 ## Color Palette Table
 
 ### A. Light Mode Palette (from index.css :root)
@@ -155,6 +169,7 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - 在 `.tsx` 里直接硬编码 `borderRadius: '10px'` 之类的魔法值
 - 新增与现有语义重复的 token（例如重复定义主品牌色）
 - Light/Dark 只改一套，不做另一套映射
+- 在业务源码中写动效时长魔法值（例如 `duration-250`、`'250ms'`、`'0.3s'`）
 
 ## Quick Checklist (Before Submitting Frontend Changes)
 
@@ -162,3 +177,4 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - 是否使用了标准圆角档位（sm/md/lg/xl/pill/bubble）？
 - 是否同时验证了 light 和 dark 模式可读性？
 - 是否与现有聊天域 token（`tokens.css`）保持一致？
+- 是否避免了动效魔法值并统一走 `motion token / design-system / motion utility`？

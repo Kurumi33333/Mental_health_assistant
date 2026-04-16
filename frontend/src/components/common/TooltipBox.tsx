@@ -30,8 +30,7 @@ export function TooltipBox({ children, className, style }: TooltipBoxProps) {
         "border border-border/70",
         "backdrop-blur-sm",
         // 阴影：柔和的悬浮效果
-        "shadow-[0_8px_32px_-8px_hsl(var(--foreground)/0.14)]",
-        "dark:shadow-[0_8px_32px_-8px_hsl(var(--background)/0.58)]",
+        "shadow-[var(--shadow-tooltip)]",
         // 内边距
         "p-3",
         className

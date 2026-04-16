@@ -5,6 +5,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { TrendDataPoint } from '@/services/api';
 import { cn } from '@/lib/utils';
 import { getHeatmapLevelByScore } from '@/lib/analytics-config';
+import { TRANSITIONS } from '@/lib/design-system';
 
 interface EmotionHeatmapMiniCardProps {
   data: TrendDataPoint[];
@@ -116,16 +117,23 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
     <Card
       className={cn(
         'overflow-hidden rounded-xl border-border/60 bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
-        'shadow-sm dark:shadow-none transition-[transform,box-shadow,border-color,background-color] duration-400 ease-out group',
+        'shadow-sm dark:shadow-none transition-[transform,box-shadow,border-color,background-color] group',
         'hover:shadow-xl dark:hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1',
         'hover:border-primary/20 dark:hover:border-primary/30',
         className
       )}
-      style={{ animationDelay: `${index * 50}ms` }}
+      style={{
+        animationDelay: `${index * 50}ms`,
+        transitionDuration: TRANSITIONS.default,
+        transitionTimingFunction: TRANSITIONS.ease,
+      }}
     >
       <CardContent className="p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
-          <div className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary transition-[background-color,color] duration-250 group-hover:bg-primary/25">
+          <div
+            className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary transition-[background-color,color] group-hover:bg-primary/25"
+            style={{ transitionDuration: TRANSITIONS.default, transitionTimingFunction: TRANSITIONS.ease }}
+          >
             <CalendarDays className="h-5 w-5" strokeWidth={2} />
           </div>
           <div className="text-right">
@@ -178,11 +186,15 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
               size="iconXs"
               aria-label={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score}分`}`}
               className={cn(
-                'h-4 w-4 min-h-0 min-w-0 rounded-[calc(var(--radius-sm)/2)] border border-border/50 p-0 transition-colors duration-200',
+                'h-4 w-4 min-h-0 min-w-0 rounded-[calc(var(--radius-sm)/2)] border border-border/50 p-0 transition-colors',
                 cell.isToday && 'border-primary/80 ring-1 ring-primary/40',
                 !cell.inMonth && 'opacity-30'
               )}
-              style={{ backgroundColor: cell.color }}
+              style={{
+                backgroundColor: cell.color,
+                transitionDuration: TRANSITIONS.default,
+                transitionTimingFunction: TRANSITIONS.ease,
+              }}
               title={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score} 分`}`}
             />
           ))}
