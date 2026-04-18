@@ -42,6 +42,7 @@ export const CHAT_UX = {
   welcomeMotion: {
     icon: FRAMER_MOTION.chat.welcome,
     suggestionDelayStepMs: FRAMER_MOTION.chat.welcome.suggestionDelayStepMs,
+    bubble: FRAMER_MOTION.chat.welcomeBubble,
   },
   mountMotion: {
     delayDivisor: FRAMER_MOTION.time.msPerSecond,

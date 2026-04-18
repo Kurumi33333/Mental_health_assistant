@@ -29,6 +29,14 @@ export const FRAMER_MOTION = {
       },
       suggestionDelayStepMs: 80,
     },
+    welcomeBubble: {
+      floatOffsetY: [0, -4, 0, 3, 0],
+      floatScale: [1, 1.012, 1, 0.994, 1],
+      floatRotate: [0, -0.45, 0, 0.35, 0],
+      floatDurationSeconds: msToSeconds(MOTION.duration.slow) * 4,
+      enterDurationSeconds: msToSeconds(MOTION.duration.normal),
+      loopDelayStepSeconds: 0.28,
+    },
     mount: {
       reducedDuration: 0.1,
       duration: msToSeconds(MOTION.duration.normal),

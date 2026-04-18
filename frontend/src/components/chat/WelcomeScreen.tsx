@@ -1,5 +1,5 @@
 import { type FC } from 'react';
-import { motion } from 'framer-motion';
+import { motion, useReducedMotion } from 'framer-motion';
 import { ThreadPrimitive } from '@assistant-ui/react';
 import { AnimatedMount } from '@/components/ui/AnimatedMount';
 import { Button } from '@/components/ui/button';
@@ -18,6 +18,10 @@ const FALLBACK_QUESTIONS = [
 
 export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) => {
   const displayQuestions = (suggestedQuestions.length > 0 ? suggestedQuestions : FALLBACK_QUESTIONS).slice(0, 4);
+  const prefersReducedMotion = useReducedMotion();
+  const floatOffsetY = [...CHAT_UX.welcomeMotion.bubble.floatOffsetY];
+  const floatScale = [...CHAT_UX.welcomeMotion.bubble.floatScale];
+  const floatRotate = [...CHAT_UX.welcomeMotion.bubble.floatRotate];
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-[var(--space-6)] px-6 py-8">
@@ -46,15 +50,41 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
       <div className="w-full space-y-2">
         {displayQuestions.map((question, index) => (
           <AnimatedMount key={`${question}-${index}`} delay={index * CHAT_UX.welcomeMotion.suggestionDelayStepMs}>
-            <ThreadPrimitive.Suggestion prompt={question} autoSend asChild>
-              <Button
-                type="button"
-                variant="outline"
-                className="chat-message-text glass-surface h-auto w-full justify-start border-border/80 px-4 py-3 text-left font-normal text-[color:var(--text-primary)] transition-[border-color,background-color,box-shadow] motion-duration-fast hover:border-border/90 hover:bg-[var(--interactive-hover-bg-soft)]"
-              >
-                {question}
-              </Button>
-            </ThreadPrimitive.Suggestion>
+            <motion.div
+              animate={
+                prefersReducedMotion
+                  ? { y: 0, scale: 1, rotate: 0 }
+                  : {
+                      y: floatOffsetY,
+                      scale: floatScale,
+                      rotate: floatRotate,
+                    }
+              }
+              transition={
+                prefersReducedMotion
+                  ? {
+                      duration: CHAT_UX.welcomeMotion.bubble.enterDurationSeconds,
+                      ease: CHAT_UX.mountMotion.ease,
+                    }
+                  : {
+                      duration: CHAT_UX.welcomeMotion.bubble.floatDurationSeconds,
+                      ease: 'easeInOut',
+                      repeat: Infinity,
+                      repeatType: 'loop',
+                      delay: index * CHAT_UX.welcomeMotion.bubble.loopDelayStepSeconds,
+                    }
+              }
+            >
+              <ThreadPrimitive.Suggestion prompt={question} autoSend asChild>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="chat-message-text glass-surface h-auto w-full justify-start rounded-[var(--radius-pill)] border-border/80 px-5 py-3 text-left font-normal text-[color:var(--text-primary)] transition-[border-color,background-color,box-shadow,transform] motion-duration-fast hover:border-border/90 hover:bg-[var(--interactive-hover-bg-soft)] hover:shadow-[var(--glass-shadow-unified-interactive)]"
+                >
+                  {question}
+                </Button>
+              </ThreadPrimitive.Suggestion>
+            </motion.div>
           </AnimatedMount>
         ))}
       </div>
