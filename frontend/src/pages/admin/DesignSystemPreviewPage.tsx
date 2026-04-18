@@ -1,14 +1,33 @@
-import { type ReactNode, useMemo, useState } from 'react';
+import { Component, type ReactNode, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Palette, ArrowLeft } from 'lucide-react';
+import { ArrowLeft, BarChart3, BookText, Mail, MoreHorizontal, Palette, Shield, Sparkles, UserRound } from 'lucide-react';
 
 import MainLayout from '@/components/layout/MainLayout';
-import { GlassCard, PageHeader } from '@/components/common';
+import Header from '@/components/layout/Header';
+import ConversationList from '@/components/chat/ConversationList';
+import ChatItem from '@/components/chat/ChatItem';
+import { MarkdownRenderer } from '@/components/chat/MarkdownRenderer';
+import { AnalyticsFilters } from '@/components/analytics/AnalyticsFilters';
+import { StatsCards } from '@/components/analytics/StatsCards';
+import { TrendLineChart } from '@/components/analytics/TrendLineChart';
+import { AssessmentCard } from '@/components/assessment/AssessmentCard';
+import { AssessmentInfoBadges } from '@/components/assessment/AssessmentInfoBadges';
+import { ActionCard, Dropdown, GlassCard, InfoItem, PageHeader, StatCard, TooltipBox, TooltipDataRow, TooltipTitle } from '@/components/common';
+import { AuroraBackground } from '@/components/ui/aurora-background';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Progress } from '@/components/ui/progress';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { TOKENS } from '@/generated/tokens';
+import type { Conversation } from '@/types/chat';
+import type { StatisticsOverview, TrendDataPoint } from '@/types/analytics';
 
 type TokenSectionKey = keyof typeof TOKENS;
+type PreviewPageKey = 'auth' | 'chat' | 'assessment' | 'analytics' | 'profile' | 'admin' | 'teacher' | 'shared';
+type PreviewLayerKey = 'palette' | 'components';
 
 interface TokenRow {
   id: string;
@@ -20,12 +39,23 @@ interface TokenRow {
   preview: string | null;
 }
 
-interface ComponentDemo {
+interface ComponentInventoryItem {
   id: string;
-  key: 'button' | 'input' | 'chat-bubble' | 'surface-card';
+  name: string;
+  path: string;
+  exports: string[];
+  pageKeys: PreviewPageKey[];
+}
+
+interface ComponentShowcase {
+  id: string;
+  page: PreviewPageKey;
   title: string;
+  modulePath: string;
   annotation: string;
   tokens: string[];
+  relatedModules?: string[];
+  render: () => ReactNode;
 }
 
 const SECTION_META: Record<TokenSectionKey, { label: string; prefix: string }> = {
@@ -34,38 +64,166 @@ const SECTION_META: Record<TokenSectionKey, { label: string; prefix: string }> =
   dark: { label: 'Dark', prefix: 'D' },
 };
 
-const HSL_TRIPLET_PATTERN = /^-?\d+(\.\d+)?\s+-?\d+(\.\d+)?%\s+-?\d+(\.\d+)?%$/;
+const PAGE_META: Record<PreviewPageKey, { label: string; route: string; description: string }> = {
+  auth: {
+    label: 'AuthPage',
+    route: '/auth/login',
+    description: '登录与注册相关组件',
+  },
+  chat: {
+    label: 'ChatPage',
+    route: '/chat',
+    description: '聊天域组件与交互容器',
+  },
+  assessment: {
+    label: 'AssessmentListPage',
+    route: '/assessment',
+    description: '量表卡片与测评展示组件',
+  },
+  analytics: {
+    label: 'AnalyticsPage',
+    route: '/analytics',
+    description: '图表、筛选、统计展示组件',
+  },
+  profile: {
+    label: 'ProfilePage',
+    route: '/profile',
+    description: '个人信息与状态组件',
+  },
+  admin: {
+    label: 'AdminPage',
+    route: '/admin',
+    description: '管理员后台可复用组件',
+  },
+  teacher: {
+    label: 'TeacherPage',
+    route: '/teacher',
+    description: '教师侧管理组件',
+  },
+  shared: {
+    label: 'Shared Base',
+    route: 'cross-page',
+    description: '跨页面基础 UI、布局、通用组件',
+  },
+};
 
-const COMPONENT_DEMOS: ComponentDemo[] = [
+const PAGE_SHARED_DEPENDENCIES: Record<Exclude<PreviewPageKey, 'shared'>, string[]> = {
+  auth: [
+    '../../components/ui/aurora-background.tsx',
+    '../../components/ui/button.tsx',
+    '../../components/ui/input.tsx',
+    '../../components/ui/label.tsx',
+    '../../components/ui/dialog.tsx',
+    '../../components/ErrorBoundary.tsx',
+  ],
+  chat: [
+    '../../components/layout/Header.tsx',
+    '../../components/layout/MainLayout.tsx',
+    '../../components/ui/AnimatedMount.tsx',
+    '../../components/ui/ConfirmDialog.tsx',
+    '../../components/ui/Typography.tsx',
+    '../../components/ui/input.tsx',
+    '../../components/ui/button.tsx',
+    '../../components/ui/scroll-area.tsx',
+    '../../components/common/LoadingState.tsx',
+  ],
+  assessment: [
+    '../../components/ui/button.tsx',
+    '../../components/common/GlassCard.tsx',
+    '../../components/common/PageHeader.tsx',
+    '../../components/common/LoadingState.tsx',
+  ],
+  analytics: [
+    '../../components/ui/card.tsx',
+    '../../components/ui/select.tsx',
+    '../../components/ui/button.tsx',
+    '../../components/common/TooltipBox.tsx',
+    '../../components/common/StatCard.tsx',
+    '../../components/common/Skeleton.tsx',
+  ],
+  profile: [
+    '../../components/common/PageHeader.tsx',
+    '../../components/common/InfoItem.tsx',
+    '../../components/common/StatCard.tsx',
+    '../../components/common/GlassCard.tsx',
+    '../../components/common/EmptyState.tsx',
+    '../../components/common/LoadingState.tsx',
+  ],
+  admin: [
+    '../../components/common/PageHeader.tsx',
+    '../../components/common/GlassCard.tsx',
+    '../../components/common/ActionCard.tsx',
+    '../../components/common/ActionDropdown.tsx',
+    '../../components/common/EmptyState.tsx',
+    '../../components/ui/button.tsx',
+    '../../components/ui/input.tsx',
+    '../../components/ui/label.tsx',
+    '../../components/ui/select.tsx',
+  ],
+  teacher: [
+    '../../components/common/PageHeader.tsx',
+    '../../components/common/GlassCard.tsx',
+    '../../components/common/EmptyState.tsx',
+    '../../components/common/StatCard.tsx',
+    '../../components/ui/button.tsx',
+  ],
+};
+
+const HSL_TRIPLET_PATTERN = /^-?\d+(\.\d+)?\s+-?\d+(\.\d+)?%\s+-?\d+(\.\d+)?%$/;
+const COMPONENT_MODULES = import.meta.glob('../../components/**/*.tsx', { eager: true }) as Record<string, Record<string, unknown>>;
+
+const MOCK_CONVERSATIONS: Conversation[] = [
   {
-    id: 'C-001',
-    key: 'button',
-    title: 'Button 组件',
-    annotation: '注释：按钮高度统一来自 interaction-button-height-*，圆角来自 radius-md，避免页面内重复定义按钮尺寸。',
-    tokens: ['interaction-button-height-sm', 'interaction-button-height-md', 'interaction-button-height-lg', 'radius-md'],
+    id: 101,
+    user_id: 1,
+    title: '最近睡眠质量不太好',
+    created_at: new Date(Date.now() - 1000 * 60 * 60 * 4).toISOString(),
+    updated_at: new Date(Date.now() - 1000 * 60 * 60 * 3).toISOString(),
   },
   {
-    id: 'C-002',
-    key: 'input',
-    title: 'Input 组件',
-    annotation: '注释：输入框统一消费 semantic-input、semantic-ring 与 radius-md，确保表单交互样式一致。',
-    tokens: ['semantic-input', 'semantic-ring', 'radius-md', 'text-primary'],
+    id: 102,
+    user_id: 1,
+    title: '工作压力与情绪管理',
+    created_at: new Date(Date.now() - 1000 * 60 * 60 * 30).toISOString(),
+    updated_at: new Date(Date.now() - 1000 * 60 * 60 * 29).toISOString(),
   },
   {
-    id: 'C-003',
-    key: 'chat-bubble',
-    title: 'Chat Bubble 组件',
-    annotation: '注释：消息气泡区分用户/AI 的背景与文本 token，并固定使用 radius-bubble 与 radius-bubble-ai。',
-    tokens: ['chat-msg-user-bg', 'chat-msg-user-text', 'chat-msg-ai-bg', 'chat-msg-ai-text', 'radius-bubble', 'radius-bubble-ai'],
-  },
-  {
-    id: 'C-004',
-    key: 'surface-card',
-    title: 'Card Surface 组件',
-    annotation: '注释：卡片表面通过 shadow-card、surface-bg 和 space-* 统一控制层级、间距与可读性。',
-    tokens: ['shadow-card', 'surface-bg', 'space-4', 'radius-lg'],
+    id: 103,
+    user_id: 1,
+    title: '如何建立稳定作息',
+    created_at: new Date(Date.now() - 1000 * 60 * 60 * 80).toISOString(),
+    updated_at: new Date(Date.now() - 1000 * 60 * 60 * 76).toISOString(),
   },
 ];
+
+const buildMockTrendData = (): TrendDataPoint[] => {
+  const templates = [
+    { name: 'PHQ-9', category: 'depression' },
+    { name: 'GAD-7', category: 'anxiety' },
+  ];
+
+  return Array.from({ length: 10 }).flatMap((_, idx) => {
+    const date = new Date();
+    date.setDate(date.getDate() - (9 - idx) * 3);
+    const dateText = date.toISOString().slice(0, 10);
+    return templates.map((template, templateIndex) => ({
+      date: dateText,
+      score: 35 + idx * 4 + templateIndex * 7,
+      level: null,
+      template_name: template.name,
+      category: template.category,
+    }));
+  });
+};
+
+const MOCK_TREND_DATA = buildMockTrendData();
+const MOCK_OVERVIEW: StatisticsOverview = {
+  total_count: 42,
+  average_score: 52,
+  latest_score: 58,
+  latest_date: new Date().toISOString().slice(0, 10),
+  frequency_per_week: 2.6,
+};
 
 function getTokenGroup(tokenName: string): string {
   const parts = tokenName.split('-');
@@ -112,90 +270,416 @@ function buildTokenRows(section: TokenSectionKey): TokenRow[] {
   }));
 }
 
-function renderComponentDemoPreview(demoKey: ComponentDemo['key']): ReactNode {
-  if (demoKey === 'button') {
-    const buttonHeights = [
-      { label: 'SM', height: TOKENS.shared['interaction-button-height-sm'] },
-      { label: 'MD', height: TOKENS.shared['interaction-button-height-md'] },
-      { label: 'LG', height: TOKENS.shared['interaction-button-height-lg'] },
-    ];
+function inferPageKeysByPath(path: string): PreviewPageKey[] {
+  const keys = new Set<PreviewPageKey>();
 
-    return (
-      <div className="flex flex-wrap gap-2">
-        {buttonHeights.map((item) => (
-          <Button key={item.label} className="min-w-24 rounded-[var(--radius-md)] px-3" style={{ height: item.height }}>
-            {item.label} · {item.height}
-          </Button>
-        ))}
-      </div>
-    );
+  if (path.includes('/chat/')) keys.add('chat');
+  if (path.includes('/assessment/')) keys.add('assessment');
+  if (path.includes('/analytics/')) keys.add('analytics');
+  if (path.includes('/ui/') || path.includes('/common/') || path.includes('/layout/') || path.endsWith('/ErrorBoundary.tsx')) {
+    keys.add('shared');
   }
 
-  if (demoKey === 'input') {
-    return (
-      <div className="space-y-2">
-        <Input placeholder="默认输入框（可编辑）" className="rounded-[var(--radius-md)]" />
-        <Input value="只读态输入框" readOnly className="rounded-[var(--radius-md)]" />
-      </div>
-    );
+  (Object.keys(PAGE_SHARED_DEPENDENCIES) as Array<Exclude<PreviewPageKey, 'shared'>>).forEach((pageKey) => {
+    if (PAGE_SHARED_DEPENDENCIES[pageKey].includes(path)) {
+      keys.add(pageKey);
+    }
+  });
+
+  if (keys.size === 0) {
+    keys.add('shared');
   }
 
-  if (demoKey === 'chat-bubble') {
-    return (
-      <div className="grid gap-2 sm:grid-cols-2">
-        <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/45 p-3">
-          <div className="text-xs text-[color:var(--text-tertiary)]">AI 气泡</div>
-          <div className="mt-2 rounded-[var(--radius-bubble-ai)] bg-[color:var(--msg-ai-bg)] px-3 py-2 text-sm text-[color:var(--msg-ai-text)]">
-            这是一个 AI 消息样式示例。
-          </div>
-        </div>
-        <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/45 p-3">
-          <div className="text-xs text-[color:var(--text-tertiary)]">用户气泡</div>
-          <div className="mt-2 rounded-[var(--radius-bubble)] bg-[color:var(--msg-user-bg)] px-3 py-2 text-sm text-[color:var(--msg-user-text)]">
-            这是一个用户消息样式示例。
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-surface)]/80 p-[var(--space-4)]" style={{ boxShadow: 'var(--shadow-card)' }}>
-      <div className="text-sm text-[color:var(--text-primary)]">Card Header</div>
-      <div className="mt-2 text-xs text-[color:var(--text-secondary)]">用于预览 surface + shadow + spacing 的组合效果。</div>
-      <div className="mt-3 h-2 rounded-[var(--radius-pill)] bg-[color:var(--brand-subtle)]" />
-    </div>
-  );
+  return [...keys];
 }
+
+interface DemoBoundaryProps {
+  children: ReactNode;
+}
+
+interface DemoBoundaryState {
+  hasError: boolean;
+}
+
+class DemoBoundary extends Component<DemoBoundaryProps, DemoBoundaryState> {
+  state: DemoBoundaryState = { hasError: false };
+
+  static getDerivedStateFromError(): DemoBoundaryState {
+    return { hasError: true };
+  }
+
+  render() {
+    if (this.state.hasError) {
+      return (
+        <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-4 text-xs text-[color:var(--text-tertiary)]">
+          当前组件依赖运行时上下文，预览页已加载模块并展示清单，可在对应页面查看实时交互。
+        </div>
+      );
+    }
+    return this.props.children;
+  }
+}
+
+const COMPONENT_SHOWCASES: ComponentShowcase[] = [
+  {
+    id: 'AUTH-001',
+    page: 'auth',
+    title: '登录页容器与表单原语',
+    modulePath: '../../components/ui/aurora-background.tsx',
+    relatedModules: ['../../components/ui/input.tsx', '../../components/ui/button.tsx', '../../components/ui/label.tsx'],
+    annotation: '注释：展示 Auth 页面常用容器、输入与按钮组合，背景与表单层次全部来自 token。',
+    tokens: ['bg-background', 'glass-bg-unified', 'radius-md', 'interaction-button-height-md'],
+    render: () => (
+      <div className="overflow-hidden rounded-[var(--radius-xl)] border border-border/70">
+        <AuroraBackground className="h-[260px]">
+          <div className="mx-auto mt-8 w-full max-w-sm rounded-[var(--radius-xl)] border border-border/70 bg-[color:var(--bg-elevated)]/46 p-4 backdrop-blur-sm">
+            <div className="space-y-2">
+              <Label htmlFor="preview-auth-email">邮箱</Label>
+              <Input id="preview-auth-email" value="admin@example.com" readOnly />
+            </div>
+            <div className="mt-3 space-y-2">
+              <Label htmlFor="preview-auth-password">密码</Label>
+              <Input id="preview-auth-password" type="password" value="********" readOnly />
+            </div>
+            <Button className="mt-4 w-full">登录</Button>
+          </div>
+        </AuroraBackground>
+      </div>
+    ),
+  },
+  {
+    id: 'CHAT-001',
+    page: 'chat',
+    title: '会话侧栏列表',
+    modulePath: '../../components/chat/ConversationList.tsx',
+    relatedModules: ['../../components/chat/ChatItem.tsx', '../../components/layout/Header.tsx'],
+    annotation: '注释：会话分组、搜索、操作按钮等在同一列表中统一渲染。',
+    tokens: ['sidebar-bg', 'sidebar-active', 'radius-md', 'shadow-card'],
+    render: () => (
+      <div className="h-[420px] overflow-hidden rounded-[var(--radius-xl)] border border-border/70">
+        <ConversationList
+          conversations={MOCK_CONVERSATIONS}
+          isLoading={false}
+          currentConversation={MOCK_CONVERSATIONS[0]}
+          onSelectConversation={() => {}}
+          onCreateConversation={() => {}}
+          onDeleteConversation={async () => {}}
+          onRenameConversation={async () => {}}
+          onPinConversation={() => {}}
+        />
+      </div>
+    ),
+  },
+  {
+    id: 'CHAT-002',
+    page: 'chat',
+    title: '消息卡片与 Markdown 渲染',
+    modulePath: '../../components/chat/MarkdownRenderer.tsx',
+    relatedModules: ['../../components/chat/ChatItem.tsx'],
+    annotation: '注释：预览聊天内容排版、链接与标题层级，以及会话条目的交互外观。',
+    tokens: ['text-primary', 'text-tertiary', 'radius-lg', 'motion-duration-normal'],
+    render: () => (
+      <div className="space-y-3">
+        <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/32 p-3">
+          <MarkdownRenderer
+            content={[
+              '### 情绪自检建议',
+              '- 最近三天睡眠质量如何？',
+              '- 今天是否完成了轻量运动？',
+              '- 当前压力来源是否可拆分？',
+            ].join('\n')}
+          />
+        </div>
+        <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/32 p-2">
+          <ChatItem
+            id={999}
+            title="模拟会话条目"
+            timestamp={new Date().toISOString()}
+            isActive
+            onClick={() => {}}
+            onDelete={async () => {}}
+            onRename={async () => {}}
+          />
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 'ASSESS-001',
+    page: 'assessment',
+    title: '量表卡片',
+    modulePath: '../../components/assessment/AssessmentCard.tsx',
+    relatedModules: ['../../components/assessment/AssessmentInfoBadges.tsx'],
+    annotation: '注释：量表卡片、信息徽章和主操作按钮均按统一玻璃卡协议输出。',
+    tokens: ['radius-xl', 'shadow-card', 'interaction-button-height-md', 'text-secondary'],
+    render: () => (
+      <div className="grid gap-3 md:grid-cols-2">
+        <AssessmentCard
+          id={1}
+          title="GAD-7 焦虑自评"
+          description="用于快速评估近期焦虑水平，帮助识别变化趋势。"
+          category="anxiety"
+          questionCount={7}
+          duration="约 2 分钟"
+          categoryIcon="🧠"
+          onStart={() => {}}
+        />
+        <Card className="p-4">
+          <CardHeader className="p-0">
+            <CardTitle className="text-sm">徽章预览</CardTitle>
+          </CardHeader>
+          <CardContent className="p-0 pt-4">
+            <AssessmentInfoBadges duration="约 3 分钟" questionCount={12} />
+            <Progress value={65} />
+          </CardContent>
+        </Card>
+      </div>
+    ),
+  },
+  {
+    id: 'ANLY-001',
+    page: 'analytics',
+    title: '筛选器 + 图表卡片',
+    modulePath: '../../components/analytics/AnalyticsFilters.tsx',
+    relatedModules: ['../../components/analytics/StatsCards.tsx', '../../components/analytics/TrendLineChart.tsx'],
+    annotation: '注释：筛选控件、统计卡片与趋势图共享同一图表域样式契约。',
+    tokens: ['shadow-card', 'radius-lg', 'motion-duration-fast', 'text-primary'],
+    render: () => (
+      <div className="space-y-4">
+        <AnalyticsFilters selectedDays={30} selectedCategory="all" onDaysChange={() => {}} onCategoryChange={() => {}} />
+        <StatsCards data={MOCK_OVERVIEW} trendData={MOCK_TREND_DATA} selectedDays={30} />
+        <TrendLineChart data={MOCK_TREND_DATA} />
+      </div>
+    ),
+  },
+  {
+    id: 'PROFILE-001',
+    page: 'profile',
+    title: '个人信息与统计',
+    modulePath: '../../components/common/InfoItem.tsx',
+    relatedModules: ['../../components/common/StatCard.tsx'],
+    annotation: '注释：信息项与统计卡组合是个人中心主视图的统一结构。',
+    tokens: ['radius-lg', 'shadow-card', 'text-primary', 'text-tertiary'],
+    render: () => (
+      <div className="grid gap-3 lg:grid-cols-2">
+        <Card className="p-4">
+          <CardHeader className="p-0">
+            <CardTitle className="text-sm">信息项</CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-3 p-0 pt-4">
+            <InfoItem icon={UserRound} label="用户名" value="Admin" />
+            <InfoItem icon={Mail} label="邮箱" value="admin@example.com" />
+          </CardContent>
+        </Card>
+        <StatCard
+          icon={BarChart3}
+          title="最近测评"
+          description="近一周完成次数"
+          value={6}
+          subtitle="保持稳定节奏"
+          index={0}
+        />
+      </div>
+    ),
+  },
+  {
+    id: 'ADMIN-001',
+    page: 'admin',
+    title: '管理操作卡与菜单',
+    modulePath: '../../components/common/ActionCard.tsx',
+    relatedModules: ['../../components/common/ActionDropdown.tsx', '../../components/common/PageHeader.tsx'],
+    annotation: '注释：管理入口组件统一复用 ActionCard 与 Dropdown，减少页面分叉样式。',
+    tokens: ['radius-lg', 'shadow-action-card-hover', 'motion-duration-normal', 'glass-bg-unified'],
+    render: () => (
+      <div className="space-y-3">
+        <PageHeader title="管理员动作区" description="统一操作入口预览" className="mb-0" />
+        <div className="grid gap-3 md:grid-cols-2">
+          <ActionCard icon={<Shield />} label="权限管理" />
+          <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/32 p-3">
+            <div className="mb-2 flex items-center justify-between">
+              <div className="text-sm text-[color:var(--text-primary)]">快速操作</div>
+              <Dropdown
+                triggerTitle="更多操作"
+                items={[
+                  { id: 'grant', label: '授予权限', onClick: () => {}, icon: Sparkles },
+                  { id: 'reset', label: '重置密码', onClick: () => {}, icon: BookText },
+                ]}
+                triggerClassName="btn-ghost-icon"
+              />
+            </div>
+            <Textarea value="管理说明文档片段..." readOnly />
+          </div>
+        </div>
+      </div>
+    ),
+  },
+  {
+    id: 'TEACHER-001',
+    page: 'teacher',
+    title: '教师端概览卡',
+    modulePath: '../../components/common/GlassCard.tsx',
+    relatedModules: ['../../components/ui/select.tsx'],
+    annotation: '注释：教师端常用筛选和概览容器与管理端共用同一视觉协议。',
+    tokens: ['glass-bg-unified', 'radius-xl', 'shadow-card', 'text-secondary'],
+    render: () => (
+      <GlassCard title="班级风险概览" description="示例：教师端筛选与概览面板" hover={false}>
+        <div className="space-y-3">
+          <div className="grid gap-2 sm:grid-cols-2">
+            <Select defaultValue="class-a">
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="class-a">高一 A 班</SelectItem>
+                <SelectItem value="class-b">高一 B 班</SelectItem>
+              </SelectContent>
+            </Select>
+            <Button variant="outline">导出班级报告</Button>
+          </div>
+          <Progress value={72} />
+        </div>
+      </GlassCard>
+    ),
+  },
+  {
+    id: 'SHARED-001',
+    page: 'shared',
+    title: '基础 UI 组件集',
+    modulePath: '../../components/ui/button.tsx',
+    relatedModules: ['../../components/ui/input.tsx', '../../components/ui/textarea.tsx', '../../components/ui/card.tsx'],
+    annotation: '注释：跨页基础原语，所有业务组件都应优先复用这一层。',
+    tokens: ['interaction-button-height-md', 'semantic-input', 'radius-md', 'shadow-card'],
+    render: () => (
+      <Card className="p-4">
+        <CardHeader className="p-0">
+          <CardTitle className="text-sm">基础原语组合</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-3 p-0 pt-4">
+          <div className="flex flex-wrap gap-2">
+            <Button>默认按钮</Button>
+            <Button variant="outline">次级按钮</Button>
+            <Button variant="cta">主操作</Button>
+            <Button size="icon" variant="iconGhost">
+              <MoreHorizontal className="h-4 w-4" />
+            </Button>
+          </div>
+          <Input placeholder="输入框示例" />
+          <Textarea placeholder="文本域示例" />
+        </CardContent>
+      </Card>
+    ),
+  },
+  {
+    id: 'SHARED-002',
+    page: 'shared',
+    title: 'Tooltip 与布局组件',
+    modulePath: '../../components/common/TooltipBox.tsx',
+    relatedModules: ['../../components/layout/Header.tsx'],
+    annotation: '注释：统一提示样式与页面头部结构，保证跨页面一致。',
+    tokens: ['shadow-tooltip', 'radius-md', 'text-primary', 'text-tertiary'],
+    render: () => (
+      <div className="space-y-3">
+        <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/32 p-2">
+          <Header />
+        </div>
+        <TooltipBox className="max-w-sm">
+          <TooltipTitle title="风险分层提示" />
+          <TooltipDataRow label="高风险人数" value="3" highlight />
+          <TooltipDataRow label="中风险人数" value="8" />
+        </TooltipBox>
+      </div>
+    ),
+  },
+];
+
+const SHOWCASE_MODULE_SET = new Set(
+  COMPONENT_SHOWCASES.flatMap((showcase) => [showcase.modulePath, ...(showcase.relatedModules ?? [])])
+);
 
 export default function DesignSystemPreviewPage() {
   const [activeSection, setActiveSection] = useState<TokenSectionKey>('shared');
-  const [searchKeyword, setSearchKeyword] = useState('');
+  const [activePage, setActivePage] = useState<PreviewPageKey>('chat');
+  const [activeLayer, setActiveLayer] = useState<PreviewLayerKey>('components');
+  const [tokenSearchKeyword, setTokenSearchKeyword] = useState('');
+  const [componentSearchKeyword, setComponentSearchKeyword] = useState('');
+
   const sectionRows = useMemo(() => buildTokenRows(activeSection), [activeSection]);
 
-  const filteredRows = useMemo(() => {
-    if (!searchKeyword.trim()) return sectionRows;
-    const keyword = searchKeyword.trim().toLowerCase();
-    return sectionRows.filter((row) => row.key.toLowerCase().includes(keyword) || row.value.toLowerCase().includes(keyword) || row.group.toLowerCase().includes(keyword));
-  }, [searchKeyword, sectionRows]);
+  const componentInventory = useMemo<ComponentInventoryItem[]>(
+    () =>
+      Object.entries(COMPONENT_MODULES)
+        .map(([path, moduleValue], index) => {
+          const segment = path.split('/').pop() ?? path;
+          const name = segment.replace('.tsx', '');
+          const exports = Object.keys(moduleValue).filter((key) => key !== '__esModule').sort((a, b) => a.localeCompare(b));
 
-  const groupedRows = useMemo(() => {
+          return {
+            id: `CMP-${String(index + 1).padStart(3, '0')}`,
+            name,
+            path,
+            exports,
+            pageKeys: inferPageKeysByPath(path),
+          };
+        })
+        .sort((a, b) => a.path.localeCompare(b.path)),
+    []
+  );
+
+  const pageComponentCountMap = useMemo(() => {
+    const countMap = {} as Record<PreviewPageKey, number>;
+    (Object.keys(PAGE_META) as PreviewPageKey[]).forEach((key) => {
+      countMap[key] = componentInventory.filter((item) => item.pageKeys.includes(key)).length;
+    });
+    return countMap;
+  }, [componentInventory]);
+
+  const filteredInventory = useMemo(() => {
+    const keyword = componentSearchKeyword.trim().toLowerCase();
+    return componentInventory.filter((item) => {
+      if (!item.pageKeys.includes(activePage)) return false;
+      if (!keyword) return true;
+      return (
+        item.name.toLowerCase().includes(keyword) ||
+        item.path.toLowerCase().includes(keyword) ||
+        item.exports.some((exportName) => exportName.toLowerCase().includes(keyword))
+      );
+    });
+  }, [activePage, componentInventory, componentSearchKeyword]);
+
+  const pageShowcases = useMemo(() => COMPONENT_SHOWCASES.filter((showcase) => showcase.page === activePage), [activePage]);
+
+  const filteredTokenRows = useMemo(() => {
+    if (!tokenSearchKeyword.trim()) return sectionRows;
+    const keyword = tokenSearchKeyword.trim().toLowerCase();
+    return sectionRows.filter(
+      (row) =>
+        row.key.toLowerCase().includes(keyword) ||
+        row.value.toLowerCase().includes(keyword) ||
+        row.group.toLowerCase().includes(keyword)
+    );
+  }, [sectionRows, tokenSearchKeyword]);
+
+  const groupedTokenRows = useMemo(() => {
     const grouped: Record<string, TokenRow[]> = {};
-    filteredRows.forEach((row) => {
+    filteredTokenRows.forEach((row) => {
       if (!grouped[row.group]) grouped[row.group] = [];
       grouped[row.group].push(row);
     });
     return Object.entries(grouped).sort(([groupA], [groupB]) => groupA.localeCompare(groupB));
-  }, [filteredRows]);
+  }, [filteredTokenRows]);
 
   const sharedRadiusRows = useMemo(() => buildTokenRows('shared').filter((row) => row.group === 'radius'), []);
   const sharedSpaceRows = useMemo(() => buildTokenRows('shared').filter((row) => row.group === 'space'), []);
+  const activePageMeta = PAGE_META[activePage];
 
   return (
     <MainLayout>
       <div className="h-full overflow-y-auto px-6 py-6">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-          <PageHeader title="Design System Preview" description="基于 Style Dictionary Token 的统一样式与组件预览（Admin）" />
+          <PageHeader
+            title="Design System Preview"
+            description="基于 Style Dictionary Token 的全组件加载、分页面分类预览与样式调试台（Admin）"
+          />
 
           <div className="flex flex-wrap items-center gap-3">
             <Button asChild variant="outline" className="rounded-[var(--radius-pill)]">
@@ -205,154 +689,290 @@ export default function DesignSystemPreviewPage() {
               </Link>
             </Button>
             <div className="rounded-[var(--radius-pill)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-1.5 text-xs text-[color:var(--text-tertiary)]">
+              已加载组件模块：{componentInventory.length}
+            </div>
+            <div className="rounded-[var(--radius-pill)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-1.5 text-xs text-[color:var(--text-tertiary)]">
               Token 总数：{sectionRows.length}
             </div>
           </div>
 
-          <div className="grid gap-6 xl:grid-cols-[1.1fr_1.9fr]">
-            <div className="space-y-6">
-              <GlassCard title="一致性门禁状态" description="token:check 会执行自动化样式门禁（防止回退）" hover={false}>
-                <div className="space-y-2 text-xs text-[color:var(--text-secondary)]">
-                  <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
-                    禁止新增：<span className="font-mono">旧动效时长类（200/300/500）</span>、<span className="font-mono">默认阴影档位</span>、<span className="font-mono">默认圆角档位</span>
-                  </div>
-                  <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
-                    禁止新增：<span className="font-mono">直接缓动字面量</span> 与阴影字面量（<span className="font-mono">hsl/color-mix</span>）。
-                  </div>
-                  <div className="text-[color:var(--text-tertiary)]">
-                    统一替代：<span className="font-mono">var(--radius-*)</span>、<span className="font-mono">var(--shadow-*)</span>、<span className="font-mono">motion-duration-*</span> 与中心动效配置。
-                  </div>
-                </div>
-              </GlassCard>
-
-              <GlassCard title="组件预览区（带注释）" description="组件会直接渲染，并标注其依赖的 token" hover={false}>
-                <div className="space-y-4">
-                  {COMPONENT_DEMOS.map((demo) => (
-                    <div key={demo.id} className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 p-3">
-                      <div className="mb-2 flex items-center justify-between gap-2">
-                        <div className="text-sm font-semibold text-[color:var(--text-primary)]">
-                          {demo.id} · {demo.title}
-                        </div>
-                        <div className="rounded-[var(--radius-pill)] border border-border/65 px-2 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
-                          component
-                        </div>
-                      </div>
-                      <div className="mb-3">{renderComponentDemoPreview(demo.key)}</div>
-                      <div className="text-xs text-[color:var(--text-secondary)]">{demo.annotation}</div>
-                      <div className="mt-2 flex flex-wrap gap-1.5">
-                        {demo.tokens.map((token) => (
-                          <span
-                            key={`${demo.id}-${token}`}
-                            className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-surface)]/70 px-2 py-0.5 font-mono text-[10px] text-[color:var(--text-tertiary)]"
-                          >
-                            {token}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </GlassCard>
-
-              <GlassCard title="尺寸与圆角预览" description="共享 Token 快速可视化" hover={false}>
-                <div className="space-y-5">
-                  <div>
-                    <div className="mb-2 text-xs font-medium text-[color:var(--text-tertiary)]">Radius</div>
-                    <div className="grid gap-2 sm:grid-cols-2">
-                      {sharedRadiusRows.map((row) => (
-                        <div key={row.id} className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-2 py-2">
-                          <div className="flex items-center gap-2">
-                            <div className="h-8 w-8 border border-border/70 bg-[color:var(--bg-surface)]" style={{ borderRadius: row.value }} />
-                            <div className="min-w-0">
-                              <div className="truncate text-xs text-[color:var(--text-primary)]">{row.id} · {row.key}</div>
-                              <div className="truncate font-mono text-xs text-[color:var(--text-tertiary)]">{row.value}</div>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-
-                  <div>
-                    <div className="mb-2 text-xs font-medium text-[color:var(--text-tertiary)]">Space</div>
-                    <div className="space-y-2">
-                      {sharedSpaceRows.map((row) => (
-                        <div key={row.id} className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-2 py-2">
-                          <div className="mb-1 text-xs text-[color:var(--text-primary)]">{row.id} · {row.key} = {row.value}</div>
-                          <div className="h-2 rounded-[var(--radius-pill)] bg-[color:var(--brand-subtle)]" style={{ width: row.value }} />
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                </div>
-              </GlassCard>
-            </div>
-
-            <GlassCard title="Token 目录（自动同步）" description="按分组分类展示，支持搜索、编号与色值预览" hover={false}>
-              <div className="space-y-4">
+          <GlassCard
+            title="顶部分类导航"
+            description="一级分类：Page；二级分类：配色 / 组件。只展示当前分类内容，减少信息噪音。"
+            hover={false}
+          >
+            <div className="space-y-4">
+              <div>
+                <div className="mb-2 text-xs text-[color:var(--text-tertiary)]">一级分类 · Page</div>
                 <div className="flex flex-wrap gap-2">
-                  {(Object.keys(SECTION_META) as TokenSectionKey[]).map((section) => (
+                  {(Object.keys(PAGE_META) as PreviewPageKey[]).map((pageKey) => (
                     <Button
-                      key={section}
+                      key={pageKey}
                       type="button"
-                      variant={activeSection === section ? 'default' : 'outline'}
+                      variant={activePage === pageKey ? 'default' : 'outline'}
                       className="rounded-[var(--radius-pill)]"
-                      onClick={() => setActiveSection(section)}
+                      onClick={() => setActivePage(pageKey)}
                     >
-                      <Palette className="mr-1.5 h-4 w-4" />
-                      {SECTION_META[section].label}
+                      {PAGE_META[pageKey].label}
+                      <span className="ml-1.5 text-[10px] opacity-80">{pageComponentCountMap[pageKey]}</span>
                     </Button>
                   ))}
                 </div>
+              </div>
 
-                <Input
-                  value={searchKeyword}
-                  onChange={(event) => setSearchKeyword(event.target.value)}
-                  placeholder="搜索 token 名称/值/分组"
-                  className="rounded-[var(--radius-md)]"
-                />
+              <div>
+                <div className="mb-2 text-xs text-[color:var(--text-tertiary)]">二级分类 · 内容域</div>
+                <div className="flex flex-wrap gap-2">
+                  <Button
+                    type="button"
+                    variant={activeLayer === 'components' ? 'default' : 'outline'}
+                    className="rounded-[var(--radius-pill)]"
+                    onClick={() => setActiveLayer('components')}
+                  >
+                    组件
+                  </Button>
+                  <Button
+                    type="button"
+                    variant={activeLayer === 'palette' ? 'default' : 'outline'}
+                    className="rounded-[var(--radius-pill)]"
+                    onClick={() => setActiveLayer('palette')}
+                  >
+                    <Palette className="mr-1.5 h-4 w-4" />
+                    配色
+                  </Button>
+                </div>
+              </div>
 
-                <div className="max-h-[52rem] space-y-4 overflow-y-auto pr-1">
-                  {groupedRows.length === 0 ? (
-                    <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-6 text-center text-sm text-[color:var(--text-tertiary)]">
-                      未找到匹配 token，请调整搜索关键字。
+              <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2 text-xs text-[color:var(--text-secondary)]">
+                <span className="font-medium text-[color:var(--text-primary)]">{activePageMeta.label}</span> · {activePageMeta.route} · {activePageMeta.description}
+              </div>
+            </div>
+          </GlassCard>
+
+          {activeLayer === 'components' ? (
+            <div className="grid gap-6 xl:grid-cols-[1.2fr_1.8fr]">
+              <GlassCard title="组件实时预览（按页面）" description="可独立渲染的组件直接展示，强依赖组件在清单中保留模块记录" hover={false}>
+                <div className="space-y-4">
+                  {pageShowcases.length === 0 ? (
+                    <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-6 text-sm text-[color:var(--text-tertiary)]">
+                      当前页面分类暂无独立示例，组件已在模块清单中加载。
                     </div>
                   ) : (
-                    groupedRows.map(([groupName, rows]) => (
-                      <div key={groupName} className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/28 p-3">
-                        <div className="mb-2 flex items-center justify-between">
-                          <div className="text-sm font-semibold text-[color:var(--text-primary)]">{groupName}</div>
-                          <div className="text-xs text-[color:var(--text-tertiary)]">{rows.length} items</div>
+                    pageShowcases.map((showcase) => (
+                      <div key={showcase.id} className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 p-3">
+                        <div className="mb-2 flex items-center justify-between gap-2">
+                          <div className="text-sm font-semibold text-[color:var(--text-primary)]">
+                            {showcase.id} · {showcase.title}
+                          </div>
+                          <div className="rounded-[var(--radius-pill)] border border-border/65 px-2 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
+                            live demo
+                          </div>
                         </div>
 
-                        <div className="space-y-2">
-                          {rows.map((row) => (
-                            <div key={row.id} className="grid grid-cols-[92px_minmax(180px,1fr)_minmax(220px,1fr)_88px] items-center gap-2 rounded-[var(--radius-md)] border border-border/65 bg-[color:var(--bg-surface)]/75 px-2 py-2 text-xs">
-                              <div className="font-mono text-[color:var(--text-tertiary)]">{row.id}</div>
-                              <div className="min-w-0">
-                                <div className="truncate text-[color:var(--text-primary)]">{row.key}</div>
-                                <div className="truncate font-mono text-[color:var(--text-tertiary)]">{row.cssVar}</div>
-                              </div>
-                              <div className="min-w-0 truncate font-mono text-[color:var(--text-secondary)]">{row.value}</div>
-                              <div className="flex justify-end">
-                                {row.preview ? (
-                                  <div className="h-6 w-12 rounded-[var(--radius-sm)] border border-border/70" style={{ background: row.preview }} title={row.value} />
-                                ) : (
-                                  <div className="rounded-[var(--radius-sm)] border border-border/70 bg-[color:var(--bg-elevated)]/40 px-1.5 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
-                                    N/A
-                                  </div>
-                                )}
-                              </div>
-                            </div>
+                        <DemoBoundary>
+                          <div className="mb-3">{showcase.render()}</div>
+                        </DemoBoundary>
+
+                        <div className="text-xs text-[color:var(--text-secondary)]">{showcase.annotation}</div>
+                        <div className="mt-2 flex flex-wrap gap-1.5">
+                          {showcase.tokens.map((token) => (
+                            <span
+                              key={`${showcase.id}-${token}`}
+                              className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-surface)]/72 px-2 py-0.5 font-mono text-[10px] text-[color:var(--text-tertiary)]"
+                            >
+                              {token}
+                            </span>
                           ))}
                         </div>
                       </div>
                     ))
                   )}
                 </div>
+              </GlassCard>
+
+              <GlassCard title="组件模块清单（自动加载）" description="所有 frontend/src/components 模块均已载入，按页面分类过滤" hover={false}>
+                <div className="space-y-4">
+                  <Input
+                    value={componentSearchKeyword}
+                    onChange={(event) => setComponentSearchKeyword(event.target.value)}
+                    placeholder="搜索组件名 / 文件路径 / 导出名"
+                    className="rounded-[var(--radius-md)]"
+                  />
+
+                  <div className="max-h-[46rem] space-y-2 overflow-y-auto pr-1">
+                    {filteredInventory.length === 0 ? (
+                      <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-6 text-center text-sm text-[color:var(--text-tertiary)]">
+                        未找到匹配组件。
+                      </div>
+                    ) : (
+                      filteredInventory.map((item) => (
+                        <div key={item.path} className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/26 p-2.5">
+                          <div className="mb-1.5 flex items-center justify-between gap-2">
+                            <div className="text-sm text-[color:var(--text-primary)]">
+                              {item.id} · {item.name}
+                            </div>
+                            <div className="rounded-[var(--radius-pill)] border border-border/65 px-2 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
+                              {SHOWCASE_MODULE_SET.has(item.path) ? 'demo ready' : 'catalog only'}
+                            </div>
+                          </div>
+                          <div className="truncate font-mono text-[11px] text-[color:var(--text-tertiary)]">{item.path}</div>
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {item.pageKeys.map((pageKey) => (
+                              <span
+                                key={`${item.path}-${pageKey}`}
+                                className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-surface)]/70 px-1.5 py-0.5 text-[10px] text-[color:var(--text-tertiary)]"
+                              >
+                                {PAGE_META[pageKey].label}
+                              </span>
+                            ))}
+                          </div>
+                          <div className="mt-1.5 flex flex-wrap gap-1.5">
+                            {item.exports.length === 0 ? (
+                              <span className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-surface)]/70 px-1.5 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
+                                default export
+                              </span>
+                            ) : (
+                              item.exports.map((exportName) => (
+                                <span
+                                  key={`${item.path}-${exportName}`}
+                                  className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-surface)]/70 px-1.5 py-0.5 font-mono text-[10px] text-[color:var(--text-tertiary)]"
+                                >
+                                  {exportName}
+                                </span>
+                              ))
+                            )}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </GlassCard>
+            </div>
+          ) : (
+            <div className="grid gap-6 xl:grid-cols-[1.1fr_1.9fr]">
+              <div className="space-y-6">
+                <GlassCard title="一致性门禁状态" description="token:check 会执行自动化样式门禁（防止回退）" hover={false}>
+                  <div className="space-y-2 text-xs text-[color:var(--text-secondary)]">
+                    <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
+                      禁止新增：<span className="font-mono">旧动效时长类</span>、<span className="font-mono">默认阴影档位</span>、<span className="font-mono">默认圆角档位</span>
+                    </div>
+                    <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
+                      禁止新增：<span className="font-mono">直接缓动字面量</span> 与阴影字面量（<span className="font-mono">hsl/color-mix</span>）。
+                    </div>
+                    <div className="text-[color:var(--text-tertiary)]">
+                      统一替代：<span className="font-mono">var(--radius-*)</span>、<span className="font-mono">var(--shadow-*)</span>、<span className="font-mono">motion-duration-*</span> 与中心动效配置。
+                    </div>
+                  </div>
+                </GlassCard>
+
+                <GlassCard title="尺寸与圆角预览" description="共享 Token 快速可视化" hover={false}>
+                  <div className="space-y-5">
+                    <div>
+                      <div className="mb-2 text-xs font-medium text-[color:var(--text-tertiary)]">Radius</div>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {sharedRadiusRows.map((row) => (
+                          <div key={row.id} className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-2 py-2">
+                            <div className="flex items-center gap-2">
+                              <div className="h-8 w-8 border border-border/70 bg-[color:var(--bg-surface)]" style={{ borderRadius: row.value }} />
+                              <div className="min-w-0">
+                                <div className="truncate text-xs text-[color:var(--text-primary)]">
+                                  {row.id} · {row.key}
+                                </div>
+                                <div className="truncate font-mono text-xs text-[color:var(--text-tertiary)]">{row.value}</div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+
+                    <div>
+                      <div className="mb-2 text-xs font-medium text-[color:var(--text-tertiary)]">Space</div>
+                      <div className="space-y-2">
+                        {sharedSpaceRows.map((row) => (
+                          <div key={row.id} className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-2 py-2">
+                            <div className="mb-1 text-xs text-[color:var(--text-primary)]">
+                              {row.id} · {row.key} = {row.value}
+                            </div>
+                            <div className="h-2 rounded-[var(--radius-pill)] bg-[color:var(--brand-subtle)]" style={{ width: row.value }} />
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </GlassCard>
               </div>
-            </GlassCard>
-          </div>
+
+              <GlassCard title="Token 目录（自动同步）" description="按分组分类展示，支持搜索、编号与色值预览" hover={false}>
+                <div className="space-y-4">
+                  <div className="flex flex-wrap gap-2">
+                    {(Object.keys(SECTION_META) as TokenSectionKey[]).map((section) => (
+                      <Button
+                        key={section}
+                        type="button"
+                        variant={activeSection === section ? 'default' : 'outline'}
+                        className="rounded-[var(--radius-pill)]"
+                        onClick={() => setActiveSection(section)}
+                      >
+                        <Palette className="mr-1.5 h-4 w-4" />
+                        {SECTION_META[section].label}
+                      </Button>
+                    ))}
+                  </div>
+
+                  <Input
+                    value={tokenSearchKeyword}
+                    onChange={(event) => setTokenSearchKeyword(event.target.value)}
+                    placeholder="搜索 token 名称/值/分组"
+                    className="rounded-[var(--radius-md)]"
+                  />
+
+                  <div className="max-h-[52rem] space-y-4 overflow-y-auto pr-1">
+                    {groupedTokenRows.length === 0 ? (
+                      <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-6 text-center text-sm text-[color:var(--text-tertiary)]">
+                        未找到匹配 token，请调整搜索关键字。
+                      </div>
+                    ) : (
+                      groupedTokenRows.map(([groupName, rows]) => (
+                        <div key={groupName} className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/28 p-3">
+                          <div className="mb-2 flex items-center justify-between">
+                            <div className="text-sm font-semibold text-[color:var(--text-primary)]">{groupName}</div>
+                            <div className="text-xs text-[color:var(--text-tertiary)]">{rows.length} items</div>
+                          </div>
+
+                          <div className="space-y-2">
+                            {rows.map((row) => (
+                              <div
+                                key={row.id}
+                                className="grid grid-cols-[92px_minmax(160px,1fr)_minmax(190px,1fr)_80px] items-center gap-2 rounded-[var(--radius-md)] border border-border/65 bg-[color:var(--bg-surface)]/75 px-2 py-2 text-xs"
+                              >
+                                <div className="font-mono text-[color:var(--text-tertiary)]">{row.id}</div>
+                                <div className="min-w-0">
+                                  <div className="truncate text-[color:var(--text-primary)]">{row.key}</div>
+                                  <div className="truncate font-mono text-[color:var(--text-tertiary)]">{row.cssVar}</div>
+                                </div>
+                                <div className="min-w-0 truncate font-mono text-[color:var(--text-secondary)]">{row.value}</div>
+                                <div className="flex justify-end">
+                                  {row.preview ? (
+                                    <div className="h-6 w-12 rounded-[var(--radius-sm)] border border-border/70" style={{ background: row.preview }} title={row.value} />
+                                  ) : (
+                                    <div className="rounded-[var(--radius-sm)] border border-border/70 bg-[color:var(--bg-elevated)]/40 px-1.5 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
+                                      N/A
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </GlassCard>
+            </div>
+          )}
         </div>
       </div>
     </MainLayout>
