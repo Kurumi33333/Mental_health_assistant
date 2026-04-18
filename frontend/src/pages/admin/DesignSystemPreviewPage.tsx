@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { type ReactNode, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Palette, ArrowLeft } from 'lucide-react';
 
@@ -20,6 +20,14 @@ interface TokenRow {
   preview: string | null;
 }
 
+interface ComponentDemo {
+  id: string;
+  key: 'button' | 'input' | 'chat-bubble' | 'surface-card';
+  title: string;
+  annotation: string;
+  tokens: string[];
+}
+
 const SECTION_META: Record<TokenSectionKey, { label: string; prefix: string }> = {
   shared: { label: 'Shared', prefix: 'S' },
   light: { label: 'Light', prefix: 'L' },
@@ -27,6 +35,37 @@ const SECTION_META: Record<TokenSectionKey, { label: string; prefix: string }> =
 };
 
 const HSL_TRIPLET_PATTERN = /^-?\d+(\.\d+)?\s+-?\d+(\.\d+)?%\s+-?\d+(\.\d+)?%$/;
+
+const COMPONENT_DEMOS: ComponentDemo[] = [
+  {
+    id: 'C-001',
+    key: 'button',
+    title: 'Button 组件',
+    annotation: '注释：按钮高度统一来自 interaction-button-height-*，圆角来自 radius-md，避免页面内重复定义按钮尺寸。',
+    tokens: ['interaction-button-height-sm', 'interaction-button-height-md', 'interaction-button-height-lg', 'radius-md'],
+  },
+  {
+    id: 'C-002',
+    key: 'input',
+    title: 'Input 组件',
+    annotation: '注释：输入框统一消费 semantic-input、semantic-ring 与 radius-md，确保表单交互样式一致。',
+    tokens: ['semantic-input', 'semantic-ring', 'radius-md', 'text-primary'],
+  },
+  {
+    id: 'C-003',
+    key: 'chat-bubble',
+    title: 'Chat Bubble 组件',
+    annotation: '注释：消息气泡区分用户/AI 的背景与文本 token，并固定使用 radius-bubble 与 radius-bubble-ai。',
+    tokens: ['chat-msg-user-bg', 'chat-msg-user-text', 'chat-msg-ai-bg', 'chat-msg-ai-text', 'radius-bubble', 'radius-bubble-ai'],
+  },
+  {
+    id: 'C-004',
+    key: 'surface-card',
+    title: 'Card Surface 组件',
+    annotation: '注释：卡片表面通过 shadow-card、surface-bg 和 space-* 统一控制层级、间距与可读性。',
+    tokens: ['shadow-card', 'surface-bg', 'space-4', 'radius-lg'],
+  },
+];
 
 function getTokenGroup(tokenName: string): string {
   const parts = tokenName.split('-');
@@ -73,6 +112,62 @@ function buildTokenRows(section: TokenSectionKey): TokenRow[] {
   }));
 }
 
+function renderComponentDemoPreview(demoKey: ComponentDemo['key']): ReactNode {
+  if (demoKey === 'button') {
+    const buttonHeights = [
+      { label: 'SM', height: TOKENS.shared['interaction-button-height-sm'] },
+      { label: 'MD', height: TOKENS.shared['interaction-button-height-md'] },
+      { label: 'LG', height: TOKENS.shared['interaction-button-height-lg'] },
+    ];
+
+    return (
+      <div className="flex flex-wrap gap-2">
+        {buttonHeights.map((item) => (
+          <Button key={item.label} className="min-w-24 rounded-[var(--radius-md)] px-3" style={{ height: item.height }}>
+            {item.label} · {item.height}
+          </Button>
+        ))}
+      </div>
+    );
+  }
+
+  if (demoKey === 'input') {
+    return (
+      <div className="space-y-2">
+        <Input placeholder="默认输入框（可编辑）" className="rounded-[var(--radius-md)]" />
+        <Input value="只读态输入框" readOnly className="rounded-[var(--radius-md)]" />
+      </div>
+    );
+  }
+
+  if (demoKey === 'chat-bubble') {
+    return (
+      <div className="grid gap-2 sm:grid-cols-2">
+        <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/45 p-3">
+          <div className="text-xs text-[color:var(--text-tertiary)]">AI 气泡</div>
+          <div className="mt-2 rounded-[var(--radius-bubble-ai)] bg-[color:var(--msg-ai-bg)] px-3 py-2 text-sm text-[color:var(--msg-ai-text)]">
+            这是一个 AI 消息样式示例。
+          </div>
+        </div>
+        <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/45 p-3">
+          <div className="text-xs text-[color:var(--text-tertiary)]">用户气泡</div>
+          <div className="mt-2 rounded-[var(--radius-bubble)] bg-[color:var(--msg-user-bg)] px-3 py-2 text-sm text-[color:var(--msg-user-text)]">
+            这是一个用户消息样式示例。
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-surface)]/80 p-[var(--space-4)]" style={{ boxShadow: 'var(--shadow-card)' }}>
+      <div className="text-sm text-[color:var(--text-primary)]">Card Header</div>
+      <div className="mt-2 text-xs text-[color:var(--text-secondary)]">用于预览 surface + shadow + spacing 的组合效果。</div>
+      <div className="mt-3 h-2 rounded-[var(--radius-pill)] bg-[color:var(--brand-subtle)]" />
+    </div>
+  );
+}
+
 export default function DesignSystemPreviewPage() {
   const [activeSection, setActiveSection] = useState<TokenSectionKey>('shared');
   const [searchKeyword, setSearchKeyword] = useState('');
@@ -116,28 +211,32 @@ export default function DesignSystemPreviewPage() {
 
           <div className="grid gap-6 xl:grid-cols-[1.1fr_1.9fr]">
             <div className="space-y-6">
-              <GlassCard title="组件预览区" description="用于调试组件状态与主题表现" hover={false}>
+              <GlassCard title="组件预览区（带注释）" description="组件会直接渲染，并标注其依赖的 token" hover={false}>
                 <div className="space-y-4">
-                  <div className="flex flex-wrap gap-2">
-                    <Button className="rounded-[var(--radius-md)]">Primary</Button>
-                    <Button variant="outline" className="rounded-[var(--radius-md)]">Outline</Button>
-                    <Button variant="ghost" className="rounded-[var(--radius-md)]">Ghost</Button>
-                  </div>
-                  <Input placeholder="输入框样式预览" className="rounded-[var(--radius-md)]" />
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/45 p-3">
-                      <div className="text-sm text-[color:var(--text-primary)]">AI 气泡</div>
-                      <div className="mt-2 rounded-[var(--radius-bubble-ai)] bg-[color:var(--msg-ai-bg)] px-3 py-2 text-sm text-[color:var(--msg-ai-text)]">
-                        这是一个 AI 消息样式示例。
+                  {COMPONENT_DEMOS.map((demo) => (
+                    <div key={demo.id} className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 p-3">
+                      <div className="mb-2 flex items-center justify-between gap-2">
+                        <div className="text-sm font-semibold text-[color:var(--text-primary)]">
+                          {demo.id} · {demo.title}
+                        </div>
+                        <div className="rounded-[var(--radius-pill)] border border-border/65 px-2 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
+                          component
+                        </div>
+                      </div>
+                      <div className="mb-3">{renderComponentDemoPreview(demo.key)}</div>
+                      <div className="text-xs text-[color:var(--text-secondary)]">{demo.annotation}</div>
+                      <div className="mt-2 flex flex-wrap gap-1.5">
+                        {demo.tokens.map((token) => (
+                          <span
+                            key={`${demo.id}-${token}`}
+                            className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-surface)]/70 px-2 py-0.5 font-mono text-[10px] text-[color:var(--text-tertiary)]"
+                          >
+                            {token}
+                          </span>
+                        ))}
                       </div>
                     </div>
-                    <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/45 p-3">
-                      <div className="text-sm text-[color:var(--text-primary)]">用户气泡</div>
-                      <div className="mt-2 rounded-[var(--radius-bubble)] bg-[color:var(--msg-user-bg)] px-3 py-2 text-sm text-[color:var(--msg-user-text)]">
-                        这是一个用户消息样式示例。
-                      </div>
-                    </div>
-                  </div>
+                  ))}
                 </div>
               </GlassCard>
 
