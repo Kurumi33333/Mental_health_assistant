@@ -35,11 +35,11 @@ export function BaseChart({
   return (
     <Card className={cn(
       // LG圆角（16px），统一主卡片样式
-      "rounded-2xl",
+      "rounded-[var(--radius-xl)]",
       // 极低对比度边框，避免视觉噪音
       "border-border/70",
       // 柔和阴影
-      "shadow-sm",
+      "shadow-[var(--shadow-card)]",
       "overflow-hidden",
       className
     )}>

@@ -124,9 +124,9 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
     >
       <Card
         className={cn(
-          'overflow-hidden rounded-xl border-border/60 bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
-          'shadow-sm dark:shadow-none transition-[transform,box-shadow,border-color,background-color] group',
-          'hover:shadow-xl dark:hover:shadow-lg hover:-translate-y-1',
+          'overflow-hidden rounded-[var(--radius-lg)] border-border/60 bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
+          'shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color,background-color] group',
+          'hover:shadow-[var(--shadow-card-hover)] hover:-translate-y-1',
           className
         )}
         style={{
@@ -137,7 +137,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
       <CardContent className="p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div
-            className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-xl bg-primary/15 text-primary transition-[background-color,color] group-hover:bg-primary/25"
+            className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-primary/15 text-primary transition-[background-color,color] group-hover:bg-primary/25"
             style={{ transitionDuration: TRANSITIONS.default, transitionTimingFunction: TRANSITIONS.ease }}
           >
             <CalendarDays className="h-5 w-5" strokeWidth={2} />
@@ -148,12 +148,12 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
           </div>
         </div>
 
-        <div className="mb-3 flex items-center justify-between rounded-lg border border-border/60 bg-background/45 px-2 py-1.5">
+        <div className="mb-3 flex items-center justify-between rounded-[var(--radius-md)] border border-border/60 bg-background/45 px-2 py-1.5">
           <Button
             type="button"
             variant="ghost"
             size="sm"
-            className="h-6 w-6 rounded-md p-0"
+            className="h-6 w-6 rounded-[var(--radius-sm)] p-0"
             disabled={selectedMonthIndex <= 0}
             onClick={() => setMonthOffsetFromLatest((v) => Math.min(latestMonthIndex, v + 1))}
           >
@@ -167,7 +167,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
             type="button"
             variant="ghost"
             size="sm"
-            className="h-6 w-6 rounded-md p-0"
+            className="h-6 w-6 rounded-[var(--radius-sm)] p-0"
             disabled={selectedMonthIndex >= latestMonthIndex}
             onClick={() => setMonthOffsetFromLatest((v) => Math.max(0, v - 1))}
           >

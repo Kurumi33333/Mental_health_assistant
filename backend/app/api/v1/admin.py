@@ -1,6 +1,8 @@
 """
 管理员 API
 """
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
 
@@ -53,6 +55,10 @@ def get_campus_overview(
     grade: str | None = Query(None, description="年级"),
     class_name: str | None = Query(None, description="班级"),
     days: int = Query(0, ge=0, description="统计天数，0表示全部"),
+    detail_level: Literal["aggregate", "masked", "identified"] | None = Query(
+        None,
+        description="明细展示级别（默认遵循合规策略）",
+    ),
     db: Session = Depends(get_db),
     current_user: User = Depends(require_roles("admin")),
 ):
@@ -62,6 +68,7 @@ def get_campus_overview(
         grade=grade,
         class_name=class_name,
         days=days,
+        detail_level=detail_level,
     )
 
 

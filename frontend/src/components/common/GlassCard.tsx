@@ -27,7 +27,7 @@ export function GlassCard({
 }: GlassCardProps) {
     return (
         <Card className={cn(
-            "glass-card rounded-2xl border-border/70 overflow-hidden shadow-sm flex flex-col",
+            "glass-card rounded-[var(--radius-xl)] border-border/70 overflow-hidden flex flex-col",
             hover && "glass-card-interactive",
             className
         )}>

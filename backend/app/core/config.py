@@ -44,6 +44,13 @@ class Settings(BaseSettings):
     SQLADMIN_BASE_URL: str = "/sqladmin"
     SQLADMIN_SESSION_SECRET: str | None = None
     SQLADMIN_HTTPS_ONLY: bool = True
+
+    # 校园隐私合规配置（RBAC / Analytics）
+    CN_CAMPUS_PRIVACY_ENABLED: bool = True
+    CN_RBAC_DEFAULT_DETAIL_LEVEL: str = "aggregate"
+    CN_DETAIL_MIN_STUDENT_COUNT: int = 5
+    CN_ANALYTICS_RETENTION_DAYS: int = 365
+    CN_RETENTION_DELETE_ENABLED: bool = False
     
     @field_validator('CORS_ORIGINS', mode='before')
     @classmethod
@@ -84,6 +91,23 @@ class Settings(BaseSettings):
         """校验 SQLAdmin 路由前缀"""
         if not v.startswith("/"):
             raise ValueError("SQLADMIN_BASE_URL 必须以 '/' 开头")
+        return v
+
+    @field_validator("CN_RBAC_DEFAULT_DETAIL_LEVEL")
+    @classmethod
+    def validate_rbac_detail_level(cls, v: str) -> str:
+        """校验明细展示等级配置"""
+        normalized = (v or "").strip().lower()
+        if normalized not in {"aggregate", "masked", "identified"}:
+            raise ValueError("CN_RBAC_DEFAULT_DETAIL_LEVEL 必须是 aggregate/masked/identified")
+        return normalized
+
+    @field_validator("CN_DETAIL_MIN_STUDENT_COUNT", "CN_ANALYTICS_RETENTION_DAYS")
+    @classmethod
+    def validate_positive_days_or_count(cls, v: int, info) -> int:
+        """校验人数阈值/保留天数的最小值"""
+        if v < 1:
+            raise ValueError(f"{info.field_name} 必须大于等于 1")
         return v
 
     @model_validator(mode="after")

@@ -26,7 +26,7 @@ export default function AdminPage() {
 
   const { data: overview } = useQuery({
     queryKey: ['admin-overview'],
-    queryFn: () => api.getCampusOverview({ days: 30 }),
+    queryFn: () => api.getCampusOverview({ days: 30, detail_level: 'aggregate' }),
   });
 
   const { data: logs = [] } = useQuery({
@@ -84,6 +84,9 @@ export default function AdminPage() {
       <div className="h-full overflow-y-auto px-6 py-6">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
           <PageHeader title="管理员中心" description="管理账号权限与查看全局心理数据概览" />
+          <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-sm text-[color:var(--text-secondary)]">
+            依据校园隐私合规要求，管理员总览默认展示聚合统计；学生明细需按最小必要原则单独申请与记录。测评数据默认保留 {overview?.retention_days ?? 365} 天。
+          </div>
           <div className="flex justify-end">
             <Button asChild variant="outline" className="rounded-[var(--radius-pill)]">
               <Link to="/admin/design-system">

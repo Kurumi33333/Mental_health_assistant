@@ -30,7 +30,7 @@ export function EmptyState({
       {/* 图标：低对比度，温和呈现 */}
       {Icon && (
         <div className="flex justify-center mb-4">
-          <div className="p-4 rounded-2xl bg-muted/30">
+          <div className="p-4 rounded-[var(--radius-xl)] bg-muted/30">
             <Icon 
               className="w-12 h-12 text-muted-foreground/30" 
               strokeWidth={1.5}

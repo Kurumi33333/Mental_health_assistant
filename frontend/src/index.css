@@ -73,7 +73,7 @@
 
   /* 玻璃卡片交互态 - 显式声明动画属性以提升性能 */
   .glass-card-interactive {
-    @apply transition-[transform,background-color,border-color,box-shadow] duration-300 ease-out;
+    @apply transition-[transform,background-color,border-color,box-shadow] motion-duration-normal motion-ease-out;
     @apply will-change-transform;
   }
   .glass-card-interactive:hover {
@@ -99,12 +99,12 @@
   
   /* 幽灵图标按钮 (用于次要操作：编辑/复制/关闭) */
   .btn-ghost-icon {
-    @apply flex h-7 w-7 items-center justify-center rounded-md p-0 text-muted-foreground transition-colors hover:bg-accent/65 hover:text-foreground;
+    @apply flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] p-0 text-muted-foreground transition-colors hover:bg-accent/65 hover:text-foreground;
   }
 
   /* 危险操作图标按钮 (用于删除) */
   .btn-ghost-danger {
-    @apply flex h-7 w-7 items-center justify-center rounded-md p-0 text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive;
+    @apply flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] p-0 text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive;
   }
 
   /* 聊天输入框胶囊容器 */
@@ -113,18 +113,18 @@
     background-color: var(--glass-bg-unified);
     backdrop-filter: var(--glass-filter-unified);
     -webkit-backdrop-filter: var(--glass-filter-unified);
-    @apply shadow-lg transition-all duration-200 hover:border-border;
+    @apply shadow-[var(--shadow-card)] transition-[border-color,background-color,box-shadow] motion-duration-fast motion-ease-out hover:border-border;
     @apply focus-within:border-primary/55 focus-within:ring-1 focus-within:ring-ring/30;
   }
 
   /* 聊天气泡基础 */
   .message-bubble {
-    @apply px-4 py-2.5 transition-colors duration-200;
+    @apply px-4 py-2.5 transition-colors motion-duration-fast motion-ease-out;
   }
   
   .message-bubble-user {
     /* 展开 message-bubble 样式 */
-    @apply px-5 py-3 transition-shadow duration-300 ease-out;
+    @apply px-5 py-3 transition-[box-shadow] motion-duration-normal motion-ease-out;
     @apply max-w-[75%] bg-primary/10 dark:bg-primary/20 backdrop-blur-md;
     @apply border border-primary/10 dark:border-primary/20;
     
@@ -133,7 +133,7 @@
     box-shadow: var(--shadow-message-user);
     
     /* 悬停：仅加深阴影，不位移不变色 */
-    @apply hover:shadow-lg hover:shadow-primary/5;
+    @apply hover:shadow-[var(--shadow-card-hover)];
   }
   :is(.dark .message-bubble-user) {
     box-shadow: var(--shadow-message-user);
@@ -151,7 +151,7 @@
 
   .app-toast,
   :where([data-sonner-toaster]) :where([data-sonner-toast]) {
-    @apply rounded-xl backdrop-blur-xl;
+    @apply rounded-[var(--radius-lg)] backdrop-blur-xl;
     @apply bg-card;
     background-color: hsl(var(--card) / 0.20);
     @apply px-3.5 py-3;
@@ -214,7 +214,7 @@
 
   .app-toast-action,
   .app-toast-cancel {
-    @apply text-[11px] rounded-md border px-2 py-1 transition-colors;
+    @apply text-[11px] rounded-[var(--radius-md)] border px-2 py-1 transition-colors;
   }
 
   .app-toast-action {
@@ -257,15 +257,14 @@
   /* 核心特征：背景渐进填充、阴影绽放、上浮效果、颜色反转、长过渡时间 */
   .btn-interactive-elevated {
     @apply bg-primary/10 text-primary border border-primary/20;
-    @apply transition-all duration-500 ease-out;
+    @apply transition-[background-color,color,border-color,box-shadow,transform] motion-duration-slow motion-ease-out;
     @apply hover:bg-primary hover:text-primary-foreground;
-    @apply hover:shadow-xl dark:hover:shadow-lg;
-    @apply hover:shadow-primary/20 hover:-translate-y-1;
+    @apply hover:shadow-[var(--shadow-action-card-hover)] hover:-translate-y-1;
   }
 
   /* emoji & 图标在容器hover时的亮化效果 */
   .icon-brighten-on-hover {
-    @apply filter transition-all duration-500 ease-out;
+    @apply filter transition-[filter] motion-duration-slow motion-ease-out;
   }
   .group:hover .icon-brighten-on-hover {
     @apply brightness-125;
@@ -274,8 +273,8 @@
   /* ========== 卡片级高级交互 - 带上浮和阴影绽放 ========== */
   /* 适用场景：StatCard、统计卡片等数据展示卡片 */
   .card-interactive-elevated {
-    @apply transition-all duration-500 ease-out;
-    @apply hover:shadow-xl dark:hover:shadow-lg hover:shadow-primary/20 hover:-translate-y-1;
+    @apply transition-[box-shadow,border-color,transform] motion-duration-slow motion-ease-out;
+    @apply hover:shadow-[var(--shadow-action-card-hover)] hover:-translate-y-1;
     @apply hover:border-primary/20 dark:hover:border-primary/30;
   }
 
@@ -376,7 +375,7 @@
   ::-webkit-scrollbar-thumb {
     background: var(--border-subtle);
     border-radius: var(--radius-pill);
-    transition: background 150ms ease;
+    transition: background var(--motion-duration-fast) var(--motion-easing-out);
   }
   ::-webkit-scrollbar-thumb:hover {
     background: var(--text-tertiary);
@@ -575,7 +574,7 @@
     color: var(--primary);
     text-decoration: none;
     border-bottom: 1px solid transparent;
-    transition: border-color 150ms ease;
+    transition: border-color var(--motion-duration-fast) var(--motion-easing-out);
     /* 强制长链接换行 */
     overflow-wrap: anywhere;
     word-break: break-word;

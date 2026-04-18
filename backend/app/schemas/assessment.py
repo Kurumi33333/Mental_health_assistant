@@ -168,6 +168,8 @@ class AnalyticsResponse(BaseModel):
     trend_data: list[TrendDataPoint] = Field(default_factory=list, description="趋势数据")
     level_distribution: list[LevelDistribution] = Field(default_factory=list, description="等级分布")
     category_comparison: list[CategoryComparison] = Field(default_factory=list, description="类别对比")
+    retention_days: int = Field(365, description="数据保留天数")
+    privacy_notice: str = Field("统计结果默认仅展示数据保留期内记录。", description="隐私披露提示")
 
 
 class AssessmentResultUpdate(BaseModel):

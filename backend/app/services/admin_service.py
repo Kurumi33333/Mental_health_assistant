@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 import json
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Iterable
 
 from sqlalchemy import func
@@ -17,22 +17,26 @@ from app.models.authorization import AuthorizationAuditLog, TeacherClassScope
 from app.models.user import User
 from app.schemas.rbac import CampusOverviewResponse, DepartmentSummary, StudentRiskRecord
 from app.schemas.user import UserPermissionUpdate
-
-
-HIGH_RISK_LEVELS = {"severe", "moderately_severe", "high", "重度"}
-MEDIUM_RISK_LEVELS = {"moderate", "中度"}
-LOW_RISK_LEVELS = {"mild", "minimal", "轻度", "低"}
-
-
-def _risk_bucket_from_level(level: str | None) -> str:
-    normalized = (level or "").strip().lower()
-    if normalized in HIGH_RISK_LEVELS:
-        return "high"
-    if normalized in MEDIUM_RISK_LEVELS:
-        return "medium"
-    if normalized in LOW_RISK_LEVELS:
-        return "low"
-    return "unknown"
+from app.services.privacy_compliance_service import (
+    DETAIL_LEVEL_IDENTIFIED,
+    DETAIL_LEVEL_MASKED,
+    apply_retention_cleanup_if_enabled,
+    build_assessment_cutoff,
+    get_analytics_retention_days,
+    get_min_detail_student_count,
+    mask_student_email,
+    mask_student_name,
+    resolve_detail_policy,
+)
+from app.services.rbac_analytics_contract import (
+    RBAC_ANALYTICS_CONTRACT_VERSION,
+    build_coverage_metrics,
+    build_latest_valid_result_map,
+    build_rbac_analytics_semantics,
+    build_risk_band_counts,
+    count_window_valid_assessments,
+    risk_bucket_from_level,
+)
 
 
 def _serialize_scopes(scopes: Iterable[TeacherClassScope]) -> list[dict]:
@@ -165,7 +169,10 @@ class AdminService:
         grade: str | None = None,
         class_name: str | None = None,
         days: int = 0,
+        detail_level: str | None = None,
     ) -> CampusOverviewResponse:
+        apply_retention_cleanup_if_enabled(db)
+
         user_query = db.query(User).filter(User.role == USER_ROLE_STUDENT)
         if department:
             user_query = user_query.filter(User.department == department)
@@ -180,52 +187,71 @@ class AdminService:
         total_students = len(student_ids)
 
         latest_result_map: dict[int, AssessmentResult] = {}
+        valid_assessments_in_window = 0
         total_assessments = 0
         if student_ids:
             results_query = db.query(AssessmentResult).filter(AssessmentResult.user_id.in_(student_ids))
-            if days > 0:
-                cutoff = datetime.now(timezone.utc) - timedelta(days=days)
+            cutoff = build_assessment_cutoff(0)
+            if cutoff is not None:
                 results_query = results_query.filter(AssessmentResult.completed_at >= cutoff)
             results = results_query.order_by(AssessmentResult.user_id.asc(), AssessmentResult.completed_at.desc()).all()
-            total_assessments = len(results)
-            for result in results:
-                if result.user_id not in latest_result_map:
-                    latest_result_map[result.user_id] = result
+            latest_result_map = build_latest_valid_result_map(results)
+            valid_assessments_in_window = count_window_valid_assessments(results, window_days=days)
+            total_assessments = valid_assessments_in_window
 
         student_rows: list[StudentRiskRecord] = []
+        student_snapshots: list[tuple[int, User, AssessmentResult | None, str]] = []
         dept_counter: dict[str, dict[str, int]] = {}
-        high = medium = low = 0
+        high = medium = low = unknown = 0
+        covered_students = 0
 
-        for student in students:
+        for idx, student in enumerate(students, start=1):
             latest = latest_result_map.get(student.id)
-            risk = _risk_bucket_from_level(latest.result_level if latest else None)
+            if latest is not None:
+                covered_students += 1
+            risk = risk_bucket_from_level(latest.result_level if latest else None)
             if risk == "high":
                 high += 1
             elif risk == "medium":
                 medium += 1
             elif risk == "low":
                 low += 1
+            else:
+                unknown += 1
 
             dept_name = student.department or "未分配"
             if dept_name not in dept_counter:
-                dept_counter[dept_name] = {"student": 0, "high": 0, "medium": 0, "low": 0}
+                dept_counter[dept_name] = {"student": 0, "high": 0, "medium": 0, "low": 0, "unknown": 0}
             dept_counter[dept_name]["student"] += 1
             if risk in ("high", "medium", "low"):
                 dept_counter[dept_name][risk] += 1
+            else:
+                dept_counter[dept_name]["unknown"] += 1
 
-            student_rows.append(
-                StudentRiskRecord(
-                    user_id=student.id,
-                    name=student.name,
-                    email=student.email,
-                    department=student.department,
-                    grade=student.grade,
-                    class_name=student.class_name,
-                    latest_score=latest.total_score if latest else None,
-                    latest_level=latest.result_level if latest else None,
-                    risk_bucket=risk,
+            student_snapshots.append((idx, student, latest, risk))
+
+        effective_detail_level, detail_access_granted = resolve_detail_policy(
+            requested_level=detail_level,
+            max_allowed_level=DETAIL_LEVEL_IDENTIFIED,
+            student_count=total_students,
+        )
+        if detail_access_granted:
+            for idx, student, latest, risk in student_snapshots:
+                is_masked = effective_detail_level == DETAIL_LEVEL_MASKED
+                student_rows.append(
+                    StudentRiskRecord(
+                        user_id=None if is_masked else student.id,
+                        name=mask_student_name(student.name, idx) if is_masked else student.name,
+                        email=mask_student_email(student.email) if is_masked else student.email,
+                        department=student.department,
+                        grade=student.grade,
+                        class_name=student.class_name,
+                        latest_score=latest.total_score if latest else None,
+                        latest_level=latest.result_level if latest else None,
+                        latest_completed_at=latest.completed_at if latest else None,
+                        risk_bucket=risk,
+                    )
                 )
-            )
 
         dept_rows = [
             DepartmentSummary(
@@ -234,19 +260,30 @@ class AdminService:
                 high_risk_count=values["high"],
                 medium_risk_count=values["medium"],
                 low_risk_count=values["low"],
+                unknown_risk_count=values["unknown"],
             )
             for dept, values in sorted(dept_counter.items(), key=lambda item: item[0])
         ]
 
         return CampusOverviewResponse(
+            contract_version=RBAC_ANALYTICS_CONTRACT_VERSION,
+            semantics=build_rbac_analytics_semantics(),
+            window_days=days,
             total_students=total_students,
             total_teachers=total_teachers,
             total_assessments=total_assessments,
             high_risk_students=high,
             medium_risk_students=medium,
             low_risk_students=low,
+            unknown_risk_students=unknown,
+            risk_band_counts=build_risk_band_counts(high=high, medium=medium, low=low, unknown=unknown),
+            coverage=build_coverage_metrics(covered_students=covered_students, total_students=total_students),
             department_summaries=dept_rows,
             students=student_rows,
+            detail_level=effective_detail_level,
+            detail_access_granted=detail_access_granted,
+            minimum_group_size=get_min_detail_student_count(),
+            retention_days=get_analytics_retention_days(),
         )
 
     @staticmethod

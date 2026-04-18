@@ -61,7 +61,7 @@ export const FRAMER_MOTION = {
     },
     threadReveal: {
       duration: msToSeconds(MOTION.duration.slow),
-      ease: 'easeOut' as const,
+      ease: EASE_STANDARD,
     },
     conversationListItem: {
       duration: msToSeconds(MOTION.duration.fast),

@@ -143,7 +143,7 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
       emptyText="还没有测评记录"
       className={className}
     >
-      <div className="mb-5 rounded-2xl border border-border/60 bg-muted/25 px-4 py-3">
+      <div className="mb-5 rounded-[var(--radius-xl)] border border-border/60 bg-muted/25 px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-sm">
           <div className="flex items-center gap-2 text-muted-foreground">
             <TrendingUp className="h-4 w-4 text-primary" />

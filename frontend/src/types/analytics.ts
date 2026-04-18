@@ -37,4 +37,6 @@ export interface AnalyticsData {
   trend_data: TrendDataPoint[];
   level_distribution: LevelDistribution[];
   category_comparison: CategoryComparison[];
+  retention_days: number;
+  privacy_notice: string;
 }

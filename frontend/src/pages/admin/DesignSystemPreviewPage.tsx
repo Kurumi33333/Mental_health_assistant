@@ -211,6 +211,20 @@ export default function DesignSystemPreviewPage() {
 
           <div className="grid gap-6 xl:grid-cols-[1.1fr_1.9fr]">
             <div className="space-y-6">
+              <GlassCard title="一致性门禁状态" description="token:check 会执行自动化样式门禁（防止回退）" hover={false}>
+                <div className="space-y-2 text-xs text-[color:var(--text-secondary)]">
+                  <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
+                    禁止新增：<span className="font-mono">旧动效时长类（200/300/500）</span>、<span className="font-mono">默认阴影档位</span>、<span className="font-mono">默认圆角档位</span>
+                  </div>
+                  <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
+                    禁止新增：<span className="font-mono">直接缓动字面量</span> 与阴影字面量（<span className="font-mono">hsl/color-mix</span>）。
+                  </div>
+                  <div className="text-[color:var(--text-tertiary)]">
+                    统一替代：<span className="font-mono">var(--radius-*)</span>、<span className="font-mono">var(--shadow-*)</span>、<span className="font-mono">motion-duration-*</span> 与中心动效配置。
+                  </div>
+                </div>
+              </GlassCard>
+
               <GlassCard title="组件预览区（带注释）" description="组件会直接渲染，并标注其依赖的 token" hover={false}>
                 <div className="space-y-4">
                   {COMPONENT_DEMOS.map((demo) => (

@@ -192,7 +192,30 @@ SQLADMIN_ENABLED=false
 SQLADMIN_BASE_URL=/sqladmin
 SQLADMIN_SESSION_SECRET=your-sqladmin-session-secret
 SQLADMIN_HTTPS_ONLY=false
+
+# 校园隐私合规（RBAC / Analytics）
+CN_CAMPUS_PRIVACY_ENABLED=true
+CN_RBAC_DEFAULT_DETAIL_LEVEL=aggregate
+CN_DETAIL_MIN_STUDENT_COUNT=5
+CN_ANALYTICS_RETENTION_DAYS=365
+CN_RETENTION_DELETE_ENABLED=false
 ```
+
+## 🔐 校园隐私合规（RBAC）说明
+
+- **最小必要访问**：`/api/v1/teacher/overview` 与 `/api/v1/admin/overview` 默认仅返回聚合统计（`detail_level=aggregate`）。
+- **分级展示**：
+  - 教师端仅支持 `aggregate/masked`，不允许实名级别；
+  - 管理员端支持 `aggregate/masked/identified`，但当样本人数低于 `CN_DETAIL_MIN_STUDENT_COUNT` 时强制降级为聚合。
+- **数据保留与删除**：
+  - 统计默认仅使用 `CN_ANALYTICS_RETENTION_DAYS` 范围内的测评数据；
+  - `CN_RETENTION_DELETE_ENABLED=true` 时，会在统计读取路径执行过期数据删除。
+- **前端披露位置**：教师看板、管理员中心、数据分析页均展示合规提示文案。
+- **后端主要落点**：
+  - `backend/app/services/privacy_compliance_service.py`
+  - `backend/app/services/teacher_service.py`
+  - `backend/app/services/admin_service.py`
+  - `backend/app/services/assessment_service.py`
 
 ## 🧪 测试
 
@@ -203,8 +226,11 @@ pytest tests/test_api.py -q
 
 # 前端构建门禁
 cd ../frontend
+npm run token:check
 npm run build
 ```
+
+> `npm run token:check` 现已包含 token 漂移检查 + 前端样式一致性门禁（圆角/阴影/动效旧写法回退拦截）。
 
 ## 📝 API 端点
 
@@ -220,6 +246,24 @@ npm run build
 - `GET /api/v1/chat/conversations` - 会话列表
 - `POST /api/v1/chat/messages` - 发送消息
 - `GET /api/v1/chat/conversations/{id}/messages` - 消息历史
+
+### RBAC 分析看板合同（冻结）
+
+管理员 `/api/v1/admin/overview` 与教师 `/api/v1/teacher/overview` 共享以下核心字段：
+
+- `contract_version`：当前为 `rbac-analytics-v1`
+- `semantics`：固定语义声明（`latest_valid_record`、窗口聚合、风险计数、覆盖率定义）
+- `window_days`：聚合窗口天数（教师端固定 30；管理员端由 `days` 参数指定）
+- `risk_band_counts`：`high | medium | low | unknown`
+- `coverage`：`covered_students`、`total_students`、`coverage_rate`
+- `students[]`：每个学生基于**最新有效测评**（`result_level` 非空）计算 `risk_bucket`
+
+冻结语义：
+
+1. 学生状态记录：按 `completed_at` 倒序选择“最新有效测评”（无效记录不会覆盖有效状态）。
+2. 30 天聚合：统计窗口内（`completed_at >= now - 30 days`）的**有效测评数**。
+3. 风险阈值：`high={severe, moderately_severe, high, 重度}`，`medium={moderate, 中度}`，`low={mild, minimal, 轻度, 低}`；未命中阈值记为 `unknown`。
+4. 覆盖率：`students_with_latest_valid_record / total_students`。
 
 详细说明见 [API_EXAMPLES.md](backend/API_EXAMPLES.md)
 

@@ -24,7 +24,7 @@ export function TooltipBox({ children, className, style }: TooltipBoxProps) {
     <div
       className={cn(
         // 基础样式：MD圆角（12px）
-        "rounded-xl",
+        "rounded-[var(--radius-md)]",
         // 背景与边框：柔和的玻璃拟态效果
         "bg-card/94",
         "border border-border/70",
@@ -102,7 +102,7 @@ export function TooltipDataRow({ label, value, color, highlight = false, classNa
         className={cn(
           "font-semibold font-mono",
           highlight
-            ? "text-primary bg-primary/10 px-1.5 py-0.5 rounded-md"
+            ? "text-primary bg-primary/10 px-1.5 py-0.5 rounded-[var(--radius-sm)]"
             : "text-foreground"
         )}
       >

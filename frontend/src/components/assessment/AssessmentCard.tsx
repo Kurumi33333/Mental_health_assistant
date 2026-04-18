@@ -4,6 +4,7 @@ import { GlassCard } from '@/components/common/GlassCard';
 import { AssessmentInfoBadges } from './AssessmentInfoBadges';
 import { cn } from '@/lib/utils';
 import { MOTION } from '@/lib/design-system';
+import { FRAMER_MOTION } from '@/lib/motion-config';
 
 export interface AssessmentCardProps {
   /** 量表ID */
@@ -53,7 +54,7 @@ export function AssessmentCard({
       style={{
         animationDuration: MOTION.duration.slow,
         animationTimingFunction: MOTION.easing.soft,
-        animationDelay: `${index * 80}ms`,
+        animationDelay: `${index * FRAMER_MOTION.stagger.assessmentListCardDelayMs}ms`,
       }}
     >
       <GlassCard
@@ -63,7 +64,7 @@ export function AssessmentCard({
         {/* 顶部：分类图标和标题 */}
         <header className="flex items-start gap-4 mb-4">
           {categoryIcon && (
-            <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-xl bg-primary/10 text-2xl transition-transform motion-duration-normal group-hover:scale-110">
+            <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-[var(--radius-lg)] bg-primary/10 text-2xl transition-transform motion-duration-normal group-hover:scale-110">
               {categoryIcon}
             </div>
           )}

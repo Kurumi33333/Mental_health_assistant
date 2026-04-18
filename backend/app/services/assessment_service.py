@@ -18,6 +18,11 @@ from app.schemas.assessment import (
 )
 from app.core.exceptions import NotFoundError, DomainValidationError
 from app.repositories.instances import template_crud, question_crud, result_crud
+from app.services.privacy_compliance_service import (
+    apply_retention_cleanup_if_enabled,
+    build_assessment_cutoff,
+    get_analytics_retention_days,
+)
 
 
 class AssessmentService:
@@ -474,8 +479,12 @@ class AssessmentService:
         Returns:
             分析数据字典
         """
-        from datetime import datetime, timedelta, timezone
+        from datetime import datetime, timezone
         from sqlalchemy import func as sa_func
+
+        apply_retention_cleanup_if_enabled(db)
+        retention_days = get_analytics_retention_days()
+        privacy_notice = f"统计结果默认仅展示近 {retention_days} 天数据，用于校园心理支持，不用于公开排名。"
 
         def _utcnow() -> datetime:
             """返回与数据库一致的 UTC 时间（SQLite 存储 naive datetime）"""
@@ -484,9 +493,9 @@ class AssessmentService:
         # ---- 构建公共过滤基 ----
         base_filters = [AssessmentResult.user_id == user.id]
 
-        if days > 0:
-            start_date = _utcnow() - timedelta(days=days)
-            base_filters.append(AssessmentResult.completed_at >= start_date)
+        effective_cutoff = build_assessment_cutoff(days)
+        if effective_cutoff is not None:
+            base_filters.append(AssessmentResult.completed_at >= effective_cutoff)
 
         if category:
             cat_template_ids = [
@@ -502,6 +511,8 @@ class AssessmentService:
                     "trend_data": [],
                     "level_distribution": [],
                     "category_comparison": [],
+                    "retention_days": retention_days,
+                    "privacy_notice": privacy_notice,
                 }
             base_filters.append(AssessmentResult.template_id.in_(cat_template_ids))
 
@@ -528,6 +539,8 @@ class AssessmentService:
                 "trend_data": [],
                 "level_distribution": [],
                 "category_comparison": [],
+                "retention_days": retention_days,
+                "privacy_notice": privacy_notice,
             }
 
         average_score = round(float(overview_row.avg_score or 0), 1)
@@ -667,4 +680,6 @@ class AssessmentService:
             "trend_data": trend_data,
             "level_distribution": level_distribution,
             "category_comparison": category_comparison,
+            "retention_days": retention_days,
+            "privacy_notice": privacy_notice,
         }

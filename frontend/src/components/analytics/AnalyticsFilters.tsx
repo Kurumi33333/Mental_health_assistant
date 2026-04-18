@@ -27,7 +27,7 @@ export function AnalyticsFilters({
   onCategoryChange
 }: AnalyticsFiltersProps) {
   return (
-    <Card className="glass-card rounded-2xl border-border/70 p-6 shadow-sm">
+    <Card className="glass-card rounded-[var(--radius-xl)] border-border/70 p-6 shadow-[var(--shadow-card)]">
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="flex-1">
           <label className="text-sm font-medium text-muted-foreground mb-2 block px-1">

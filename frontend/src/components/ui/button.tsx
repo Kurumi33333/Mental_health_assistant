@@ -5,8 +5,8 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const CTA_GLOW_VARIANT_STYLES =
-  "bg-primary/10 text-primary border border-primary/30 shadow-none " +
-  "hover:bg-primary/16 hover:text-primary hover:border-primary/42 hover:shadow-xl hover:shadow-primary/25 " +
+  "bg-primary/10 text-primary border border-primary/30 shadow-[var(--shadow-card)] " +
+  "hover:bg-primary/16 hover:text-primary hover:border-primary/42 hover:shadow-[var(--shadow-action-card-hover)] " +
   "active:bg-primary/22 " +
   "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out"
 
@@ -36,8 +36,8 @@ const buttonVariants = cva(
       variant: {
         // 主按钮：使用设计系统的trust主色（柔和蓝），确保可点击性
         default:
-          "bg-primary text-primary-foreground shadow-sm " +
-          "hover:bg-primary/90 hover:shadow-md " +
+          "bg-primary text-primary-foreground shadow-[var(--shadow-card)] " +
+          "hover:bg-primary/90 hover:shadow-[var(--shadow-card-hover)] " +
           "active:bg-primary/85",
         
         // 主 CTA：沿用「开始测评」视觉语义，作为全局关键操作样式
@@ -48,8 +48,8 @@ const buttonVariants = cva(
         
         // 危险/删除按钮：使用柔和红色，降低侵略性
         destructive:
-          "bg-destructive text-destructive-foreground shadow-sm " +
-          "hover:bg-destructive/90 hover:shadow-md " +
+          "bg-destructive text-destructive-foreground shadow-[var(--shadow-card)] " +
+          "hover:bg-destructive/90 hover:shadow-[var(--shadow-card-hover)] " +
           "active:bg-destructive/85",
         
         // 轮廓按钮：适度对比度，确保边框可见
@@ -84,20 +84,20 @@ const buttonVariants = cva(
         // 玻璃图标按钮：用于消息/会话等轻功能操作，复用全局毛玻璃定义
         iconGlass:
           "bg-transparent text-muted-foreground shadow-none " +
-          "hover:bg-transparent hover:text-primary hover:shadow-[0_0_14px_hsl(var(--primary)/0.20)] " +
-          "active:bg-transparent focus:bg-transparent focus:border-transparent focus:ring-0 focus:ring-offset-0 focus:outline-none focus:shadow-[0_0_0_1px_hsl(var(--background)/0.65),0_0_0_3px_hsl(var(--severity-low)/0.52),0_0_22px_hsl(var(--severity-low)/0.42)]",
+          "hover:bg-transparent hover:text-primary hover:shadow-[var(--shadow-card-hover)] " +
+          "active:bg-transparent focus:bg-transparent focus:border-primary/35 focus-visible:ring-2 focus-visible:ring-ring/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 
         // 玻璃危险图标按钮：删除等高风险操作，保留危险 focus 提示
         iconGlassDanger:
           "bg-transparent text-muted-foreground shadow-none " +
-          "hover:bg-transparent hover:text-destructive hover:shadow-[0_0_14px_hsl(var(--destructive)/0.26)] " +
-          "active:bg-transparent focus:bg-transparent focus:border-transparent focus:ring-0 focus:ring-offset-0 focus:outline-none focus:shadow-[0_0_0_1px_hsl(var(--background)/0.65),0_0_0_3px_hsl(var(--destructive)/0.52),0_0_22px_hsl(var(--destructive)/0.42)]",
+          "hover:bg-transparent hover:text-destructive hover:shadow-[var(--shadow-card-hover)] " +
+          "active:bg-transparent focus:bg-transparent focus:border-destructive/45 focus-visible:ring-2 focus-visible:ring-destructive/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 
         // 玻璃成功图标按钮：保存等确认操作
         iconGlassSuccess:
           "bg-transparent text-[color:var(--severity-low)] shadow-none " +
-          "hover:bg-transparent hover:text-[color:var(--severity-low)] hover:shadow-[0_0_14px_color-mix(in_oklab,var(--severity-low)_40%,transparent)] " +
-          "active:bg-transparent focus:bg-transparent focus:border-transparent focus:ring-0 focus:ring-offset-0 focus:outline-none focus:shadow-[0_0_0_1px_hsl(var(--background)/0.65),0_0_0_3px_color-mix(in_oklab,var(--severity-low)_58%,transparent),0_0_22px_color-mix(in_oklab,var(--severity-low)_46%,transparent)]",
+          "hover:bg-transparent hover:text-[color:var(--severity-low)] hover:shadow-[var(--shadow-card-hover)] " +
+          "active:bg-transparent focus:bg-transparent focus:border-[color:var(--severity-low)]/45 focus-visible:ring-2 focus-visible:ring-[color:var(--severity-low)]/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 
         // 图标成功按钮：用于保存等低风险确认操作
         iconSuccess:
@@ -111,10 +111,10 @@ const buttonVariants = cva(
       },
       size: {
         // 按钮尺寸：遵循MD圆角（12px）和最小44px高度
-        default: "h-11 px-5 py-2.5 rounded-[var(--radius-md)]",  // 44px高度
-        sm: "h-9 px-3.5 text-[13px] rounded-[var(--radius-md)]", // 36px高度
-        lg: "h-12 px-6 rounded-[var(--radius-md)]",              // 48px高度
-        icon: "h-11 w-11 rounded-[var(--radius-md)]",            // 标准图标按钮
+        default: "h-[var(--interaction-button-height-md)] px-5 py-2.5 rounded-[var(--radius-md)]",  // 44px高度
+        sm: "h-[var(--interaction-button-height-sm)] px-3.5 text-[13px] rounded-[var(--radius-md)]", // 36px高度
+        lg: "h-[var(--interaction-button-height-lg)] px-6 rounded-[var(--radius-md)]",              // 48px高度
+        icon: "h-[var(--interaction-button-height-md)] w-[var(--interaction-button-height-md)] rounded-[var(--radius-md)]", // 标准图标按钮
         iconMd: "h-10 w-10 rounded-[var(--radius-pill)] p-0",    // 聊天发送/停止按钮（40px圆形）
         iconSm: "h-7 w-7 rounded-[var(--radius-sm)] p-0",        // 紧凑图标按钮
         iconXs: "h-6 w-6 rounded-[var(--radius-sm)] p-0",        // 超紧凑图标按钮

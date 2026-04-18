@@ -65,7 +65,7 @@ export function StatCard({
         {/* 数值与副标题区域 */}
         <div className="space-y-2 mt-auto">
           {/* 数据展示：极强的视觉冲击力 */}
-          <div className="text-[2.25rem] sm:text-[2.5rem] leading-none font-bold tracking-tighter text-foreground tabular-nums drop-shadow-sm">
+          <div className="text-[2.25rem] sm:text-[2.5rem] leading-none font-bold tracking-tighter text-foreground tabular-nums">
             {value}
           </div>
           

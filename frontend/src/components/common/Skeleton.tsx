@@ -13,20 +13,20 @@ export function ChartSkeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'rounded-2xl border border-border/60 p-6',
+        'rounded-[var(--radius-xl)] border border-border/60 p-6',
         'bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
-        'shadow-sm dark:shadow-none',
+        'shadow-[var(--shadow-card)]',
         className
       )}
     >
       {/* 标题骨架 */}
       <div className="mb-6 space-y-3">
-        <div className="h-6 w-1/3 animate-pulse rounded-lg bg-muted/70" />
+        <div className="h-6 w-1/3 animate-pulse rounded-[var(--radius-md)] bg-muted/70" />
         <div className="h-4 w-1/2 animate-pulse rounded bg-muted/70" />
       </div>
 
       {/* 图表区域骨架 */}
-      <div className="flex h-64 animate-pulse items-end justify-around gap-2 rounded-xl bg-muted/45 p-4">
+      <div className="flex h-64 animate-pulse items-end justify-around gap-2 rounded-[var(--radius-lg)] bg-muted/45 p-4">
         {/* 模拟柱状图或折线图 */}
         {[65, 45, 80, 55, 70, 50, 60].map((height, i) => (
           <div
@@ -48,15 +48,15 @@ export function PieChartSkeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'rounded-2xl border border-border/60 p-6',
+        'rounded-[var(--radius-xl)] border border-border/60 p-6',
         'bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
-        'shadow-sm dark:shadow-none',
+        'shadow-[var(--shadow-card)]',
         className
       )}
     >
       {/* 标题骨架 */}
       <div className="mb-6 space-y-3">
-        <div className="h-6 w-1/3 animate-pulse rounded-lg bg-muted/70" />
+        <div className="h-6 w-1/3 animate-pulse rounded-[var(--radius-md)] bg-muted/70" />
         <div className="h-4 w-1/2 animate-pulse rounded bg-muted/70" />
       </div>
 
@@ -91,15 +91,15 @@ export function StatCardSkeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'rounded-xl border border-border/60 p-6',
+        'rounded-[var(--radius-lg)] border border-border/60 p-6',
         'bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
-        'shadow-sm dark:shadow-none',
+        'shadow-[var(--shadow-card)]',
         className
       )}
     >
       {/* 顶部：图标和标题 */}
       <div className="flex justify-between items-start mb-5 gap-3">
-        <div className="h-10 w-10 animate-pulse rounded-xl bg-muted/70" />
+        <div className="h-10 w-10 animate-pulse rounded-[var(--radius-lg)] bg-muted/70" />
         <div className="text-right flex-1 space-y-2">
           <div className="ml-auto h-3 w-20 animate-pulse rounded bg-muted/70" />
           <div className="ml-auto h-2 w-16 animate-pulse rounded bg-muted/70" />
@@ -108,7 +108,7 @@ export function StatCardSkeleton({ className }: { className?: string }) {
 
       {/* 数值区域 */}
       <div className="space-y-2.5 pt-1">
-        <div className="h-9 w-24 animate-pulse rounded-lg bg-muted/70" />
+        <div className="h-9 w-24 animate-pulse rounded-[var(--radius-md)] bg-muted/70" />
         <div className="flex items-center gap-2">
           <div className="h-1 w-1 animate-pulse rounded-full bg-muted/70" />
           <div className="h-3 w-32 animate-pulse rounded bg-muted/70" />
@@ -127,12 +127,12 @@ export function ProfileSkeleton({ className }: { className?: string }) {
     <div className={cn('space-y-6', className)}>
       {/* 页头骨架 */}
       <div className="mb-8 space-y-2">
-        <div className="h-8 w-32 animate-pulse rounded-lg bg-muted/70" />
+        <div className="h-8 w-32 animate-pulse rounded-[var(--radius-md)] bg-muted/70" />
         <div className="h-4 w-64 animate-pulse rounded bg-muted/70" />
       </div>
 
       {/* 个人信息卡片骨架 */}
-      <div className="space-y-4 rounded-2xl border border-border/60 bg-gradient-to-br from-card/72 to-card/45 p-6 shadow-sm dark:from-card/56 dark:to-card/36">
+      <div className="space-y-4 rounded-[var(--radius-xl)] border border-border/60 bg-gradient-to-br from-card/72 to-card/45 p-6 shadow-[var(--shadow-card)] dark:from-card/56 dark:to-card/36">
         <div className="mb-5 h-5 w-20 animate-pulse rounded bg-muted/70" />
         {[1, 2, 3].map((i) => (
           <div key={i} className="flex items-center gap-3">
@@ -150,17 +150,17 @@ export function ProfileSkeleton({ className }: { className?: string }) {
       </div>
 
       {/* 测评历史骨架 */}
-      <div className="space-y-3 rounded-2xl border border-border/60 bg-gradient-to-br from-card/72 to-card/45 p-6 shadow-sm dark:from-card/56 dark:to-card/36">
+      <div className="space-y-3 rounded-[var(--radius-xl)] border border-border/60 bg-gradient-to-br from-card/72 to-card/45 p-6 shadow-[var(--shadow-card)] dark:from-card/56 dark:to-card/36">
         <div className="mb-5 h-5 w-20 animate-pulse rounded bg-muted/70" />
         {[1, 2, 3].map((i) => (
-          <div key={i} className="h-16 animate-pulse rounded-2xl bg-muted/45" />
+          <div key={i} className="h-16 animate-pulse rounded-[var(--radius-xl)] bg-muted/45" />
         ))}
       </div>
 
       {/* 操作按钮骨架 */}
       <div className="flex gap-4 mt-8">
-        <div className="h-14 flex-1 animate-pulse rounded-xl bg-muted/70" />
-        <div className="h-14 flex-1 animate-pulse rounded-xl bg-muted/70" />
+        <div className="h-14 flex-1 animate-pulse rounded-[var(--radius-lg)] bg-muted/70" />
+        <div className="h-14 flex-1 animate-pulse rounded-[var(--radius-lg)] bg-muted/70" />
       </div>
     </div>
   );
@@ -174,9 +174,9 @@ export function AssessmentCardSkeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
-        'rounded-2xl border border-border/60 p-6',
+        'rounded-[var(--radius-xl)] border border-border/60 p-6',
         'bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
-        'shadow-sm dark:shadow-none h-full',
+        'shadow-[var(--shadow-card)] h-full',
         className
       )}
     >
@@ -184,7 +184,7 @@ export function AssessmentCardSkeleton({ className }: { className?: string }) {
       <div className="flex items-start gap-3 mb-4">
         <div className="h-8 w-8 animate-pulse rounded bg-muted/70" />
         <div className="flex-1 space-y-2">
-          <div className="h-6 w-3/4 animate-pulse rounded-lg bg-muted/70" />
+          <div className="h-6 w-3/4 animate-pulse rounded-[var(--radius-md)] bg-muted/70" />
         </div>
       </div>
 
@@ -196,12 +196,12 @@ export function AssessmentCardSkeleton({ className }: { className?: string }) {
 
       {/* 统计信息 */}
       <div className="flex items-center gap-4 mb-6">
-        <div className="h-8 w-28 animate-pulse rounded-xl bg-muted/70" />
-        <div className="h-8 w-24 animate-pulse rounded-xl bg-muted/70" />
+        <div className="h-8 w-28 animate-pulse rounded-[var(--radius-lg)] bg-muted/70" />
+        <div className="h-8 w-24 animate-pulse rounded-[var(--radius-lg)] bg-muted/70" />
       </div>
 
       {/* 按钮 */}
-      <div className="h-12 w-full animate-pulse rounded-xl bg-muted/70" />
+      <div className="h-12 w-full animate-pulse rounded-[var(--radius-lg)] bg-muted/70" />
     </div>
   );
 }

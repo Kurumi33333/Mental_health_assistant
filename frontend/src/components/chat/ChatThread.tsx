@@ -72,7 +72,10 @@ const SuggestionItemMotion: FC<SuggestionItemMotionProps> = ({ children, classNa
       variants={prefersReducedMotion ? undefined : suggestionItemMotion}
       whileHover={prefersReducedMotion ? undefined : { x: CHAT_UX.suggestionMotion.item.hoverShiftX }}
       whileFocus={prefersReducedMotion ? undefined : { x: CHAT_UX.suggestionMotion.item.hoverShiftX }}
-      transition={{ duration: CHAT_UX.suggestionMotion.item.hoverDuration, ease: 'easeOut' }}
+      transition={{
+        duration: CHAT_UX.suggestionMotion.item.hoverDuration,
+        ease: CHAT_UX.suggestionMotion.item.transition.ease,
+      }}
       type="button"
       className={className}
       {...props}
@@ -196,7 +199,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
               type="button"
               variant="outline"
               size="icon"
-              className="h-10 w-10 rounded-full border-border/70 bg-card/80 text-foreground shadow-lg transition-[background-color,transform,box-shadow] motion-duration-fast hover:scale-110 hover:bg-card/95 active:scale-95 disabled:invisible dark:bg-card/72 dark:hover:bg-card/88"
+              className="h-10 w-10 rounded-[var(--radius-pill)] border-border/70 bg-card/80 text-foreground shadow-[var(--shadow-card)] transition-[background-color,transform,box-shadow] motion-duration-fast motion-ease-out hover:scale-110 hover:bg-card/95 hover:shadow-[var(--shadow-card-hover)] active:scale-95 disabled:invisible dark:bg-card/72 dark:hover:bg-card/88"
             >
               <ArrowDown className="w-4 h-4" />
             </Button>

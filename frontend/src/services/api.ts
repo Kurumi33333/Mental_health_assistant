@@ -390,6 +390,7 @@ class ApiClient {
     grade?: string;
     class_name?: string;
     days?: number;
+    detail_level?: 'aggregate' | 'masked' | 'identified';
   }): Promise<CampusOverviewData> {
     return this.request('/admin/overview', {
       params,
@@ -404,8 +405,9 @@ class ApiClient {
     });
   }
 
-  async getTeacherOverview(): Promise<TeacherOverviewData> {
+  async getTeacherOverview(detail_level: 'aggregate' | 'masked' = 'aggregate'): Promise<TeacherOverviewData> {
     return this.request('/teacher/overview', {
+      params: { detail_level },
       errorMsg: '获取教师总览失败',
     });
   }

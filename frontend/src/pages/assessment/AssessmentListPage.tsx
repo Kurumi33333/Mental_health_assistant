@@ -59,7 +59,7 @@ export default function AssessmentListPage() {
                   key={cat.label || 'all'}
                   variant={selectedCategory === cat.value ? "default" : "outline"}
                   size="sm"
-                  className="min-w-[64px] rounded-xl font-medium transition-[background-color,border-color,color,box-shadow] motion-duration-normal"
+                  className="min-w-[64px] rounded-[var(--radius-lg)] font-medium transition-[background-color,border-color,color,box-shadow] motion-duration-normal"
                   onClick={() => setSelectedCategory(cat.value)}
                 >
                   {cat.label}
@@ -77,7 +77,7 @@ export default function AssessmentListPage() {
                   key={track.label}
                   variant={selectedTrack === track.value ? "default" : "outline"}
                   size="sm"
-                  className="min-w-[88px] rounded-xl font-medium transition-[background-color,border-color,color,box-shadow] motion-duration-normal"
+                  className="min-w-[88px] rounded-[var(--radius-lg)] font-medium transition-[background-color,border-color,color,box-shadow] motion-duration-normal"
                   onClick={() => setSelectedTrack(track.value)}
                 >
                   {track.label}

@@ -187,7 +187,7 @@ export const CSS_TRANSITIONS = {
  */
 export const CARD_HOVER = {
   className: 'transition-[transform,border-color,box-shadow] motion-duration-normal motion-ease-out',
-  hover: '-translate-y-0.5 border-border shadow-md',
+  hover: '-translate-y-0.5 border-border shadow-[var(--shadow-card-hover)]',
 } as const;
 
 /**
@@ -197,7 +197,7 @@ export const CARD_HOVER = {
  */
 export const BUTTON_HOVER = {
   className: 'transition-[background-color,box-shadow] motion-duration-normal motion-ease-out',
-  hover: 'shadow-md',
+  hover: 'shadow-[var(--shadow-card-hover)]',
 } as const;
 
 // ============ 页面过渡动画 ============
