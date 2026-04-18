@@ -46,7 +46,7 @@ export default function AssessmentTestPage() {
             </div>
             
             <div className="space-y-2">
-              <div className="flex justify-between text-sm text-muted-foreground">
+              <div className="flex justify-between text-token-body-sm text-muted-foreground">
                 <span>问题 {assessment.currentQuestionIndex + 1} / {assessment.template.questions.length}</span>
                 <span className="font-medium text-primary">{Math.round(assessment.progress)}%</span>
               </div>
@@ -58,10 +58,10 @@ export default function AssessmentTestPage() {
           <Card className={`mb-8 border border-border transition-opacity motion-duration-normal delay-75 ${assessment.isAnimating ? 'opacity-100' : 'opacity-0'}`}>
             <CardContent className="pt-6 pb-6">
               <div className="mb-6">
-                <div className="text-base font-semibold mb-4 text-muted-foreground">
+                <div className="text-token-body font-semibold mb-4 text-muted-foreground">
                   第 {currentQuestion.question_number} 题
                 </div>
-                <p className="text-base leading-relaxed">
+                <p className="text-token-body leading-relaxed">
                   {currentQuestion.question_text}
                 </p>
               </div>
@@ -92,7 +92,7 @@ export default function AssessmentTestPage() {
                           <div className="h-2.5 w-2.5 rounded-full bg-primary-foreground"></div>
                         )}
                       </div>
-                      <span className="flex-1 text-sm">{option.label}</span>
+                      <span className="flex-1 text-token-body-sm">{option.label}</span>
                     </div>
                   </Button>
                 ))}
@@ -111,7 +111,7 @@ export default function AssessmentTestPage() {
               上一题
             </Button>
 
-            <div className="text-sm text-muted-foreground">
+            <div className="text-token-body-sm text-muted-foreground">
               已答 <span className="text-primary font-medium">{assessment.answers.size}</span> / {assessment.template.questions.length} 题
             </div>
 

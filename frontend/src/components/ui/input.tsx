@@ -22,11 +22,11 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           // 边框与背景：语义 token 驱动
           "border border-input/80 bg-[var(--glass-bg-unified)] [backdrop-filter:var(--glass-filter-unified)] [-webkit-backdrop-filter:var(--glass-filter-unified)]",
           // 内边距与字体
-          "px-4 py-2.5 text-[15px] text-foreground",
+          "px-4 py-2.5 text-token-body-sm text-foreground",
           // 温和的过渡效果
           "transition-[border-color,background-color,box-shadow] motion-duration-normal motion-ease-out",
           // 文件输入样式
-          "file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground",
+          "file:border-0 file:bg-transparent file:text-token-body-sm file:font-medium file:text-foreground",
           // 占位符：低对比度
           "placeholder:text-muted-foreground/60",
           // 焦点状态：柔和的主色边框 + 轻微背景变亮

@@ -233,11 +233,11 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
           </Button>
 
           <div className="flex flex-col items-center gap-1">
-            <div className="flex items-center gap-2 text-sm font-semibold text-foreground tracking-tight">
+            <div className="flex items-center gap-2 text-token-body-sm font-semibold text-foreground tracking-tight">
               <Calendar className="h-3.5 w-3.5 text-primary opacity-70" />
               {selectedMonth?.label ?? '-'}
             </div>
-            <div className="text-[11px] font-medium text-muted-foreground/70 uppercase tracking-widest leading-none">
+            <div className="text-token-meta font-medium text-muted-foreground/70 uppercase tracking-widest leading-none">
               {activeDays} 日有效记录
             </div>
           </div>
@@ -256,7 +256,7 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
         {/* 优化的网格布局 */}
         <div className="grid grid-cols-7 gap-2 justify-items-center mb-6">
           {WEEKDAY_LABELS.map(label => (
-            <span key={label} className="text-[11px] font-bold text-muted-foreground/50 uppercase">
+            <span key={label} className="text-token-meta font-bold text-muted-foreground/50 uppercase">
               {label}
             </span>
           ))}

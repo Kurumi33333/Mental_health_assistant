@@ -12,9 +12,9 @@ const SelectValue = SelectPrimitive.Value
 
 const selectTriggerVariants = {
   default:
-    "flex h-11 w-full items-center justify-between rounded-[var(--radius-md)] border border-input/80 bg-[var(--glass-bg-unified)] px-3.5 py-2 text-sm text-foreground ring-offset-background [backdrop-filter:var(--glass-filter-unified)] [-webkit-backdrop-filter:var(--glass-filter-unified)] transition-[background-color,border-color,box-shadow] motion-duration-normal motion-ease-out data-[placeholder]:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:border-primary/55 focus-visible:bg-[var(--glass-bg-unified-hover)] disabled:cursor-not-allowed disabled:opacity-45 [&>span]:line-clamp-1",
+    "flex h-11 w-full items-center justify-between rounded-[var(--radius-md)] border border-input/80 bg-[var(--glass-bg-unified)] px-3.5 py-2 text-token-body-sm text-foreground ring-offset-background [backdrop-filter:var(--glass-filter-unified)] [-webkit-backdrop-filter:var(--glass-filter-unified)] transition-[background-color,border-color,box-shadow] motion-duration-normal motion-ease-out data-[placeholder]:text-muted-foreground/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:border-primary/55 focus-visible:bg-[var(--glass-bg-unified-hover)] disabled:cursor-not-allowed disabled:opacity-45 [&>span]:line-clamp-1",
   analytics:
-    "flex h-auto w-full items-center justify-between rounded-[var(--radius-xl)] border border-border/70 bg-[var(--glass-bg-unified)] px-4 py-2.5 text-sm text-foreground ring-offset-background [backdrop-filter:var(--glass-filter-unified)] [-webkit-backdrop-filter:var(--glass-filter-unified)] transition-[background-color,border-color,box-shadow] motion-duration-normal motion-ease-out data-[placeholder]:text-muted-foreground/70 hover:bg-[var(--glass-bg-unified-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:border-primary/55 disabled:cursor-not-allowed disabled:opacity-45 [&>span]:line-clamp-1",
+    "flex h-auto w-full items-center justify-between rounded-[var(--radius-xl)] border border-border/70 bg-[var(--glass-bg-unified)] px-4 py-2.5 text-token-body-sm text-foreground ring-offset-background [backdrop-filter:var(--glass-filter-unified)] [-webkit-backdrop-filter:var(--glass-filter-unified)] transition-[background-color,border-color,box-shadow] motion-duration-normal motion-ease-out data-[placeholder]:text-muted-foreground/70 hover:bg-[var(--glass-bg-unified-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:border-primary/55 disabled:cursor-not-allowed disabled:opacity-45 [&>span]:line-clamp-1",
 } as const
 
 const selectContentVariants = {
@@ -125,7 +125,7 @@ const SelectLabel = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SelectPrimitive.Label
     ref={ref}
-    className={cn("py-1.5 pl-8 pr-2 text-sm font-semibold", className)}
+    className={cn("py-1.5 pl-8 pr-2 text-token-body-sm font-semibold", className)}
     {...props}
   />
 ))
@@ -138,7 +138,7 @@ const SelectItem = React.forwardRef<
   <SelectPrimitive.Item
     ref={ref}
     className={cn(
-      "relative mt-0.5 flex w-full cursor-pointer select-none items-center rounded-[var(--radius-md)] py-2 pl-8 pr-2 text-sm text-foreground outline-none transition-colors motion-duration-fast motion-ease-out first:mt-0 focus:bg-accent/70 focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
+      "relative mt-0.5 flex w-full cursor-pointer select-none items-center rounded-[var(--radius-md)] py-2 pl-8 pr-2 text-token-body-sm text-foreground outline-none transition-colors motion-duration-fast motion-ease-out first:mt-0 focus:bg-accent/70 focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-45",
       className
     )}
     {...props}

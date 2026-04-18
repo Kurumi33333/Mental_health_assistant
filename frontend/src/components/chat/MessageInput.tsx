@@ -53,7 +53,7 @@ export const MessageInput: FC = () => {
 
           <AuiIf condition={(s) => !s.thread.isRunning}>
             <ComposerPrimitive.Send asChild>
-              <Button type="submit" variant="cta" size="iconMd" title="发送消息">
+              <Button type="submit" variant="send" size="iconMd" title="发送消息">
                 {/* 发送按钮图标：可在此替换图标与 size */}
                 <ArrowUp size={18} />
               </Button>

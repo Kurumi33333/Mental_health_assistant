@@ -80,7 +80,7 @@ const PasswordInputField: React.FC<PasswordInputFieldProps> = ({
         {show ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
       </Button>
     </div>
-    {error && <p className="text-xs text-destructive">{error}</p>}
+    {error && <p className="text-token-meta text-destructive">{error}</p>}
   </div>
 );
 
@@ -125,7 +125,7 @@ function EditProfileDialog({ open, onClose }: { open: boolean; onClose: () => vo
               disabled
               className="opacity-60 cursor-not-allowed"
             />
-            <p className="text-xs text-muted-foreground">邮箱不可修改</p>
+            <p className="text-token-meta text-muted-foreground">邮箱不可修改</p>
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="edit-name">昵称</Label>
@@ -138,7 +138,7 @@ function EditProfileDialog({ open, onClose }: { open: boolean; onClose: () => vo
               maxLength={100}
               autoComplete="nickname"
             />
-            {errors.name && <p className="text-xs text-destructive">{errors.name}</p>}
+            {errors.name && <p className="text-token-meta text-destructive">{errors.name}</p>}
           </div>
           <DialogFooter className="pt-2">
             <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
@@ -323,15 +323,15 @@ export default function ProfilePage() {
                       {(assessmentHistory ?? []).map((record) => (
                         <div key={record.id} className="group flex items-center justify-between rounded-[var(--radius-xl)] border border-border/60 bg-card/40 p-4 transition-colors hover:bg-card/65">
                           <div className="flex-1">
-                            <div className="font-semibold text-sm mb-1 group-hover:text-primary transition-colors">{record.template_name}</div>
-                            <div className="text-[11px] text-muted-foreground/60 uppercase tracking-wider font-medium">
+                            <div className="font-semibold text-token-body-sm mb-1 group-hover:text-primary transition-colors">{record.template_name}</div>
+                            <div className="text-token-meta text-muted-foreground/60 uppercase tracking-wider font-medium">
                               完成时间: {formatDate(record.completed_at, 'datetime')}
                             </div>
                           </div>
                           <div className="text-right ml-4">
                             <div className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">{record.total_score}</div>
                             <div
-                              className="text-[10px] px-2 py-0.5 rounded-full font-medium"
+                              className="text-token-meta px-2 py-0.5 rounded-full font-medium"
                               style={getResultLevelBadgeStyle(record.result_level)}
                             >
                               {record.result_level || '已评估'}

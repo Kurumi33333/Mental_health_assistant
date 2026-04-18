@@ -13,6 +13,9 @@ StyleDictionary.registerFormat({
   format: ({ dictionary }) => {
     const getBlock = (mode, selector) => {
       const tokens = dictionary.allTokens.filter((token) => token.path[0] === mode);
+      if (tokens.length === 0) {
+        return null;
+      }
       const lines = tokens.map((token) => `  ${toCssVarName(token.path)}: ${token.value};`);
       return `${selector} {\n${lines.join('\n')}\n}`;
     };
@@ -38,42 +41,51 @@ StyleDictionary.registerFormat({
       '  --border: var(--semantic-border);',
       '  --input: var(--semantic-input);',
       '  --ring: var(--semantic-ring);',
-      '  --bg-base: var(--surface-bg-base);',
-      '  --bg-panel: var(--surface-bg-panel);',
-      '  --bg-card: var(--surface-bg-card);',
+      '  --bg-primary: var(--chat-bg-primary);',
       '  --bg-hover: var(--surface-bg-hover);',
       '  --bg: var(--surface-bg);',
       '  --panel: var(--surface-panel);',
-      '  --panel-hover: var(--surface-panel-hover);',
-      '  --bg-primary: var(--chat-bg-primary);',
       '  --bg-surface: var(--chat-bg-surface);',
       '  --bg-elevated: var(--chat-bg-elevated);',
       '  --radius: var(--radius-base);',
       '  --brand-primary: var(--chat-brand-primary);',
       '  --brand-subtle: var(--chat-brand-subtle);',
       '  --border-default: var(--chat-border-default);',
-      '  --border-strong: var(--chat-border-strong);',
-      '  --crisis-high: var(--chat-crisis-high);',
-      '  --crisis-medium: var(--chat-crisis-medium);',
-      '  --crisis-low: var(--chat-crisis-low);',
+      '  --crisis-high: var(--design-colors-crisis-high);',
+      '  --crisis-medium: var(--design-colors-crisis-mid);',
+      '  --crisis-low: var(--design-colors-crisis-low);',
+      '  --severity-high: var(--design-colors-crisis-high);',
+      '  --severity-mid: var(--design-colors-crisis-mid);',
+      '  --severity-low: var(--design-colors-crisis-low);',
       '  --msg-user-bg: var(--chat-msg-user-bg);',
-      '  --msg-user-text: var(--chat-msg-user-text);',
-      '  --msg-ai-bg: var(--chat-msg-ai-bg);',
-      '  --msg-ai-text: var(--chat-msg-ai-text);',
-      '  --input-bg: var(--chat-input-bg);',
-      '  --input-border: var(--chat-input-border);',
-      '  --sidebar-bg: var(--chat-sidebar-bg);',
+      '  --msg-user-text: var(--text-primary);',
+      '  --msg-ai-bg: var(--bg-surface);',
+      '  --msg-ai-text: var(--text-primary);',
+      '  --input-bg: var(--bg-surface);',
+      '  --input-border: var(--border-default);',
+      '  --sidebar-bg: var(--bg-elevated);',
       '  --sidebar-active: var(--chat-sidebar-active);',
-      '  --accent-brand: var(--meta-accent-brand);',
-      '  --accent-data: var(--meta-accent-data);',
-      '  --border-subtle: var(--meta-border-subtle);',
-      '  --border-muted: var(--meta-border-muted);',
-      '  --primary-hue: var(--meta-primary-hue);',
+      '  --accent-brand: var(--palette-brown-action);',
+      '  --accent-data: var(--palette-brown-brand);',
+      '  --border-subtle: var(--chat-border-default);',
+      '  --border-muted: var(--chat-border-default);',
       '  --duration-fast: var(--motion-duration-fast);',
       '  --duration-normal: var(--motion-duration-normal);',
       '  --duration-slow: var(--motion-duration-slow);',
       '  --ease-out: var(--motion-easing-out);',
       '  --ease-spring: var(--motion-easing-spring);',
+      '  --font-size-body: var(--typography-size-body);',
+      '  --font-size-body-sm: var(--typography-size-body-sm);',
+      '  --font-size-meta: var(--typography-size-meta);',
+      '  --font-size-button-md: var(--typography-size-button-md);',
+      '  --font-size-button-sm: var(--typography-size-button-sm);',
+      '  --font-size-toast-title: var(--typography-size-toast-title);',
+      '  --font-size-toast-body: var(--typography-size-toast-body);',
+      '  --font-size-chat-message: var(--typography-size-chat-message);',
+      '  --font-size-chat-bubble: var(--typography-size-chat-bubble);',
+      '  --font-size-chat-time: var(--typography-size-chat-time);',
+      '  --line-height-body: var(--typography-line-height-body);',
+      '  --line-height-chat-message: var(--typography-line-height-chat-message);',
       '}',
     ].join('\n');
 
@@ -83,7 +95,7 @@ StyleDictionary.registerFormat({
       getBlock('light', ':root'),
       getBlock('dark', '.dark'),
       legacyAliasBlock,
-    ].join('\n\n');
+    ].filter(Boolean).join('\n\n');
   },
 });
 
@@ -93,7 +105,6 @@ StyleDictionary.registerFormat({
     const grouped = {
       shared: {},
       light: {},
-      dark: {},
     };
 
     for (const token of dictionary.allTokens) {
@@ -101,11 +112,14 @@ StyleDictionary.registerFormat({
       if (!MODE_PREFIXES.includes(mode)) {
         continue;
       }
+      if (!grouped[mode]) {
+        grouped[mode] = {};
+      }
       const key = token.path.slice(1).join('-');
       grouped[mode][key] = token.value;
     }
 
-    return `/* Auto-generated by Style Dictionary. Do not edit manually. */\n\nexport const TOKENS = ${JSON.stringify(grouped, null, 2)} as const;\n\nexport type TokenMode = keyof typeof TOKENS;\nexport type SharedTokenName = keyof typeof TOKENS.shared;\nexport type LightTokenName = keyof typeof TOKENS.light;\nexport type DarkTokenName = keyof typeof TOKENS.dark;\n`;
+    return `/* Auto-generated by Style Dictionary. Do not edit manually. */\n\nexport const TOKENS = ${JSON.stringify(grouped, null, 2)} as const;\n\nexport type TokenMode = keyof typeof TOKENS;\nexport type SharedTokenName = keyof typeof TOKENS.shared;\nexport type LightTokenName = keyof typeof TOKENS.light;\ntype DarkTokens = typeof TOKENS extends { dark: infer T } ? T : never;\nexport type DarkTokenName = keyof DarkTokens;\n`;
   },
 });
 

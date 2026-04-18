@@ -39,7 +39,7 @@ export function LoadingState({
       />
       
       {/* 加载文案：温和引导 */}
-      <p className="text-sm text-muted-foreground font-medium">
+      <p className="text-token-body-sm text-muted-foreground font-medium">
         {text}
       </p>
     </div>

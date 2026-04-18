@@ -18,8 +18,8 @@ export function InfoItem({ icon: Icon, label, value, className = '' }: InfoItemP
         <Icon className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
       </div>
       <div className="flex-1 min-w-0">
-        <div className="text-[10px] text-muted-foreground/60 uppercase tracking-wider font-semibold mb-0.5">{label}</div>
-        <div className="font-semibold text-sm truncate">{value}</div>
+        <div className="text-token-meta text-muted-foreground/60 uppercase tracking-wider font-semibold mb-0.5">{label}</div>
+        <div className="font-semibold text-token-body-sm truncate">{value}</div>
       </div>
     </div>
   );

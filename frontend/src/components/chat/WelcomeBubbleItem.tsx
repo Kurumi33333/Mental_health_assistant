@@ -44,7 +44,7 @@ export const WelcomeBubbleItem: FC<WelcomeBubbleItemProps> = ({
           <Button type="button" variant="outline" className={`${bubbleClassName} aspect-square h-auto`} style={bubbleBackgroundStyle}>
             <span className="pointer-events-none absolute inset-[9%] rounded-full bg-[radial-gradient(circle_at_24%_20%,hsl(var(--background)/0.74)_0%,hsl(var(--background)/0)_55%)]" />
             <span className="pointer-events-none absolute inset-[11%] rounded-full border border-[hsl(var(--background)/0.45)]" />
-            <span className="relative z-[1] px-1 text-balance text-[13px]" style={BUBBLE_TEXT_CLAMP_STYLE}>
+            <span className="text-token-chat-bubble relative z-[1] px-1 text-balance" style={BUBBLE_TEXT_CLAMP_STYLE}>
               {question}
             </span>
           </Button>
@@ -90,7 +90,7 @@ export const WelcomeBubbleItem: FC<WelcomeBubbleItemProps> = ({
             }}
           />
           <span className="pointer-events-none absolute inset-[11%] rounded-full border border-[hsl(var(--background)/0.45)]" />
-          <span className="relative z-[1] px-1 text-balance text-[13px]" style={BUBBLE_TEXT_CLAMP_STYLE}>
+          <span className="text-token-chat-bubble relative z-[1] px-1 text-balance" style={BUBBLE_TEXT_CLAMP_STYLE}>
             {question}
           </span>
         </Button>

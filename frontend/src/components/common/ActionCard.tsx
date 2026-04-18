@@ -71,7 +71,7 @@ export function ActionCard({
                 </span>
               )}
               {label && (
-                <span className="text-sm font-semibold text-foreground/75 group-hover:text-foreground transition-colors motion-duration-fast leading-tight">
+                <span className="text-token-body-sm font-semibold text-foreground/75 group-hover:text-foreground transition-colors motion-duration-fast leading-tight">
                   {label}
                 </span>
               )}

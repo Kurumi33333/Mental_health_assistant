@@ -53,10 +53,10 @@ export function StatCard({
           
           {/* 标题 */}
           <div className="text-right flex-1 min-w-0">
-            <h4 className="text-[12px] font-semibold uppercase tracking-wider text-muted-foreground/80 truncate">
+            <h4 className="text-token-meta font-semibold uppercase tracking-wider text-muted-foreground/80 truncate">
               {title}
             </h4>
-            <p className="text-[11px] font-medium text-muted-foreground/50 mt-1 line-clamp-1">
+            <p className="text-token-meta font-medium text-muted-foreground/50 mt-1 line-clamp-1">
               {description}
             </p>
           </div>
@@ -70,7 +70,7 @@ export function StatCard({
           </div>
           
           {/* 副标题：以微量点缀作为进度暗示 */}
-          <div className="flex items-center gap-2 text-[12px] font-medium text-muted-foreground/70">
+          <div className="flex items-center gap-2 text-token-meta font-medium text-muted-foreground/70">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary/60 flex-shrink-0 shadow-[var(--shadow-stat-indicator)]" />
             <span className="truncate">{subtitle}</span>
           </div>

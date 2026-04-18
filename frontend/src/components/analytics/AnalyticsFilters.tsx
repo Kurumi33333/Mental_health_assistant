@@ -30,7 +30,7 @@ export function AnalyticsFilters({
     <Card className="glass-card rounded-[var(--radius-xl)] border-border/70 p-6 shadow-[var(--shadow-card)]">
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="flex-1">
-          <label className="text-sm font-medium text-muted-foreground mb-2 block px-1">
+          <label className="text-token-body-sm font-medium text-muted-foreground mb-2 block px-1">
             时间范围
           </label>
           <Select
@@ -55,7 +55,7 @@ export function AnalyticsFilters({
         </div>
 
         <div className="flex-1">
-          <label className="text-sm font-medium text-muted-foreground mb-2 block px-1">
+          <label className="text-token-body-sm font-medium text-muted-foreground mb-2 block px-1">
             量表类别
           </label>
           <Select

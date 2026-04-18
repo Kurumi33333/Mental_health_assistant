@@ -20,7 +20,7 @@ export default function TeacherPage() {
       <div className="h-full overflow-y-auto px-6 py-6">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
           <PageHeader title="教师看板" description="查看已授权班级的学生心理状态概览" />
-          <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-sm text-[color:var(--text-secondary)]">
+          <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
             教师看板默认仅展示聚合统计；明细需手动切换且仅提供脱敏信息。当前保留期 {data?.retention_days ?? 365} 天，最小样本阈值 {data?.minimum_group_size ?? 5} 人。
           </div>
 
@@ -41,7 +41,7 @@ export default function TeacherPage() {
 
           <GlassCard title="学生明细（脱敏）" description="仅展示当前教师有权限访问的数据" hover={false}>
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-xs text-[color:var(--text-tertiary)]">
+              <p className="text-token-meta text-[color:var(--text-tertiary)]">
                 当前级别：{data?.detail_level === 'masked' ? '脱敏明细' : '聚合统计'}
               </p>
               <Button
@@ -71,8 +71,8 @@ export default function TeacherPage() {
                     key={student.user_id ?? `${student.email ?? 'masked-student'}-${index}`}
                     className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2"
                   >
-                    <div className="text-sm text-[color:var(--text-primary)]">{student.name || student.email || '脱敏学生'}</div>
-                    <div className="mt-1 text-xs text-[color:var(--text-tertiary)]">
+                    <div className="text-token-body-sm text-[color:var(--text-primary)]">{student.name || student.email || '脱敏学生'}</div>
+                    <div className="mt-1 text-token-meta text-[color:var(--text-tertiary)]">
                       {student.department || '未分配'} / {student.grade || '未分配'} / {student.class_name || '未分配'} · 风险：{student.risk_bucket}
                     </div>
                   </div>

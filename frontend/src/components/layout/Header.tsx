@@ -6,7 +6,7 @@ const Header: React.FC = () => {
     <div className="flex items-center px-3 py-5">
       <div className="flex items-center gap-2">
         <Brain className="w-5 h-5 text-primary" />
-        <span className="text-[14px] font-semibold text-foreground">心理助手</span>
+        <span className="text-token-body-sm font-semibold text-foreground">心理助手</span>
       </div>
     </div>
   );

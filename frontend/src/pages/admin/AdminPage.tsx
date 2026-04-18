@@ -84,7 +84,7 @@ export default function AdminPage() {
       <div className="h-full overflow-y-auto px-6 py-6">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
           <PageHeader title="管理员中心" description="管理账号权限与查看全局心理数据概览" />
-          <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-sm text-[color:var(--text-secondary)]">
+          <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
             依据校园隐私合规要求，管理员总览默认展示聚合统计；学生明细需按最小必要原则单独申请与记录。测评数据默认保留 {overview?.retention_days ?? 365} 天。
           </div>
           <div className="flex justify-end">
@@ -125,8 +125,8 @@ export default function AdminPage() {
                         className="glass-surface flex w-full items-center justify-between rounded-[var(--radius-lg)] border border-border/70 px-3 py-2 text-left transition-[border-color,background-color] motion-duration-fast hover:border-[hsl(var(--primary)/0.45)] hover:bg-[var(--interactive-hover-bg-soft)]"
                         onClick={() => handleSelectUser(item)}
                       >
-                        <span className="text-sm text-[color:var(--text-primary)]">{item.name || item.email}</span>
-                        <span className="text-xs text-[color:var(--text-tertiary)]">{item.role}</span>
+                        <span className="text-token-body-sm text-[color:var(--text-primary)]">{item.name || item.email}</span>
+                        <span className="text-token-meta text-[color:var(--text-tertiary)]">{item.role}</span>
                       </button>
                     ))}
                   </div>
@@ -168,8 +168,8 @@ export default function AdminPage() {
                       <div className="space-y-1">
                         <Label htmlFor="admin-reason">操作原因（审计）</Label>
                         <Input id="admin-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
-                        <p className="text-xs text-[color:var(--text-tertiary)]">当前范围：{selectedScopesText}</p>
-                        <p className="text-xs text-[color:var(--text-tertiary)]">保存前会进行二次确认，变更会写入审计日志。</p>
+                        <p className="text-token-meta text-[color:var(--text-tertiary)]">当前范围：{selectedScopesText}</p>
+                        <p className="text-token-meta text-[color:var(--text-tertiary)]">保存前会进行二次确认，变更会写入审计日志。</p>
                       </div>
 
                       <Button type="button" className="w-full rounded-[var(--radius-md)]" onClick={handleSave}>
@@ -188,8 +188,8 @@ export default function AdminPage() {
                 <div className="max-h-[26rem] space-y-2 overflow-y-auto pr-1">
                   {logs.map((item) => (
                     <div key={item.id} className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
-                      <div className="text-sm text-[color:var(--text-primary)]">{item.action}</div>
-                      <div className="mt-1 text-xs text-[color:var(--text-tertiary)]">
+                      <div className="text-token-body-sm text-[color:var(--text-primary)]">{item.action}</div>
+                      <div className="mt-1 text-token-meta text-[color:var(--text-tertiary)]">
                         actor={item.actor_user_id ?? '-'} target={item.target_user_id ?? '-'} reason={item.reason || '未填写'}
                       </div>
                     </div>

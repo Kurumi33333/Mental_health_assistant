@@ -61,7 +61,7 @@
 
 .counter {
   display: none;
-  font-size: 11px;
+  font-size: var(--font-size-meta);
   color: var(--text-tertiary);
   white-space: nowrap;
 }

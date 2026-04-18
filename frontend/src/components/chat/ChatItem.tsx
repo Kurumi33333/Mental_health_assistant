@@ -85,7 +85,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             onKeyDown={handleKeyDown}
             onBlur={handleBlur}
             disabled={isSaving}
-            className="h-7 text-[13px]"
+            className="text-token-body-sm h-7"
             maxLength={100}
           />
           <div className="flex gap-1">
@@ -127,10 +127,10 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
         {isActive ? <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded bg-[var(--brand-primary)]" /> : null}
 
         <div className="min-w-0 overflow-hidden">
-          <div className={`truncate text-[13px] font-medium ${titleColorClass}`} title={title}>
+          <div className={`text-token-body-sm truncate font-medium ${titleColorClass}`} title={title}>
             {title}
           </div>
-          <MessageTime time={timestamp} className="mt-0.5 block text-[11px] text-foreground/35" />
+          <MessageTime time={timestamp} className="text-token-meta mt-0.5 block text-foreground/35" />
         </div>
 
         <div

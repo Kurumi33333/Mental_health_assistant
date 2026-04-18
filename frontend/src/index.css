@@ -176,13 +176,15 @@
   }
 
   .app-toast-title {
-    @apply text-[12.5px] font-semibold leading-tight tracking-[0.01em];
+    @apply font-semibold leading-tight tracking-[0.01em];
+    font-size: var(--font-size-toast-title);
     color: hsl(var(--foreground) / 0.92);
     text-align: center;
   }
 
   .app-toast-description {
-    @apply text-[12px] leading-relaxed;
+    @apply leading-relaxed;
+    font-size: var(--font-size-toast-body);
     color: hsl(var(--foreground) / 0.62);
     text-align: center;
   }
@@ -214,7 +216,8 @@
 
   .app-toast-action,
   .app-toast-cancel {
-    @apply text-[11px] rounded-[var(--radius-md)] border px-2 py-1 transition-colors;
+    @apply rounded-[var(--radius-md)] border px-2 py-1 transition-colors;
+    font-size: var(--font-size-meta);
   }
 
   .app-toast-action {
@@ -309,6 +312,68 @@
 }
 
 @layer utilities {
+  .text-token-body {
+    font-size: var(--font-size-body);
+  }
+
+  .text-token-body-sm {
+    font-size: var(--font-size-body-sm);
+  }
+
+  .text-token-meta {
+    font-size: var(--font-size-meta);
+  }
+
+  .text-token-button-md {
+    font-size: var(--font-size-button-md);
+  }
+
+  .text-token-button-sm {
+    font-size: var(--font-size-button-sm);
+  }
+
+  .text-token-chat-bubble {
+    font-size: var(--font-size-chat-bubble);
+  }
+
+  .text-token-chat-time {
+    font-size: var(--font-size-chat-time);
+  }
+
+  .text-xs {
+    font-size: var(--font-size-meta);
+  }
+
+  .text-sm {
+    font-size: var(--font-size-body-sm);
+  }
+
+  .text-base {
+    font-size: var(--font-size-body);
+  }
+
+  .text-\[10px\],
+  .text-\[11px\],
+  .text-\[12px\],
+  .text-\[12\.5px\] {
+    font-size: var(--font-size-meta);
+  }
+
+  .text-\[13px\],
+  .text-\[13\.5px\],
+  .text-\[14px\],
+  .text-\[15px\] {
+    font-size: var(--font-size-body-sm);
+  }
+
+  .text-\[16px\],
+  .text-\[17px\],
+  .text-\[18px\],
+  .text-\[19px\],
+  .text-\[20px\] {
+    font-size: var(--font-size-body);
+  }
+
   .motion-duration-fast {
     transition-duration: var(--motion-duration-fast);
     animation-duration: var(--motion-duration-fast);
@@ -359,8 +424,8 @@
     background-image: var(--noise-texture);
     color: var(--text-primary);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    font-size: 15px;
-    line-height: 1.6;
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
     letter-spacing: -0.011em;
   }
   
@@ -403,8 +468,7 @@
 /* ========== Markdown Typography（文档式排版） ========== */
 @layer components {
   .markdown-content {
-    /* stylelint-disable-next-line at-rule-no-unknown */
-    @apply text-[15px];
+    font-size: var(--font-size-body);
     color: var(--text-primary);
     line-height: 1.7;
     /* 强制长单词/链接换行，避免横向溢出 */
@@ -634,8 +698,8 @@
   /* Chat 专用更大字号 */
   .chat-message-text {
     font-family: var(--font-chat);
-    font-size: clamp(1.04rem, 1rem + 0.18vw, 1.12rem);
-    line-height: 1.88;
+    font-size: var(--font-size-chat-message);
+    line-height: var(--line-height-chat-message);
     font-weight: 300;
     letter-spacing: 0.005em;
     overflow-wrap: anywhere;

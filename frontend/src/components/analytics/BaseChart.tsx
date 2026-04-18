@@ -48,7 +48,7 @@ export function BaseChart({
           {title}
         </CardTitle>
         {description && (
-          <CardDescription className="text-sm text-muted-foreground mt-1">
+          <CardDescription className="text-token-body-sm text-muted-foreground mt-1">
             {description}
           </CardDescription>
         )}

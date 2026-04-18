@@ -76,7 +76,7 @@ export function AssessmentCard({
         </header>
 
         {/* 描述 - 限制2行，保证高度一致性 */}
-        <p className="mb-6 line-clamp-2 text-[14px] leading-relaxed text-muted-foreground/80 flex-shrink-0">
+        <p className="mb-6 line-clamp-2 text-token-body-sm leading-relaxed text-muted-foreground/80 flex-shrink-0">
           {description}
         </p>
 

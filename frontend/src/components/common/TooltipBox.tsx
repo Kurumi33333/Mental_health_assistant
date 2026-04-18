@@ -67,7 +67,7 @@ export function TooltipTitle({ color, title, className }: TooltipTitleProps) {
           style={{ backgroundColor: color }}
         />
       )}
-      <p className="text-sm font-medium text-foreground">{title}</p>
+      <p className="text-token-body-sm font-medium text-foreground">{title}</p>
     </div>
   );
 }
@@ -88,7 +88,7 @@ interface TooltipDataRowProps {
 
 export function TooltipDataRow({ label, value, color, highlight = false, className }: TooltipDataRowProps) {
   return (
-    <div className={cn("flex items-center justify-between gap-4 text-xs", className)}>
+    <div className={cn("flex items-center justify-between gap-4 text-token-meta", className)}>
       <div className="flex items-center gap-2">
         {color && (
           <div

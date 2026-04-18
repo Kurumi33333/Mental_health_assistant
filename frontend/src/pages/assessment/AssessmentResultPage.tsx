@@ -70,7 +70,7 @@ export default function AssessmentResultPage() {
             <Card className="mb-8 border-2 border-border">
               <CardContent className="pt-8 pb-8">
                 <div className="text-center">
-                  <div className="text-sm text-muted-foreground mb-3">{result.template_name}</div>
+                  <div className="text-token-body-sm text-muted-foreground mb-3">{result.template_name}</div>
                   <div className="text-6xl font-bold mb-6">
                     {result.total_score}
                     <span className="text-xl text-muted-foreground ml-2">/ {maxScore}</span>
@@ -105,7 +105,7 @@ export default function AssessmentResultPage() {
                   <AlertCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                   <div>
                     <h2 className="text-lg font-semibold mb-3">结果解释</h2>
-                    <p className="text-muted-foreground leading-relaxed text-sm">{result.interpretation}</p>
+                    <p className="text-muted-foreground leading-relaxed text-token-body-sm">{result.interpretation}</p>
                   </div>
                 </div>
               </CardContent>
@@ -125,9 +125,9 @@ export default function AssessmentResultPage() {
                         {result.recommendations.map((rec, index) => (
                           <div key={index} className="flex items-start gap-3">
                             <div className="w-6 h-6 rounded-full bg-primary/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                              <span className="text-xs font-semibold text-primary">{index + 1}</span>
+                              <span className="text-token-meta font-semibold text-primary">{index + 1}</span>
                             </div>
-                            <p className="text-muted-foreground leading-relaxed flex-1 text-sm">{rec}</p>
+                            <p className="text-muted-foreground leading-relaxed flex-1 text-token-body-sm">{rec}</p>
                           </div>
                         ))}
                       </div>
@@ -149,11 +149,11 @@ export default function AssessmentResultPage() {
                 <div className="space-y-3">
                   {result.answers.map((answer) => (
                     <div key={answer.question_id} className="border-l-2 border-primary/20 pl-4 py-2">
-                      <div className="font-medium mb-1 text-sm text-muted-foreground">第 {answer.question_number} 题</div>
-                      <div className="text-sm mb-2">{answer.question_text}</div>
+                      <div className="font-medium mb-1 text-token-body-sm text-muted-foreground">第 {answer.question_number} 题</div>
+                      <div className="text-token-body-sm mb-2">{answer.question_text}</div>
                       <div className="flex items-center gap-2">
-                        <span className="text-xs text-muted-foreground">您的回答：</span>
-                        <span className="font-semibold text-primary text-sm">
+                        <span className="text-token-meta text-muted-foreground">您的回答：</span>
+                        <span className="font-semibold text-primary text-token-body-sm">
                           {answer.answer_label} ({answer.answer_value}分)
                         </span>
                       </div>
@@ -176,12 +176,12 @@ export default function AssessmentResultPage() {
           <FadeIn delay={400}>
             <Card className="bg-muted/30 border-border">
               <CardContent className="pt-6">
-                <div className="text-sm text-muted-foreground space-y-2">
+                <div className="text-token-body-sm text-muted-foreground space-y-2">
                   <p className="font-semibold text-foreground flex items-start gap-2">
                     <span className="text-lg">⚠️</span>
                     重要提示
                   </p>
-                  <ul className="list-disc list-inside space-y-1.5 ml-6 text-xs">
+                  <ul className="list-disc list-inside space-y-1.5 ml-6 text-token-meta">
                     <li>本测评结果仅供参考，不能代替专业诊断</li>
                     <li>如果您感到困扰或情况持续，建议咏询专业心理咏询师或医生</li>
                     <li>心理健康问题是可以得到帮助的，请不要犹豫寻求支持</li>

@@ -7,8 +7,8 @@ interface HeatmapLegendProps {
 export function HeatmapLegend({ compact = false }: HeatmapLegendProps) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-4">
-      {!compact && <div className="text-xs text-muted-foreground">强度由绿到红，代表情绪负担由轻到重</div>}
-      <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
+      {!compact && <div className="text-token-meta text-muted-foreground">强度由绿到红，代表情绪负担由轻到重</div>}
+      <div className="flex items-center gap-2 text-token-meta text-muted-foreground">
         <span>少</span>
         <span
           className="h-3 w-3 rounded-[calc(var(--radius-sm)/2)] border border-border/50"

@@ -40,13 +40,13 @@ export function EmptyState({
       )}
       
       {/* 标题：温和非命令式 */}
-      <p className="text-sm font-medium text-muted-foreground mb-1.5">
+      <p className="text-token-body-sm font-medium text-muted-foreground mb-1.5">
         {title}
       </p>
       
       {/* 描述：辅助信息，引导但不施压 */}
       {description && (
-        <p className="text-xs text-muted-foreground/70 max-w-[280px] mx-auto leading-relaxed">
+        <p className="text-token-meta text-muted-foreground/70 max-w-[280px] mx-auto leading-relaxed">
           {description}
         </p>
       )}

@@ -10,6 +10,12 @@ const CTA_GLOW_VARIANT_STYLES =
   "active:bg-primary/22 " +
   "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out"
 
+const SEND_BUTTON_VARIANT_STYLES =
+  "bg-[color:var(--accent-brand)] text-primary-foreground border border-[color:var(--accent-brand)] shadow-[var(--shadow-card)] " +
+  "hover:bg-[color:var(--brand-primary)] hover:border-[color:var(--brand-primary)] hover:shadow-[var(--shadow-card-hover)] " +
+  "active:opacity-95 " +
+  "transition-[background-color,border-color,color,box-shadow,opacity] motion-duration-normal motion-ease-out"
+
 /**
  * 按钮组件变体配置
  * 
@@ -22,7 +28,7 @@ const CTA_GLOW_VARIANT_STYLES =
  */
 const buttonVariants = cva(
   // 基础样式：添加 border border-transparent 保持不同 variant 切换时的尺寸稳定性
-  "focus-ring-soft inline-flex items-center justify-center gap-2 whitespace-nowrap text-[14px] font-medium border border-transparent " +
+  "focus-ring-soft text-token-button-md inline-flex items-center justify-center gap-2 whitespace-nowrap font-medium border border-transparent " +
   // 过渡：温和的250ms过渡，不过快
   "transition-[background-color,border-color,color,box-shadow] motion-duration-normal motion-ease-out " +
   // 焦点状态：组件内显式声明 + 全局 focus-ring-soft 双保险，确保所有场景稳定生效
@@ -40,11 +46,14 @@ const buttonVariants = cva(
           "hover:bg-primary/90 hover:shadow-[var(--shadow-card-hover)] " +
           "active:bg-primary/85",
         
-        // 主 CTA：沿用「开始测评」视觉语义，作为全局关键操作样式
+        // 主 CTA：中性强调态（不占用发送按钮的专用绿色语义）
         cta: CTA_GLOW_VARIANT_STYLES,
 
         // 兼容旧用法（逐步迁移到 cta）
         glow: CTA_GLOW_VARIANT_STYLES,
+
+        // 发送按钮：唯一彩色 CTA，统一由 --accent-brand 驱动
+        send: SEND_BUTTON_VARIANT_STYLES,
         
         // 危险/删除按钮：使用柔和红色，降低侵略性
         destructive:
@@ -112,7 +121,7 @@ const buttonVariants = cva(
       size: {
         // 按钮尺寸：遵循MD圆角（12px）和最小44px高度
         default: "h-[var(--interaction-button-height-md)] px-5 py-2.5 rounded-[var(--radius-md)]",  // 44px高度
-        sm: "h-[var(--interaction-button-height-sm)] px-3.5 text-[13px] rounded-[var(--radius-md)]", // 36px高度
+        sm: "text-token-button-sm h-[var(--interaction-button-height-sm)] px-3.5 rounded-[var(--radius-md)]", // 36px高度
         lg: "h-[var(--interaction-button-height-lg)] px-6 rounded-[var(--radius-md)]",              // 48px高度
         icon: "h-[var(--interaction-button-height-md)] w-[var(--interaction-button-height-md)] rounded-[var(--radius-md)]", // 标准图标按钮
         iconMd: "h-10 w-10 rounded-[var(--radius-pill)] p-0",    // 聊天发送/停止按钮（40px圆形）

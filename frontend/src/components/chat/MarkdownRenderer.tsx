@@ -170,7 +170,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                   background: 'transparent',
                   border: 'none',
                   borderRadius: 0,
-                  fontSize: '0.88em',
+                  fontSize: 'var(--font-size-body-sm)',
                   lineHeight: '2',
                   padding: 0,
                   boxShadow: 'none',
@@ -254,16 +254,16 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
           },
           // 标题
           h1({ children }: MdChildren) {
-            return <h1 className="text-[1.5em] font-semibold mt-6 mb-3 text-foreground/92">{children}</h1>;
+            return <h1 className="text-[length:var(--font-size-chat-message)] font-semibold mt-6 mb-3 text-foreground/92">{children}</h1>;
           },
           h2({ children }: MdChildren) {
-            return <h2 className="text-[1.3em] font-semibold mt-5 mb-2.5 text-foreground/92">{children}</h2>;
+            return <h2 className="text-token-body font-semibold mt-5 mb-2.5 text-foreground/92">{children}</h2>;
           },
           h3({ children }: MdChildren) {
-            return <h3 className="text-[1.15em] font-semibold mt-4 mb-2 text-foreground/92">{children}</h3>;
+            return <h3 className="text-token-chat-bubble font-semibold mt-4 mb-2 text-foreground/92">{children}</h3>;
           },
           h4({ children }: MdChildren) {
-            return <h4 className="text-[1.05em] font-semibold mt-3 mb-2 text-foreground/92">{children}</h4>;
+            return <h4 className="text-token-body-sm font-semibold mt-3 mb-2 text-foreground/92">{children}</h4>;
           },
           // 列表
           ul({ children }: MdChildren) {

@@ -86,7 +86,7 @@ export default function AuthPage() {
           <CardTitle className="text-2xl font-bold">
             {isLogin ? '欢迎回来' : '创建账号'}
           </CardTitle>
-          <CardDescription className="text-sm">
+          <CardDescription className="text-token-body-sm">
             {isLogin ? '登录以继续使用 AI 心理咨询' : '注册开始您的心理健康之旅'}
           </CardDescription>
         </CardHeader>
@@ -94,7 +94,7 @@ export default function AuthPage() {
           <form onSubmit={handleSubmit} className="space-y-4">
             {!isLogin && (
               <div className="space-y-2">
-                <Label htmlFor="name" className="text-sm">姓名</Label>
+                <Label htmlFor="name" className="text-token-body-sm">姓名</Label>
                 <Input
                   id="name"
                   name="name"
@@ -108,7 +108,7 @@ export default function AuthPage() {
             )}
 
             <div className="space-y-2">
-              <Label htmlFor="email" className="text-sm">邮箱</Label>
+              <Label htmlFor="email" className="text-token-body-sm">邮箱</Label>
               <Input
                 id="email"
                 name="email"
@@ -121,7 +121,7 @@ export default function AuthPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="password" className="text-sm">密码</Label>
+              <Label htmlFor="password" className="text-token-body-sm">密码</Label>
               <Input
                 id="password"
                 name="password"
@@ -133,7 +133,7 @@ export default function AuthPage() {
                 required
               />
               {!isLogin && values.password && validators.password(values.password) && (
-                <p className="text-xs text-muted-foreground">密码至少需要8个字符，且包含字母和数字</p>
+                <p className="text-token-meta text-muted-foreground">密码至少需要8个字符，且包含字母和数字</p>
               )}
             </div>
 
@@ -148,7 +148,7 @@ export default function AuthPage() {
               )}
             </Button>
 
-            <div className="text-center text-sm text-muted-foreground">
+            <div className="text-center text-token-body-sm text-muted-foreground">
               {isLogin ? '还没有账号？' : '已有账号？'}
               <Button
                 type="button"

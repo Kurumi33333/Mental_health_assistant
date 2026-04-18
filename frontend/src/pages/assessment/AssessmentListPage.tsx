@@ -131,7 +131,7 @@ export default function AssessmentListPage() {
             </DialogDescription>
           </DialogHeader>
           <div className="text-left">
-            <ul className="space-y-2.5 text-sm text-muted-foreground">
+            <ul className="space-y-2.5 text-token-body-sm text-muted-foreground">
               <li className="flex items-start gap-2">
                 <span className="text-primary mt-0.5">•</span>
                 <span>请在安静、放松的环境下完成测评</span>

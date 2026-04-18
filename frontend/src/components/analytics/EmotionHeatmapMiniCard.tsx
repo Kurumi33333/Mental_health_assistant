@@ -143,8 +143,8 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
             <CalendarDays className="h-5 w-5" strokeWidth={2} />
           </div>
           <div className="text-right">
-            <p className="text-xs font-medium uppercase tracking-wider text-foreground/70">情绪热力图</p>
-            <p className="mt-1 text-[11px] text-foreground/50">月历切换</p>
+            <p className="text-token-meta font-medium uppercase tracking-wider text-foreground/70">情绪热力图</p>
+            <p className="mt-1 text-token-meta text-foreground/50">月历切换</p>
           </div>
         </div>
 
@@ -160,8 +160,8 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
             <ChevronLeft className="h-3.5 w-3.5" />
           </Button>
           <div className="text-center">
-            <div className="text-xs font-semibold text-foreground">{selectedMonth?.label ?? '-'}</div>
-            <div className="text-[10px] text-muted-foreground">{selectedMonth ? `${activeDays} 天有记录` : '-'}</div>
+            <div className="text-token-meta font-semibold text-foreground">{selectedMonth?.label ?? '-'}</div>
+            <div className="text-token-meta text-muted-foreground">{selectedMonth ? `${activeDays} 天有记录` : '-'}</div>
           </div>
           <Button
             type="button"
@@ -177,7 +177,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
 
         <div className="mb-1 grid grid-cols-7 justify-items-center gap-1">
           {WEEKDAY_LABELS.map((label) => (
-            <div key={label} className="w-4 text-center text-[9px] leading-none text-muted-foreground/85">
+            <div key={label} className="w-4 text-center text-token-meta leading-none text-muted-foreground/85">
               {label}
             </div>
           ))}

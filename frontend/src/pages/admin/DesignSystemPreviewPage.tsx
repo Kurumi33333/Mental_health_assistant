@@ -62,7 +62,6 @@ interface ComponentShowcase {
 const SECTION_META: Record<TokenSectionKey, { label: string; prefix: string }> = {
   shared: { label: 'Shared', prefix: 'S' },
   light: { label: 'Light', prefix: 'L' },
-  dark: { label: 'Dark', prefix: 'D' },
 };
 
 const PAGE_META: Record<PreviewPageKey, { label: string; route: string; description: string }> = {
@@ -365,7 +364,7 @@ class DemoBoundary extends Component<DemoBoundaryProps, DemoBoundaryState> {
   render() {
     if (this.state.hasError) {
       return (
-        <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-4 text-xs text-[color:var(--text-tertiary)]">
+        <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-4 text-token-meta text-[color:var(--text-tertiary)]">
           当前组件依赖运行时上下文，预览页已加载模块并展示清单，可在对应页面查看实时交互。
         </div>
       );
@@ -480,7 +479,7 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
         />
         <Card className="p-4">
           <CardHeader className="p-0">
-            <CardTitle className="text-sm">徽章预览</CardTitle>
+            <CardTitle className="text-token-body-sm">徽章预览</CardTitle>
           </CardHeader>
           <CardContent className="p-0 pt-4">
             <AssessmentInfoBadges duration="约 3 分钟" questionCount={12} />
@@ -518,7 +517,7 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
       <div className="grid gap-3 lg:grid-cols-2">
         <Card className="p-4">
           <CardHeader className="p-0">
-            <CardTitle className="text-sm">信息项</CardTitle>
+            <CardTitle className="text-token-body-sm">信息项</CardTitle>
           </CardHeader>
           <CardContent className="space-y-3 p-0 pt-4">
             <InfoItem icon={UserRound} label="用户名" value="Admin" />
@@ -551,7 +550,7 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
           <ActionCard icon={<Shield />} label="权限管理" />
           <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/32 p-3">
             <div className="mb-2 flex items-center justify-between">
-              <div className="text-sm text-[color:var(--text-primary)]">快速操作</div>
+              <div className="text-token-body-sm text-[color:var(--text-primary)]">快速操作</div>
               <Dropdown
                 triggerTitle="更多操作"
                 items={[
@@ -606,7 +605,7 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     render: () => (
       <Card className="p-4">
         <CardHeader className="p-0">
-          <CardTitle className="text-sm">基础原语组合</CardTitle>
+          <CardTitle className="text-token-body-sm">基础原语组合</CardTitle>
         </CardHeader>
         <CardContent className="space-y-3 p-0 pt-4">
           <div className="flex flex-wrap gap-2">
@@ -757,10 +756,10 @@ export default function DesignSystemPreviewPage() {
                 返回管理员中心
               </Link>
             </Button>
-            <div className="rounded-[var(--radius-pill)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-1.5 text-xs text-[color:var(--text-tertiary)]">
+            <div className="rounded-[var(--radius-pill)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-1.5 text-token-meta text-[color:var(--text-tertiary)]">
               已加载组件模块：{componentInventory.length}
             </div>
-            <div className="rounded-[var(--radius-pill)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-1.5 text-xs text-[color:var(--text-tertiary)]">
+            <div className="rounded-[var(--radius-pill)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-1.5 text-token-meta text-[color:var(--text-tertiary)]">
               Token 总数：{sectionRows.length}
             </div>
           </div>
@@ -768,7 +767,7 @@ export default function DesignSystemPreviewPage() {
           <GlassCard title="分类导航" description="一级：Page；二级：配色 / 组件。下方内容仅渲染当前分类。" hover={false}>
             <div className="space-y-4">
               <div className="space-y-2">
-                <div className="text-xs text-[color:var(--text-tertiary)]">一级分类 · Page</div>
+                <div className="text-token-meta text-[color:var(--text-tertiary)]">一级分类 · Page</div>
                 <div className="flex flex-wrap gap-2">
                   {(Object.keys(PAGE_META) as PreviewPageKey[]).map((pageKey) => (
                     <Button
@@ -779,14 +778,14 @@ export default function DesignSystemPreviewPage() {
                       onClick={() => setActivePage(pageKey)}
                     >
                       {PAGE_META[pageKey].label}
-                      <span className="ml-1.5 text-[10px] opacity-80">{pageComponentCountMap[pageKey]}</span>
+                      <span className="ml-1.5 text-token-meta opacity-80">{pageComponentCountMap[pageKey]}</span>
                     </Button>
                   ))}
                 </div>
               </div>
 
               <div className="space-y-2">
-                <div className="text-xs text-[color:var(--text-tertiary)]">二级分类 · 内容域</div>
+                <div className="text-token-meta text-[color:var(--text-tertiary)]">二级分类 · 内容域</div>
                 <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
@@ -809,13 +808,13 @@ export default function DesignSystemPreviewPage() {
               </div>
 
               <div className="grid gap-2 sm:grid-cols-3">
-                <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2 text-xs text-[color:var(--text-secondary)]">
+                <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2 text-token-meta text-[color:var(--text-secondary)]">
                   当前页面：<span className="font-medium text-[color:var(--text-primary)]">{activePageMeta.label}</span>
                 </div>
-                <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2 text-xs text-[color:var(--text-secondary)]">
+                <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2 text-token-meta text-[color:var(--text-secondary)]">
                   路由：<span className="font-mono text-[color:var(--text-primary)]">{activePageMeta.route}</span>
                 </div>
-                <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2 text-xs text-[color:var(--text-secondary)]">
+                <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2 text-token-meta text-[color:var(--text-secondary)]">
                   当前内容：<span className="font-medium text-[color:var(--text-primary)]">{activeLayer === 'components' ? '组件预览' : '配色目录'}</span>
                 </div>
               </div>
@@ -838,7 +837,7 @@ export default function DesignSystemPreviewPage() {
                   />
 
                   {filteredShowcases.length === 0 ? (
-                    <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-8 text-center text-sm text-[color:var(--text-tertiary)]">
+                    <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-8 text-center text-token-body-sm text-[color:var(--text-tertiary)]">
                       当前筛选下暂无可渲染示例。
                     </div>
                   ) : (
@@ -846,10 +845,10 @@ export default function DesignSystemPreviewPage() {
                       {filteredShowcases.map((showcase) => (
                         <div key={showcase.id} className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 p-3">
                           <div className="mb-2 flex items-center justify-between gap-2">
-                            <div className="text-sm font-semibold text-[color:var(--text-primary)]">
+                            <div className="text-token-body-sm font-semibold text-[color:var(--text-primary)]">
                               {showcase.id} · {showcase.title}
                             </div>
-                            <div className="rounded-[var(--radius-pill)] border border-border/65 px-2 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
+                            <div className="rounded-[var(--radius-pill)] border border-border/65 px-2 py-0.5 text-token-meta text-[color:var(--text-tertiary)]">
                               {showcase.modulePath.replace('../../components/', '')}
                             </div>
                           </div>
@@ -859,13 +858,13 @@ export default function DesignSystemPreviewPage() {
                           </div>
 
                           <details className="rounded-[var(--radius-md)] border border-border/65 bg-[color:var(--bg-surface)]/55 px-2 py-1.5">
-                            <summary className="cursor-pointer text-xs text-[color:var(--text-secondary)]">说明与 Token</summary>
-                            <div className="mt-2 text-xs text-[color:var(--text-secondary)]">{showcase.annotation}</div>
+                            <summary className="cursor-pointer text-token-meta text-[color:var(--text-secondary)]">说明与 Token</summary>
+                            <div className="mt-2 text-token-meta text-[color:var(--text-secondary)]">{showcase.annotation}</div>
                             <div className="mt-2 flex flex-wrap gap-1.5">
                               {showcase.tokens.map((token) => (
                                 <span
                                   key={`${showcase.id}-${token}`}
-                                  className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-elevated)]/58 px-2 py-0.5 font-mono text-[10px] text-[color:var(--text-tertiary)]"
+                                  className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-elevated)]/58 px-2 py-0.5 font-mono text-token-meta text-[color:var(--text-tertiary)]"
                                 >
                                   {token}
                                 </span>
@@ -881,7 +880,7 @@ export default function DesignSystemPreviewPage() {
 
               <GlassCard title="模块索引" description={`按 ${activePageMeta.label} 过滤 · 共 ${filteredInventory.length} 个`} hover={false}>
                 <div className="space-y-2">
-                  <div className="grid grid-cols-[110px_minmax(0,1fr)_90px] gap-2 rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-2 py-2 text-xs font-semibold text-[color:var(--text-secondary)]">
+                  <div className="grid grid-cols-[110px_minmax(0,1fr)_90px] gap-2 rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-2 py-2 text-token-meta font-semibold text-[color:var(--text-secondary)]">
                     <div>组件</div>
                     <div>模块路径</div>
                     <div className="text-right">导出数</div>
@@ -889,19 +888,19 @@ export default function DesignSystemPreviewPage() {
 
                   <div className="max-h-[50rem] space-y-1.5 overflow-y-auto pr-1">
                     {filteredInventory.length === 0 ? (
-                      <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-6 text-center text-sm text-[color:var(--text-tertiary)]">
+                      <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-6 text-center text-token-body-sm text-[color:var(--text-tertiary)]">
                         未找到匹配组件。
                       </div>
                     ) : (
                       filteredInventory.map((item) => (
                         <div
                           key={item.path}
-                          className="grid grid-cols-[110px_minmax(0,1fr)_90px] items-center gap-2 rounded-[var(--radius-md)] border border-border/65 bg-[color:var(--bg-surface)]/72 px-2 py-2 text-xs"
+                          className="grid grid-cols-[110px_minmax(0,1fr)_90px] items-center gap-2 rounded-[var(--radius-md)] border border-border/65 bg-[color:var(--bg-surface)]/72 px-2 py-2 text-token-meta"
                         >
                           <div className="font-medium text-[color:var(--text-primary)]">{item.name}</div>
                           <div className="min-w-0">
-                            <div className="truncate font-mono text-[11px] text-[color:var(--text-tertiary)]">{item.path}</div>
-                            <div className="mt-1 truncate text-[10px] text-[color:var(--text-tertiary)]">
+                            <div className="truncate font-mono text-token-meta text-[color:var(--text-tertiary)]">{item.path}</div>
+                            <div className="mt-1 truncate text-token-meta text-[color:var(--text-tertiary)]">
                               {item.exports.length === 0 ? 'default export' : item.exports.join(', ')}
                             </div>
                           </div>
@@ -917,7 +916,7 @@ export default function DesignSystemPreviewPage() {
             <div className="grid gap-6 xl:grid-cols-[1fr_1.8fr]">
               <div className="space-y-6">
                 <GlassCard title="配色视图摘要" description="根据当前 Page 自动聚焦相关 token（无命中时回退全量）" hover={false}>
-                  <div className="space-y-2 text-xs text-[color:var(--text-secondary)]">
+                  <div className="space-y-2 text-token-meta text-[color:var(--text-secondary)]">
                     <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
                       当前 Page 相关 token：<span className="font-medium text-[color:var(--text-primary)]">{scopedSectionRows.length}</span>
                     </div>
@@ -933,17 +932,17 @@ export default function DesignSystemPreviewPage() {
                 <GlassCard title="尺寸与圆角预览" description="共享 Token 快速可视化" hover={false}>
                   <div className="space-y-5">
                     <div>
-                      <div className="mb-2 text-xs font-medium text-[color:var(--text-tertiary)]">Radius</div>
+                      <div className="mb-2 text-token-meta font-medium text-[color:var(--text-tertiary)]">Radius</div>
                       <div className="grid gap-2 sm:grid-cols-2">
                         {sharedRadiusRows.map((row) => (
                           <div key={row.id} className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-2 py-2">
                             <div className="flex items-center gap-2">
                               <div className="h-8 w-8 border border-border/70 bg-[color:var(--bg-surface)]" style={{ borderRadius: row.value }} />
                               <div className="min-w-0">
-                                <div className="truncate text-xs text-[color:var(--text-primary)]">
+                                <div className="truncate text-token-meta text-[color:var(--text-primary)]">
                                   {row.id} · {row.key}
                                 </div>
-                                <div className="truncate font-mono text-xs text-[color:var(--text-tertiary)]">{row.value}</div>
+                                <div className="truncate font-mono text-token-meta text-[color:var(--text-tertiary)]">{row.value}</div>
                               </div>
                             </div>
                           </div>
@@ -952,11 +951,11 @@ export default function DesignSystemPreviewPage() {
                     </div>
 
                     <div>
-                      <div className="mb-2 text-xs font-medium text-[color:var(--text-tertiary)]">Space</div>
+                      <div className="mb-2 text-token-meta font-medium text-[color:var(--text-tertiary)]">Space</div>
                       <div className="space-y-2">
                         {sharedSpaceRows.map((row) => (
                           <div key={row.id} className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-2 py-2">
-                            <div className="mb-1 text-xs text-[color:var(--text-primary)]">
+                            <div className="mb-1 text-token-meta text-[color:var(--text-primary)]">
                               {row.id} · {row.key} = {row.value}
                             </div>
                             <div className="h-2 rounded-[var(--radius-pill)] bg-[color:var(--brand-subtle)]" style={{ width: row.value }} />
@@ -968,7 +967,7 @@ export default function DesignSystemPreviewPage() {
                 </GlassCard>
 
                 <GlassCard title="一致性门禁状态" description="token:check 会阻断样式回退" hover={false}>
-                  <div className="space-y-2 text-xs text-[color:var(--text-secondary)]">
+                  <div className="space-y-2 text-token-meta text-[color:var(--text-secondary)]">
                     <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
                       禁止新增：<span className="font-mono">旧动效时长类</span>、<span className="font-mono">默认阴影档位</span>、<span className="font-mono">默认圆角档位</span>
                     </div>
@@ -1005,7 +1004,7 @@ export default function DesignSystemPreviewPage() {
 
                   <div className="max-h-[58rem] space-y-2 overflow-y-auto pr-1">
                     {groupedTokenRows.length === 0 ? (
-                      <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-6 text-center text-sm text-[color:var(--text-tertiary)]">
+                      <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-6 text-center text-token-body-sm text-[color:var(--text-tertiary)]">
                         未找到匹配 token，请调整搜索关键字。
                       </div>
                     ) : (
@@ -1015,11 +1014,11 @@ export default function DesignSystemPreviewPage() {
                           open={tokenSearchKeyword.trim().length > 0 || index === 0}
                           className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/28"
                         >
-                          <summary className="cursor-pointer px-3 py-2 text-sm font-semibold text-[color:var(--text-primary)]">
-                            {groupName} <span className="ml-1 text-xs font-normal text-[color:var(--text-tertiary)]">({rows.length})</span>
+                          <summary className="cursor-pointer px-3 py-2 text-token-body-sm font-semibold text-[color:var(--text-primary)]">
+                            {groupName} <span className="ml-1 text-token-meta font-normal text-[color:var(--text-tertiary)]">({rows.length})</span>
                           </summary>
                           <div className="space-y-1 border-t border-border/60 p-2">
-                            <div className="grid grid-cols-[84px_minmax(140px,1fr)_minmax(130px,1fr)_minmax(180px,1.2fr)_72px] gap-2 rounded-[var(--radius-sm)] bg-[color:var(--bg-surface)]/65 px-2 py-1.5 text-[11px] font-semibold text-[color:var(--text-secondary)]">
+                            <div className="grid grid-cols-[84px_minmax(140px,1fr)_minmax(130px,1fr)_minmax(180px,1.2fr)_72px] gap-2 rounded-[var(--radius-sm)] bg-[color:var(--bg-surface)]/65 px-2 py-1.5 text-token-meta font-semibold text-[color:var(--text-secondary)]">
                               <div>编号</div>
                               <div>Token</div>
                               <div>值</div>
@@ -1029,12 +1028,12 @@ export default function DesignSystemPreviewPage() {
                             {rows.map((row) => (
                               <div
                                 key={row.id}
-                                className="grid grid-cols-[84px_minmax(140px,1fr)_minmax(130px,1fr)_minmax(180px,1.2fr)_72px] items-center gap-2 rounded-[var(--radius-sm)] border border-border/60 bg-[color:var(--bg-surface)]/72 px-2 py-1.5 text-xs"
+                                className="grid grid-cols-[84px_minmax(140px,1fr)_minmax(130px,1fr)_minmax(180px,1.2fr)_72px] items-center gap-2 rounded-[var(--radius-sm)] border border-border/60 bg-[color:var(--bg-surface)]/72 px-2 py-1.5 text-token-meta"
                               >
                                 <div className="font-mono text-[color:var(--text-tertiary)]">{row.id}</div>
                                 <div className="min-w-0">
                                   <div className="truncate text-[color:var(--text-primary)]">{row.key}</div>
-                                  <div className="truncate font-mono text-[10px] text-[color:var(--text-tertiary)]">{row.cssVar}</div>
+                                  <div className="truncate font-mono text-token-meta text-[color:var(--text-tertiary)]">{row.cssVar}</div>
                                 </div>
                                 <div className="truncate font-mono text-[color:var(--text-secondary)]">{row.value}</div>
                                 <div className="truncate text-[color:var(--text-secondary)]">{row.note}</div>
@@ -1042,7 +1041,7 @@ export default function DesignSystemPreviewPage() {
                                   {row.preview ? (
                                     <div className="h-5 w-10 rounded-[var(--radius-sm)] border border-border/70" style={{ background: row.preview }} title={row.value} />
                                   ) : (
-                                    <span className="text-[10px] text-[color:var(--text-tertiary)]">N/A</span>
+                                    <span className="text-token-meta text-[color:var(--text-tertiary)]">N/A</span>
                                   )}
                                 </div>
                               </div>
@@ -1061,3 +1060,4 @@ export default function DesignSystemPreviewPage() {
     </MainLayout>
   );
 }
+

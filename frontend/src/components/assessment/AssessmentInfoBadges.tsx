@@ -14,7 +14,7 @@ export function AssessmentInfoBadges({
   questionCount = 10
 }: AssessmentInfoBadgesProps) {
   return (
-    <div className="flex items-center gap-4 text-xs text-muted-foreground/80 mb-6">
+    <div className="flex items-center gap-4 text-token-meta text-muted-foreground/80 mb-6">
       {/* 时长提示 */}
       <div className="flex items-center gap-1.5 rounded-[var(--radius-lg)] border border-border/55 bg-accent/38 px-2.5 py-1.5">
         <Clock className="w-3.5 h-3.5 text-primary/60" />

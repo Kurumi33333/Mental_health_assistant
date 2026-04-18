@@ -24,7 +24,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           // 边框与背景：语义 token 驱动
           "border border-input/80 bg-[var(--glass-bg-unified)] [backdrop-filter:var(--glass-filter-unified)] [-webkit-backdrop-filter:var(--glass-filter-unified)]",
           // 内边距与字体
-          "px-4 py-3 text-[15px] text-foreground leading-relaxed",
+          "px-4 py-3 text-token-body-sm text-foreground leading-relaxed",
           // 温和的过渡效果
           "transition-[border-color,background-color,box-shadow] motion-duration-normal motion-ease-out",
           // 占位符：低对比度

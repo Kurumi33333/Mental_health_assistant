@@ -61,12 +61,12 @@ class ErrorBoundary extends Component<Props, State> {
                         </div>
 
                         <div className="space-y-2">
-                            <p className="text-sm text-muted-foreground">
+                            <p className="text-token-body-sm text-muted-foreground">
                                 应用程序遇到了一个错误。请刷新页面重试。
                             </p>
 
                             {this.state.error && (
-                                <details className="text-xs text-muted-foreground bg-muted/50 p-3 rounded-[var(--radius-md)]">
+                                <details className="text-token-meta text-muted-foreground bg-muted/50 p-3 rounded-[var(--radius-md)]">
                                     <summary className="cursor-pointer font-medium">
                                         错误详情
                                     </summary>

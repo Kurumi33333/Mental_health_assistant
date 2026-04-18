@@ -34,7 +34,7 @@ export function GlassCard({
             {(title || description) && (
                 <CardHeader className={cn("pb-4", headerClassName)}>
                     {title && <CardTitle className="text-lg font-semibold tracking-tight">{title}</CardTitle>}
-                    {description && <CardDescription className="text-sm leading-relaxed">{description}</CardDescription>}
+                    {description && <CardDescription className="text-token-body-sm leading-relaxed">{description}</CardDescription>}
                 </CardHeader>
             )}
             <CardContent className={cn("flex-1 flex flex-col", contentClassName)}>

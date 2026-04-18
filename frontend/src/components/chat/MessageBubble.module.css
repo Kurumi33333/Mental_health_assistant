@@ -59,6 +59,7 @@
 
 .assistantBubble {
   color: var(--text-primary);
+  font-family: var(--font-chat);
   width: 100%;
   max-width: min(100%, var(--chat-assistant-bubble-max-width, 100%));
   border: none;
@@ -94,7 +95,7 @@
 }
 
 .time {
-  font-size: 0.75rem;
+  font-size: var(--font-size-chat-time);
   color: var(--text-tertiary);
 }
 

@@ -28,57 +28,59 @@ export const BORDER_RADIUS = {
   lg: SHARED['radius-lg'],
 } as const;
 
-// ============ 低饱和度柔和配色系统 ============
+// ============ 极简语义配色系统 ============
 /**
- * 所有颜色均采用低饱和度、中明度策略
- * 避免纯色和高对比撞色，传达平静与可信赖
+ * 全站仅保留暖中性色 + 绿色语义层：
+ * - 文本层：primary / secondary / tertiary
+ * - 品牌层：brand-primary / accent-brand
+ * - 状态层：severity-low / severity-mid / severity-high
  */
 export const COLORS = {
-  // 安全感绿（正向状态）- 低饱和度
+  // 成功/低风险
   safe: {
-    main: SHARED['design-colors-safe-main'],      // 柔和绿 #55b37b
-    light: SHARED['design-colors-safe-light'],     // 浅绿背景
-    subtle: SHARED['design-colors-safe-subtle'],    // 极浅绿
+    main: 'var(--severity-low)',
+    light: 'var(--bg-elevated)',
+    subtle: 'var(--bg-surface)',
   },
-  // 信任蓝（系统主色）- 低饱和度
+  // 主品牌/可信引导
   trust: {
-    main: SHARED['design-colors-trust-main'],      // 柔和蓝 #5b8dd6
-    light: SHARED['design-colors-trust-light'],     // 浅蓝背景
-    subtle: SHARED['design-colors-trust-subtle'],    // 极浅蓝
+    main: 'var(--brand-primary)',
+    light: 'var(--bg-elevated)',
+    subtle: 'var(--bg-surface)',
   },
-  // 关注橙（需要注意）- 低饱和度
+  // 警示中级
   attention: {
-    main: SHARED['design-colors-attention-main'],       // 柔和橙黄 #d9a04f
-    light: SHARED['design-colors-attention-light'],      // 浅橙背景
-    subtle: SHARED['design-colors-attention-subtle'],     // 极浅橙
+    main: 'var(--severity-mid)',
+    light: 'var(--bg-elevated)',
+    subtle: 'var(--bg-surface)',
   },
-  // 警示红（需要干预）- 降低侵略性
+  // 警示高级
   alert: {
-    main: SHARED['design-colors-alert-main'],        // 柔和红 #d66b5f
-    light: SHARED['design-colors-alert-light'],       // 浅红背景
-    subtle: SHARED['design-colors-alert-subtle'],      // 极浅红
+    main: 'var(--severity-high)',
+    light: 'var(--bg-elevated)',
+    subtle: 'var(--bg-surface)',
   },
-  // 中性灰（信息层级）
+  // 中性信息层
   neutral: {
-    main: SHARED['design-colors-neutral-main'],      // 深灰蓝
-    light: SHARED['design-colors-neutral-light'],     // 中灰
-    subtle: SHARED['design-colors-neutral-subtle'],    // 浅灰背景
+    main: 'var(--text-secondary)',
+    light: 'var(--text-tertiary)',
+    subtle: 'var(--bg-elevated)',
   },
-  // 紫系（测评类别区分）
+  // 兼容历史分类命名，映射到极简语义色
   violet: {
-    main: SHARED['design-colors-violet-main'],      // 柔和紫 #8b78c9
-    light: SHARED['design-colors-violet-light'],
-    subtle: SHARED['design-colors-violet-subtle'],
+    main: 'var(--brand-primary)',
+    light: 'var(--bg-elevated)',
+    subtle: 'var(--bg-surface)',
   },
   cyan: {
-    main: SHARED['design-colors-cyan-main'],      // 柔和青 #4bb8c9
-    light: SHARED['design-colors-cyan-light'],
-    subtle: SHARED['design-colors-cyan-subtle'],
+    main: 'var(--accent-brand)',
+    light: 'var(--bg-elevated)',
+    subtle: 'var(--bg-surface)',
   },
   pink: {
-    main: SHARED['design-colors-pink-main'],      // 柔和粉 #d678ab
-    light: SHARED['design-colors-pink-light'],
-    subtle: SHARED['design-colors-pink-subtle'],
+    main: 'var(--severity-mid)',
+    light: 'var(--bg-elevated)',
+    subtle: 'var(--bg-surface)',
   },
 } as const;
 
@@ -125,20 +127,20 @@ export const SPACING = {
  * 避免强阴影，使用轻盈、柔和的层次感
  */
 export const SHADOWS = {
-  // 卡片基础阴影
+  // 卡片基础阴影（脱离 token，避免依赖已删除的 shadow 分组）
   card: {
-    light: TOKENS.light['shadow-card'],
-    dark: TOKENS.dark['shadow-card'],
+    light: '0 1px 3px 0 rgba(90, 60, 30, 0.10), 0 6px 18px -8px rgba(90, 60, 30, 0.18)',
+    dark: '0 1px 3px 0 rgba(90, 60, 30, 0.10), 0 6px 18px -8px rgba(90, 60, 30, 0.18)',
   },
   // 卡片悬浮阴影（交互）
   cardHover: {
-    light: TOKENS.light['shadow-card-hover'],
-    dark: TOKENS.dark['shadow-card-hover'],
+    light: '0 10px 26px -12px rgba(90, 60, 30, 0.26), 0 0 0 1px rgba(90, 60, 30, 0.10)',
+    dark: '0 10px 26px -12px rgba(90, 60, 30, 0.26), 0 0 0 1px rgba(90, 60, 30, 0.10)',
   },
   // Tooltip/弹窗阴影
   elevated: {
-    light: TOKENS.light['shadow-elevated'],
-    dark: TOKENS.dark['shadow-elevated'],
+    light: '0 14px 34px -16px rgba(58, 44, 30, 0.30)',
+    dark: '0 14px 34px -16px rgba(58, 44, 30, 0.30)',
   },
 } as const;
 

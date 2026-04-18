@@ -43,8 +43,8 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
       </motion.div>
 
       <div className="text-center">
-        <h2 className="text-center text-[color:var(--text-primary)] text-2xl font-semibold">今天，你感觉怎么样？</h2>
-        <p className="mx-auto mt-2 max-w-[320px] text-center text-sm leading-[1.6] text-[color:var(--text-tertiary)]">
+        <h2 className="text-[length:var(--font-size-chat-message)] text-center text-[color:var(--text-primary)] font-semibold">今天，你感觉怎么样？</h2>
+        <p className="text-token-body mx-auto mt-2 max-w-[320px] text-center leading-[1.6] text-[color:var(--text-tertiary)]">
           你可以直接倾诉，或从下面的问题开始。我会陪你一起梳理当下的感受与压力来源。
         </p>
       </div>
