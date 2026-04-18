@@ -110,6 +110,7 @@ python -m app.main
 ```
 
 访问 API 文档: http://localhost:8000/docs
+（启用 SQLAdmin 后）访问管理面板: http://localhost:8000/sqladmin
 
 ### 前端应用
 
@@ -185,6 +186,12 @@ ACCESS_TOKEN_EXPIRE_MINUTES=10080
 # Dify
 DIFY_API_KEY=your-dify-api-key
 DIFY_BASE_URL=https://api.dify.ai
+
+# SQLAdmin
+SQLADMIN_ENABLED=false
+SQLADMIN_BASE_URL=/sqladmin
+SQLADMIN_SESSION_SECRET=your-sqladmin-session-secret
+SQLADMIN_HTTPS_ONLY=false
 ```
 
 ## 🧪 测试

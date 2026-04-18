@@ -8,10 +8,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from starlette.middleware.sessions import SessionMiddleware
 from slowapi import Limiter, _rate_limit_exceeded_handler
 from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 
+from app.admin.sqladmin import setup_sqladmin
 from app.core.config import get_settings
 from app.core.exceptions import (
     AppError,
@@ -78,8 +80,24 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+# SQLAdmin 需要 Session 中间件支持
+app.add_middleware(
+    SessionMiddleware,
+    secret_key=settings.SQLADMIN_SESSION_SECRET or settings.SECRET_KEY,
+    same_site="lax",
+    https_only=settings.SQLADMIN_HTTPS_ONLY,
+)
+
 # 注册 API 路由
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
+
+# 注册 SQLAdmin（仅管理员可登录）
+if settings.SQLADMIN_ENABLED:
+    setup_sqladmin(
+        app=app,
+        base_url=settings.SQLADMIN_BASE_URL,
+        session_secret=settings.SQLADMIN_SESSION_SECRET or settings.SECRET_KEY,
+    )
 
 
 # ─── 全局领域异常处理器 ─────────────────────────────────────────────────────────

@@ -3,7 +3,7 @@
 从环境变量加载所有敏感配置（数据库、JWT、Dify API Key 等）
 """
 from pydantic_settings import BaseSettings
-from pydantic import ConfigDict, field_validator
+from pydantic import ConfigDict, field_validator, model_validator
 from functools import lru_cache
 
 
@@ -38,6 +38,12 @@ class Settings(BaseSettings):
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ]
+
+    # SQLAdmin 配置
+    SQLADMIN_ENABLED: bool = False
+    SQLADMIN_BASE_URL: str = "/sqladmin"
+    SQLADMIN_SESSION_SECRET: str | None = None
+    SQLADMIN_HTTPS_ONLY: bool = True
     
     @field_validator('CORS_ORIGINS', mode='before')
     @classmethod
@@ -71,6 +77,26 @@ class Settings(BaseSettings):
                 f"⚠️  SECRET_KEY 长度仅 {len(v)} 字符，必须至少 32 字符以保证安全性。"
             )
         return v
+
+    @field_validator('SQLADMIN_BASE_URL')
+    @classmethod
+    def validate_sqladmin_base_url(cls, v: str) -> str:
+        """校验 SQLAdmin 路由前缀"""
+        if not v.startswith("/"):
+            raise ValueError("SQLADMIN_BASE_URL 必须以 '/' 开头")
+        return v
+
+    @model_validator(mode="after")
+    def validate_sqladmin_settings(self):
+        """校验 SQLAdmin 相关配置安全性"""
+        if (not self.SQLADMIN_ENABLED) or (self.SQLADMIN_SESSION_SECRET is None) or (self.SQLADMIN_SESSION_SECRET == ""):
+            return self
+
+        if self.SQLADMIN_SESSION_SECRET == "your-sqladmin-session-secret-change-this":
+            raise ValueError("⚠️  SQLADMIN_SESSION_SECRET 不能使用示例占位值")
+        if len(self.SQLADMIN_SESSION_SECRET) < 32:
+            raise ValueError("⚠️  SQLADMIN_SESSION_SECRET 长度至少 32 字符")
+        return self
 
     model_config = ConfigDict(
         env_file=".env",

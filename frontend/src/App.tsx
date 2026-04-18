@@ -28,6 +28,7 @@ const AssessmentResultPage = lazy(() => import('./pages/assessment/AssessmentRes
 const ProfilePage = lazy(() => import('./pages/profile/ProfilePage'));
 const AnalyticsPage = lazy(() => import('./pages/analytics/AnalyticsPage'));
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
+const DesignSystemPreviewPage = lazy(() => import('./pages/admin/DesignSystemPreviewPage'));
 const TeacherPage = lazy(() => import('./pages/teacher/TeacherPage'));
 
 function LazyFallback() {
@@ -143,6 +144,16 @@ function App() {
                       <ProtectedRoute>
                         <RoleRoute roles={['admin']}>
                           <AdminPage />
+                        </RoleRoute>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin/design-system"
+                    element={
+                      <ProtectedRoute>
+                        <RoleRoute roles={['admin']}>
+                          <DesignSystemPreviewPage />
                         </RoleRoute>
                       </ProtectedRoute>
                     }

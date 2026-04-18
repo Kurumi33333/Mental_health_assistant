@@ -8,6 +8,7 @@ from types import SimpleNamespace
 import pytest
 
 from app.core.exceptions import AuthenticationError, ExternalServiceError
+from app.core.config import get_settings
 from app.core.deps import get_current_user
 from app.main import app
 
@@ -35,6 +36,14 @@ class TestHealthAndDocs:
         """ReDoc 文档应可访问"""
         response = client.get("/redoc")
         assert response.status_code == 200
+
+    def test_sqladmin_route_available(self, client):
+        """SQLAdmin 路由开关行为应符合配置"""
+        response = client.get("/sqladmin", follow_redirects=False)
+        if get_settings().SQLADMIN_ENABLED:
+            assert response.status_code in (200, 302, 303, 307)
+        else:
+            assert response.status_code == 404
 
 
 class TestAuthEndpoints:

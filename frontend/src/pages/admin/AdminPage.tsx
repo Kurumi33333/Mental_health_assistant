@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { toast } from 'sonner';
 
@@ -8,7 +9,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { api, type UserListItem, type UserPermissionUpdatePayload } from '@/services/api';
 import { EmptyState, GlassCard, PageHeader } from '@/components/common';
-import { Shield, Users } from 'lucide-react';
+import { Palette, Shield, Users } from 'lucide-react';
 
 export default function AdminPage() {
   const [selectedUser, setSelectedUser] = useState<UserListItem | null>(null);
@@ -83,6 +84,14 @@ export default function AdminPage() {
       <div className="h-full overflow-y-auto px-6 py-6">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
           <PageHeader title="管理员中心" description="管理账号权限与查看全局心理数据概览" />
+          <div className="flex justify-end">
+            <Button asChild variant="outline" className="rounded-[var(--radius-pill)]">
+              <Link to="/admin/design-system">
+                <Palette className="mr-2 h-4 w-4" />
+                Design Token 预览
+              </Link>
+            </Button>
+          </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <GlassCard title="学生总数" hover={false}>

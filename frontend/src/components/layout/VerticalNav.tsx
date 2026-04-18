@@ -26,6 +26,12 @@ export default function VerticalNav() {
     // 个人中心按钮将被移动到底部
   ];
 
+  const isActivePath = (path: string): boolean => {
+    if (location.pathname === path) return true;
+    if (path === '/chat') return false;
+    return location.pathname.startsWith(`${path}/`);
+  };
+
   return (
     <div className="glass-surface flex w-16 flex-col items-center gap-1 border-r border-border/65 py-4">
       {/* Logo/Home */}
@@ -45,7 +51,7 @@ export default function VerticalNav() {
       {navItems.map((item) => (
         <Button
           key={item.path}
-          variant={location.pathname === item.path ? 'default' : 'ghost'}
+          variant={isActivePath(item.path) ? 'default' : 'ghost'}
           size="icon"
           onClick={() => navigate(item.path)}
           title={item.label}
