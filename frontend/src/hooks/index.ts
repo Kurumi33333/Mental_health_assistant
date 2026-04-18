@@ -39,6 +39,12 @@ export {
   type UseMessageCacheResult,
 } from './useMessageCache';
 
+export {
+  useWelcomeBubblePhysics,
+  type WelcomeBubblePhysicsConfig,
+  type UseWelcomeBubblePhysicsResult,
+} from './useWelcomeBubblePhysics';
+
 /**
  * 使用示例集合
  */

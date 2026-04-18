@@ -1,8 +1,7 @@
 import { type FC } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-import { ThreadPrimitive } from '@assistant-ui/react';
-import { AnimatedMount } from '@/components/ui/AnimatedMount';
-import { Button } from '@/components/ui/button';
+import { WelcomeBubbleItem } from '@/components/chat/WelcomeBubbleItem';
+import { useWelcomeBubblePhysics } from '@/hooks/useWelcomeBubblePhysics';
 import { CHAT_UX } from '@/lib/chat-ux-config';
 
 interface WelcomeScreenProps {
@@ -18,10 +17,13 @@ const FALLBACK_QUESTIONS = [
 
 export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) => {
   const displayQuestions = (suggestedQuestions.length > 0 ? suggestedQuestions : FALLBACK_QUESTIONS).slice(0, 4);
+  const displayQuestionsKey = displayQuestions.join('\u0000');
   const prefersReducedMotion = useReducedMotion();
-  const floatOffsetY = [...CHAT_UX.welcomeMotion.bubble.floatOffsetY];
-  const floatScale = [...CHAT_UX.welcomeMotion.bubble.floatScale];
-  const floatRotate = [...CHAT_UX.welcomeMotion.bubble.floatRotate];
+  const { playfieldRef, setBubbleNodeRef } = useWelcomeBubblePhysics({
+    enabled: !prefersReducedMotion,
+    questionsKey: displayQuestionsKey,
+    physicsConfig: CHAT_UX.welcomeMotion.physics,
+  });
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-[var(--space-6)] px-6 py-8">
@@ -47,47 +49,38 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
         </p>
       </div>
 
-      <div className="w-full space-y-2">
-        {displayQuestions.map((question, index) => (
-          <AnimatedMount key={`${question}-${index}`} delay={index * CHAT_UX.welcomeMotion.suggestionDelayStepMs}>
-            <motion.div
-              animate={
-                prefersReducedMotion
-                  ? { y: 0, scale: 1, rotate: 0 }
-                  : {
-                      y: floatOffsetY,
-                      scale: floatScale,
-                      rotate: floatRotate,
-                    }
-              }
-              transition={
-                prefersReducedMotion
-                  ? {
-                      duration: CHAT_UX.welcomeMotion.bubble.enterDurationSeconds,
-                      ease: CHAT_UX.mountMotion.ease,
-                    }
-                  : {
-                      duration: CHAT_UX.welcomeMotion.bubble.floatDurationSeconds,
-                      ease: 'easeInOut',
-                      repeat: Infinity,
-                      repeatType: 'loop',
-                      delay: index * CHAT_UX.welcomeMotion.bubble.loopDelayStepSeconds,
-                    }
-              }
-            >
-              <ThreadPrimitive.Suggestion prompt={question} autoSend asChild>
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="chat-message-text glass-surface h-auto w-full justify-start rounded-[var(--radius-pill)] border-border/80 px-5 py-3 text-left font-normal text-[color:var(--text-primary)] transition-[border-color,background-color,box-shadow,transform] motion-duration-fast hover:border-border/90 hover:bg-[var(--interactive-hover-bg-soft)] hover:shadow-[var(--glass-shadow-unified-interactive)]"
-                >
-                  {question}
-                </Button>
-              </ThreadPrimitive.Suggestion>
-            </motion.div>
-          </AnimatedMount>
-        ))}
-      </div>
+      {prefersReducedMotion ? (
+        <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
+          {displayQuestions.map((question, index) => {
+            const radius = CHAT_UX.welcomeMotion.physics.bubbleRadiiPx[index] ?? CHAT_UX.welcomeMotion.physics.bubbleRadiiPx[0];
+            return (
+              <WelcomeBubbleItem key={`${question}-${index}`} question={question} index={index} radius={radius} animated={false} />
+            );
+          })}
+        </div>
+      ) : (
+        <div
+          ref={playfieldRef}
+          className="relative w-full max-w-xl overflow-hidden rounded-[var(--radius-xl)] bg-[color:var(--bg-elevated)]/20"
+          style={{
+            height: CHAT_UX.welcomeMotion.physics.playfieldHeightPx,
+          }}
+        >
+          {displayQuestions.map((question, index) => {
+            const radius = CHAT_UX.welcomeMotion.physics.bubbleRadiiPx[index] ?? CHAT_UX.welcomeMotion.physics.bubbleRadiiPx[0];
+            return (
+              <WelcomeBubbleItem
+                key={`${question}-${index}`}
+                question={question}
+                index={index}
+                radius={radius}
+                animated
+                setBubbleNodeRef={setBubbleNodeRef}
+              />
+            );
+          })}
+        </div>
+      )}
     </div>
   );
 };

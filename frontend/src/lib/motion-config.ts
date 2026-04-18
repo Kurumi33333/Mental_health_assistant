@@ -37,6 +37,23 @@ export const FRAMER_MOTION = {
       enterDurationSeconds: msToSeconds(MOTION.duration.normal),
       loopDelayStepSeconds: 0.28,
     },
+    welcomePhysics: {
+      playfieldHeightPx: 340,
+      wallThicknessPx: 48,
+      bubbleRadiiPx: [76, 72, 78, 74],
+      restitution: 0.9,
+      friction: 0.01,
+      frictionAir: 0.008,
+      initialVelocity: 2.2,
+      impulseIntervalMs: 900,
+      impulseForce: 0.0014,
+    },
+    welcomeBubbleBreathing: {
+      scale: [1, 1.03, 1],
+      opacity: [0.93, 1, 0.93],
+      highlightOpacity: [0.42, 0.62, 0.42],
+      durationSeconds: msToSeconds(MOTION.duration.slow) * 2.2,
+    },
     mount: {
       reducedDuration: 0.1,
       duration: msToSeconds(MOTION.duration.normal),
