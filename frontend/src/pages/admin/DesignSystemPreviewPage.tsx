@@ -169,6 +169,17 @@ const PAGE_SHARED_DEPENDENCIES: Record<Exclude<PreviewPageKey, 'shared'>, string
   ],
 };
 
+const PAGE_TOKEN_HINTS: Record<PreviewPageKey, string[]> = {
+  auth: ['primary', 'ring', 'input', 'radius', 'glass', 'surface', 'text'],
+  chat: ['chat', 'msg', 'sidebar', 'bubble', 'text', 'bg', 'radius'],
+  assessment: ['severity', 'interaction', 'card', 'radius', 'space', 'shadow', 'text'],
+  analytics: ['severity', 'chart', 'shadow', 'radius', 'space', 'text', 'surface'],
+  profile: ['card', 'text', 'radius', 'shadow', 'space', 'surface'],
+  admin: ['surface', 'interaction', 'radius', 'shadow', 'text', 'glass'],
+  teacher: ['surface', 'interaction', 'radius', 'shadow', 'text', 'glass'],
+  shared: [''],
+};
+
 const HSL_TRIPLET_PATTERN = /^-?\d+(\.\d+)?\s+-?\d+(\.\d+)?%\s+-?\d+(\.\d+)?%$/;
 const COMPONENT_MODULES = import.meta.glob('../../components/**/*.tsx', { eager: true }) as Record<string, Record<string, unknown>>;
 
@@ -592,10 +603,6 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
   },
 ];
 
-const SHOWCASE_MODULE_SET = new Set(
-  COMPONENT_SHOWCASES.flatMap((showcase) => [showcase.modulePath, ...(showcase.relatedModules ?? [])])
-);
-
 export default function DesignSystemPreviewPage() {
   const [activeSection, setActiveSection] = useState<TokenSectionKey>('shared');
   const [activePage, setActivePage] = useState<PreviewPageKey>('chat');
@@ -647,17 +654,35 @@ export default function DesignSystemPreviewPage() {
   }, [activePage, componentInventory, componentSearchKeyword]);
 
   const pageShowcases = useMemo(() => COMPONENT_SHOWCASES.filter((showcase) => showcase.page === activePage), [activePage]);
+  const filteredShowcases = useMemo(() => {
+    const keyword = componentSearchKeyword.trim().toLowerCase();
+    if (!keyword) return pageShowcases;
+    return pageShowcases.filter(
+      (showcase) =>
+        showcase.title.toLowerCase().includes(keyword) ||
+        showcase.annotation.toLowerCase().includes(keyword) ||
+        showcase.id.toLowerCase().includes(keyword) ||
+        showcase.modulePath.toLowerCase().includes(keyword)
+    );
+  }, [componentSearchKeyword, pageShowcases]);
+
+  const scopedSectionRows = useMemo(() => {
+    if (activePage === 'shared') return sectionRows;
+    const hints = PAGE_TOKEN_HINTS[activePage];
+    const rows = sectionRows.filter((row) => hints.some((hint) => row.key.includes(hint) || row.group.includes(hint)));
+    return rows.length > 0 ? rows : sectionRows;
+  }, [activePage, sectionRows]);
 
   const filteredTokenRows = useMemo(() => {
-    if (!tokenSearchKeyword.trim()) return sectionRows;
+    if (!tokenSearchKeyword.trim()) return scopedSectionRows;
     const keyword = tokenSearchKeyword.trim().toLowerCase();
-    return sectionRows.filter(
+    return scopedSectionRows.filter(
       (row) =>
         row.key.toLowerCase().includes(keyword) ||
         row.value.toLowerCase().includes(keyword) ||
         row.group.toLowerCase().includes(keyword)
     );
-  }, [sectionRows, tokenSearchKeyword]);
+  }, [scopedSectionRows, tokenSearchKeyword]);
 
   const groupedTokenRows = useMemo(() => {
     const grouped: Record<string, TokenRow[]> = {};
@@ -696,14 +721,10 @@ export default function DesignSystemPreviewPage() {
             </div>
           </div>
 
-          <GlassCard
-            title="顶部分类导航"
-            description="一级分类：Page；二级分类：配色 / 组件。只展示当前分类内容，减少信息噪音。"
-            hover={false}
-          >
+          <GlassCard title="分类导航" description="一级：Page；二级：配色 / 组件。下方内容仅渲染当前分类。" hover={false}>
             <div className="space-y-4">
-              <div>
-                <div className="mb-2 text-xs text-[color:var(--text-tertiary)]">一级分类 · Page</div>
+              <div className="space-y-2">
+                <div className="text-xs text-[color:var(--text-tertiary)]">一级分类 · Page</div>
                 <div className="flex flex-wrap gap-2">
                   {(Object.keys(PAGE_META) as PreviewPageKey[]).map((pageKey) => (
                     <Button
@@ -720,8 +741,8 @@ export default function DesignSystemPreviewPage() {
                 </div>
               </div>
 
-              <div>
-                <div className="mb-2 text-xs text-[color:var(--text-tertiary)]">二级分类 · 内容域</div>
+              <div className="space-y-2">
+                <div className="text-xs text-[color:var(--text-tertiary)]">二级分类 · 内容域</div>
                 <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
@@ -743,105 +764,104 @@ export default function DesignSystemPreviewPage() {
                 </div>
               </div>
 
-              <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2 text-xs text-[color:var(--text-secondary)]">
-                <span className="font-medium text-[color:var(--text-primary)]">{activePageMeta.label}</span> · {activePageMeta.route} · {activePageMeta.description}
+              <div className="grid gap-2 sm:grid-cols-3">
+                <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2 text-xs text-[color:var(--text-secondary)]">
+                  当前页面：<span className="font-medium text-[color:var(--text-primary)]">{activePageMeta.label}</span>
+                </div>
+                <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2 text-xs text-[color:var(--text-secondary)]">
+                  路由：<span className="font-mono text-[color:var(--text-primary)]">{activePageMeta.route}</span>
+                </div>
+                <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2 text-xs text-[color:var(--text-secondary)]">
+                  当前内容：<span className="font-medium text-[color:var(--text-primary)]">{activeLayer === 'components' ? '组件预览' : '配色目录'}</span>
+                </div>
               </div>
             </div>
           </GlassCard>
 
           {activeLayer === 'components' ? (
-            <div className="grid gap-6 xl:grid-cols-[1.2fr_1.8fr]">
-              <GlassCard title="组件实时预览（按页面）" description="可独立渲染的组件直接展示，强依赖组件在清单中保留模块记录" hover={false}>
-                <div className="space-y-4">
-                  {pageShowcases.length === 0 ? (
-                    <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-6 text-sm text-[color:var(--text-tertiary)]">
-                      当前页面分类暂无独立示例，组件已在模块清单中加载。
-                    </div>
-                  ) : (
-                    pageShowcases.map((showcase) => (
-                      <div key={showcase.id} className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 p-3">
-                        <div className="mb-2 flex items-center justify-between gap-2">
-                          <div className="text-sm font-semibold text-[color:var(--text-primary)]">
-                            {showcase.id} · {showcase.title}
-                          </div>
-                          <div className="rounded-[var(--radius-pill)] border border-border/65 px-2 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
-                            live demo
-                          </div>
-                        </div>
-
-                        <DemoBoundary>
-                          <div className="mb-3">{showcase.render()}</div>
-                        </DemoBoundary>
-
-                        <div className="text-xs text-[color:var(--text-secondary)]">{showcase.annotation}</div>
-                        <div className="mt-2 flex flex-wrap gap-1.5">
-                          {showcase.tokens.map((token) => (
-                            <span
-                              key={`${showcase.id}-${token}`}
-                              className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-surface)]/72 px-2 py-0.5 font-mono text-[10px] text-[color:var(--text-tertiary)]"
-                            >
-                              {token}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    ))
-                  )}
-                </div>
-              </GlassCard>
-
-              <GlassCard title="组件模块清单（自动加载）" description="所有 frontend/src/components 模块均已载入，按页面分类过滤" hover={false}>
+            <div className="grid gap-6 xl:grid-cols-[1.5fr_1fr]">
+              <GlassCard
+                title={`${activePageMeta.label} · 组件预览`}
+                description="可直接渲染的组件示例。使用搜索可同时过滤示例与模块索引。"
+                hover={false}
+              >
                 <div className="space-y-4">
                   <Input
                     value={componentSearchKeyword}
                     onChange={(event) => setComponentSearchKeyword(event.target.value)}
-                    placeholder="搜索组件名 / 文件路径 / 导出名"
+                    placeholder="搜索组件示例 / 模块路径 / 注释"
                     className="rounded-[var(--radius-md)]"
                   />
 
-                  <div className="max-h-[46rem] space-y-2 overflow-y-auto pr-1">
+                  {filteredShowcases.length === 0 ? (
+                    <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-8 text-center text-sm text-[color:var(--text-tertiary)]">
+                      当前筛选下暂无可渲染示例。
+                    </div>
+                  ) : (
+                    <div className="space-y-3">
+                      {filteredShowcases.map((showcase) => (
+                        <div key={showcase.id} className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 p-3">
+                          <div className="mb-2 flex items-center justify-between gap-2">
+                            <div className="text-sm font-semibold text-[color:var(--text-primary)]">
+                              {showcase.id} · {showcase.title}
+                            </div>
+                            <div className="rounded-[var(--radius-pill)] border border-border/65 px-2 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
+                              {showcase.modulePath.replace('../../components/', '')}
+                            </div>
+                          </div>
+
+                          <div className="mb-2 rounded-[var(--radius-md)] border border-border/65 bg-[color:var(--bg-surface)]/68 p-2">
+                            <DemoBoundary>{showcase.render()}</DemoBoundary>
+                          </div>
+
+                          <details className="rounded-[var(--radius-md)] border border-border/65 bg-[color:var(--bg-surface)]/55 px-2 py-1.5">
+                            <summary className="cursor-pointer text-xs text-[color:var(--text-secondary)]">说明与 Token</summary>
+                            <div className="mt-2 text-xs text-[color:var(--text-secondary)]">{showcase.annotation}</div>
+                            <div className="mt-2 flex flex-wrap gap-1.5">
+                              {showcase.tokens.map((token) => (
+                                <span
+                                  key={`${showcase.id}-${token}`}
+                                  className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-elevated)]/58 px-2 py-0.5 font-mono text-[10px] text-[color:var(--text-tertiary)]"
+                                >
+                                  {token}
+                                </span>
+                              ))}
+                            </div>
+                          </details>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              </GlassCard>
+
+              <GlassCard title="模块索引" description={`按 ${activePageMeta.label} 过滤 · 共 ${filteredInventory.length} 个`} hover={false}>
+                <div className="space-y-2">
+                  <div className="grid grid-cols-[110px_minmax(0,1fr)_90px] gap-2 rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-2 py-2 text-xs font-semibold text-[color:var(--text-secondary)]">
+                    <div>组件</div>
+                    <div>模块路径</div>
+                    <div className="text-right">导出数</div>
+                  </div>
+
+                  <div className="max-h-[50rem] space-y-1.5 overflow-y-auto pr-1">
                     {filteredInventory.length === 0 ? (
                       <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-6 text-center text-sm text-[color:var(--text-tertiary)]">
                         未找到匹配组件。
                       </div>
                     ) : (
                       filteredInventory.map((item) => (
-                        <div key={item.path} className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/26 p-2.5">
-                          <div className="mb-1.5 flex items-center justify-between gap-2">
-                            <div className="text-sm text-[color:var(--text-primary)]">
-                              {item.id} · {item.name}
+                        <div
+                          key={item.path}
+                          className="grid grid-cols-[110px_minmax(0,1fr)_90px] items-center gap-2 rounded-[var(--radius-md)] border border-border/65 bg-[color:var(--bg-surface)]/72 px-2 py-2 text-xs"
+                        >
+                          <div className="font-medium text-[color:var(--text-primary)]">{item.name}</div>
+                          <div className="min-w-0">
+                            <div className="truncate font-mono text-[11px] text-[color:var(--text-tertiary)]">{item.path}</div>
+                            <div className="mt-1 truncate text-[10px] text-[color:var(--text-tertiary)]">
+                              {item.exports.length === 0 ? 'default export' : item.exports.join(', ')}
                             </div>
-                            <div className="rounded-[var(--radius-pill)] border border-border/65 px-2 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
-                              {SHOWCASE_MODULE_SET.has(item.path) ? 'demo ready' : 'catalog only'}
-                            </div>
                           </div>
-                          <div className="truncate font-mono text-[11px] text-[color:var(--text-tertiary)]">{item.path}</div>
-                          <div className="mt-1.5 flex flex-wrap gap-1.5">
-                            {item.pageKeys.map((pageKey) => (
-                              <span
-                                key={`${item.path}-${pageKey}`}
-                                className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-surface)]/70 px-1.5 py-0.5 text-[10px] text-[color:var(--text-tertiary)]"
-                              >
-                                {PAGE_META[pageKey].label}
-                              </span>
-                            ))}
-                          </div>
-                          <div className="mt-1.5 flex flex-wrap gap-1.5">
-                            {item.exports.length === 0 ? (
-                              <span className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-surface)]/70 px-1.5 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
-                                default export
-                              </span>
-                            ) : (
-                              item.exports.map((exportName) => (
-                                <span
-                                  key={`${item.path}-${exportName}`}
-                                  className="rounded-[var(--radius-pill)] border border-border/65 bg-[color:var(--bg-surface)]/70 px-1.5 py-0.5 font-mono text-[10px] text-[color:var(--text-tertiary)]"
-                                >
-                                  {exportName}
-                                </span>
-                              ))
-                            )}
-                          </div>
+                          <div className="text-right text-[color:var(--text-secondary)]">{item.exports.length || 1}</div>
                         </div>
                       ))
                     )}
@@ -850,18 +870,18 @@ export default function DesignSystemPreviewPage() {
               </GlassCard>
             </div>
           ) : (
-            <div className="grid gap-6 xl:grid-cols-[1.1fr_1.9fr]">
+            <div className="grid gap-6 xl:grid-cols-[1fr_1.8fr]">
               <div className="space-y-6">
-                <GlassCard title="一致性门禁状态" description="token:check 会执行自动化样式门禁（防止回退）" hover={false}>
+                <GlassCard title="配色视图摘要" description="根据当前 Page 自动聚焦相关 token（无命中时回退全量）" hover={false}>
                   <div className="space-y-2 text-xs text-[color:var(--text-secondary)]">
                     <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
-                      禁止新增：<span className="font-mono">旧动效时长类</span>、<span className="font-mono">默认阴影档位</span>、<span className="font-mono">默认圆角档位</span>
+                      当前 Page 相关 token：<span className="font-medium text-[color:var(--text-primary)]">{scopedSectionRows.length}</span>
                     </div>
                     <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
-                      禁止新增：<span className="font-mono">直接缓动字面量</span> 与阴影字面量（<span className="font-mono">hsl/color-mix</span>）。
+                      当前筛选结果：<span className="font-medium text-[color:var(--text-primary)]">{filteredTokenRows.length}</span>
                     </div>
-                    <div className="text-[color:var(--text-tertiary)]">
-                      统一替代：<span className="font-mono">var(--radius-*)</span>、<span className="font-mono">var(--shadow-*)</span>、<span className="font-mono">motion-duration-*</span> 与中心动效配置。
+                    <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
+                      分组数量：<span className="font-medium text-[color:var(--text-primary)]">{groupedTokenRows.length}</span>
                     </div>
                   </div>
                 </GlassCard>
@@ -902,9 +922,20 @@ export default function DesignSystemPreviewPage() {
                     </div>
                   </div>
                 </GlassCard>
+
+                <GlassCard title="一致性门禁状态" description="token:check 会阻断样式回退" hover={false}>
+                  <div className="space-y-2 text-xs text-[color:var(--text-secondary)]">
+                    <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
+                      禁止新增：<span className="font-mono">旧动效时长类</span>、<span className="font-mono">默认阴影档位</span>、<span className="font-mono">默认圆角档位</span>
+                    </div>
+                    <div className="rounded-[var(--radius-md)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-2">
+                      统一替代：<span className="font-mono">var(--radius-*)</span>、<span className="font-mono">var(--shadow-*)</span>、<span className="font-mono">motion-duration-*</span>
+                    </div>
+                  </div>
+                </GlassCard>
               </div>
 
-              <GlassCard title="Token 目录（自动同步）" description="按分组分类展示，支持搜索、编号与色值预览" hover={false}>
+              <GlassCard title={`${activePageMeta.label} · Token 目录`} description="按分组查看并支持折叠，提升长列表可读性" hover={false}>
                 <div className="space-y-4">
                   <div className="flex flex-wrap gap-2">
                     {(Object.keys(SECTION_META) as TokenSectionKey[]).map((section) => (
@@ -924,48 +955,54 @@ export default function DesignSystemPreviewPage() {
                   <Input
                     value={tokenSearchKeyword}
                     onChange={(event) => setTokenSearchKeyword(event.target.value)}
-                    placeholder="搜索 token 名称/值/分组"
+                    placeholder="搜索 token 名称 / 值 / 分组"
                     className="rounded-[var(--radius-md)]"
                   />
 
-                  <div className="max-h-[52rem] space-y-4 overflow-y-auto pr-1">
+                  <div className="max-h-[58rem] space-y-2 overflow-y-auto pr-1">
                     {groupedTokenRows.length === 0 ? (
                       <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/30 px-3 py-6 text-center text-sm text-[color:var(--text-tertiary)]">
                         未找到匹配 token，请调整搜索关键字。
                       </div>
                     ) : (
-                      groupedTokenRows.map(([groupName, rows]) => (
-                        <div key={groupName} className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/28 p-3">
-                          <div className="mb-2 flex items-center justify-between">
-                            <div className="text-sm font-semibold text-[color:var(--text-primary)]">{groupName}</div>
-                            <div className="text-xs text-[color:var(--text-tertiary)]">{rows.length} items</div>
-                          </div>
-
-                          <div className="space-y-2">
+                      groupedTokenRows.map(([groupName, rows], index) => (
+                        <details
+                          key={groupName}
+                          open={tokenSearchKeyword.trim().length > 0 || index === 0}
+                          className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/28"
+                        >
+                          <summary className="cursor-pointer px-3 py-2 text-sm font-semibold text-[color:var(--text-primary)]">
+                            {groupName} <span className="ml-1 text-xs font-normal text-[color:var(--text-tertiary)]">({rows.length})</span>
+                          </summary>
+                          <div className="space-y-1 border-t border-border/60 p-2">
+                            <div className="grid grid-cols-[84px_minmax(140px,1fr)_minmax(160px,1fr)_72px] gap-2 rounded-[var(--radius-sm)] bg-[color:var(--bg-surface)]/65 px-2 py-1.5 text-[11px] font-semibold text-[color:var(--text-secondary)]">
+                              <div>编号</div>
+                              <div>Token</div>
+                              <div>值</div>
+                              <div className="text-right">色块</div>
+                            </div>
                             {rows.map((row) => (
                               <div
                                 key={row.id}
-                                className="grid grid-cols-[92px_minmax(160px,1fr)_minmax(190px,1fr)_80px] items-center gap-2 rounded-[var(--radius-md)] border border-border/65 bg-[color:var(--bg-surface)]/75 px-2 py-2 text-xs"
+                                className="grid grid-cols-[84px_minmax(140px,1fr)_minmax(160px,1fr)_72px] items-center gap-2 rounded-[var(--radius-sm)] border border-border/60 bg-[color:var(--bg-surface)]/72 px-2 py-1.5 text-xs"
                               >
                                 <div className="font-mono text-[color:var(--text-tertiary)]">{row.id}</div>
                                 <div className="min-w-0">
                                   <div className="truncate text-[color:var(--text-primary)]">{row.key}</div>
-                                  <div className="truncate font-mono text-[color:var(--text-tertiary)]">{row.cssVar}</div>
+                                  <div className="truncate font-mono text-[10px] text-[color:var(--text-tertiary)]">{row.cssVar}</div>
                                 </div>
-                                <div className="min-w-0 truncate font-mono text-[color:var(--text-secondary)]">{row.value}</div>
+                                <div className="truncate font-mono text-[color:var(--text-secondary)]">{row.value}</div>
                                 <div className="flex justify-end">
                                   {row.preview ? (
-                                    <div className="h-6 w-12 rounded-[var(--radius-sm)] border border-border/70" style={{ background: row.preview }} title={row.value} />
+                                    <div className="h-5 w-10 rounded-[var(--radius-sm)] border border-border/70" style={{ background: row.preview }} title={row.value} />
                                   ) : (
-                                    <div className="rounded-[var(--radius-sm)] border border-border/70 bg-[color:var(--bg-elevated)]/40 px-1.5 py-0.5 text-[10px] text-[color:var(--text-tertiary)]">
-                                      N/A
-                                    </div>
+                                    <span className="text-[10px] text-[color:var(--text-tertiary)]">N/A</span>
                                   )}
                                 </div>
                               </div>
                             ))}
                           </div>
-                        </div>
+                        </details>
                       ))
                     )}
                   </div>
