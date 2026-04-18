@@ -37,6 +37,7 @@ interface TokenRow {
   cssVar: string;
   group: string;
   preview: string | null;
+  note: string;
 }
 
 interface ComponentInventoryItem {
@@ -266,6 +267,47 @@ function resolveColorPreview(rawValue: string): string | null {
   return null;
 }
 
+function getTokenNote(tokenName: string, group: string): string {
+  if (tokenName.includes('primary-foreground')) return '主按钮/主色块上的反色文字';
+  if (tokenName.includes('primary')) return '品牌主色与核心 CTA 强调';
+  if (tokenName.includes('secondary')) return '次级容器与弱化交互背景';
+  if (tokenName.includes('muted')) return '低对比度背景或弱提示文本';
+  if (tokenName.includes('foreground')) return '主阅读文本颜色';
+  if (tokenName.includes('background')) return '页面或模块主背景';
+  if (tokenName.includes('border')) return '边框与分割线层级';
+  if (tokenName.includes('input')) return '输入控件边框/容器';
+  if (tokenName.includes('ring')) return 'focus-visible 焦点环';
+  if (tokenName.includes('destructive') || tokenName.includes('alert') || tokenName.includes('high')) return '高风险/危险操作语义色';
+  if (tokenName.includes('safe') || tokenName.includes('low')) return '安全或低风险状态语义色';
+  if (tokenName.includes('crisis') || tokenName.includes('severity')) return '风险等级映射颜色';
+  if (tokenName.includes('sidebar')) return '聊天侧栏背景与激活态';
+  if (tokenName.includes('msg') || tokenName.includes('bubble')) return '聊天消息气泡前景/背景';
+  if (tokenName.includes('glass')) return '玻璃态容器协议参数';
+  if (tokenName.includes('surface') || tokenName.includes('card')) return '卡片/表面层级颜色';
+  if (tokenName.includes('shadow')) return '阴影层级变量（非字面量）';
+  if (tokenName.includes('radius')) return '圆角尺度系统（sm~pill）';
+  if (tokenName.includes('space')) return '间距尺度系统';
+  if (tokenName.includes('motion') || tokenName.includes('duration') || tokenName.includes('ease')) return '统一动效时长与缓动';
+  if (tokenName.startsWith('palette-')) return '基础色板原子色（供语义 token 映射）';
+
+  switch (group) {
+    case 'semantic':
+      return '语义 token：优先用于业务样式消费';
+    case 'chat':
+      return '聊天域 token：消息、侧栏、输入等专用';
+    case 'palette':
+      return '基础色板：建议通过语义层间接使用';
+    case 'shadow':
+      return '阴影 token：统一层级，不用 shadow 字面量';
+    case 'radius':
+      return '圆角 token：统一组件圆角档位';
+    case 'space':
+      return '间距 token：统一布局与内边距';
+    default:
+      return '通用设计 token';
+  }
+}
+
 function buildTokenRows(section: TokenSectionKey): TokenRow[] {
   const tokenEntries = Object.entries(TOKENS[section]);
   const prefix = SECTION_META[section].prefix;
@@ -278,6 +320,7 @@ function buildTokenRows(section: TokenSectionKey): TokenRow[] {
     cssVar: `--${key}`,
     group: getTokenGroup(key),
     preview: resolveColorPreview(String(value)),
+    note: getTokenNote(key, getTokenGroup(key)),
   }));
 }
 
@@ -680,7 +723,8 @@ export default function DesignSystemPreviewPage() {
       (row) =>
         row.key.toLowerCase().includes(keyword) ||
         row.value.toLowerCase().includes(keyword) ||
-        row.group.toLowerCase().includes(keyword)
+        row.group.toLowerCase().includes(keyword) ||
+        row.note.toLowerCase().includes(keyword)
     );
   }, [scopedSectionRows, tokenSearchKeyword]);
 
@@ -975,16 +1019,17 @@ export default function DesignSystemPreviewPage() {
                             {groupName} <span className="ml-1 text-xs font-normal text-[color:var(--text-tertiary)]">({rows.length})</span>
                           </summary>
                           <div className="space-y-1 border-t border-border/60 p-2">
-                            <div className="grid grid-cols-[84px_minmax(140px,1fr)_minmax(160px,1fr)_72px] gap-2 rounded-[var(--radius-sm)] bg-[color:var(--bg-surface)]/65 px-2 py-1.5 text-[11px] font-semibold text-[color:var(--text-secondary)]">
+                            <div className="grid grid-cols-[84px_minmax(140px,1fr)_minmax(130px,1fr)_minmax(180px,1.2fr)_72px] gap-2 rounded-[var(--radius-sm)] bg-[color:var(--bg-surface)]/65 px-2 py-1.5 text-[11px] font-semibold text-[color:var(--text-secondary)]">
                               <div>编号</div>
                               <div>Token</div>
                               <div>值</div>
+                              <div>备注</div>
                               <div className="text-right">色块</div>
                             </div>
                             {rows.map((row) => (
                               <div
                                 key={row.id}
-                                className="grid grid-cols-[84px_minmax(140px,1fr)_minmax(160px,1fr)_72px] items-center gap-2 rounded-[var(--radius-sm)] border border-border/60 bg-[color:var(--bg-surface)]/72 px-2 py-1.5 text-xs"
+                                className="grid grid-cols-[84px_minmax(140px,1fr)_minmax(130px,1fr)_minmax(180px,1.2fr)_72px] items-center gap-2 rounded-[var(--radius-sm)] border border-border/60 bg-[color:var(--bg-surface)]/72 px-2 py-1.5 text-xs"
                               >
                                 <div className="font-mono text-[color:var(--text-tertiary)]">{row.id}</div>
                                 <div className="min-w-0">
@@ -992,6 +1037,7 @@ export default function DesignSystemPreviewPage() {
                                   <div className="truncate font-mono text-[10px] text-[color:var(--text-tertiary)]">{row.cssVar}</div>
                                 </div>
                                 <div className="truncate font-mono text-[color:var(--text-secondary)]">{row.value}</div>
+                                <div className="truncate text-[color:var(--text-secondary)]">{row.note}</div>
                                 <div className="flex justify-end">
                                   {row.preview ? (
                                     <div className="h-5 w-10 rounded-[var(--radius-sm)] border border-border/70" style={{ background: row.preview }} title={row.value} />
