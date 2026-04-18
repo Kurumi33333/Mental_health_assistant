@@ -208,3 +208,49 @@ class TestChatEndpoints:
         response = authed_client.get("/api/v1/chat/messages/test-message-id/suggested")
         assert response.status_code == 502
         assert "获取建议问题失败" in response.json().get("detail", "")
+
+
+class TestRbacEndpoints:
+    """RBAC 管理端点测试"""
+
+    def test_admin_users_without_token(self, client):
+        response = client.get("/api/v1/admin/users")
+        assert response.status_code == 401
+
+    def test_admin_users_with_teacher_forbidden(self, client):
+        app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=2, role="teacher")
+        try:
+            response = client.get("/api/v1/admin/users")
+            assert response.status_code == 403
+        finally:
+            app.dependency_overrides.pop(get_current_user, None)
+
+    def test_admin_users_with_admin_success(self, client, monkeypatch):
+        app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=1, role="admin")
+        monkeypatch.setattr("app.api.v1.admin.AdminService.list_users", lambda *args, **kwargs: [])
+        try:
+            response = client.get("/api/v1/admin/users")
+            assert response.status_code == 200
+            assert response.json() == []
+        finally:
+            app.dependency_overrides.pop(get_current_user, None)
+
+    def test_teacher_overview_with_teacher_success(self, client, monkeypatch):
+        app.dependency_overrides[get_current_user] = lambda: SimpleNamespace(id=2, role="teacher")
+        monkeypatch.setattr(
+            "app.api.v1.teacher.TeacherService.get_teacher_overview",
+            lambda *args, **kwargs: {
+                "scope_count": 1,
+                "total_students": 0,
+                "high_risk_students": 0,
+                "medium_risk_students": 0,
+                "low_risk_students": 0,
+                "students": [],
+            },
+        )
+        try:
+            response = client.get("/api/v1/teacher/overview")
+            assert response.status_code == 200
+            assert response.json()["scope_count"] == 1
+        finally:
+            app.dependency_overrides.pop(get_current_user, None)

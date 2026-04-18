@@ -9,7 +9,12 @@ from app.schemas.auth import UserRegister, UserLogin
 from app.core.security import hash_password, verify_password, create_access_token
 from app.core.validators import validate_email, validate_password, validate_name, ValidationError
 from app.core.exceptions import AuthenticationError, ForbiddenError, ConflictError
-from app.core.constants import ERR_EMAIL_OR_PASSWORD_WRONG, ERR_ACCOUNT_DISABLED
+from app.core.constants import (
+    ERR_EMAIL_OR_PASSWORD_WRONG,
+    ERR_ACCOUNT_DISABLED,
+    USER_ROLE_STUDENT,
+    ACCOUNT_STATUS_ACTIVE,
+)
 from app.repositories.instances import user_crud
 
 
@@ -47,7 +52,10 @@ class AuthService:
             'email': user_data.email,
             'password_hash': hash_password(user_data.password),
             'name': user_data.name,
-            'is_active': True
+            'role': USER_ROLE_STUDENT,
+            'is_active': True,
+            'account_status': ACCOUNT_STATUS_ACTIVE,
+            'must_reset_password': False,
         }
         
         new_user = user_crud.create(db, obj_in=user_dict)
@@ -103,7 +111,7 @@ class AuthService:
             raise AuthenticationError(ERR_EMAIL_OR_PASSWORD_WRONG)
         
         # 检查账户状态
-        if not user.is_active:
+        if not user.is_active or user.account_status != ACCOUNT_STATUS_ACTIVE:
             raise ForbiddenError(ERR_ACCOUNT_DISABLED)
         
         return user
@@ -119,7 +127,7 @@ class AuthService:
         Returns:
             JWT token 字符串
         """
-        token_data = {"sub": str(user.id)}
+        token_data = {"sub": str(user.id), "role": user.role}
         return create_access_token(token_data)
     
     @staticmethod

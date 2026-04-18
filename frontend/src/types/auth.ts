@@ -21,7 +21,13 @@ export interface AuthResponse {
 export interface User {
   id: number;
   email: string;
-  name: string;
+  name: string | null;
+  role: 'student' | 'teacher' | 'admin';
+  department: string | null;
+  grade: string | null;
+  class_name: string | null;
   is_active: boolean;
+  account_status: 'active' | 'disabled' | 'pending';
+  must_reset_password: boolean;
   created_at: string;
 }

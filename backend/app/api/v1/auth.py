@@ -7,6 +7,7 @@ from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy.orm import Session
 from slowapi import Limiter
 from slowapi.util import get_remote_address
+from datetime import datetime, timezone
 
 from app.core.deps import get_db, get_current_user
 from app.models.user import User
@@ -62,6 +63,8 @@ def login(
     )
     
     # 生成 token
+    user.last_login_at = datetime.now(timezone.utc).replace(microsecond=0)
+    db.commit()
     access_token = AuthService.create_user_token(user)
     
     return Token(access_token=access_token, token_type="bearer")

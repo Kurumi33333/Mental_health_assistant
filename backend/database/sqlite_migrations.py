@@ -20,6 +20,9 @@ def run_sqlite_migrations(db_file: Path, echo: EchoFn, secho: SechoFn) -> None:
         _migrate_users_password_changed_at(cursor, conn, echo, secho)
         _migrate_messages_status(cursor, conn, echo, secho)
         _migrate_assessment_templates_track(cursor, conn, echo, secho)
+        _migrate_users_rbac_fields(cursor, conn, echo, secho)
+        _migrate_teacher_class_scopes(cursor, conn, echo, secho)
+        _migrate_authorization_audit_logs(cursor, conn, echo, secho)
     except sqlite3.Error:
         conn.rollback()
         raise
@@ -94,3 +97,113 @@ def _migrate_assessment_templates_track(cursor: sqlite3.Cursor, conn: sqlite3.Co
         secho("✅ assessment_templates.track 迁移成功！")
     else:
         secho("✅ 'assessment_templates.track' 已存在，跳过。")
+
+
+def _migrate_users_rbac_fields(cursor: sqlite3.Cursor, conn: sqlite3.Connection, echo: EchoFn, secho: SechoFn) -> None:
+    cursor.execute("PRAGMA table_info(users)")
+    columns = [col[1] for col in cursor.fetchall()]
+
+    added_columns: list[str] = []
+    if "role" not in columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN role TEXT")
+        added_columns.append("role")
+    if "department" not in columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN department TEXT")
+        added_columns.append("department")
+    if "grade" not in columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN grade TEXT")
+        added_columns.append("grade")
+    if "class_name" not in columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN class_name TEXT")
+        added_columns.append("class_name")
+    if "account_status" not in columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN account_status TEXT")
+        added_columns.append("account_status")
+    if "status_changed_at" not in columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN status_changed_at TIMESTAMP")
+        added_columns.append("status_changed_at")
+    if "status_reason" not in columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN status_reason TEXT")
+        added_columns.append("status_reason")
+    if "must_reset_password" not in columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN must_reset_password INTEGER")
+        added_columns.append("must_reset_password")
+    if "last_login_at" not in columns:
+        cursor.execute("ALTER TABLE users ADD COLUMN last_login_at TIMESTAMP")
+        added_columns.append("last_login_at")
+
+    if "role" in added_columns or "role" in columns:
+        cursor.execute("UPDATE users SET role = 'student' WHERE role IS NULL OR role = ''")
+    if "account_status" in added_columns or "account_status" in columns:
+        cursor.execute("UPDATE users SET account_status = 'active' WHERE account_status IS NULL OR account_status = ''")
+    if "must_reset_password" in added_columns or "must_reset_password" in columns:
+        cursor.execute("UPDATE users SET must_reset_password = 0 WHERE must_reset_password IS NULL")
+
+    conn.commit()
+    if added_columns:
+        secho(f"✅ users RBAC 字段迁移成功：{', '.join(added_columns)}")
+    else:
+        secho("✅ users RBAC 字段已存在，跳过。")
+
+
+def _migrate_teacher_class_scopes(cursor: sqlite3.Cursor, conn: sqlite3.Connection, echo: EchoFn, secho: SechoFn) -> None:
+    cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='teacher_class_scopes'")
+    exists = cursor.fetchone() is not None
+    if exists:
+        secho("✅ teacher_class_scopes 已存在，跳过。")
+        return
+
+    echo("🔧 开始迁移：创建 teacher_class_scopes 表...")
+    cursor.execute(
+        """
+        CREATE TABLE teacher_class_scopes (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            teacher_id INTEGER NOT NULL,
+            department TEXT,
+            grade TEXT,
+            class_name TEXT,
+            is_active INTEGER NOT NULL DEFAULT 1,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+            updated_at TIMESTAMP,
+            FOREIGN KEY (teacher_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+        """
+    )
+    cursor.execute(
+        """
+        CREATE UNIQUE INDEX ix_teacher_scope_unique
+        ON teacher_class_scopes (teacher_id, department, grade, class_name)
+        """
+    )
+    conn.commit()
+    secho("✅ teacher_class_scopes 迁移成功！")
+
+
+def _migrate_authorization_audit_logs(cursor: sqlite3.Cursor, conn: sqlite3.Connection, echo: EchoFn, secho: SechoFn) -> None:
+    cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='authorization_audit_logs'")
+    exists = cursor.fetchone() is not None
+    if exists:
+        secho("✅ authorization_audit_logs 已存在，跳过。")
+        return
+
+    echo("🔧 开始迁移：创建 authorization_audit_logs 表...")
+    cursor.execute(
+        """
+        CREATE TABLE authorization_audit_logs (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            actor_user_id INTEGER,
+            target_user_id INTEGER,
+            action TEXT NOT NULL,
+            reason TEXT,
+            before_state TEXT,
+            after_state TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+            FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL,
+            FOREIGN KEY (target_user_id) REFERENCES users(id) ON DELETE SET NULL
+        )
+        """
+    )
+    cursor.execute("CREATE INDEX ix_authorization_audit_logs_actor_user_id ON authorization_audit_logs (actor_user_id)")
+    cursor.execute("CREATE INDEX ix_authorization_audit_logs_target_user_id ON authorization_audit_logs (target_user_id)")
+    conn.commit()
+    secho("✅ authorization_audit_logs 迁移成功！")

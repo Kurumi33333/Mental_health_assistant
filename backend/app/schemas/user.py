@@ -1,6 +1,7 @@
 """
 用户相关的 Pydantic Schemas
 """
+from typing import Literal
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, field_validator
 from datetime import datetime, timezone
 
@@ -26,7 +27,13 @@ class UserResponse(BaseTimestampSchema):
     id: int
     email: str
     name: str | None = None
+    role: str
+    department: str | None = None
+    grade: str | None = None
+    class_name: str | None = None
     is_active: bool
+    account_status: str
+    must_reset_password: bool
     created_at: datetime
 
 
@@ -40,6 +47,54 @@ class UserAdminUpdate(BaseModel):
     name: str | None = None
     email: str | None = None
     is_active: bool | None = None
+    role: Literal["student", "teacher", "admin"] | None = None
+    department: str | None = None
+    grade: str | None = None
+    class_name: str | None = None
+    account_status: Literal["active", "disabled", "pending"] | None = None
+    must_reset_password: bool | None = None
+    status_reason: str | None = None
+
+
+class TeacherScopeItem(BaseModel):
+    """教师可见班级项"""
+    department: str | None = Field(None, description="系别")
+    grade: str | None = Field(None, description="年级")
+    class_name: str | None = Field(None, description="班级")
+
+
+class UserPermissionUpdate(BaseModel):
+    """管理员授权更新"""
+    role: Literal["student", "teacher", "admin"] = Field(..., description="目标角色")
+    account_status: Literal["active", "disabled", "pending"] | None = Field(None, description="账户状态")
+    department: str | None = Field(None, description="系别")
+    grade: str | None = Field(None, description="年级")
+    class_name: str | None = Field(None, description="班级")
+    must_reset_password: bool | None = Field(None, description="是否强制下次重置密码")
+    reason: str | None = Field(None, max_length=255, description="变更原因")
+    teacher_scopes: list[TeacherScopeItem] = Field(default_factory=list, description="教师可见班级列表")
+
+
+class UserListResponse(BaseModel):
+    """后台用户列表项"""
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    email: str
+    name: str | None = None
+    role: str
+    is_active: bool
+    account_status: str
+    department: str | None = None
+    grade: str | None = None
+    class_name: str | None = None
+    created_at: datetime
+
+
+class UserPermissionResponse(BaseModel):
+    """授权更新返回"""
+    user: UserResponse
+    teacher_scopes: list[TeacherScopeItem] = Field(default_factory=list)
 
 
 class PasswordChange(BaseModel):

@@ -6,5 +6,17 @@ from app.db.base import Base
 from app.models.user import User
 from app.models.conversation import Conversation
 from app.models.message import Message
+from app.models.assessment import AssessmentTemplate, AssessmentQuestion, AssessmentResult
+from app.models.authorization import TeacherClassScope, AuthorizationAuditLog
 
-__all__ = ["Base", "User", "Conversation", "Message"]
+__all__ = [
+    "Base",
+    "User",
+    "Conversation",
+    "Message",
+    "AssessmentTemplate",
+    "AssessmentQuestion",
+    "AssessmentResult",
+    "TeacherClassScope",
+    "AuthorizationAuditLog",
+]

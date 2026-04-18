@@ -11,3 +11,4 @@ from app.models.user import User  # noqa
 from app.models.conversation import Conversation  # noqa
 from app.models.message import Message  # noqa
 from app.models.assessment import AssessmentTemplate, AssessmentQuestion, AssessmentResult  # noqa
+from app.models.authorization import TeacherClassScope, AuthorizationAuditLog  # noqa

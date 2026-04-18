@@ -27,6 +27,8 @@ const AssessmentTestPage = lazy(() => import('./pages/assessment/AssessmentTestP
 const AssessmentResultPage = lazy(() => import('./pages/assessment/AssessmentResultPage'));
 const ProfilePage = lazy(() => import('./pages/profile/ProfilePage'));
 const AnalyticsPage = lazy(() => import('./pages/analytics/AnalyticsPage'));
+const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
+const TeacherPage = lazy(() => import('./pages/teacher/TeacherPage'));
 
 function LazyFallback() {
   return (
@@ -48,6 +50,20 @@ function ProtectedRoute({ children }: { children: React.ReactNode }) {
   }
 
   return isAuthenticated ? <>{children}</> : <Navigate to="/auth" />;
+}
+
+function RoleRoute({
+  children,
+  roles,
+}: {
+  children: React.ReactNode;
+  roles: Array<'student' | 'teacher' | 'admin'>;
+}) {
+  const { user } = useAuth();
+  if (!user) {
+    return <Navigate to="/auth" />;
+  }
+  return roles.includes(user.role) ? <>{children}</> : <Navigate to="/chat" replace />;
 }
 
 function App() {
@@ -108,6 +124,26 @@ function App() {
                     element={
                       <ProtectedRoute>
                         <ProfilePage />
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/teacher"
+                    element={
+                      <ProtectedRoute>
+                        <RoleRoute roles={['teacher', 'admin']}>
+                          <TeacherPage />
+                        </RoleRoute>
+                      </ProtectedRoute>
+                    }
+                  />
+                  <Route
+                    path="/admin"
+                    element={
+                      <ProtectedRoute>
+                        <RoleRoute roles={['admin']}>
+                          <AdminPage />
+                        </RoleRoute>
                       </ProtectedRoute>
                     }
                   />

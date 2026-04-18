@@ -1,12 +1,14 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { MessageSquare, ClipboardList, User, Home, Sun, Moon, BarChart3 } from 'lucide-react';
+import { MessageSquare, ClipboardList, User, Home, Sun, Moon, BarChart3, ShieldCheck, GraduationCap } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useTheme } from '@/contexts/ThemeContext';
+import { useAuth } from '@/contexts/AuthContext';
 
 export default function VerticalNav() {
   const navigate = useNavigate();
   const location = useLocation();
   const { theme, toggleTheme } = useTheme();
+  const { user } = useAuth();
   // ...existing code...
 
   // ...existing code...
@@ -15,6 +17,12 @@ export default function VerticalNav() {
     { path: '/chat', icon: MessageSquare, label: 'AI咨询' },
     { path: '/assessment', icon: ClipboardList, label: '心理自测' },
     { path: '/analytics', icon: BarChart3, label: '数据分析' },
+    ...(user?.role === 'teacher' || user?.role === 'admin'
+      ? [{ path: '/teacher', icon: GraduationCap, label: '教师看板' }]
+      : []),
+    ...(user?.role === 'admin'
+      ? [{ path: '/admin', icon: ShieldCheck, label: '管理员' }]
+      : []),
     // 个人中心按钮将被移动到底部
   ];
 

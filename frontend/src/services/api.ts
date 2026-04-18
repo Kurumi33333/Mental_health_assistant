@@ -45,6 +45,18 @@ export type {
   AnalyticsData,
 } from '@/types/analytics';
 
+export type {
+  TeacherScopeItem,
+  UserListItem,
+  UserPermissionUpdatePayload,
+  UserPermissionUpdateResponse,
+  StudentRiskRecord,
+  DepartmentSummary,
+  CampusOverviewData,
+  TeacherOverviewData,
+  AuditLogItem,
+} from '@/types/rbac';
+
 // 导入供 ApiClient 方法签名使用
 import type { LoginRequest, RegisterRequest, AuthResponse, User } from '@/types/auth';
 import type {
@@ -65,6 +77,14 @@ import type {
   AssessmentStatistics,
 } from '@/types/assessment';
 import type { AnalyticsData } from '@/types/analytics';
+import type {
+  UserListItem,
+  UserPermissionUpdatePayload,
+  UserPermissionUpdateResponse,
+  CampusOverviewData,
+  TeacherOverviewData,
+  AuditLogItem,
+} from '@/types/rbac';
 
 class ApiClient {
   private baseUrl = API_BASE_URL;
@@ -340,6 +360,53 @@ class ApiClient {
     return this.request('/assessments/analytics', {
       params: { days, category },
       errorMsg: '获取分析数据失败',
+    });
+  }
+
+  // ============== 管理员与教师权限 ==============
+
+  async getAdminUsers(params?: {
+    role?: string;
+    department?: string;
+    grade?: string;
+    class_name?: string;
+  }): Promise<UserListItem[]> {
+    return this.request('/admin/users', {
+      params,
+      errorMsg: '获取用户列表失败',
+    });
+  }
+
+  async updateUserPermission(userId: number, payload: UserPermissionUpdatePayload): Promise<UserPermissionUpdateResponse> {
+    return this.request(`/admin/users/${userId}/permissions`, {
+      method: 'PATCH',
+      body: payload,
+      errorMsg: '更新用户权限失败',
+    });
+  }
+
+  async getCampusOverview(params?: {
+    department?: string;
+    grade?: string;
+    class_name?: string;
+    days?: number;
+  }): Promise<CampusOverviewData> {
+    return this.request('/admin/overview', {
+      params,
+      errorMsg: '获取管理员总览失败',
+    });
+  }
+
+  async getAuditLogs(params?: { limit?: number; offset?: number }): Promise<AuditLogItem[]> {
+    return this.request('/admin/audit-logs', {
+      params,
+      errorMsg: '获取审计日志失败',
+    });
+  }
+
+  async getTeacherOverview(): Promise<TeacherOverviewData> {
+    return this.request('/teacher/overview', {
+      errorMsg: '获取教师总览失败',
     });
   }
 }

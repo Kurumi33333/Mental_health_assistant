@@ -11,6 +11,8 @@ from sqlalchemy.orm import Session
 from app.db.session import SessionLocal
 from app.core.security import decode_access_token
 from app.models.user import User
+from app.core.exceptions import ForbiddenError
+from app.core.constants import ACCOUNT_STATUS_ACTIVE
 
 # OAuth2 scheme（从 Authorization header 中提取 token）
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/v1/auth/login")
@@ -41,7 +43,7 @@ def _validate_token_and_get_user(db: Session, payload: dict) -> Optional[User]:
         return None
 
     user = db.query(User).filter(User.id == user_id).first()
-    if user is None or not user.is_active:
+    if user is None or not user.is_active or user.account_status != ACCOUNT_STATUS_ACTIVE:
         return None
 
     # 检查 token 是否在密码修改前签发（JWT 吊销机制）
@@ -80,6 +82,22 @@ def get_current_user(
         raise credentials_exception
 
     return user
+
+
+def require_roles(*allowed_roles: str):
+    """
+    角色权限依赖
+
+    示例：
+        current_user: User = Depends(require_roles("admin", "teacher"))
+    """
+
+    def _checker(current_user: User = Depends(get_current_user)) -> User:
+        if current_user.role not in allowed_roles:
+            raise ForbiddenError("权限不足")
+        return current_user
+
+    return _checker
 
 
 def get_current_user_optional(
