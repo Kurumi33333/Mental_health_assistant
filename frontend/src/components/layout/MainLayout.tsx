@@ -92,15 +92,14 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
         {/* 最左侧：竖向导航栏 */}
         <VerticalNav />
 
-        <div className="relative glass-boundary-clip flex h-full flex-1 overflow-hidden bg-transparent">
-          {/* 侧边栏容器 */}
+        <div className="relative glass-boundary-clip flex h-full min-w-0 flex-1 gap-0 overflow-hidden bg-transparent pl-0">
+          {/* 侧边栏：与主内容同属 flex 行，避免 absolute + margin 与父级 padding 盒基准不一致产生缝隙 */}
           <div
             ref={sidebarRef}
             className={cn(
-              'absolute top-0 left-0 z-20 h-full overflow-hidden glass-boundary-clip bg-[color:var(--sidebar-bg)] transition-transform motion-duration-normal ease-out',
-              showSidebar ? 'translate-x-0' : '-translate-x-full'
+              'relative z-20 h-full shrink-0 overflow-hidden glass-boundary-clip bg-[color:var(--sidebar-bg)] transition-[width] motion-duration-normal ease-out',
+              showSidebar ? 'w-[var(--chat-sidebar-width)]' : 'w-0 min-w-0'
             )}
-            style={{ width: SIDEBAR_WIDTH }}
             aria-hidden={!showSidebar}
             inert={!showSidebar}
           >
@@ -113,8 +112,12 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
             variant="ghost"
             size="icon"
             onClick={onToggleSidebar}
-            className="glass-boundary-safe absolute z-20 h-7 w-7 rounded-full transition-[left,background-color,border-color] motion-duration-normal ease-out hover:bg-[var(--glass-bg-hover)]"
-            style={{ top: '16px', left: showSidebar ? `calc(${SIDEBAR_WIDTH} - ${SIDEBAR_TOGGLE_OFFSET})` : '12px' }}
+            className="glass-boundary-safe z-20 h-7 w-7 rounded-full transition-[left,background-color,border-color] motion-duration-normal ease-out hover:bg-[var(--glass-bg-hover)]"
+            style={{
+              position: 'absolute',
+              top: '16px',
+              left: showSidebar ? `calc(${SIDEBAR_WIDTH} - ${SIDEBAR_TOGGLE_OFFSET})` : '12px',
+            }}
             data-tooltip={showSidebar ? '收起侧栏' : '展开侧栏'}
             aria-label={showSidebar ? '收起侧栏' : '展开侧栏'}
           >
@@ -131,10 +134,9 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
         <div
           ref={mainContentRef}
           className={cn(
-            'relative z-0 flex-1 flex flex-col overflow-hidden overflow-x-hidden min-w-0 transition-[margin-left] motion-duration-normal ease-out',
+            'relative z-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden overflow-x-hidden',
             'fade-in-page' // 新增淡入动画类
           )}
-          style={{ marginLeft: showSidebar ? SIDEBAR_WIDTH : '0px' }}
           tabIndex={-1}
         >
           {children}
