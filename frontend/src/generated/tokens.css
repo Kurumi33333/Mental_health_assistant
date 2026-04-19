@@ -16,6 +16,7 @@
   --palette-ink-text: #3A2C1E;
   --palette-ink-text-sub: #5A4535;
   --palette-ink-text-muted: #8A7060;
+  --palette-neutral-white: #FFFFFF;
   --toast-bg: rgba(251, 247, 242, 0.20);
   --toast-text: rgba(58, 44, 30, 0.92);
   --toast-text-sub: rgba(58, 44, 30, 0.62);
@@ -62,7 +63,7 @@
   --typography-size-button-sm: 16px;
   --typography-size-toast-title: 16px;
   --typography-size-toast-body: 16px;
-  --typography-size-chat-message: 25px;
+  --typography-size-chat-message: 22px;
   --typography-size-chat-bubble: 22px;
   --typography-size-chat-time: 12px;
   --typography-line-height-body: 1.65;

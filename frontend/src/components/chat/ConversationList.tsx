@@ -113,7 +113,7 @@ export default function ConversationList({
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className={`${styles.searchInput} glass-boundary-safe focus-visible:border-input/80 focus-visible:ring-0 focus-visible:bg-card/70`}
+            className={`${styles.searchInput} focus-visible:ring-0 focus-visible:bg-card/70`}
             placeholder="搜索会话"
           />
         </div>

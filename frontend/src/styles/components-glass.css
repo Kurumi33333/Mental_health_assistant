@@ -6,7 +6,7 @@
   .glass-surface,
   .glass-pill,
   .glass-card {
-    @apply border bg-card;
+    @apply border;
     background-color: var(--glass-bg);
     border-color: var(--glass-border);
     backdrop-filter: var(--glass-blur);
@@ -16,12 +16,59 @@
 
   /* 深玻璃：浮层、弹窗、菜单等高层级容器 */
   .glass-elevated {
-    @apply border bg-card;
+    @apply border;
     background-color: var(--glass-dark-bg);
     border-color: var(--glass-dark-border);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     box-shadow: none;
+  }
+
+  /* 原生输入控件不支持 ::before/::after，使用静态双层纯白描边补齐高光边框 */
+  .glass-field {
+    border-color: transparent;
+    background:
+      linear-gradient(var(--glass-field-fill), var(--glass-field-fill)) padding-box,
+      linear-gradient(var(--glass-edge-highlight), var(--glass-edge-highlight)) border-box;
+  }
+
+  /* 静态高光边框：恢复玻璃质感，不依赖 hover/active 等交互增强 */
+  .glass,
+  .glass-surface,
+  .glass-pill,
+  .glass-card,
+  .glass-elevated,
+  .glass-boundary-safe {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .glass::before,
+  .glass-surface::before,
+  .glass-pill::before,
+  .glass-card::before,
+  .glass-elevated::before,
+  .glass-boundary-safe::before {
+    content: "";
+    position: absolute;
+    border-radius: inherit;
+    pointer-events: none;
+  }
+
+  .glass::before,
+  .glass-surface::before,
+  .glass-pill::before,
+  .glass-card::before,
+  .glass-boundary-safe::before {
+    inset: 0;
+    border: 1px solid var(--glass-edge-highlight);
+    opacity: var(--glass-highlight-edge-opacity);
+  }
+
+  .glass-elevated::before {
+    inset: 0;
+    border: 1px solid var(--glass-edge-highlight);
+    opacity: var(--glass-highlight-edge-opacity);
   }
 
   .glass-pill {
@@ -30,7 +77,7 @@
 
   /* 边界安全玻璃：用于贴边/跨区附近控件，保留玻璃色阶但禁用 backdrop 采样 */
   .glass-boundary-safe {
-    @apply border bg-card;
+    @apply border;
     background-color: var(--glass-bg-hover);
     border-color: var(--glass-border-strong);
     backdrop-filter: none;
@@ -57,7 +104,7 @@
 
   /* 聊天输入框胶囊容器 */
   .input-capsule {
-    @apply flex items-end gap-2 rounded-[var(--radius-pill)] border border-border/70 bg-card px-0 py-1.5 pl-4 pr-2;
+    @apply flex items-end gap-2 rounded-[var(--radius-pill)] border border-border/70 px-0 py-1.5 pl-4 pr-2;
     background-color: var(--glass-bg);
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
