@@ -199,7 +199,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
               type="button"
               variant="outline"
               size="icon"
-              className="h-10 w-10 rounded-[var(--radius-pill)] border-border/70 bg-card/80 text-foreground shadow-[var(--shadow-card)] transition-[background-color,transform,box-shadow] motion-duration-fast motion-ease-out hover:scale-110 hover:bg-card/95 hover:shadow-[var(--shadow-card-hover)] active:scale-95 disabled:invisible dark:bg-card/72 dark:hover:bg-card/88"
+              className="h-10 w-10 rounded-[var(--radius-pill)] border-border/70 bg-card/80 text-foreground shadow-[var(--shadow-card)] transition-[background-color,transform,box-shadow] motion-duration-fast motion-ease-out hover:scale-110 hover:bg-card/95 hover:shadow-[var(--shadow-card-hover)] active:scale-95 disabled:invisible"
             >
               <ArrowDown className="w-4 h-4" />
             </Button>

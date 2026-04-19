@@ -1,7 +1,7 @@
 @layer components {
-  /* ========== 玻璃拟态组件层（双模式） ========== */
+  /* ========== 玻璃拟态组件层 ========== */
 
-  /* 统一玻璃协议：所有 glass 语义类统一走 :root/.dark 的 --glass-* 参数 */
+  /* 统一玻璃协议：所有 glass 语义类统一走 :root 的 --glass-* 参数 */
   .glass,
   .glass-surface,
   .glass-pill,
@@ -15,7 +15,6 @@
   }
 
   /* 深玻璃：浮层、弹窗、菜单等高层级容器 */
-  .glass-dark,
   .glass-elevated {
     @apply border bg-card;
     background-color: var(--glass-dark-bg);
@@ -80,8 +79,8 @@
   .message-bubble-user {
     /* 展开 message-bubble 样式 */
     @apply px-5 py-3 transition-[box-shadow] motion-duration-normal motion-ease-out;
-    @apply max-w-[75%] bg-primary/10 dark:bg-primary/20 backdrop-blur-md;
-    @apply border border-primary/10 dark:border-primary/20;
+    @apply max-w-[75%] bg-primary/10 backdrop-blur-md;
+    @apply border border-primary/10;
 
     /* 形状 & 阴影 */
     border-radius: var(--radius-bubble);
@@ -93,9 +92,6 @@
   .message-bubble-user:hover {
     box-shadow: var(--shadow-card-hover);
   }
-  :is(.dark .message-bubble-user) {
-    box-shadow: var(--shadow-message-user);
-  }
 
   .message-bubble-assistant {
     /* AI 旁左尾巴：左下角使用 --radius-sm，与用户气泡对称 */
@@ -103,10 +99,6 @@
   }
 
   /* 全局提示（Sonner）与站点风格统一：更轻、更克制 */
-  .app-toaster {
-    --toast-accent: hsl(var(--primary));
-  }
-
   .app-toast,
   :where([data-sonner-toaster]) :where([data-sonner-toast]) {
     @apply rounded-[var(--radius-lg)];
@@ -119,11 +111,6 @@
     gap: 8px;
     backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
-    box-shadow: var(--shadow-toast);
-  }
-
-  :is(.dark .app-toast),
-  :is(.dark :where([data-sonner-toaster]) :where([data-sonner-toast])) {
     box-shadow: var(--shadow-toast);
   }
 
@@ -238,7 +225,7 @@
   /* 适用场景：StatCard、统计卡片等数据展示卡片 */
   .card-interactive-elevated {
     @apply transition-[box-shadow,border-color,transform] motion-duration-slow motion-ease-out;
-    @apply hover:border-primary/20 dark:hover:border-primary/30;
+    @apply hover:border-primary/20;
   }
 
   .card-interactive-elevated:hover {
@@ -264,15 +251,4 @@
     background: color-mix(in srgb, hsl(var(--primary) / 0.26) 58%, var(--accent-data) 42%);
   }
 
-  :is(.dark .aurora-blob-primary) {
-    background: hsl(var(--primary) / 0.16);
-  }
-
-  :is(.dark .aurora-blob-secondary) {
-    background: hsl(var(--accent) / 0.20);
-  }
-
-  :is(.dark .aurora-blob-tertiary) {
-    background: color-mix(in srgb, hsl(var(--primary) / 0.20) 62%, var(--accent-data) 38%);
-  }
 }

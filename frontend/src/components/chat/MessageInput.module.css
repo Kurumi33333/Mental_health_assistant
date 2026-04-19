@@ -4,12 +4,12 @@
   gap: var(--space-2);
   width: 100%;
   max-width: var(--chat-input-max-width);
-  background-color: var(--glass-bg-unified);
+  background-color: var(--glass-bg);
   border: 1px solid transparent;
   border-radius: var(--radius-pill);
-  backdrop-filter: var(--glass-filter-unified);
-  -webkit-backdrop-filter: var(--glass-filter-unified);
-  box-shadow: var(--glass-shadow-unified);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  box-shadow: var(--glass-shadow);
   transition: box-shadow var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
   /* 输入框整体高度：改这个值可快速调高/调矮容器 */
   min-height: 65px;
@@ -20,7 +20,7 @@
 .root:focus-within {
   /* 保持无边框视觉，仅保留容器层次 */
   border-color: transparent;
-  box-shadow: var(--glass-shadow-unified-interactive);
+  box-shadow: var(--glass-shadow-interactive);
 }
 
 .inputWrap {

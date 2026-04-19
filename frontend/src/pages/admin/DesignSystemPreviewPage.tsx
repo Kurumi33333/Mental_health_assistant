@@ -381,7 +381,7 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     modulePath: '../../components/ui/aurora-background.tsx',
     relatedModules: ['../../components/ui/input.tsx', '../../components/ui/button.tsx', '../../components/ui/label.tsx'],
     annotation: '注释：展示 Auth 页面常用容器、输入与按钮组合，背景与表单层次全部来自 token。',
-    tokens: ['bg-background', 'glass-bg-unified', 'radius-md', 'interaction-button-height-md'],
+    tokens: ['bg-background', 'glass-bg', 'radius-md', 'interaction-button-height-md'],
     render: () => (
       <div className="overflow-hidden rounded-[var(--radius-xl)] border border-border/70">
         <AuroraBackground className="h-[260px]">
@@ -542,7 +542,7 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     modulePath: '../../components/common/ActionCard.tsx',
     relatedModules: ['../../components/common/ActionDropdown.tsx', '../../components/common/PageHeader.tsx'],
     annotation: '注释：管理入口组件统一复用 ActionCard 与 Dropdown，减少页面分叉样式。',
-    tokens: ['radius-lg', 'shadow-action-card-hover', 'motion-duration-normal', 'glass-bg-unified'],
+    tokens: ['radius-lg', 'shadow-action-card-hover', 'motion-duration-normal', 'glass-bg'],
     render: () => (
       <div className="space-y-3">
         <PageHeader title="管理员动作区" description="统一操作入口预览" className="mb-0" />
@@ -573,7 +573,7 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     modulePath: '../../components/common/GlassCard.tsx',
     relatedModules: ['../../components/ui/select.tsx'],
     annotation: '注释：教师端常用筛选和概览容器与管理端共用同一视觉协议。',
-    tokens: ['glass-bg-unified', 'radius-xl', 'shadow-card', 'text-secondary'],
+    tokens: ['glass-bg', 'radius-xl', 'shadow-card', 'text-secondary'],
     render: () => (
       <GlassCard title="班级风险概览" description="示例：教师端筛选与概览面板" hover={false}>
         <div className="space-y-3">

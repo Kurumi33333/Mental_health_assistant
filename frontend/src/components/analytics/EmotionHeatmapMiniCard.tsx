@@ -122,9 +122,9 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
         animationDelay: `${index * FRAMER_MOTION.stagger.analyticsCardDelayMs}ms`,
       }}
     >
-      <Card
-        className={cn(
-          'overflow-hidden rounded-[var(--radius-lg)] border-border/60 bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
+        <Card
+          className={cn(
+          'overflow-hidden rounded-[var(--radius-lg)] border-border/60 bg-gradient-to-br from-card/72 to-card/45',
           'shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color,background-color] group',
           'hover:shadow-[var(--shadow-card-hover)] hover:-translate-y-1',
           className

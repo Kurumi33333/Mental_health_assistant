@@ -125,5 +125,3 @@ export const TOKENS = {
 export type TokenMode = keyof typeof TOKENS;
 export type SharedTokenName = keyof typeof TOKENS.shared;
 export type LightTokenName = keyof typeof TOKENS.light;
-type DarkTokens = typeof TOKENS extends { dark: infer T } ? T : never;
-export type DarkTokenName = keyof DarkTokens;

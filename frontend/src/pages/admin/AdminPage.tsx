@@ -122,7 +122,7 @@ export default function AdminPage() {
                       <button
                         key={item.id}
                         type="button"
-                        className="glass-surface flex w-full items-center justify-between rounded-[var(--radius-lg)] border border-border/70 px-3 py-2 text-left transition-[border-color,background-color] motion-duration-fast hover:border-[hsl(var(--primary)/0.45)] hover:bg-[var(--interactive-hover-bg-soft)]"
+                        className="glass-surface flex w-full items-center justify-between rounded-[var(--radius-lg)] border border-border/70 px-3 py-2 text-left transition-[border-color,background-color] motion-duration-fast hover:border-[hsl(var(--primary)/0.45)] hover:bg-[var(--glass-bg-hover)]"
                         onClick={() => handleSelectUser(item)}
                       >
                         <span className="text-token-body-sm text-[color:var(--text-primary)]">{item.name || item.email}</span>

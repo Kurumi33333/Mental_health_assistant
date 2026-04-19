@@ -7,14 +7,13 @@ import { cn } from '@/lib/utils';
  * 设计原则：
  * - 模拟真实图表的结构和布局
  * - 提供流畅的脉冲动画
- * - 适配深色模式
  */
 export function ChartSkeleton({ className }: { className?: string }) {
   return (
     <div
       className={cn(
         'rounded-[var(--radius-xl)] border border-border/60 p-6',
-        'bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
+        'bg-gradient-to-br from-card/72 to-card/45',
         'shadow-[var(--shadow-card)]',
         className
       )}
@@ -49,7 +48,7 @@ export function PieChartSkeleton({ className }: { className?: string }) {
     <div
       className={cn(
         'rounded-[var(--radius-xl)] border border-border/60 p-6',
-        'bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
+        'bg-gradient-to-br from-card/72 to-card/45',
         'shadow-[var(--shadow-card)]',
         className
       )}
@@ -92,7 +91,7 @@ export function StatCardSkeleton({ className }: { className?: string }) {
     <div
       className={cn(
         'rounded-[var(--radius-lg)] border border-border/60 p-6',
-        'bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
+        'bg-gradient-to-br from-card/72 to-card/45',
         'shadow-[var(--shadow-card)]',
         className
       )}
@@ -132,7 +131,7 @@ export function ProfileSkeleton({ className }: { className?: string }) {
       </div>
 
       {/* 个人信息卡片骨架 */}
-      <div className="space-y-4 rounded-[var(--radius-xl)] border border-border/60 bg-gradient-to-br from-card/72 to-card/45 p-6 shadow-[var(--shadow-card)] dark:from-card/56 dark:to-card/36">
+      <div className="space-y-4 rounded-[var(--radius-xl)] border border-border/60 bg-gradient-to-br from-card/72 to-card/45 p-6 shadow-[var(--shadow-card)]">
         <div className="mb-5 h-5 w-20 animate-pulse rounded bg-muted/70" />
         {[1, 2, 3].map((i) => (
           <div key={i} className="flex items-center gap-3">
@@ -150,7 +149,7 @@ export function ProfileSkeleton({ className }: { className?: string }) {
       </div>
 
       {/* 测评历史骨架 */}
-      <div className="space-y-3 rounded-[var(--radius-xl)] border border-border/60 bg-gradient-to-br from-card/72 to-card/45 p-6 shadow-[var(--shadow-card)] dark:from-card/56 dark:to-card/36">
+      <div className="space-y-3 rounded-[var(--radius-xl)] border border-border/60 bg-gradient-to-br from-card/72 to-card/45 p-6 shadow-[var(--shadow-card)]">
         <div className="mb-5 h-5 w-20 animate-pulse rounded bg-muted/70" />
         {[1, 2, 3].map((i) => (
           <div key={i} className="h-16 animate-pulse rounded-[var(--radius-xl)] bg-muted/45" />
@@ -175,7 +174,7 @@ export function AssessmentCardSkeleton({ className }: { className?: string }) {
     <div
       className={cn(
         'rounded-[var(--radius-xl)] border border-border/60 p-6',
-        'bg-gradient-to-br from-card/72 to-card/45 dark:from-card/56 dark:to-card/36',
+        'bg-gradient-to-br from-card/72 to-card/45',
         'shadow-[var(--shadow-card)] h-full',
         className
       )}

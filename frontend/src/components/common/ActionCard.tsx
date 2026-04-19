@@ -19,7 +19,7 @@ interface ActionCardProps {
  * - 方形紧凑布局，视觉品质高
  * - 统一的 group 交互管理
  * - 完全可定制的内容布局
- * - 深浅色主题适配
+ * - 统一浅色玻璃主题适配
  */
 export function ActionCard({
   icon,
@@ -46,7 +46,7 @@ export function ActionCard({
         // 过渡效果
         'transition-[transform,background-color,border-color,box-shadow,color] motion-duration-normal ease-out',
         // 悬浮效果：背景升亮、边框主色高亮、阴影加深、轻微上浮
-        'hover:bg-[var(--glass-bg-unified-hover)] hover:border-primary/35',
+        'hover:bg-[var(--glass-bg-hover)] hover:border-primary/35',
         'hover:shadow-[var(--shadow-action-card-hover)] hover:-translate-y-1',
         // 禁用态
         'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:border-border/65',

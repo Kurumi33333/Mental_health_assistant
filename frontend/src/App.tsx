@@ -2,7 +2,6 @@ import { lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
-import { ThemeProvider } from './contexts/ThemeContext';
 import PageTransition from './components/layout/PageTransition';
 import ErrorBoundary from './components/ErrorBoundary';
 import { LoadingState } from './components/common';
@@ -70,104 +69,102 @@ function RoleRoute({
 function App() {
   return (
     <ErrorBoundary>
-      <ThemeProvider>
       <QueryClientProvider client={queryClient}>
-      <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
-        <AuthProvider>
-          <AppToaster />
+        <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
+          <AuthProvider>
+            <AppToaster />
             <div className="h-full w-full">
               <PageTransition>
                 <Suspense fallback={<LazyFallback />}>
-                <Routes>
-                  <Route path="/auth" element={<AuthPage />} />
-                  <Route
-                    path="/chat"
-                    element={
-                      <ProtectedRoute>
-                        <ChatPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/assessment"
-                    element={
-                      <ProtectedRoute>
-                        <AssessmentListPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/assessment/result/:resultId"
-                    element={
-                      <ProtectedRoute>
-                        <AssessmentResultPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/assessment/:templateId"
-                    element={
-                      <ProtectedRoute>
-                        <AssessmentTestPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/analytics"
-                    element={
-                      <ProtectedRoute>
-                        <AnalyticsPage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/profile"
-                    element={
-                      <ProtectedRoute>
-                        <ProfilePage />
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/teacher"
-                    element={
-                      <ProtectedRoute>
-                        <RoleRoute roles={['teacher', 'admin']}>
-                          <TeacherPage />
-                        </RoleRoute>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/admin"
-                    element={
-                      <ProtectedRoute>
-                        <RoleRoute roles={['admin']}>
-                          <AdminPage />
-                        </RoleRoute>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route
-                    path="/admin/design-system"
-                    element={
-                      <ProtectedRoute>
-                        <RoleRoute roles={['admin']}>
-                          <DesignSystemPreviewPage />
-                        </RoleRoute>
-                      </ProtectedRoute>
-                    }
-                  />
-                  <Route path="/" element={<Navigate to="/chat" replace />} />
-                  <Route path="*" element={<Navigate to="/chat" replace />} />
-                </Routes>
+                  <Routes>
+                    <Route path="/auth" element={<AuthPage />} />
+                    <Route
+                      path="/chat"
+                      element={
+                        <ProtectedRoute>
+                          <ChatPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/assessment"
+                      element={
+                        <ProtectedRoute>
+                          <AssessmentListPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/assessment/result/:resultId"
+                      element={
+                        <ProtectedRoute>
+                          <AssessmentResultPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/assessment/:templateId"
+                      element={
+                        <ProtectedRoute>
+                          <AssessmentTestPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/analytics"
+                      element={
+                        <ProtectedRoute>
+                          <AnalyticsPage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/profile"
+                      element={
+                        <ProtectedRoute>
+                          <ProfilePage />
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/teacher"
+                      element={
+                        <ProtectedRoute>
+                          <RoleRoute roles={['teacher', 'admin']}>
+                            <TeacherPage />
+                          </RoleRoute>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin"
+                      element={
+                        <ProtectedRoute>
+                          <RoleRoute roles={['admin']}>
+                            <AdminPage />
+                          </RoleRoute>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route
+                      path="/admin/design-system"
+                      element={
+                        <ProtectedRoute>
+                          <RoleRoute roles={['admin']}>
+                            <DesignSystemPreviewPage />
+                          </RoleRoute>
+                        </ProtectedRoute>
+                      }
+                    />
+                    <Route path="/" element={<Navigate to="/chat" replace />} />
+                    <Route path="*" element={<Navigate to="/chat" replace />} />
+                  </Routes>
                 </Suspense>
               </PageTransition>
             </div>
-        </AuthProvider>
-      </BrowserRouter>
+          </AuthProvider>
+        </BrowserRouter>
       </QueryClientProvider>
-      </ThemeProvider>
     </ErrorBoundary>
   );
 }

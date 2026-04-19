@@ -1,14 +1,11 @@
 import { Toaster } from 'sonner';
 import { CheckCircle2, AlertCircle, Info, Loader2, XCircle } from 'lucide-react';
-import { useTheme } from '@/contexts/ThemeContext';
 
 export function AppToaster() {
-  const { theme } = useTheme();
-
   return (
     <Toaster
       position="top-center"
-      theme={theme}
+      theme="light"
       richColors={false}
       visibleToasts={3}
       gap={8}

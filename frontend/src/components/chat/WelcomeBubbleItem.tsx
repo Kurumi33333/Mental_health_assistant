@@ -31,7 +31,7 @@ export const WelcomeBubbleItem: FC<WelcomeBubbleItemProps> = ({
   const breathingOpacity = [...CHAT_UX.welcomeMotion.bubbleBreathing.opacity];
   const highlightOpacity = [...CHAT_UX.welcomeMotion.bubbleBreathing.highlightOpacity];
   const bubbleClassName =
-    'chat-message-text glass-surface relative inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-[hsl(var(--primary)/0.28)] px-4 text-center font-normal leading-snug text-[color:var(--text-primary)] shadow-[var(--glass-shadow-unified-interactive)] transition-[border-color,background-color,box-shadow,transform] motion-duration-fast hover:border-[hsl(var(--primary)/0.45)] hover:bg-[var(--interactive-hover-bg-soft)] hover:shadow-[var(--glass-shadow-unified-interactive)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--background)]';
+    'chat-message-text glass-surface relative inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-[hsl(var(--primary)/0.28)] px-4 text-center font-normal leading-snug text-[color:var(--text-primary)] shadow-[var(--glass-shadow-interactive)] transition-[border-color,background-color,box-shadow,transform] motion-duration-fast hover:border-[hsl(var(--primary)/0.45)] hover:bg-[var(--glass-bg-hover)] hover:shadow-[var(--glass-shadow-interactive)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--background)]';
   const bubbleBackgroundStyle = {
     background:
       'radial-gradient(circle at 26% 22%, hsl(var(--background) / 0.88), hsl(var(--bg-elevated) / 0.58) 52%, hsl(var(--primary) / 0.2) 100%)',

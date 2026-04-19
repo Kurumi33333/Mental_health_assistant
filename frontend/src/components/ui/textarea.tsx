@@ -32,7 +32,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           // 焦点状态：柔和的主色边框 + 轻微背景变亮
           "focus-visible:outline-none",
           "focus-visible:border-primary/55",
-          "focus-visible:bg-[var(--glass-bg-unified-hover)]",
+          "focus-visible:bg-[var(--glass-bg-hover)]",
           "focus-visible:ring-2 focus-visible:ring-ring/35",
           // 禁用状态
           "disabled:cursor-not-allowed disabled:opacity-45 disabled:bg-muted/40",

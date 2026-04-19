@@ -65,7 +65,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
     saveEdit();
   }, [saveEdit]);
 
-  const itemBgClass = isActive ? "bg-[var(--sidebar-active)]" : "hover:bg-[var(--interactive-hover-bg-soft)]";
+  const itemBgClass = isActive ? "bg-[var(--sidebar-active)]" : "hover:bg-[var(--glass-bg-hover)]";
   const titleColorClass = isActive ? "text-foreground/95" : "text-foreground/70";
 
   // 编辑模式
