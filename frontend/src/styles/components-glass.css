@@ -219,7 +219,11 @@
     @apply bg-primary/10 text-primary border border-primary/20;
     @apply transition-[background-color,color,border-color,box-shadow,transform] motion-duration-slow motion-ease-out;
     @apply hover:bg-primary hover:text-primary-foreground;
-    @apply hover:shadow-[var(--shadow-action-card-hover)] hover:-translate-y-1;
+  }
+
+  .btn-interactive-elevated:hover {
+    box-shadow: var(--shadow-action-card-hover);
+    transform: translateY(-4px);
   }
 
   /* emoji & 图标在容器hover时的亮化效果 */
@@ -234,13 +238,18 @@
   /* 适用场景：StatCard、统计卡片等数据展示卡片 */
   .card-interactive-elevated {
     @apply transition-[box-shadow,border-color,transform] motion-duration-slow motion-ease-out;
-    @apply hover:shadow-[var(--shadow-action-card-hover)] hover:-translate-y-1;
     @apply hover:border-primary/20 dark:hover:border-primary/30;
+  }
+
+  .card-interactive-elevated:hover {
+    box-shadow: var(--shadow-action-card-hover);
+    transform: translateY(-4px);
   }
 
   /* Aurora 背景光斑：使用语义 token，避免组件内硬编码色值 */
   .aurora-blob {
-    @apply rounded-full blur-[130px];
+    @apply rounded-full;
+    filter: blur(var(--aurora-blur));
   }
 
   .aurora-blob-primary {

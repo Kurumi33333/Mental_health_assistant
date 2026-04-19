@@ -5,6 +5,7 @@
     /* panel 半透明玻璃底：由主题层统一管理，不放入 tokens 静态链路 */
     --glass-panel: rgba(237, 228, 214, 0.84);
     --panel: var(--glass-panel);
+    --aurora-blur: 130px;
     /* 玻璃与阴影协议：动态依赖语义变量，保证主题切换时一致。 */
     --shadow-card: 0 6px 18px hsl(var(--foreground) / 0.08);
     --shadow-card-hover: 0 12px 34px hsl(var(--foreground) / 0.12);
