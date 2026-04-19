@@ -44,7 +44,7 @@ export const MessageInput: FC = () => {
         <div className={styles.actions}>
           <AuiIf condition={(s) => s.thread.isRunning}>
             <ComposerPrimitive.Cancel asChild>
-              <Button type="button" variant="iconDanger" size="iconMd" title="停止生成">
+              <Button type="button" variant="iconDanger" size="iconMd" data-tooltip="停止生成" aria-label="停止生成">
                 {/* 停止按钮图标：可在此替换图标与 size */}
                 <CircleX size={16} />
               </Button>
@@ -53,7 +53,7 @@ export const MessageInput: FC = () => {
 
           <AuiIf condition={(s) => !s.thread.isRunning}>
             <ComposerPrimitive.Send asChild>
-              <Button type="submit" variant="send" size="iconMd" title="发送消息">
+              <Button type="submit" variant="send" size="iconMd" data-tooltip="发送消息" aria-label="发送消息">
                 {/* 发送按钮图标：可在此替换图标与 size */}
                 <ArrowUp size={18} />
               </Button>

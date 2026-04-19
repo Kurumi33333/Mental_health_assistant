@@ -117,7 +117,8 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
             onClick={onToggleSidebar}
             className="glass-pill absolute z-20 h-7 w-7 transition-[left,background-color,border-color,box-shadow] motion-duration-normal ease-out hover:bg-[var(--glass-bg-hover)]"
             style={{ top: '16px', left: showSidebar ? `calc(${SIDEBAR_WIDTH} - ${SIDEBAR_TOGGLE_OFFSET})` : '12px' }}
-            title={showSidebar ? '收起侧栏' : '展开侧栏'}
+            data-tooltip={showSidebar ? '收起侧栏' : '展开侧栏'}
+            aria-label={showSidebar ? '收起侧栏' : '展开侧栏'}
           >
             <ChevronLeft 
               className={cn(

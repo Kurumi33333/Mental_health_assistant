@@ -18,10 +18,10 @@
     --shadow-glass-elevated: inset 0 1px 0 0 hsl(var(--card) / 0.65), 0 14px 40px hsl(var(--foreground) / 0.18);
     --glass-bg: hsl(var(--card) / 0.1);/* 玻璃透明度 */
     --glass-bg-hover: hsl(var(--card) / 0.62);
-    --glass-border: hsl(var(--border) / 0.12);
-    --glass-border-strong: hsl(var(--border) / 0.22);
+    --glass-border: hsl(var(--border) / 0.08);
+    --glass-border-strong: hsl(var(--border) / 0.14);
     --glass-dark-bg: hsl(var(--foreground) / 0.42);
-    --glass-dark-border: hsl(var(--border) / 0.20);
+    --glass-dark-border: hsl(var(--border) / 0.12);
     --glass-blur: blur(13px) saturate(145%);
     --glass-shadow: var(--shadow-glass-base), 0 0 0 2px transparent;
     --glass-shadow-interactive: var(--shadow-glass-interactive), 0 0 0 2px transparent;
@@ -78,5 +78,42 @@
     box-shadow:
       0 0 0 2px hsl(var(--ring) / 0.4),
       0 0 0 4px hsl(var(--background));
+  }
+
+  [data-tooltip] {
+    position: relative;
+  }
+
+  [data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + var(--space-2));
+    transform: translateX(-50%) translateY(2px);
+    z-index: 50;
+    min-width: max-content;
+    max-width: min(280px, 80vw);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--glass-dark-border);
+    background: var(--glass-dark-bg);
+    color: hsl(var(--background));
+    box-shadow: var(--shadow-tooltip);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    font-size: var(--font-size-meta);
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: center;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--motion-duration-fast) var(--motion-easing-out), transform var(--motion-duration-fast) var(--motion-easing-out);
+  }
+
+  [data-tooltip]:hover::after,
+  [data-tooltip]:focus-visible::after {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
   }
 }

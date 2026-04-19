@@ -119,7 +119,8 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                   type="button"
                   variant="iconGlass"
                   size="iconXs"
-                  title="复制消息"
+                  data-tooltip="复制消息"
+                  aria-label="复制消息"
                   onClick={() => showActionToast('已复制消息')}
                 >
                   <Copy size={12} />
@@ -132,7 +133,8 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                     type="button"
                     variant="iconGlass"
                     size="iconXs"
-                    title="重新生成"
+                    data-tooltip="重新生成"
+                    aria-label="重新生成"
                     onClick={() => {
                       window.dispatchEvent(new CustomEvent('chat:regenerate-last-assistant'));
                       showActionToast('正在重新生成回答...');
@@ -146,7 +148,8 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                       type="button"
                       variant="iconGlass"
                       size="iconXs"
-                      title="有帮助"
+                      data-tooltip="有帮助"
+                      aria-label="有帮助"
                       onClick={() => showActionToast('已收到你的正向反馈')}
                     >
                       <ThumbsUp size={12} />
@@ -158,7 +161,8 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                       type="button"
                       variant="iconGlass"
                       size="iconXs"
-                      title="需要改进"
+                      data-tooltip="需要改进"
+                      aria-label="需要改进"
                       onClick={() => showActionToast('感谢反馈，我会继续优化回答')}
                     >
                       <ThumbsDown size={12} />

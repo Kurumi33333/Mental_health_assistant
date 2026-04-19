@@ -38,7 +38,8 @@ export default function VerticalNav() {
         size="icon"
         className="mb-2 hover:bg-accent"
         onClick={() => navigate('/chat')}
-        title="首页"
+        data-tooltip="首页"
+        aria-label="首页"
       >
         <Home className="w-5 h-5" />
       </Button>
@@ -52,7 +53,8 @@ export default function VerticalNav() {
           variant={isActivePath(item.path) ? 'default' : 'ghost'}
           size="icon"
           onClick={() => navigate(item.path)}
-          title={item.label}
+          data-tooltip={item.label}
+          aria-label={item.label}
           className="w-11 h-11 mb-1"
         >
           <item.icon className="w-5 h-5" />
@@ -67,7 +69,8 @@ export default function VerticalNav() {
         variant={location.pathname === '/profile' ? 'default' : 'ghost'}
         size="icon"
         onClick={() => navigate('/profile')}
-        title="个人中心"
+        data-tooltip="个人中心"
+        aria-label="个人中心"
         className="w-11 h-11 mb-1"
       >
         <User className="w-5 h-5" />

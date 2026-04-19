@@ -21,7 +21,7 @@ export function HeatmapLegend({ compact = false }: HeatmapLegendProps) {
             className="h-3 w-3 rounded-[calc(var(--radius-sm)/2)] border border-border/50"
             style={{ backgroundColor: level.color }}
             aria-label={level.label}
-            title={level.label}
+            data-tooltip={level.label}
           />
         ))}
         <span>多</span>

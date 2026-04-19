@@ -80,7 +80,7 @@ export function MessageTime({ time, className }: MessageTimeProps) {
   return (
     <time
       dateTime={time}
-      title={full}
+      data-tooltip={full}
       className={cn('text-token-meta text-[color:var(--text-tertiary)]', className)}
     >
       {relative}

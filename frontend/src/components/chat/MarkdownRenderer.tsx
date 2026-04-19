@@ -238,7 +238,7 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
                 target="_blank" 
                 rel="noopener noreferrer"
                 className="text-primary hover:border-b hover:border-primary/80 transition-[color,border-color] motion-duration-fast"
-                title={isLongUrl ? linkText : undefined}
+                data-tooltip={isLongUrl ? linkText : undefined}
               >
                 {displayText}
               </a>

@@ -1039,7 +1039,7 @@ export default function DesignSystemPreviewPage() {
                                 <div className="truncate text-[color:var(--text-secondary)]">{row.note}</div>
                                 <div className="flex justify-end">
                                   {row.preview ? (
-                                    <div className="h-5 w-10 rounded-[var(--radius-sm)] border border-border/70" style={{ background: row.preview }} title={row.value} />
+                                    <div className="h-5 w-10 rounded-[var(--radius-sm)] border border-border/70" style={{ background: row.preview }} data-tooltip={row.value} />
                                   ) : (
                                     <span className="text-token-meta text-[color:var(--text-tertiary)]">N/A</span>
                                   )}

@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { MessageSquarePlus, Search } from 'lucide-react';
+import { Sparkles, Search } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import ChatItem from '@/components/chat/ChatItem';
 import { LoadingState } from '@/components/common';
@@ -101,7 +101,7 @@ export default function ConversationList({
           onClick={onCreateConversation}
           className={styles.newButton}
         >
-          <MessageSquarePlus className="w-4 h-4 mr-2" />
+          <Sparkles className="w-4 h-4 mr-2" />
           新建聊天
         </Button>
       </div>

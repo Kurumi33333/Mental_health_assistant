@@ -81,13 +81,14 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
       <div ref={ref} onClick={(e) => e.stopPropagation()}>
         <DropdownMenu open={open} onOpenChange={setOpen}>
           <DropdownMenuTrigger asChild>
-            <Button
-              variant="ghost"
-              size="icon"
-              disabled={isLoading || isSaving}
-              title={triggerTitle}
-              className={cn('btn-ghost-icon', triggerClassName)}
-            >
+              <Button
+                variant="ghost"
+                size="icon"
+                disabled={isLoading || isSaving}
+                data-tooltip={triggerTitle}
+                aria-label={triggerTitle}
+                className={cn('btn-ghost-icon', triggerClassName)}
+              >
               <MoreVertical className="w-3.5 h-3.5" />
             </Button>
           </DropdownMenuTrigger>

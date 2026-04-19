@@ -96,7 +96,8 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
               onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
               onClick={saveEdit}
               disabled={isSaving}
-              title="保存"
+              data-tooltip="保存"
+              aria-label="保存"
             >
               <Check className="h-3 w-3" />
             </Button>
@@ -107,7 +108,8 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
               onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
               onClick={cancelEdit}
               disabled={isSaving}
-              title="取消"
+              data-tooltip="取消"
+              aria-label="取消"
             >
               <X className="h-3 w-3" />
             </Button>
@@ -127,7 +129,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
         {isActive ? <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded bg-[var(--brand-primary)]" /> : null}
 
         <div className="min-w-0 overflow-hidden">
-          <div className={`text-token-body-sm truncate font-medium ${titleColorClass}`} title={title}>
+          <div className={`text-token-body-sm truncate font-medium ${titleColorClass}`} data-tooltip={title}>
             {title}
           </div>
           <MessageTime time={timestamp} className="text-token-meta mt-0.5 block text-foreground/35" />
@@ -141,7 +143,8 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             type="button"
             variant="iconGlass"
             size="iconXs"
-            title="置顶"
+            data-tooltip="置顶"
+            aria-label="置顶"
             onClick={() => onPin?.(id)}
             disabled={isSaving}
           >
@@ -151,7 +154,8 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             type="button"
             variant="iconGlass"
             size="iconXs"
-            title="重命名"
+            data-tooltip="重命名"
+            aria-label="重命名"
             onClick={() => startEdit()}
             disabled={isSaving}
           >
@@ -161,7 +165,8 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             type="button"
             variant="iconGlassDanger"
             size="iconXs"
-            title="删除"
+            data-tooltip="删除"
+            aria-label="删除"
             onClick={() => startDelete()}
             disabled={isSaving}
           >
