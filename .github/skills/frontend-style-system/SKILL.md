@@ -50,28 +50,84 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 
 动效规则（单一真相源）：
 - 动效时长与缓动只允许来自：
-	- `frontend/src/generated/tokens.css` 中的 `--motion-*` 变量；
-	- `frontend/src/lib/design-system.ts` 的 `TRANSITIONS` / `MOTION`；
-	- `frontend/src/lib/motion-config.ts` / `frontend/src/lib/chat-ux-config.ts` 的集中配置；
-	- `frontend/src/index.css` 的 `motion-duration-*` / `motion-ease-out` 工具类。
+  - `frontend/src/generated/tokens.css` 中的 `--motion-*` 变量；
+  - `frontend/src/lib/design-system.ts` 的 `TRANSITIONS` / `MOTION`；
+  - `frontend/src/lib/motion-config.ts` / `frontend/src/lib/chat-ux-config.ts` 的集中配置；
+  - `frontend/src/index.css` 的 `motion-duration-*` / `motion-ease-out` 工具类。
 - 禁止在 `src/**/*.ts(x)` 中新增动效魔法值：
-	- `duration-150|200|250|300|400`
-	- `transitionDuration: '250ms'` / ``transitionDuration: `${x}ms` ``
-	- `animationDuration: '300ms'` / ``animationDuration: `${x}ms` ``
+  - `duration-150|200|250|300|400`
+  - `transitionDuration: '250ms'` / ``transitionDuration: `${x}ms` ``
+  - `animationDuration: '300ms'` / ``animationDuration: `${x}ms` ``
 - 允许：
-	- `style={{ transitionDuration: TRANSITIONS.default }}`
-	- `style={{ animationDuration: MOTION.duration.slow }}`
-	- `transition={{ duration: FRAMER_MOTION.chat.mount.duration, ease: FRAMER_MOTION.easing.standard }}`
-	- `className="... motion-duration-normal motion-ease-out ..."`
+  - `style={{ transitionDuration: TRANSITIONS.default }}`
+  - `style={{ animationDuration: MOTION.duration.slow }}`
+  - `transition={{ duration: FRAMER_MOTION.chat.mount.duration, ease: FRAMER_MOTION.easing.standard }}`
+  - `className="... motion-duration-normal motion-ease-out ..."`
 
 复用与一致性规则（防重复定义）：
 - 同一视觉域（例如 analytics 卡片组、聊天消息列表）的入场动画协议必须复用同一来源：
-	- delay step 统一从集中配置读取（如 `FRAMER_MOTION.stagger.*`）；
-	- duration/ease 统一从 `MOTION` / `TRANSITIONS` / `FRAMER_MOTION` 读取。
+  - delay step 统一从集中配置读取（如 `FRAMER_MOTION.stagger.*`）；
+  - duration/ease 统一从 `MOTION` / `TRANSITIONS` / `FRAMER_MOTION` 读取。
 - 全站毛玻璃效果必须复用 `frontend/src/index.css` 的统一玻璃协议：`--glass-*` 变量与 `.glass-*` 语义类（如 `.glass-surface`、`.glass-pill`）；禁止在业务组件重复定义 `background/backdrop-filter/box-shadow` 的玻璃参数。
+- `--glass-*` 变量定义在 `frontend/src/index.css`，其数值必须引用 `tokens.css` 中已生成的变量，禁止对 glass 参数硬编码色值；需要调整玻璃颜色时，先改 `tokens.json` 重新生成，再由 `index.css` 消费。
 - 禁止在同一域组件内重复定义近似但不一致的动画参数（例如 A 用 `80ms`、B 用 `50ms`）。
 - 组件使用 `Button` 承载网格交互时，必须显式声明该场景的 focus-visible contract；不要只依赖 Button 默认焦点样式。
 - 日期网格/热力图类组件，非当前范围单元（如非当月）必须明确 disabled 或统一 tabbable 策略，不允许隐式可聚焦导致交互不一致。
+
+## Token 消费强制规则（禁止硬编码）
+
+所有前端样式值必须来自 token，无一例外。
+
+**颜色** — 禁止出现任何 hex / rgb / hsl / rgba 字面量：
+```css
+/* ❌ */
+color: #2C3A2E;
+background: rgba(251, 247, 242, 0.72);
+
+/* ✅ */
+color: var(--chat-text);
+background: var(--glass-bg);
+```
+
+**间距** — 禁止魔法数字，只允许 token 档位：
+```css
+/* ❌ */
+padding: 18px;
+margin: 13px;
+
+/* ✅ */
+padding: var(--space-4);
+margin: var(--space-3);
+```
+
+**圆角 / 阴影 / 动效** — 全部走 token：
+```css
+/* ❌ */
+border-radius: 10px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+transition: all 0.25s ease;
+
+/* ✅ */
+border-radius: var(--radius-md);
+box-shadow: var(--shadow-card);
+transition: var(--motion-normal) var(--easing-out);
+```
+
+**Tailwind 任意值** — 同样禁止：
+```tsx
+{/* ❌ */}
+<div className="text-[#2C3A2E] p-[18px] rounded-[10px]">
+
+{/* ✅ */}
+<div className="text-chat-text p-4 rounded-md">
+```
+
+**新增颜色的唯一合法流程：**
+1. 在 `frontend/tokens/tokens.json` 添加 token
+2. 运行 `npm run token:build` 生成
+3. 在组件中用 `var(--xxx)` 消费
+
+跳过任何一步视为违规，提交前通过 `npm run token:check` 验证。
 
 ## Color Palette Table
 
@@ -100,14 +156,16 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 | Token | Light Value | Usage |
 |---|---|---|
 | `--msg-user-bg` | `var(--brand-primary)` | 用户气泡背景 |
-| `--msg-user-text` | `#ffffff` | 用户气泡文字 |
+| `--msg-user-text` | `var(--color-white)` | 用户气泡文字 |
 | `--msg-ai-bg` | `var(--bg-elevated)` | AI 气泡背景 |
 | `--msg-ai-text` | `var(--text-primary)` | AI 气泡文字 |
 | `--sidebar-bg` | `var(--bg-primary)` | 聊天侧栏背景 |
 | `--sidebar-active` | `var(--brand-subtle)` | 侧栏激活态 |
-| `--crisis-high` | `#f43f5e` | 高风险告警 |
-| `--crisis-medium` | `#fbbf24` | 中风险告警 |
-| `--crisis-low` | `#10b981` | 低风险状态 |
+| `--crisis-high` | `var(--color-crisis-high)` | 高风险告警 |
+| `--crisis-medium` | `var(--color-crisis-mid)` | 中风险告警 |
+| `--crisis-low` | `var(--color-crisis-low)` | 低风险状态 |
+
+> crisis 色值定义在 `tokens.json` 的 `light.crisis` 分组，禁止在此处或业务组件中硬编码。
 
 ### B. Dark Mode Palette (from index.css .dark)
 
@@ -134,14 +192,16 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 | Token | Dark Value | Usage |
 |---|---|---|
 | `--msg-user-bg` | `var(--brand-primary)` | 用户气泡背景 |
-| `--msg-user-text` | `#ffffff` | 用户气泡文字 |
+| `--msg-user-text` | `var(--color-white)` | 用户气泡文字 |
 | `--msg-ai-bg` | `var(--bg-elevated)` | AI 气泡背景 |
 | `--msg-ai-text` | `var(--text-primary)` | AI 气泡文字 |
 | `--sidebar-bg` | `var(--bg-primary)` | 聊天侧栏背景 |
 | `--sidebar-active` | `var(--brand-subtle)` | 侧栏激活态 |
-| `--crisis-high` | `#f43f5e` | 高风险告警 |
-| `--crisis-medium` | `#fbbf24` | 中风险告警 |
-| `--crisis-low` | `#10b981` | 低风险状态 |
+| `--crisis-high` | `var(--color-crisis-high)` | 高风险告警 |
+| `--crisis-medium` | `var(--color-crisis-mid)` | 中风险告警 |
+| `--crisis-low` | `var(--color-crisis-low)` | 低风险状态 |
+
+> crisis 色值定义在 `tokens.json` 的 `dark.crisis` 分组，禁止在此处或业务组件中硬编码。
 
 ## Border Radius Specification
 
@@ -170,17 +230,20 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - 颜色必须优先使用语义 token，不直接写 hex/hsl/rgb 到业务组件
 - 圆角必须优先使用 `var(--radius-*)`，不要写固定像素值（除非修复遗留兼容问题）
 - Tailwind 场景优先使用语义类（如 `bg-card`、`text-foreground`、`border-border`、`rounded-lg`）
-- 若必须使用自定义色值，先在 token 文件声明，再在组件中引用
+- 若必须使用自定义色值，先在 `tokens.json` 声明，运行 `npm run token:build` 生成，再在组件中引用
 - `frontend/src/lib/analytics-config.ts` 中的颜色、圆角、阴影必须来自 token 或 `design-system` 导出映射
 - `frontend/src/lib/design-system.ts` 与 `frontend/src/index.css` 中阴影必须由 token 驱动；不得新增未映射阴影值
+- `--glass-*` 变量的数值必须引用 tokens.css 中已生成变量，index.css 中禁止对玻璃参数硬编码色值
 
 ## Forbidden Patterns
 
 - 在 `.tsx` 里直接硬编码 `#xxxxxx` 颜色
 - 在 `.tsx` 里直接硬编码 `borderRadius: '10px'` 之类的魔法值
+- 在 `.css` 里对 `--glass-*` 参数硬编码 rgba/hsl 色值
 - 新增与现有语义重复的 token（例如重复定义主品牌色）
 - Light/Dark 只改一套，不做另一套映射
 - 在业务源码中写动效时长魔法值（例如 `duration-250`、`'250ms'`、`'0.3s'`）
+- 跳过 `tokens.json` 直接在组件或 index.css 中新增颜色字面量
 
 ## Quick Checklist (Before Submitting Frontend Changes)
 
@@ -189,3 +252,6 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - 是否同时验证了 light 和 dark 模式可读性？
 - 是否与现有聊天域 token（`tokens.css`）保持一致？
 - 是否避免了动效魔法值并统一走 `motion token / design-system / motion utility`？
+- glass 样式是否复用了 `.glass-*` 类，未在组件内重复定义？
+- 新增颜色是否走了 `tokens.json → token:build → var()` 完整流程？
+- 是否通过了 `npm run token:check` 验证？

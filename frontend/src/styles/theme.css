@@ -1,0 +1,66 @@
+@layer base {
+  :root {
+    /* 保留项目特化变量：噪点纹理。基础 token 统一由 generated/tokens.css 提供。 */
+    --noise-texture: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
+    /* 向后兼容：保留历史 glass 变量别名（新值由 tokens.json 生成） */
+    --glass-bg-unified: var(--glass-bg);
+    --glass-bg-unified-hover: var(--glass-bg-hover);
+    --interactive-hover-bg-soft: var(--glass-bg-hover);
+    --glass-filter-unified: var(--glass-blur);
+    --glass-shadow-unified: var(--glass-shadow);
+    --glass-shadow-unified-interactive: var(--glass-shadow-interactive);
+    --glass-shadow-unified-elevated: var(--glass-shadow-elevated);
+  }
+
+  * {
+    /* stylelint-disable-next-line at-rule-no-unknown */
+    @apply border-border;
+  }
+
+  body {
+    /* stylelint-disable-next-line at-rule-no-unknown */
+    @apply antialiased;
+    background-color: var(--bg);
+    /* 添加噪点纹理叠加 */
+    background-image: var(--noise-texture);
+    color: var(--text-primary);
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-size: var(--font-size-body);
+    line-height: var(--line-height-body);
+    letter-spacing: -0.011em;
+  }
+
+  /* Scrollbar - 极简不打扰 */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--border-subtle);
+    border-radius: var(--radius-pill);
+    transition: background var(--motion-duration-fast) var(--motion-easing-out);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-tertiary);
+  }
+
+  ::selection {
+    background: hsl(var(--primary) / 0.3);
+    color: hsl(var(--primary-foreground));
+  }
+}
+
+@layer utilities {
+  /* 全局按钮焦点样式：与量表页“开始测评”一致，统一到更高层级避免被 shadow 工具类覆盖 */
+  button:focus-visible,
+  .focus-ring-soft:focus-visible {
+    outline: 2px solid hsl(var(--ring) / 0.55);
+    outline-offset: 2px;
+    box-shadow:
+      0 0 0 2px hsl(var(--ring) / 0.4),
+      0 0 0 4px hsl(var(--background));
+  }
+}

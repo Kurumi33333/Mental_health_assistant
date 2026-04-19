@@ -1,0 +1,269 @@
+@layer components {
+  /* ========== 玻璃拟态组件层（双模式） ========== */
+
+  /* 统一玻璃协议：所有 glass 语义类统一走 :root/.dark 的 --glass-* 参数 */
+  .glass,
+  .glass-surface,
+  .glass-pill,
+  .glass-card {
+    @apply border bg-card;
+    background-color: var(--glass-bg);
+    border-color: var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+  }
+
+  /* 深玻璃：浮层、弹窗、菜单等高层级容器 */
+  .glass-dark,
+  .glass-elevated {
+    @apply border bg-card;
+    background-color: var(--glass-dark-bg);
+    border-color: var(--glass-dark-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow-elevated);
+  }
+
+  .glass-pill {
+    @apply rounded-full;
+  }
+
+  .glass-surface-interactive {
+    @apply transition-[background-color,border-color,box-shadow] motion-duration-normal motion-ease-out;
+  }
+
+  .glass-surface-interactive:hover {
+    background-color: var(--glass-bg-hover);
+    border-color: var(--glass-border-strong);
+    box-shadow: var(--glass-shadow-interactive);
+  }
+
+  /* 卡片交互态：在统一玻璃协议上叠加轻量位移反馈 */
+  .glass-card-interactive {
+    @apply transition-[transform,background-color,border-color,box-shadow] motion-duration-normal motion-ease-out;
+    @apply will-change-transform;
+  }
+  .glass-card-interactive:hover {
+    @apply -translate-y-0.5;
+    background-color: var(--glass-bg-hover);
+    border-color: var(--glass-border-strong);
+    box-shadow: var(--glass-shadow-interactive);
+  }
+
+  /* 幽灵图标按钮 (用于次要操作：编辑/复制/关闭) */
+  .btn-ghost-icon {
+    @apply flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] p-0 text-muted-foreground transition-colors hover:bg-accent/65 hover:text-foreground;
+  }
+
+  /* 危险操作图标按钮 (用于删除) */
+  .btn-ghost-danger {
+    @apply flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] p-0 text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive;
+  }
+
+  /* 聊天输入框胶囊容器 */
+  .input-capsule {
+    @apply flex items-end gap-2 rounded-[var(--radius-pill)] border border-border/70 bg-card px-0 py-1.5 pl-4 pr-2;
+    background-color: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+    @apply transition-[border-color,background-color,box-shadow] motion-duration-fast motion-ease-out hover:border-border;
+    @apply focus-within:border-primary/55 focus-within:ring-1 focus-within:ring-ring/30;
+  }
+
+  /* 聊天气泡基础 */
+  .message-bubble {
+    @apply px-4 py-2.5 transition-colors motion-duration-fast motion-ease-out;
+  }
+
+  .message-bubble-user {
+    /* 展开 message-bubble 样式 */
+    @apply px-5 py-3 transition-[box-shadow] motion-duration-normal motion-ease-out;
+    @apply max-w-[75%] bg-primary/10 dark:bg-primary/20 backdrop-blur-md;
+    @apply border border-primary/10 dark:border-primary/20;
+
+    /* 形状 & 阴影 */
+    border-radius: var(--radius-bubble);
+    box-shadow: var(--shadow-message-user);
+
+    /* 悬停：仅加深阴影，不位移不变色 */
+  }
+
+  .message-bubble-user:hover {
+    box-shadow: var(--shadow-card-hover);
+  }
+  :is(.dark .message-bubble-user) {
+    box-shadow: var(--shadow-message-user);
+  }
+
+  .message-bubble-assistant {
+    /* AI 旁左尾巴：左下角使用 --radius-sm，与用户气泡对称 */
+    border-radius: var(--radius-bubble-ai);
+  }
+
+  /* 全局提示（Sonner）与站点风格统一：更轻、更克制 */
+  .app-toaster {
+    --toast-accent: hsl(var(--primary));
+  }
+
+  .app-toast,
+  :where([data-sonner-toaster]) :where([data-sonner-toast]) {
+    @apply rounded-[var(--radius-lg)];
+    background-color: var(--toast-bg);
+    @apply px-3.5 py-3;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--shadow-toast);
+  }
+
+  :is(.dark .app-toast),
+  :is(.dark :where([data-sonner-toaster]) :where([data-sonner-toast])) {
+    box-shadow: var(--shadow-toast);
+  }
+
+  .app-toast-content {
+    @apply pr-0;
+    display: block;
+  }
+
+  .app-toast-title {
+    @apply font-semibold leading-tight tracking-[0.01em];
+    font-size: var(--font-size-toast-title);
+    color: var(--toast-text);
+    text-align: center;
+  }
+
+  .app-toast-description {
+    @apply leading-relaxed;
+    font-size: var(--font-size-toast-body);
+    color: var(--toast-text-sub);
+    text-align: center;
+  }
+
+  .app-toast-icon {
+    margin-top: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--toast-text-muted);
+  }
+
+  .app-toast-close {
+    @apply h-5 w-5 bg-transparent transition-colors;
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    border: 0;
+    padding: 0;
+    color: var(--toast-text-dim);
+    border-radius: 0;
+  }
+
+  .app-toast-close:hover {
+    background: transparent;
+    color: var(--toast-text-sub);
+  }
+
+  .app-toast-action,
+  .app-toast-cancel {
+    @apply rounded-[var(--radius-md)] border px-2 py-1 transition-colors;
+    font-size: var(--font-size-meta);
+  }
+
+  .app-toast-action {
+    @apply border-primary/20 bg-primary/10 text-primary hover:bg-primary/15;
+  }
+
+  .app-toast-cancel {
+    @apply border-border/70 bg-accent;
+    background-color: var(--toast-cancel-bg);
+    color: var(--toast-text-soft);
+  }
+
+  .app-toast-cancel:hover {
+    background: var(--toast-cancel-bg-hover);
+    color: var(--toast-text-strong);
+  }
+
+  .app-toast-success .app-toast-icon {
+    @apply text-[color:var(--severity-low)];
+  }
+
+  .app-toast-error .app-toast-icon {
+    @apply text-[color:var(--severity-high)];
+  }
+
+  .app-toast-info .app-toast-icon {
+    @apply text-[color:var(--brand-primary)];
+  }
+
+  .app-toast-warning .app-toast-icon {
+    @apply text-[color:var(--severity-mid)];
+  }
+
+  .app-toast-loading .app-toast-icon {
+    @apply text-primary;
+  }
+
+  /* ========== 高级交互按钮样式 - 评估卡片风格 ========== */
+  /* 适用场景：Call-to-Action 按钮、主要操作按钮 */
+  /* 核心特征：背景渐进填充、阴影绽放、上浮效果、颜色反转、长过渡时间 */
+  .btn-interactive-elevated {
+    @apply bg-primary/10 text-primary border border-primary/20;
+    @apply transition-[background-color,color,border-color,box-shadow,transform] motion-duration-slow motion-ease-out;
+    @apply hover:bg-primary hover:text-primary-foreground;
+    @apply hover:shadow-[var(--shadow-action-card-hover)] hover:-translate-y-1;
+  }
+
+  /* emoji & 图标在容器hover时的亮化效果 */
+  .icon-brighten-on-hover {
+    @apply filter transition-[filter] motion-duration-slow motion-ease-out;
+  }
+  .group:hover .icon-brighten-on-hover {
+    @apply brightness-125;
+  }
+
+  /* ========== 卡片级高级交互 - 带上浮和阴影绽放 ========== */
+  /* 适用场景：StatCard、统计卡片等数据展示卡片 */
+  .card-interactive-elevated {
+    @apply transition-[box-shadow,border-color,transform] motion-duration-slow motion-ease-out;
+    @apply hover:shadow-[var(--shadow-action-card-hover)] hover:-translate-y-1;
+    @apply hover:border-primary/20 dark:hover:border-primary/30;
+  }
+
+  /* Aurora 背景光斑：使用语义 token，避免组件内硬编码色值 */
+  .aurora-blob {
+    @apply rounded-full blur-[130px];
+  }
+
+  .aurora-blob-primary {
+    background: hsl(var(--primary) / 0.20);
+  }
+
+  .aurora-blob-secondary {
+    background: hsl(var(--accent) / 0.42);
+  }
+
+  .aurora-blob-tertiary {
+    background: color-mix(in srgb, hsl(var(--primary) / 0.26) 58%, var(--accent-data) 42%);
+  }
+
+  :is(.dark .aurora-blob-primary) {
+    background: hsl(var(--primary) / 0.16);
+  }
+
+  :is(.dark .aurora-blob-secondary) {
+    background: hsl(var(--accent) / 0.20);
+  }
+
+  :is(.dark .aurora-blob-tertiary) {
+    background: color-mix(in srgb, hsl(var(--primary) / 0.20) 62%, var(--accent-data) 38%);
+  }
+}

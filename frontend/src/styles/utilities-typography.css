@@ -1,0 +1,83 @@
+@layer utilities {
+  .text-token-body {
+    font-size: var(--font-size-body);
+  }
+
+  .text-token-body-sm {
+    font-size: var(--font-size-body-sm);
+  }
+
+  .text-token-meta {
+    font-size: var(--font-size-meta);
+  }
+
+  .text-token-button-md {
+    font-size: var(--font-size-button-md);
+  }
+
+  .text-token-button-sm {
+    font-size: var(--font-size-button-sm);
+  }
+
+  .text-token-chat-bubble {
+    font-size: var(--font-size-chat-bubble);
+  }
+
+  .text-token-chat-time {
+    font-size: var(--font-size-chat-time);
+  }
+
+  .text-xs {
+    font-size: var(--font-size-meta);
+  }
+
+  .text-sm {
+    font-size: var(--font-size-body-sm);
+  }
+
+  .text-base {
+    font-size: var(--font-size-body);
+  }
+
+  .text-\[10px\],
+  .text-\[11px\],
+  .text-\[12px\],
+  .text-\[12\.5px\] {
+    font-size: var(--font-size-meta);
+  }
+
+  .text-\[13px\],
+  .text-\[13\.5px\],
+  .text-\[14px\],
+  .text-\[15px\] {
+    font-size: var(--font-size-body-sm);
+  }
+
+  .text-\[16px\],
+  .text-\[17px\],
+  .text-\[18px\],
+  .text-\[19px\],
+  .text-\[20px\] {
+    font-size: var(--font-size-body);
+  }
+
+  .motion-duration-fast {
+    transition-duration: var(--motion-duration-fast);
+    animation-duration: var(--motion-duration-fast);
+  }
+
+  .motion-duration-normal {
+    transition-duration: var(--motion-duration-normal);
+    animation-duration: var(--motion-duration-normal);
+  }
+
+  .motion-duration-slow {
+    transition-duration: var(--motion-duration-slow);
+    animation-duration: var(--motion-duration-slow);
+  }
+
+  .motion-ease-out {
+    transition-timing-function: var(--motion-easing-out);
+    animation-timing-function: var(--motion-easing-out);
+  }
+}

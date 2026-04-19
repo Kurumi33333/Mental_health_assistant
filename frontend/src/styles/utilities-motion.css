@@ -1,0 +1,112 @@
+/* ========== 消息动画（克制，不跳动） ========== */
+@layer utilities {
+  .message-enter {
+    animation: message-fade-in 200ms ease-out forwards;
+    will-change: transform, opacity;
+  }
+
+  @keyframes message-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0px);
+    }
+  }
+
+  /* ========== 页面切换过渡动画 ========== */
+  .page-transition {
+    width: 100%;
+    height: 100%;
+    transition: opacity 280ms ease-out, transform 280ms ease-out;
+    will-change: opacity, transform;
+  }
+
+  .page-hidden {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .page-visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @keyframes page-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* ========== 新增：优化动画 ========== */
+  @keyframes pulse-slow {
+    0%, 100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.8;
+      transform: scale(1.05);
+    }
+  }
+
+  .animate-pulse-slow {
+    animation: pulse-slow 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .animate-fade-in {
+    animation: fade-in 0.6s ease-out both;
+  }
+
+  .animate-fade-in-delay {
+    animation: fade-in 0.6s ease-out 0.2s both;
+  }
+
+  @keyframes bounce-smooth {
+    0%, 100% {
+      transform: translateY(0);
+      opacity: 0.6;
+    }
+    50% {
+      transform: translateY(-8px);
+      opacity: 1;
+    }
+  }
+
+  /* Aurora Animation */
+  @keyframes aurora {
+    from {
+      background-position: 50% 50%, 50% 50%;
+    }
+    to {
+      background-position: 350% 50%, 350% 50%;
+    }
+  }
+
+  .animate-aurora {
+    animation: aurora 60s linear infinite;
+  }
+
+  /* 平滑弹跳动画 - 恢复 */
+  .animate-bounce-smooth {
+    animation: bounce-smooth 1.4s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+}

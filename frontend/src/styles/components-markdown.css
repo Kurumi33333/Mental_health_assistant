@@ -1,0 +1,250 @@
+/* ========== Markdown Typography（文档式排版） ========== */
+@layer components {
+  .markdown-content {
+    font-size: var(--font-size-body);
+    color: var(--text-primary);
+    line-height: 1.7;
+    /* 强制长单词/链接换行，避免横向溢出 */
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  /* 优化标题排版 */
+  .markdown-content h1,
+  .markdown-content h2,
+  .markdown-content h3 {
+    text-wrap: balance;
+  }
+
+  /* 标题 */
+  .markdown-content h1,
+  .markdown-content h2,
+  .markdown-content h3,
+  .markdown-content h4 {
+    font-weight: 600;
+    line-height: 1.35;
+    letter-spacing: -0.02em;
+    margin-top: 1.6em;
+    margin-bottom: 0.6em;
+    color: var(--text-primary);
+  }
+
+  .markdown-content h1 { font-size: 1.5em; }
+  .markdown-content h2 { font-size: 1.3em; }
+  .markdown-content h3 { font-size: 1.15em; }
+  .markdown-content h4 { font-size: 1.05em; }
+
+  /* 段落 */
+  .markdown-content p {
+    margin-top: 0.75em;
+    margin-bottom: 0.75em;
+  }
+
+  /* 列表 */
+  .markdown-content ul,
+  .markdown-content ol {
+    padding-left: 1.6em;
+    margin-top: 0.75em;
+    margin-bottom: 0.75em;
+  }
+
+  .markdown-content li {
+    margin-top: 0.35em;
+    margin-bottom: 0.35em;
+  }
+
+  /* 修复列表内段落间距过大 - 紧凑布局 */
+  .markdown-content li > p {
+    margin-top: 0.25rem;
+    margin-bottom: 0.25rem;
+  }
+
+  .markdown-content li > p:first-child {
+    margin-top: 0;
+  }
+
+  .markdown-content li > p:last-child {
+    margin-bottom: 0;
+  }
+
+  .markdown-content li > p + p {
+    margin-top: 0.4rem;
+  }
+
+  .markdown-content li > ul,
+  .markdown-content li > ol {
+    margin-top: 0.35em;
+    margin-bottom: 0.35em;
+  }
+
+  .markdown-content ul > li::marker {
+    color: var(--text-tertiary);
+  }
+
+  .markdown-content ol > li::marker {
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  /* 行内代码 - 必须是 inline，不能撑满宽度，只作用于非 pre 内的 code */
+  .markdown-content :not(pre) > code {
+    display: inline;
+    background: var(--bg-hover);
+    border: 1px solid var(--border-subtle);
+    padding: 0.15rem 0.4rem;
+    border-radius: var(--radius-md);
+    font-family: 'JetBrains Mono', 'Monaco', 'Courier New', monospace;
+    font-size: 0.90em;
+    color: var(--text-primary);
+    /* 允许代码内部换行（避免过长代码撑破） */
+    white-space: normal;
+    word-break: break-word;
+    /* 确保不会被误认为块级元素 */
+    width: auto;
+    max-width: 100%;
+  }
+
+  /* 代码块 - 只有 pre 有外框 */
+  .markdown-content pre {
+    background: var(--bg-hover);
+    border: 1px solid var(--border-muted);
+    border-radius: var(--radius-lg);
+    padding: 14px 16px;
+    /* 修复：分别控制横向和纵向溢出，避免底部被截断 */
+    overflow-x: auto;
+    overflow-y: visible;
+    margin-top: 1em;
+    margin-bottom: 1em;
+  }
+
+  /* 代码块内所有元素透明无框 - 消除双层框 */
+  .markdown-content pre code {
+    display: block;
+    font-family: 'JetBrains Mono', 'Monaco', 'Courier New', monospace;
+    font-size: 0.88em;
+    /* 修复：使用更紧凑的行距，避免底部内容被截断 */
+    line-height: 1.5;
+    color: var(--text-primary);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    border-radius: 0;
+    box-shadow: none;
+    white-space: pre;
+    word-break: normal;
+    /* 确保内容完整显示 */
+  }
+
+  /* 彻底清除高亮库可能产生的内层容器样式 */
+  .markdown-content pre code *,
+  .markdown-content pre .hljs,
+  .markdown-content pre .hljs *,
+  .markdown-content pre [class*="language-"],
+  .markdown-content pre [class*="language-"] *,
+  .markdown-content pre [class*="token"],
+  .markdown-content pre span {
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  /* 引用块 */
+  .markdown-content blockquote {
+    border-left: 3px solid var(--border-subtle);
+    padding-left: 1em;
+    padding-top: 0.5em;
+    padding-bottom: 0.5em;
+    padding-right: 0.75em;
+    margin-left: 0;
+    margin-right: 0;
+    margin-top: 1em;
+    margin-bottom: 1em;
+    color: var(--text-secondary);
+    background: var(--bg-hover);
+    border-radius: var(--radius-sm);
+  }
+
+  /* 链接 - 支持自动换行 */
+  .markdown-content a {
+    color: var(--primary);
+    text-decoration: none;
+    border-bottom: 1px solid transparent;
+    transition: border-color var(--motion-duration-fast) var(--motion-easing-out);
+    /* 强制长链接换行 */
+    overflow-wrap: anywhere;
+    word-break: break-word;
+    /* 确保 inline 不会撑破容器 */
+    max-width: 100%;
+    display: inline;
+  }
+
+  .markdown-content a:hover {
+    border-bottom-color: var(--primary);
+  }
+
+  /* 分割线 */
+  .markdown-content hr {
+    border: none;
+    border-top: 1px solid var(--border-subtle);
+    margin-top: 2em;
+    margin-bottom: 2em;
+  }
+
+  /* 表格 */
+  .markdown-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin-top: 1em;
+    margin-bottom: 1em;
+    font-size: 0.93em;
+  }
+
+  .markdown-content th,
+  .markdown-content td {
+    border: 1px solid var(--border-subtle);
+    padding: 0.6em 0.9em;
+    text-align: left;
+  }
+
+  .markdown-content th {
+    background: var(--panel);
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .markdown-content tr:nth-child(even) {
+    background: var(--bg-hover);
+  }
+
+  /* 强调 */
+  .markdown-content strong {
+    font-weight: 600;
+    color: var(--text-primary);
+  }
+
+  .markdown-content em {
+    font-style: italic;
+  }
+
+  /* Chat 专用更大字号 */
+  .chat-message-text {
+    font-family: var(--font-chat);
+    font-size: var(--font-size-chat-message);
+    line-height: var(--line-height-chat-message);
+    font-weight: 300;
+    letter-spacing: 0.005em;
+    overflow-wrap: anywhere;
+  }
+
+  .chat-markdown p,
+  .chat-markdown li {
+    font-size: inherit;
+    line-height: inherit;
+  }
+
+  .fade-in-page {
+    animation: page-fade-in 0.28s cubic-bezier(0.4,0,0.2,1);
+  }
+}

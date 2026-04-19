@@ -62,6 +62,7 @@ interface ComponentShowcase {
 const SECTION_META: Record<TokenSectionKey, { label: string; prefix: string }> = {
   shared: { label: 'Shared', prefix: 'S' },
   light: { label: 'Light', prefix: 'L' },
+  dark: { label: 'Dark', prefix: 'D' },
 };
 
 const PAGE_META: Record<PreviewPageKey, { label: string; route: string; description: string }> = {

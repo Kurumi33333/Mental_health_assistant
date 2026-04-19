@@ -165,3 +165,57 @@ async def external_service_error_handler(request: Request, exc: ExternalServiceE
 - 网格类 Button 交互（如热力图日期格）必须显式声明 focus-visible contract，不得只依赖 Button 默认焦点样式。
 - 日期/热力图类网格对“非当前范围单元”（如非当月）必须统一策略：明确 `disabled` 或一致的 tabbable 规则，禁止隐式可聚焦导致视觉与交互不一致。
 
+## 11. Token 消费强制规则（禁止硬编码）
+
+所有前端样式值必须来自 token，无一例外：
+
+**颜色** — 禁止出现任何 hex / rgb / hsl / rgba 字面量
+```css
+/* ❌ */
+color: #2C3A2E;
+background: rgba(251, 247, 242, 0.72);
+
+/* ✅ */
+color: var(--chat-text);
+background: var(--glass-bg);
+```
+
+**间距** — 禁止出现魔法数字，只允许 token 档位
+```css
+/* ❌ */
+padding: 18px;
+margin: 13px;
+
+/* ✅ */
+padding: var(--space-4);
+margin: var(--space-3);
+```
+
+**圆角 / 阴影 / 动效** — 同上，全部走 token
+```css
+/* ❌ */
+border-radius: 10px;
+box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+transition: all 0.25s ease;
+
+/* ✅ */
+border-radius: var(--radius-md);
+box-shadow: var(--shadow-card);
+transition: var(--motion-normal) var(--easing-out);
+```
+
+**Tailwind 类中的任意值** — 同样禁止
+```tsx
+/* ❌ */
+<div className="text-[#2C3A2E] p-[18px] rounded-[10px]">
+
+/* ✅ */
+<div className="text-chat-text p-4 rounded-md">
+```
+
+**新增颜色的唯一合法流程：**
+1. 先在 `tokens/tokens.json` 加 token
+2. 运行 `npm run token:build` 生成
+3. 再在组件中用 `var(--xxx)` 消费
+
+跳过任何一步视为违规，提交前通过 `npm run token:check` 验证。
