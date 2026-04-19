@@ -17,11 +17,11 @@
     --shadow-glass-interactive: none;
     --shadow-glass-elevated: none;
     --glass-bg: hsl(var(--card) / 0.1);/* 玻璃透明度 */
-    --glass-bg-hover: hsl(var(--card) / 0.62);/* 玻璃悬浮时的背景色，增强层次感 */
-    --glass-border: hsl(var(--border) / 0.08);/* 玻璃边框色，保持与整体边框协议一致 */
-    --glass-border-strong: hsl(var(--border) / 0.14);/* 玻璃强边框色，用于强调交互状态 */
+    --glass-bg-hover: hsl(var(--card) / 0.1);/* 暂停交互增强：悬浮态与基础态保持一致 */
+    --glass-border: hsl(var(--border) / 0.16);/* 恢复高光边框：提升基础边框可见度 */
+    --glass-border-strong: hsl(var(--border) / 0.16);/* 暂停交互增强：强边框与基础边框保持一致 */
     --glass-dark-bg: hsl(var(--foreground) / 0.42);/* 深色玻璃背景，适用于暗色主题的玻璃组件 */
-    --glass-dark-border: hsl(var(--border) / 0.12);/* 深色玻璃边框，适用于暗色主题的玻璃组件 */
+    --glass-dark-border: hsl(var(--border) / 0.16);/* 深色玻璃边框，适用于暗色主题的玻璃组件 */
     --glass-blur: blur(13px) saturate(145%);
     --glass-shadow: none;
     --glass-shadow-interactive: none;

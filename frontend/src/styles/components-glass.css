@@ -45,28 +45,6 @@
     clip-path: inset(0);
   }
 
-  .glass-surface-interactive {
-    @apply transition-[background-color,border-color,box-shadow] motion-duration-normal motion-ease-out;
-  }
-
-  .glass-surface-interactive:hover {
-    background-color: var(--glass-bg-hover);
-    border-color: var(--glass-border-strong);
-    box-shadow: none;
-  }
-
-  /* 卡片交互态：在统一玻璃协议上叠加轻量位移反馈 */
-  .glass-card-interactive {
-    @apply transition-[transform,background-color,border-color,box-shadow] motion-duration-normal motion-ease-out;
-    @apply will-change-transform;
-  }
-  .glass-card-interactive:hover {
-    @apply -translate-y-0.5;
-    background-color: var(--glass-bg-hover);
-    border-color: var(--glass-border-strong);
-    box-shadow: none;
-  }
-
   /* 幽灵图标按钮 (用于次要操作：编辑/复制/关闭) */
   .btn-ghost-icon {
     @apply flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] p-0 text-muted-foreground transition-colors hover:bg-accent/65 hover:text-foreground;
@@ -214,40 +192,6 @@
 
   .app-toast-loading .app-toast-icon {
     @apply text-primary;
-  }
-
-  /* ========== 高级交互按钮样式 - 评估卡片风格 ========== */
-  /* 适用场景：Call-to-Action 按钮、主要操作按钮 */
-  /* 核心特征：背景渐进填充、阴影绽放、上浮效果、颜色反转、长过渡时间 */
-  .btn-interactive-elevated {
-    @apply bg-primary/10 text-primary border border-primary/20;
-    @apply transition-[background-color,color,border-color,box-shadow,transform] motion-duration-slow motion-ease-out;
-    @apply hover:bg-primary hover:text-primary-foreground;
-  }
-
-  .btn-interactive-elevated:hover {
-    box-shadow: none;
-    transform: translateY(-4px);
-  }
-
-  /* emoji & 图标在容器hover时的亮化效果 */
-  .icon-brighten-on-hover {
-    @apply filter transition-[filter] motion-duration-slow motion-ease-out;
-  }
-  .group:hover .icon-brighten-on-hover {
-    @apply brightness-125;
-  }
-
-  /* ========== 卡片级高级交互 - 带上浮和阴影绽放 ========== */
-  /* 适用场景：StatCard、统计卡片等数据展示卡片 */
-  .card-interactive-elevated {
-    @apply transition-[box-shadow,border-color,transform] motion-duration-slow motion-ease-out;
-    @apply hover:border-primary/20;
-  }
-
-  .card-interactive-elevated:hover {
-    box-shadow: none;
-    transform: translateY(-4px);
   }
 
   /* Aurora 背景光斑：使用语义 token，避免组件内硬编码色值 */

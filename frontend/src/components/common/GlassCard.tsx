@@ -25,10 +25,11 @@ export function GlassCard({
     contentClassName,
     hover = true
 }: GlassCardProps) {
+    // 兼容现有调用方参数；当前阶段不启用交互增强样式。
+    void hover;
     return (
         <Card className={cn(
             "glass-card rounded-[var(--radius-xl)] border-border/70 overflow-hidden flex flex-col",
-            hover && "glass-card-interactive",
             className
         )}>
             {(title || description) && (
