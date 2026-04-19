@@ -4,7 +4,6 @@ export const TOKENS = {
   "shared": {
     "palette-warm-bg": "#F5EFE6",
     "palette-warm-sidebar": "#EDE4D6",
-    "palette-warm-sidebar-soft": "rgba(237, 228, 214, 0.84)",
     "palette-warm-surface": "#FBF7F2",
     "palette-warm-user-msg": "#D9C9B4",
     "palette-brown-action": "#8C6A42",
@@ -96,7 +95,6 @@ export const TOKENS = {
     "semantic-ring": "32 36% 40%",
     "surface-bg-hover": "#D9C9B4",
     "surface-bg": "#F5EFE6",
-    "surface-panel": "rgba(237, 228, 214, 0.84)",
     "text-primary": "#3A2C1E",
     "text-secondary": "#5A4535",
     "text-tertiary": "#8A7060",
