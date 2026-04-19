@@ -136,7 +136,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
         </div>
 
         <div
-          className="glass-pill absolute inset-y-0 right-2 z-10 my-auto h-fit flex items-center gap-[4px] p-[2px] opacity-0 transition-opacity motion-duration-fast motion-ease-out pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto"
+          className="glass-boundary-safe absolute inset-y-0 right-2 z-10 my-auto h-fit rounded-full flex items-center gap-[4px] p-[2px] opacity-0 transition-opacity motion-duration-fast motion-ease-out pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto"
           onClick={(e) => e.stopPropagation()}
         >
           <Button

@@ -33,6 +33,21 @@
     @apply border-border;
   }
 
+  /* 阴影禁用总开关：覆盖 Tailwind shadow/ring 与组件层 box-shadow。 */
+  [class],
+  [class]::before,
+  [class]::after,
+  [class]:hover,
+  [class]:focus,
+  [class]:focus-visible,
+  [class]:active {
+    box-shadow: none;
+    --tw-shadow: 0 0 #0000;
+    --tw-shadow-colored: 0 0 #0000;
+    --tw-ring-shadow: 0 0 #0000;
+    --tw-ring-offset-shadow: 0 0 #0000;
+  }
+
   body {
     /* stylelint-disable-next-line at-rule-no-unknown */
     @apply antialiased;
@@ -96,9 +111,9 @@
     border: 1px solid var(--glass-dark-border);
     background: var(--glass-dark-bg);
     color: hsl(var(--background));
-    box-shadow: var(--shadow-tooltip);
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: none;
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     font-size: var(--font-size-meta);
     font-weight: 500;
     line-height: 1.4;

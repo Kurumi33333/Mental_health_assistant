@@ -28,7 +28,7 @@ export function TooltipBox({ children, className, style }: TooltipBoxProps) {
         // 背景与边框：柔和的玻璃拟态效果
         "bg-card/94",
         "border border-border/70",
-        "backdrop-blur-sm",
+        "glass-boundary-safe",
         // 阴影：柔和的悬浮效果
         "shadow-[var(--shadow-tooltip)]",
         // 内边距

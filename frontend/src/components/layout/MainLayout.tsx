@@ -84,22 +84,20 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
       {/* 背景层 - 极光动画 */}
       <div className="absolute inset-0 z-0">
         <AuroraBackground className="bg-background" showRadialGradient={true}>
-            {/* AuroraBackground 需要 children 来正确渲染结构，但我们可以传空或者仅仅作为背景使用 */}
-            <span /> 
-         </AuroraBackground>
+          <span />
+        </AuroraBackground>
       </div>
 
-      {/* 内容层 - 必须相对定位并高于背景 */}
       <div className="relative z-10 flex h-full">
         {/* 最左侧：竖向导航栏 */}
         <VerticalNav />
 
-        <div className="relative flex h-full flex-1 overflow-hidden bg-transparent">
+        <div className="relative glass-boundary-clip flex h-full flex-1 overflow-hidden bg-transparent">
           {/* 侧边栏容器 */}
           <div
             ref={sidebarRef}
             className={cn(
-              'absolute top-0 left-0 z-20 h-full overflow-hidden border-r border-border/60 bg-[color:var(--sidebar-bg)] transition-transform motion-duration-normal ease-out',
+              'absolute top-0 left-0 z-20 h-full overflow-hidden glass-boundary-clip bg-[color:var(--sidebar-bg)] transition-transform motion-duration-normal ease-out',
               showSidebar ? 'translate-x-0' : '-translate-x-full'
             )}
             style={{ width: SIDEBAR_WIDTH }}
@@ -115,7 +113,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
             variant="ghost"
             size="icon"
             onClick={onToggleSidebar}
-            className="glass-pill absolute z-20 h-7 w-7 transition-[left,background-color,border-color,box-shadow] motion-duration-normal ease-out hover:bg-[var(--glass-bg-hover)]"
+            className="glass-boundary-safe absolute z-20 h-7 w-7 rounded-full transition-[left,background-color,border-color] motion-duration-normal ease-out hover:bg-[var(--glass-bg-hover)]"
             style={{ top: '16px', left: showSidebar ? `calc(${SIDEBAR_WIDTH} - ${SIDEBAR_TOGGLE_OFFSET})` : '12px' }}
             data-tooltip={showSidebar ? '收起侧栏' : '展开侧栏'}
             aria-label={showSidebar ? '收起侧栏' : '展开侧栏'}
@@ -128,16 +126,6 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
             />
           </Button>
         )}
-
-        {/* 侧栏与主区分割线：独立遮罩层，避免阴影跨界 */}
-        <div
-          aria-hidden
-          className={cn(
-            'pointer-events-none absolute top-0 z-30 h-full w-px bg-border/70 transition-[left,opacity] motion-duration-normal ease-out',
-            showSidebar ? 'opacity-100' : 'opacity-0'
-          )}
-          style={{ left: showSidebar ? SIDEBAR_WIDTH : '0px' }}
-        />
 
         {/* 主内容区 */}
         <div
