@@ -384,16 +384,16 @@
     --shadow-glass-base: 0 4px 24px hsl(var(--foreground) / 0.08);
     --shadow-glass-interactive: 0 8px 32px hsl(var(--foreground) / 0.12);
     --shadow-glass-elevated: 0 14px 40px hsl(var(--foreground) / 0.18);
-    --glass-bg: hsl(var(--card) / 0.72);
-    --glass-bg-hover: hsl(var(--card) / 0.85);
-    --glass-border: hsl(var(--border) / 0.15);
-    --glass-border-strong: hsl(var(--border) / 0.28);
+    --glass-bg: hsl(var(--card) / 0.60);
+    --glass-bg-hover: hsl(var(--card) / 0.72);
+    --glass-border: hsl(var(--border) / 0.12);
+    --glass-border-strong: hsl(var(--border) / 0.22);
     --glass-shadow: var(--shadow-glass-base), 0 0 0 2px transparent;
     --glass-shadow-interactive: var(--shadow-glass-interactive), 0 0 0 2px transparent;
     --glass-shadow-elevated: var(--shadow-glass-elevated), 0 0 0 2px transparent;
-    --glass-blur: blur(16px) saturate(160%);
-    --glass-dark-bg: hsl(var(--foreground) / 0.55);
-    --glass-dark-border: hsl(var(--border) / 0.25);
+    --glass-blur: blur(13px) saturate(145%);
+    --glass-dark-bg: hsl(var(--foreground) / 0.42);
+    --glass-dark-border: hsl(var(--border) / 0.20);
 
     /* 向后兼容：保留历史 glass 变量别名 */
     --glass-bg-unified: var(--glass-bg);
@@ -416,12 +416,12 @@
     --shadow-glass-base: 0 6px 26px hsl(var(--background) / 0.56);
     --shadow-glass-interactive: 0 12px 36px hsl(var(--background) / 0.68);
     --shadow-glass-elevated: 0 18px 46px hsl(var(--background) / 0.76);
-    --glass-bg: hsl(var(--card) / 0.62);
-    --glass-bg-hover: hsl(var(--card) / 0.72);
-    --glass-border: hsl(var(--border) / 0.22);
-    --glass-border-strong: hsl(var(--border) / 0.32);
-    --glass-dark-bg: hsl(var(--card) / 0.55);
-    --glass-dark-border: hsl(var(--border) / 0.30);
+    --glass-bg: hsl(var(--card) / 0.52);
+    --glass-bg-hover: hsl(var(--card) / 0.62);
+    --glass-border: hsl(var(--border) / 0.18);
+    --glass-border-strong: hsl(var(--border) / 0.26);
+    --glass-dark-bg: hsl(var(--card) / 0.45);
+    --glass-dark-border: hsl(var(--border) / 0.24);
   }
 }
 
