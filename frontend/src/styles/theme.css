@@ -18,10 +18,10 @@
     --shadow-glass-elevated: inset 0 1px 0 0 hsl(var(--card) / 0.65), 0 14px 40px hsl(var(--foreground) / 0.18);
     --glass-bg: hsl(var(--card) / 0.1);/* 玻璃透明度 */
     --glass-bg-hover: hsl(var(--card) / 0.62);/* 玻璃悬浮时的背景色，增强层次感 */
-    --glass-border: hsl(var(--border) / 0.12);/* 玻璃边框色，保持与整体边框协议一致 */
-    --glass-border-strong: hsl(var(--border) / 0.22);/* 玻璃强边框色，用于强调交互状态 */
+    --glass-border: hsl(var(--border) / 0.08);/* 玻璃边框色，保持与整体边框协议一致 */
+    --glass-border-strong: hsl(var(--border) / 0.14);/* 玻璃强边框色，用于强调交互状态 */
     --glass-dark-bg: hsl(var(--foreground) / 0.42);/* 深色玻璃背景，适用于暗色主题的玻璃组件 */
-    --glass-dark-border: hsl(var(--border) / 0.20);/* 深色玻璃边框，适用于暗色主题的玻璃组件 */
+    --glass-dark-border: hsl(var(--border) / 0.12);/* 深色玻璃边框，适用于暗色主题的玻璃组件 */
     --glass-blur: blur(13px) saturate(145%);
     --glass-shadow: var(--shadow-glass-base), 0 0 0 2px transparent;
     --glass-shadow-interactive: var(--shadow-glass-interactive), 0 0 0 2px transparent;
@@ -78,5 +78,42 @@
     box-shadow:
       0 0 0 2px hsl(var(--ring) / 0.4),
       0 0 0 4px hsl(var(--background));
+  }
+
+  [data-tooltip] {
+    position: relative;
+  }
+
+  [data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: calc(100% + var(--space-2));
+    top: 50%;
+    transform: translateY(-50%) translateX(2px);
+    z-index: 60;
+    min-width: max-content;
+    max-width: min(260px, 76vw);
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--glass-dark-border);
+    background: var(--glass-dark-bg);
+    color: hsl(var(--background));
+    box-shadow: var(--shadow-tooltip);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    font-size: var(--font-size-meta);
+    font-weight: 500;
+    line-height: 1.4;
+    text-align: left;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--motion-duration-fast) var(--motion-easing-out), transform var(--motion-duration-fast) var(--motion-easing-out);
+  }
+
+  [data-tooltip]:hover::after,
+  [data-tooltip]:focus-visible::after {
+    opacity: 1;
+    transform: translateY(-50%) translateX(0);
   }
 }

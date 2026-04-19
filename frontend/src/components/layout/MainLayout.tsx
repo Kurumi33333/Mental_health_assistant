@@ -99,7 +99,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
           <div
             ref={sidebarRef}
             className={cn(
-              'glass-surface absolute top-0 left-0 z-10 h-full border-r border-border/65 transition-transform motion-duration-normal ease-out',
+              'absolute top-0 left-0 z-20 h-full overflow-hidden border-r border-border/60 bg-[color:var(--sidebar-bg)] transition-transform motion-duration-normal ease-out',
               showSidebar ? 'translate-x-0' : '-translate-x-full'
             )}
             style={{ width: SIDEBAR_WIDTH }}
@@ -129,11 +129,21 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
           </Button>
         )}
 
+        {/* 侧栏与主区分割线：独立遮罩层，避免阴影跨界 */}
+        <div
+          aria-hidden
+          className={cn(
+            'pointer-events-none absolute top-0 z-30 h-full w-px bg-border/70 transition-[left,opacity] motion-duration-normal ease-out',
+            showSidebar ? 'opacity-100' : 'opacity-0'
+          )}
+          style={{ left: showSidebar ? SIDEBAR_WIDTH : '0px' }}
+        />
+
         {/* 主内容区 */}
         <div
           ref={mainContentRef}
           className={cn(
-            'flex-1 flex flex-col overflow-hidden min-w-0 transition-[margin-left] motion-duration-normal ease-out',
+            'relative z-0 flex-1 flex flex-col overflow-hidden overflow-x-hidden min-w-0 transition-[margin-left] motion-duration-normal ease-out',
             'fade-in-page' // 新增淡入动画类
           )}
           style={{ marginLeft: showSidebar ? SIDEBAR_WIDTH : '0px' }}
