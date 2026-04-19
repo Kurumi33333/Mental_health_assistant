@@ -18,12 +18,14 @@
     --shadow-glass-elevated: none;
     --glass-bg: color-mix(in srgb, var(--bg-surface) 6%, transparent);/* 玻璃透明度：降低填充权重，避免近白观感 */
     --glass-bg-hover: color-mix(in srgb, var(--bg-surface) 12%, transparent);/* 交互态略增强，但仍保持透明 */
-    --glass-border: color-mix(in srgb, var(--border-default) 55%, transparent);/* 玻璃边框改为语义边框混合，避免纯白描边 */
-    --glass-border-strong: color-mix(in srgb, var(--border-default) 75%, transparent);/* 聚焦边框增强但不发白 */
+    --glass-border: color-mix(in srgb, var(--palette-neutral-white) 72%, transparent);/* 玻璃边框：白色细边 */
+    --glass-border-strong: color-mix(in srgb, var(--palette-neutral-white) 90%, transparent);/* 聚焦边框：白色增强 */
     --glass-dark-bg: color-mix(in srgb, var(--bg-elevated) 20%, transparent);/* 深色玻璃降低不透明度，保留层次 */
     --glass-dark-border: color-mix(in srgb, var(--border-default) 70%, transparent);/* 深色边框与全局边框语义保持一致 */
-    --glass-edge-highlight: color-mix(in srgb, var(--border-default) 80%, transparent);/* 边缘高光从纯白改为柔和语义高光 */
+    --glass-edge-highlight: color-mix(in srgb, var(--palette-neutral-white) 84%, transparent);/* 边缘高光：白色细描边 */
     --glass-field-fill: color-mix(in srgb, var(--bg-surface) 6%, transparent);/* 输入控件填充更轻，强化透明模糊 */
+    --glass-field-border: color-mix(in srgb, var(--palette-neutral-white) 62%, transparent);/* 输入控件边框：降低高光亮度，视觉上更细 */
+    --glass-border-width: calc(var(--space-1) / 40);/* 统一细边框宽度（通常约 0.33px） */
     --glass-blur: blur(13px) saturate(145%);
     --glass-highlight-edge-opacity: 1;/* 玻璃高光描边强度（静态） */
     --glass-highlight-inner-opacity: 1;/* 玻璃内层描边强度（静态） */

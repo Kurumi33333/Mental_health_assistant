@@ -7,6 +7,7 @@
   .glass-pill,
   .glass-card {
     @apply border;
+    border-width: var(--glass-border-width);
     background-color: var(--glass-bg);
     border-color: var(--glass-border);
     backdrop-filter: var(--glass-blur);
@@ -17,6 +18,7 @@
   /* 深玻璃：浮层、弹窗、菜单等高层级容器 */
   .glass-elevated {
     @apply border;
+    border-width: var(--glass-border-width);
     background-color: var(--glass-dark-bg);
     border-color: var(--glass-dark-border);
     backdrop-filter: var(--glass-blur);
@@ -24,12 +26,10 @@
     box-shadow: none;
   }
 
-  /* 原生输入控件不支持 ::before/::after，使用静态双层纯白描边补齐高光边框 */
+  /* 输入控件使用边框与填充分离协议，避免边框高光影响填充层颜色 */
   .glass-field {
-    border-color: transparent;
-    background:
-      linear-gradient(var(--glass-field-fill), var(--glass-field-fill)) padding-box,
-      linear-gradient(var(--glass-edge-highlight), var(--glass-edge-highlight)) border-box;
+    border-color: var(--glass-field-border);
+    background-color: var(--glass-field-fill);
   }
 
   /* 静态高光边框：恢复玻璃质感，不依赖 hover/active 等交互增强 */
@@ -61,14 +61,23 @@
   .glass-card::before,
   .glass-boundary-safe::before {
     inset: 0;
-    border: 1px solid var(--glass-edge-highlight);
+    border: var(--glass-border-width) solid var(--glass-edge-highlight);
     opacity: var(--glass-highlight-edge-opacity);
   }
 
   .glass-elevated::before {
     inset: 0;
-    border: 1px solid var(--glass-edge-highlight);
+    border: var(--glass-border-width) solid var(--glass-edge-highlight);
     opacity: var(--glass-highlight-edge-opacity);
+  }
+
+  /* 输入控件禁用叠加高光边框：放在通用规则之后并提高选择器优先级，避免被覆盖 */
+  .glass-field.glass::before,
+  .glass-field.glass-pill::before,
+  .glass-field.glass-surface::before,
+  .glass-field.glass-card::before,
+  .glass-field.glass-elevated::before {
+    content: none;
   }
 
   .glass-pill {
@@ -78,6 +87,7 @@
   /* 边界安全玻璃：用于贴边/跨区附近控件，保留玻璃色阶但禁用 backdrop 采样 */
   .glass-boundary-safe {
     @apply border;
+    border-width: var(--glass-border-width);
     background-color: var(--glass-bg-hover);
     border-color: var(--glass-border-strong);
     backdrop-filter: none;
