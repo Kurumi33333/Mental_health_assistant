@@ -2,7 +2,28 @@
   :root {
     /* 保留项目特化变量：噪点纹理。基础 token 统一由 generated/tokens.css 提供。 */
     --noise-texture: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
-    /* 向后兼容：保留历史 glass 变量别名（新值由 tokens.json 生成） */
+    /* 玻璃与阴影协议：动态依赖语义变量，保证主题切换时一致。 */
+    --shadow-card: 0 6px 18px hsl(var(--foreground) / 0.08);
+    --shadow-card-hover: 0 12px 34px hsl(var(--foreground) / 0.12);
+    --shadow-action-card-hover: 0 14px 36px hsl(var(--foreground) / 0.14);
+    --shadow-message-user: 0 8px 24px hsl(var(--primary) / 0.20);
+    --shadow-toast: 0 14px 38px hsl(var(--foreground) / 0.18);
+    --shadow-stat-indicator: 0 0 12px hsl(var(--primary) / 0.30);
+    --shadow-tooltip: 0 12px 30px hsl(var(--foreground) / 0.16);
+    --shadow-glass-base: inset 0 1px 0 0 hsl(var(--card) / 0.55), 0 4px 24px hsl(var(--foreground) / 0.08);
+    --shadow-glass-interactive: inset 0 1px 0 0 hsl(var(--card) / 0.65), 0 8px 32px hsl(var(--foreground) / 0.12);
+    --shadow-glass-elevated: inset 0 1px 0 0 hsl(var(--card) / 0.65), 0 14px 40px hsl(var(--foreground) / 0.18);
+    --glass-bg: hsl(var(--card) / 0.60);
+    --glass-bg-hover: hsl(var(--card) / 0.72);
+    --glass-border: hsl(var(--border) / 0.12);
+    --glass-border-strong: hsl(var(--border) / 0.22);
+    --glass-dark-bg: hsl(var(--foreground) / 0.42);
+    --glass-dark-border: hsl(var(--border) / 0.20);
+    --glass-blur: blur(13px) saturate(145%);
+    --glass-shadow: var(--shadow-glass-base), 0 0 0 2px transparent;
+    --glass-shadow-interactive: var(--shadow-glass-interactive), 0 0 0 2px transparent;
+    --glass-shadow-elevated: var(--shadow-glass-elevated), 0 0 0 2px transparent;
+    /* 向后兼容：保留历史 glass 变量别名 */
     --glass-bg-unified: var(--glass-bg);
     --glass-bg-unified-hover: var(--glass-bg-hover);
     --interactive-hover-bg-soft: var(--glass-bg-hover);
@@ -10,6 +31,25 @@
     --glass-shadow-unified: var(--glass-shadow);
     --glass-shadow-unified-interactive: var(--glass-shadow-interactive);
     --glass-shadow-unified-elevated: var(--glass-shadow-elevated);
+  }
+
+  .dark {
+    --shadow-card: 0 8px 24px hsl(var(--background) / 0.55);
+    --shadow-card-hover: 0 16px 40px hsl(var(--background) / 0.68);
+    --shadow-action-card-hover: 0 18px 42px hsl(var(--background) / 0.70);
+    --shadow-message-user: 0 10px 28px hsl(var(--primary) / 0.30);
+    --shadow-toast: 0 16px 44px hsl(var(--background) / 0.72);
+    --shadow-stat-indicator: 0 0 14px hsl(var(--primary) / 0.36);
+    --shadow-tooltip: 0 14px 34px hsl(var(--background) / 0.70);
+    --shadow-glass-base: inset 0 1px 0 0 hsl(var(--card) / 0.08), 0 6px 26px hsl(var(--background) / 0.56);
+    --shadow-glass-interactive: inset 0 1px 0 0 hsl(var(--card) / 0.10), 0 12px 36px hsl(var(--background) / 0.68);
+    --shadow-glass-elevated: inset 0 1px 0 0 hsl(var(--card) / 0.10), 0 18px 46px hsl(var(--background) / 0.76);
+    --glass-bg: hsl(var(--card) / 0.52);
+    --glass-bg-hover: hsl(var(--card) / 0.62);
+    --glass-border: hsl(var(--border) / 0.18);
+    --glass-border-strong: hsl(var(--border) / 0.26);
+    --glass-dark-bg: hsl(var(--card) / 0.45);
+    --glass-dark-border: hsl(var(--border) / 0.24);
   }
 
   * {
