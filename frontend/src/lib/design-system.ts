@@ -129,15 +129,15 @@ export const SPACING = {
 export const SHADOWS = {
   // 卡片基础阴影（脱离 token，避免依赖已删除的 shadow 分组）
   card: {
-    light: '0 1px 3px 0 rgba(90, 60, 30, 0.10), 0 6px 18px -8px rgba(90, 60, 30, 0.18)',
+    light: 'none',
   },
   // 卡片悬浮阴影（交互）
   cardHover: {
-    light: '0 10px 26px -12px rgba(90, 60, 30, 0.26), 0 0 0 1px rgba(90, 60, 30, 0.10)',
+    light: 'none',
   },
   // Tooltip/弹窗阴影
   elevated: {
-    light: '0 14px 34px -16px rgba(58, 44, 30, 0.30)',
+    light: 'none',
   },
 } as const;
 
