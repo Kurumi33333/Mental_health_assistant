@@ -12,89 +12,58 @@
 @layer components {
   /* ========== 玻璃拟态组件层（双模式） ========== */
 
-  /* 统一玻璃协议：全站玻璃组件必须复用本组类与变量 */
-  .glass-surface {
-    @apply border border-border/70 bg-card;
-    background-color: var(--glass-bg-unified);
-    backdrop-filter: var(--glass-filter-unified);
-    -webkit-backdrop-filter: var(--glass-filter-unified);
-    box-shadow: var(--glass-shadow-unified);
+  /* 统一玻璃协议：所有 glass 语义类统一走 :root/.dark 的 --glass-* 参数 */
+  .glass,
+  .glass-surface,
+  .glass-pill,
+  .glass-panel,
+  .glass-card {
+    @apply border bg-card;
+    background-color: var(--glass-bg);
+    border-color: var(--glass-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
   }
 
+  /* 深玻璃：浮层、弹窗、菜单等高层级容器 */
+  .glass-dark,
+  .glass-surface-elevated,
+  .glass-elevated {
+    @apply border bg-card;
+    background-color: var(--glass-dark-bg);
+    border-color: var(--glass-dark-border);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow-elevated);
+  }
+
+  .glass-pill {
+    @apply rounded-full;
+  }
+
+  .glass-interactive,
   .glass-surface-interactive {
     @apply transition-[background-color,border-color,box-shadow] motion-duration-normal motion-ease-out;
   }
 
+  .glass-interactive:hover,
   .glass-surface-interactive:hover {
-    @apply border-border/90;
-    background-color: var(--glass-bg-unified-hover);
-    box-shadow: var(--glass-shadow-unified-interactive);
+    background-color: var(--glass-bg-hover);
+    border-color: var(--glass-border-strong);
+    box-shadow: var(--glass-shadow-interactive);
   }
 
-  .glass-surface-elevated {
-    @apply border border-border/75 bg-card;
-    background-color: var(--glass-bg-unified);
-    backdrop-filter: var(--glass-filter-unified);
-    -webkit-backdrop-filter: var(--glass-filter-unified);
-    box-shadow: var(--glass-shadow-unified-elevated);
-  }
-
-  .glass-pill {
-    @apply border border-border/70 rounded-full;
-    background-color: var(--glass-bg-unified);
-    backdrop-filter: var(--glass-filter-unified);
-    -webkit-backdrop-filter: var(--glass-filter-unified);
-    box-shadow: var(--glass-shadow-unified);
-  }
-
-  /* 基础玻璃面板 — 内容卡片、侧边栏、导航栏 */
-  .glass-panel {
-    @apply border border-border/70 bg-card;
-    background-color: var(--glass-bg-unified);
-    backdrop-filter: var(--glass-filter-unified);
-    -webkit-backdrop-filter: var(--glass-filter-unified);
-    box-shadow: var(--glass-shadow-unified);
-  }
-  :is(.dark .glass-panel) {
-    box-shadow: var(--glass-shadow-unified);
-  }
-
-  /* 基础玻璃卡片背板 (纯静态) */
-  .glass-card {
-    @apply border border-border/70 bg-card;
-    background-color: var(--glass-bg-unified);
-    backdrop-filter: var(--glass-filter-unified);
-    -webkit-backdrop-filter: var(--glass-filter-unified);
-    box-shadow: var(--glass-shadow-unified);
-  }
-  :is(.dark .glass-card) {
-    box-shadow: var(--glass-shadow-unified);
-  }
-
-  /* 玻璃卡片交互态 - 显式声明动画属性以提升性能 */
+  /* 卡片交互态：在统一玻璃协议上叠加轻量位移反馈 */
   .glass-card-interactive {
     @apply transition-[transform,background-color,border-color,box-shadow] motion-duration-normal motion-ease-out;
     @apply will-change-transform;
   }
   .glass-card-interactive:hover {
-    @apply -translate-y-0.5 border-border/90;
-    background-color: var(--glass-bg-unified-hover);
-    box-shadow: var(--glass-shadow-unified-interactive);
-  }
-  :is(.dark .glass-card-interactive:hover) {
-    box-shadow: var(--glass-shadow-unified-interactive);
-  }
-
-  /* 特殊场景：强调玻璃（用于登录卡片、弹窗） */
-  .glass-elevated {
-    @apply border border-border/75 bg-card;
-    background-color: var(--glass-bg-unified);
-    backdrop-filter: var(--glass-filter-unified);
-    -webkit-backdrop-filter: var(--glass-filter-unified);
-    box-shadow: var(--glass-shadow-unified-elevated);
-  }
-  :is(.dark .glass-elevated) {
-    box-shadow: var(--glass-shadow-unified-elevated);
+    @apply -translate-y-0.5;
+    background-color: var(--glass-bg-hover);
+    border-color: var(--glass-border-strong);
+    box-shadow: var(--glass-shadow-interactive);
   }
   
   /* 幽灵图标按钮 (用于次要操作：编辑/复制/关闭) */
@@ -110,10 +79,11 @@
   /* 聊天输入框胶囊容器 */
   .input-capsule {
     @apply flex items-end gap-2 rounded-[var(--radius-pill)] border border-border/70 bg-card px-0 py-1.5 pl-4 pr-2;
-    background-color: var(--glass-bg-unified);
-    backdrop-filter: var(--glass-filter-unified);
-    -webkit-backdrop-filter: var(--glass-filter-unified);
-    @apply shadow-[var(--shadow-card)] transition-[border-color,background-color,box-shadow] motion-duration-fast motion-ease-out hover:border-border;
+    background-color: var(--glass-bg);
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
+    box-shadow: var(--glass-shadow);
+    @apply transition-[border-color,background-color,box-shadow] motion-duration-fast motion-ease-out hover:border-border;
     @apply focus-within:border-primary/55 focus-within:ring-1 focus-within:ring-ring/30;
   }
 
@@ -399,14 +369,59 @@
   :root {
     /* 保留项目特化变量：噪点纹理。基础 token 统一由 generated/tokens.css 提供。 */
     --noise-texture: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
-    /* 全局玻璃协议（高透版）：所有组件毛玻璃效果统一复用 */
-    --glass-bg-unified: hsl(var(--card) / 0.58);
-    --glass-bg-unified-hover: hsl(var(--card) / 0.64);
-    --interactive-hover-bg-soft: var(--glass-bg-unified-hover);
-    --glass-filter-unified: blur(14px) saturate(145%);
-    --glass-shadow-unified: var(--shadow-glass-base), 0 0 0 3px transparent;
-    --glass-shadow-unified-interactive: var(--shadow-glass-interactive), 0 0 0 3px transparent;
-    --glass-shadow-unified-elevated: var(--shadow-glass-elevated), 0 0 0 3px transparent;
+    /*
+     * 现代玻璃协议（浅玻璃 + 深玻璃）：
+     * 1) 浅玻璃用于卡片/侧栏；2) 深玻璃用于 tooltip/浮层；
+     * 3) 兼容旧变量名，避免现有组件一次性大改。
+     */
+    --shadow-card: 0 6px 18px hsl(var(--foreground) / 0.08);
+    --shadow-card-hover: 0 12px 34px hsl(var(--foreground) / 0.12);
+    --shadow-action-card-hover: 0 14px 36px hsl(var(--foreground) / 0.14);
+    --shadow-message-user: 0 8px 24px hsl(var(--primary) / 0.20);
+    --shadow-toast: 0 14px 38px hsl(var(--foreground) / 0.18);
+    --shadow-stat-indicator: 0 0 12px hsl(var(--primary) / 0.30);
+    --shadow-tooltip: 0 12px 30px hsl(var(--foreground) / 0.16);
+    --shadow-glass-base: 0 4px 24px hsl(var(--foreground) / 0.08);
+    --shadow-glass-interactive: 0 8px 32px hsl(var(--foreground) / 0.12);
+    --shadow-glass-elevated: 0 14px 40px hsl(var(--foreground) / 0.18);
+    --glass-bg: hsl(var(--card) / 0.72);
+    --glass-bg-hover: hsl(var(--card) / 0.85);
+    --glass-border: hsl(var(--border) / 0.15);
+    --glass-border-strong: hsl(var(--border) / 0.28);
+    --glass-shadow: var(--shadow-glass-base), 0 0 0 2px transparent;
+    --glass-shadow-interactive: var(--shadow-glass-interactive), 0 0 0 2px transparent;
+    --glass-shadow-elevated: var(--shadow-glass-elevated), 0 0 0 2px transparent;
+    --glass-blur: blur(16px) saturate(160%);
+    --glass-dark-bg: hsl(var(--foreground) / 0.55);
+    --glass-dark-border: hsl(var(--border) / 0.25);
+
+    /* 向后兼容：保留历史 glass 变量别名 */
+    --glass-bg-unified: var(--glass-bg);
+    --glass-bg-unified-hover: var(--glass-bg-hover);
+    --interactive-hover-bg-soft: var(--glass-bg-hover);
+    --glass-filter-unified: var(--glass-blur);
+    --glass-shadow-unified: var(--glass-shadow);
+    --glass-shadow-unified-interactive: var(--glass-shadow-interactive);
+    --glass-shadow-unified-elevated: var(--glass-shadow-elevated);
+  }
+
+  .dark {
+    --shadow-card: 0 8px 24px hsl(var(--background) / 0.55);
+    --shadow-card-hover: 0 16px 40px hsl(var(--background) / 0.68);
+    --shadow-action-card-hover: 0 18px 42px hsl(var(--background) / 0.70);
+    --shadow-message-user: 0 10px 28px hsl(var(--primary) / 0.30);
+    --shadow-toast: 0 16px 44px hsl(var(--background) / 0.72);
+    --shadow-stat-indicator: 0 0 14px hsl(var(--primary) / 0.36);
+    --shadow-tooltip: 0 14px 34px hsl(var(--background) / 0.70);
+    --shadow-glass-base: 0 6px 26px hsl(var(--background) / 0.56);
+    --shadow-glass-interactive: 0 12px 36px hsl(var(--background) / 0.68);
+    --shadow-glass-elevated: 0 18px 46px hsl(var(--background) / 0.76);
+    --glass-bg: hsl(var(--card) / 0.62);
+    --glass-bg-hover: hsl(var(--card) / 0.72);
+    --glass-border: hsl(var(--border) / 0.22);
+    --glass-border-strong: hsl(var(--border) / 0.32);
+    --glass-dark-bg: hsl(var(--card) / 0.55);
+    --glass-dark-border: hsl(var(--border) / 0.30);
   }
 }
 

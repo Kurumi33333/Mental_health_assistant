@@ -19,8 +19,8 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         className={cn(
           // 基础样式：44px高度 + 12px圆角
           "flex h-11 w-full rounded-[var(--radius-md)]",
-          // 边框与背景：语义 token 驱动
-          "border border-input/80 bg-[var(--glass-bg-unified)] [backdrop-filter:var(--glass-filter-unified)] [-webkit-backdrop-filter:var(--glass-filter-unified)]",
+          // 玻璃协议：统一复用 index.css 的 .glass 语义类
+          "glass border border-input/80",
           // 内边距与字体
           "px-4 py-2.5 text-token-body-sm text-foreground",
           // 温和的过渡效果
