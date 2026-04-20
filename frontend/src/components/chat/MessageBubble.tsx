@@ -68,6 +68,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
 
   const bubbleClassName = [
     styles.bubble,
+    'group',
     isAssistant ? styles.assistantBubble : styles.userBubble,
     crisisLevel === 'high' ? styles.crisisHigh : '',
     crisisLevel === 'medium' ? styles.crisisMedium : '',
@@ -113,7 +114,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
           ) : null}
 
           <AuiIf condition={(s) => !s.thread.isRunning}>
-            <ActionBar.Root variant="glass-pill" mode="always">
+            <ActionBar.Root variant="glass-pill" mode="group" className="top-2 right-2">
               <ActionBarPrimitive.Copy asChild>
                 <ActionBar.Item
                   label="复制消息"

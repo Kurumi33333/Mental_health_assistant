@@ -21,6 +21,20 @@ interface ActionBarRootProps {
   disabled?: boolean;
 }
 
+type ActionBarMode = NonNullable<ActionBarRootProps['mode']>;
+type ActionBarRootVariant = NonNullable<ActionBarRootProps['variant']>;
+
+const ACTION_BAR_MODE_CLASS_NAMES: Record<ActionBarMode, string> = {
+  hover: styles.showOnHover,
+  always: styles.always,
+  group: styles['group-aware'],
+};
+
+const ACTION_BAR_ROOT_VARIANT_CLASS_NAMES: Record<ActionBarRootVariant, string | null> = {
+  'glass-pill': null,
+  'glass-boundary-safe': styles['glass-boundary-safe'],
+};
+
 const ActionBarRoot: FC<ActionBarRootProps> = ({
   children,
   className,
@@ -28,15 +42,12 @@ const ActionBarRoot: FC<ActionBarRootProps> = ({
   mode = 'hover',
   disabled,
 }) => {
-  const modeClass = mode === 'always'
-    ? styles.always
-    : mode === 'group'
-      ? styles['group-aware']
-      : styles.showOnHover;
+  const modeClass = ACTION_BAR_MODE_CLASS_NAMES[mode];
+  const variantClassName = ACTION_BAR_ROOT_VARIANT_CLASS_NAMES[variant];
 
   const rootClassName = [
     styles.root,
-    variant === 'glass-boundary-safe' && styles['glass-boundary-safe'],
+    variantClassName,
     modeClass,
     disabled && styles.disabled,
     className,
@@ -66,18 +77,21 @@ interface ActionBarItemProps extends Omit<ButtonProps, 'variant' | 'size' | 'chi
   label?: string;
 }
 
+type ActionBarItemVariant = NonNullable<ActionBarItemProps['variant']>;
+
+const ACTION_BAR_ITEM_VARIANT_MAP: Record<ActionBarItemVariant, ButtonProps['variant']> = {
+  default: 'iconGlass',
+  danger: 'iconGlassDanger',
+  success: 'iconGlassSuccess',
+};
+
 const ActionBarItem: FC<ActionBarItemProps> = ({
   variant = 'default',
   label,
   children,
   ...props
 }) => {
-  const buttonVariant =
-    variant === 'danger'
-      ? 'iconGlassDanger'
-      : variant === 'success'
-        ? 'iconGlassSuccess'
-        : 'iconGlass';
+  const buttonVariant = ACTION_BAR_ITEM_VARIANT_MAP[variant];
 
   return (
     <Button

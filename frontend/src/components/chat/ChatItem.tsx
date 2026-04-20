@@ -124,7 +124,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
   return (
     <>
       <div
-        className={`group relative w-full cursor-pointer rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] pr-12 transition-[background-color] motion-duration-fast ${itemBgClass}`}
+        className={`group relative w-full cursor-pointer rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] pr-0 transition-[background-color,padding-right] motion-duration-fast group-hover:pr-24 group-focus-within:pr-24 ${itemBgClass}`}
         onClick={onClick}
       >
         {isActive ? <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded bg-[var(--brand-primary)]" /> : null}

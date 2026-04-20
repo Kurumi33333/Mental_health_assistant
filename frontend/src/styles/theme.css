@@ -104,7 +104,7 @@
     position: relative;
   }
 
-  [data-tooltip]::after {
+  [data-tooltip]::after {/* 全局 Tooltip 样式：内容由 data-tooltip 属性提供，使用绝对定位和变换实现动画效果。 */
     content: attr(data-tooltip);
     position: absolute;
     left: calc(100% + var(--space-2));
@@ -115,12 +115,12 @@
     max-width: min(260px, 76vw);
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-sm);
-    border: var(--glass-border-width) solid var(--glass-dark-border);
+    border: 1px solid var(--glass-dark-border);
     background: var(--glass-dark-bg);
-    color: var(--text-primary);
+    color: hsl(var(--background));/* Tooltip 文字颜色与背景色反转，确保在暗色模式下仍有足够对比度。 */
     box-shadow: none;
-    backdrop-filter: var(--glass-blur);
-    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
     font-size: var(--font-size-meta);
     font-weight: 500;
     line-height: 1.4;

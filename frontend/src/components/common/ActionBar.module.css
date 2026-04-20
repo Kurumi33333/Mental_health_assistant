@@ -16,12 +16,7 @@
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   box-shadow: none;
-  position: relative;
   isolation: isolate;
-
-  /* 测试：添加明显的背景以验证容器是否可见 */
-  background-color: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.3);
 }
 
 .root::before {
@@ -57,8 +52,12 @@
   pointer-events: auto;
 }
 
-/* 禁用状态 */
-.disabled {
+/* 禁用状态：只在可见态下生效，不改变隐藏态的触发逻辑 */
+.showOnHover.disabled:hover,
+.showOnHover.disabled:focus-within,
+.always.disabled,
+:global(.group:hover) .group-aware.disabled,
+:global(.group:focus-within) .group-aware.disabled {
   opacity: 0.5;
   pointer-events: none;
 }
