@@ -28,10 +28,6 @@ const ActionBarRoot: FC<ActionBarRootProps> = ({
   mode = 'hover',
   disabled,
 }) => {
-  const variantClass = variant === 'glass-boundary-safe'
-    ? 'glass-boundary-safe'
-    : 'glass-pill';
-
   const modeClass = mode === 'always'
     ? styles.always
     : mode === 'group'
@@ -40,7 +36,7 @@ const ActionBarRoot: FC<ActionBarRootProps> = ({
 
   const rootClassName = [
     styles.root,
-    variantClass,
+    variant === 'glass-boundary-safe' && styles['glass-boundary-safe'],
     modeClass,
     disabled && styles.disabled,
     className,

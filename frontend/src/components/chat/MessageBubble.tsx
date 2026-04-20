@@ -113,7 +113,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
           ) : null}
 
           <AuiIf condition={(s) => !s.thread.isRunning}>
-            <ActionBar.Root variant="glass-pill">
+            <ActionBar.Root variant="glass-pill" mode="always">
               <ActionBarPrimitive.Copy asChild>
                 <ActionBar.Item
                   label="复制消息"
