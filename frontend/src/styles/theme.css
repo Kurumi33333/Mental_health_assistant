@@ -27,6 +27,9 @@
     --glass-field-border: color-mix(in srgb, var(--palette-neutral-white) 62%, transparent);/* 输入控件边框：降低高光亮度，视觉上更细 */
     --glass-border-width: calc(var(--space-1) / 40);/* 统一细边框宽度（通常约 0.33px） */
     --glass-blur: blur(13px) saturate(145%);
+    --tooltip-glass-bg: var(--glass-panel);
+    --tooltip-glass-border: var(--glass-border-strong);
+    --tooltip-glass-blur: blur(18px) saturate(180%);
     --glass-highlight-edge-opacity: 1;/* 玻璃高光描边强度（静态） */
     --glass-highlight-inner-opacity: 1;/* 玻璃内层描边强度（静态） */
     --glass-highlight-inner-inset: calc(var(--space-1) / 4);/* 内层描边缩进，统一由 spacing token 推导 */
@@ -62,7 +65,7 @@
     /* 添加噪点纹理叠加 */
     background-image: var(--noise-texture);
     color: var(--text-primary);
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    font-family: var(--font-chat);
     font-size: var(--font-size-body);
     line-height: var(--line-height-body);
     letter-spacing: -0.011em;
@@ -104,23 +107,28 @@
     position: relative;
   }
 
+  [data-tooltip]:hover,
+  [data-tooltip]:focus-visible {
+    z-index: 30;
+  }
+
   [data-tooltip]::after {/* 全局 Tooltip 样式：内容由 data-tooltip 属性提供，使用绝对定位和变换实现动画效果。 */
     content: attr(data-tooltip);
     position: absolute;
     left: calc(100% + var(--space-2));
     top: 50%;
     transform: translateY(-50%) translateX(2px);
-    z-index: 60;
+    z-index: 9999;
     min-width: max-content;
     max-width: min(260px, 76vw);
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-sm);
-    border: 1px solid var(--glass-dark-border);
-    background: var(--glass-dark-bg);
-    color: hsl(var(--background));/* Tooltip 文字颜色与背景色反转，确保在暗色模式下仍有足够对比度。 */
+    border: var(--glass-border-width) solid var(--tooltip-glass-border);
+    background: var(--tooltip-glass-bg);
+    color: var(--text-primary);
     box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    backdrop-filter: var(--tooltip-glass-blur);
+    -webkit-backdrop-filter: var(--tooltip-glass-blur);
     font-size: var(--font-size-meta);
     font-weight: 500;
     line-height: 1.4;
@@ -134,6 +142,17 @@
   [data-tooltip]:hover::after,
   [data-tooltip]:focus-visible::after {
     opacity: 1;
+    transform: translateY(-50%) translateX(0);
+  }
+
+  [data-tooltip-side="left"]::after {
+    left: auto;
+    right: calc(100% + var(--space-2));
+    transform: translateY(-50%) translateX(-2px);
+  }
+
+  [data-tooltip-side="left"]:hover::after,
+  [data-tooltip-side="left"]:focus-visible::after {
     transform: translateY(-50%) translateX(0);
   }
 }
