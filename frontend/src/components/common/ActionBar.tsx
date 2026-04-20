@@ -92,7 +92,14 @@ const ActionBarItem: FC<ActionBarItemProps> = ({
   );
 };
 
-export const ActionBar = {
-  Root: ActionBarRoot,
-  Item: ActionBarItem,
+type ActionBarCompoundComponent = FC<ActionBarRootProps> & {
+  Root: typeof ActionBarRoot;
+  Item: typeof ActionBarItem;
 };
+
+export const ActionBar: ActionBarCompoundComponent = ((props) => (
+  <ActionBarRoot {...props} />
+)) as ActionBarCompoundComponent;
+
+ActionBar.Root = ActionBarRoot;
+ActionBar.Item = ActionBarItem;
