@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { ActionBar } from "@/components/common/ActionBar";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { MessageTime } from "@/components/ui/Typography";
+import { AppTooltip } from "@/components/ui/tooltip";
 import { useEditState } from "@/hooks/useEditState";
 
 interface ChatItemProps {
@@ -90,30 +91,32 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             maxLength={100}
           />
           <div className="flex gap-1">
-            <Button
-              variant="iconGlassSuccess"
-              size="iconXs"
-              type="button"
-              onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
-              onClick={saveEdit}
-              disabled={isSaving}
-              data-tooltip="保存"
-              aria-label="保存"
-            >
-              <Check className="h-3 w-3" />
-            </Button>
-            <Button
-              variant="iconGlass"
-              size="iconXs"
-              type="button"
-              onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
-              onClick={cancelEdit}
-              disabled={isSaving}
-              data-tooltip="取消"
-              aria-label="取消"
-            >
-              <X className="h-3 w-3" />
-            </Button>
+            <AppTooltip content="保存">
+              <Button
+                variant="iconGlassSuccess"
+                size="iconXs"
+                type="button"
+                onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
+                onClick={saveEdit}
+                disabled={isSaving}
+                aria-label="保存"
+              >
+                <Check className="h-3 w-3" />
+              </Button>
+            </AppTooltip>
+            <AppTooltip content="取消">
+              <Button
+                variant="iconGlass"
+                size="iconXs"
+                type="button"
+                onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
+                onClick={cancelEdit}
+                disabled={isSaving}
+                aria-label="取消"
+              >
+                <X className="h-3 w-3" />
+              </Button>
+            </AppTooltip>
           </div>
         </div>
       </div>
@@ -130,9 +133,11 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
         {isActive ? <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded bg-[var(--brand-primary)]" /> : null}
 
         <div className="min-w-0 overflow-hidden">
-          <div className={`text-token-body-sm truncate font-medium ${titleColorClass}`} data-tooltip={title}>
-            {title}
-          </div>
+          <AppTooltip content={title}>
+            <div className={`text-token-body-sm truncate font-medium ${titleColorClass}`}>
+              {title}
+            </div>
+          </AppTooltip>
           <MessageTime time={timestamp} className="text-token-meta mt-0.5 block text-foreground/35" />
         </div>
 
@@ -143,7 +148,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
         >
           <ActionBar.Item
             label="置顶"
-            data-tooltip="置顶"
+            tooltip="置顶"
             onClick={() => onPin?.(id)}
             disabled={isSaving}
           >
@@ -151,7 +156,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
           </ActionBar.Item>
           <ActionBar.Item
             label="重命名"
-            data-tooltip="重命名"
+            tooltip="重命名"
             onClick={() => startEdit()}
             disabled={isSaving}
           >
@@ -160,7 +165,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
           <ActionBar.Item
             label="删除"
             variant="danger"
-            data-tooltip="删除"
+            tooltip="删除"
             onClick={() => startDelete()}
             disabled={isSaving}
           >

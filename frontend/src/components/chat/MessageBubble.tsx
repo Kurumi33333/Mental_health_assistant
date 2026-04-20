@@ -118,8 +118,8 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
               <ActionBarPrimitive.Copy asChild>
                 <ActionBar.Item
                   label="复制消息"
-                  data-tooltip="复制消息"
-                  data-tooltip-side="left"
+                  tooltip="复制消息"
+                  tooltipSide="left"
                   onClick={() => showActionToast('已复制消息')}
                 >
                   <Copy size={12} />
@@ -130,8 +130,8 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                 <>
                   <ActionBar.Item
                     label="重新生成"
-                    data-tooltip="重新生成"
-                    data-tooltip-side="left"
+                    tooltip="重新生成"
+                    tooltipSide="left"
                     onClick={() => {
                       window.dispatchEvent(new CustomEvent('chat:regenerate-last-assistant'));
                       showActionToast('正在重新生成回答...');
@@ -143,8 +143,8 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                   <ActionBarPrimitive.FeedbackPositive asChild>
                     <ActionBar.Item
                       label="有帮助"
-                      data-tooltip="有帮助"
-                      data-tooltip-side="left"
+                      tooltip="有帮助"
+                      tooltipSide="left"
                       onClick={() => showActionToast('已收到你的正向反馈')}
                     >
                       <ThumbsUp size={12} />
@@ -154,8 +154,8 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                   <ActionBarPrimitive.FeedbackNegative asChild>
                     <ActionBar.Item
                       label="需要改进"
-                      data-tooltip="需要改进"
-                      data-tooltip-side="left"
+                      tooltip="需要改进"
+                      tooltipSide="left"
                       onClick={() => showActionToast('感谢反馈，我会继续优化回答')}
                     >
                       <ThumbsDown size={12} />

@@ -21,6 +21,7 @@ import { Label } from '@/components/ui/label';
 import { Progress } from '@/components/ui/progress';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { AppTooltip } from '@/components/ui/tooltip';
 import { TOKENS } from '@/generated/tokens';
 import type { Conversation } from '@/types/chat';
 import type { StatisticsOverview, TrendDataPoint } from '@/types/analytics';
@@ -1039,7 +1040,9 @@ export default function DesignSystemPreviewPage() {
                                 <div className="truncate text-[color:var(--text-secondary)]">{row.note}</div>
                                 <div className="flex justify-end">
                                   {row.preview ? (
-                                    <div className="h-5 w-10 rounded-[var(--radius-sm)] border border-border/70" style={{ background: row.preview }} data-tooltip={row.value} />
+                                    <AppTooltip content={row.value}>
+                                      <div className="h-5 w-10 rounded-[var(--radius-sm)] border border-border/70" style={{ background: row.preview }} />
+                                    </AppTooltip>
                                   ) : (
                                     <span className="text-token-meta text-[color:var(--text-tertiary)]">N/A</span>
                                   )}

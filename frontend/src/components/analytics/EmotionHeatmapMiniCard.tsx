@@ -205,7 +205,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
                 transitionDuration: TRANSITIONS.default,
                 transitionTimingFunction: TRANSITIONS.ease,
               }}
-              data-tooltip={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score} 分`}`}
+              tooltip={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score} 分`}`}
             />
           ))}
         </div>

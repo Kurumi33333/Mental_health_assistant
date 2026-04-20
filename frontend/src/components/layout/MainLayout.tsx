@@ -118,7 +118,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
               top: '16px',
               left: showSidebar ? `calc(${SIDEBAR_WIDTH} - ${SIDEBAR_TOGGLE_OFFSET})` : '12px',
             }}
-            data-tooltip={showSidebar ? '收起侧栏' : '展开侧栏'}
+            tooltip={showSidebar ? '收起侧栏' : '展开侧栏'}
             aria-label={showSidebar ? '收起侧栏' : '展开侧栏'}
           >
             <ChevronLeft 

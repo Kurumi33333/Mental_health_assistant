@@ -85,7 +85,7 @@ export const Dropdown = React.forwardRef<HTMLDivElement, DropdownProps>(
                 variant="ghost"
                 size="icon"
                 disabled={isLoading || isSaving}
-                data-tooltip={triggerTitle}
+                tooltip={triggerTitle}
                 aria-label={triggerTitle}
                 className={cn('btn-ghost-icon', triggerClassName)}
               >

@@ -2,6 +2,7 @@ import type { ComponentPropsWithoutRef, ReactNode } from 'react';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/utils';
+import { AppTooltip } from '@/components/ui/tooltip';
 import { formatFull, formatRelative } from '@/utils/formatTime';
 
 type ProseCodeProps = ComponentPropsWithoutRef<'code'> & {
@@ -78,13 +79,14 @@ export function MessageTime({ time, className }: MessageTimeProps) {
   const relative = formatRelative(time);
 
   return (
-    <time
-      dateTime={time}
-      data-tooltip={full}
-      className={cn('text-token-meta text-[color:var(--text-tertiary)]', className)}
-    >
-      {relative}
-    </time>
+    <AppTooltip content={full}>
+      <time
+        dateTime={time}
+        className={cn('text-token-meta text-[color:var(--text-tertiary)]', className)}
+      >
+        {relative}
+      </time>
+    </AppTooltip>
   );
 }
 

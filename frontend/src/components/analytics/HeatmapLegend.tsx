@@ -1,4 +1,5 @@
 import { HEATMAP_CONFIG } from '@/lib/analytics-config';
+import { AppTooltip } from '@/components/ui/tooltip';
 
 interface HeatmapLegendProps {
   compact?: boolean;
@@ -16,13 +17,13 @@ export function HeatmapLegend({ compact = false }: HeatmapLegendProps) {
           aria-label="无数据"
         />
         {HEATMAP_CONFIG.levels.map((level) => (
-          <span
-            key={level.key}
-            className="h-3 w-3 rounded-[calc(var(--radius-sm)/2)] border border-border/50"
-            style={{ backgroundColor: level.color }}
-            aria-label={level.label}
-            data-tooltip={level.label}
-          />
+          <AppTooltip key={level.key} content={level.label}>
+            <span
+              className="h-3 w-3 rounded-[calc(var(--radius-sm)/2)] border border-border/50"
+              style={{ backgroundColor: level.color }}
+              aria-label={level.label}
+            />
+          </AppTooltip>
         ))}
         <span>多</span>
       </div>

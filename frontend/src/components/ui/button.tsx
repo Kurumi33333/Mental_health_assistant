@@ -3,6 +3,7 @@ import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 
 import { cn } from "@/lib/utils"
+import { AppTooltip } from "@/components/ui/tooltip"
 
 const CTA_GLOW_VARIANT_STYLES =
   "bg-primary/10 text-primary border border-primary/30 shadow-[var(--shadow-card)] " +
@@ -140,17 +141,30 @@ export interface ButtonProps
   extends React.ButtonHTMLAttributes<HTMLButtonElement>,
     VariantProps<typeof buttonVariants> {
   asChild?: boolean
+  tooltip?: React.ReactNode
+  tooltipSide?: "top" | "right" | "bottom" | "left"
+  tooltipDisabled?: boolean
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, ...props }, ref) => {
+  ({ className, variant, size, asChild = false, tooltip, tooltipSide = "right", tooltipDisabled = false, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
-    return (
+    const buttonNode = (
       <Comp
         className={cn(buttonVariants({ variant, size, className }))}
         ref={ref}
         {...props}
       />
+    )
+
+    if (!tooltip) {
+      return buttonNode
+    }
+
+    return (
+      <AppTooltip content={tooltip} side={tooltipSide} disabled={tooltipDisabled}>
+        {buttonNode}
+      </AppTooltip>
     )
   }
 )

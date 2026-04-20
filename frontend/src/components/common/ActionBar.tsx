@@ -1,5 +1,6 @@
 import { type FC, type ReactNode } from 'react';
 import { Button, type ButtonProps } from '@/components/ui/button';
+import { AppTooltip } from '@/components/ui/tooltip';
 import styles from './ActionBar.module.css';
 
 /**
@@ -75,6 +76,12 @@ interface ActionBarItemProps extends Omit<ButtonProps, 'variant' | 'size' | 'chi
   children: ReactNode;
   /** 按键标签（用于 aria-label） */
   label?: string;
+  /** Tooltip 文本 */
+  tooltip?: ReactNode;
+  /** Tooltip 弹出方向 */
+  tooltipSide?: 'top' | 'right' | 'bottom' | 'left';
+  /** 是否禁用 Tooltip */
+  tooltipDisabled?: boolean;
 }
 
 type ActionBarItemVariant = NonNullable<ActionBarItemProps['variant']>;
@@ -88,12 +95,15 @@ const ACTION_BAR_ITEM_VARIANT_MAP: Record<ActionBarItemVariant, ButtonProps['var
 const ActionBarItem: FC<ActionBarItemProps> = ({
   variant = 'default',
   label,
+  tooltip,
+  tooltipSide = 'right',
+  tooltipDisabled = false,
   children,
   ...props
 }) => {
   const buttonVariant = ACTION_BAR_ITEM_VARIANT_MAP[variant];
 
-  return (
+  const actionButton = (
     <Button
       type="button"
       variant={buttonVariant}
@@ -103,6 +113,16 @@ const ActionBarItem: FC<ActionBarItemProps> = ({
     >
       {children}
     </Button>
+  );
+
+  if (!tooltip) {
+    return actionButton;
+  }
+
+  return (
+    <AppTooltip content={tooltip} side={tooltipSide} disabled={tooltipDisabled}>
+      {actionButton}
+    </AppTooltip>
   );
 };
 

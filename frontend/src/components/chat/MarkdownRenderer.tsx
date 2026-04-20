@@ -1,5 +1,6 @@
 import React from 'react';
 import { cn } from '@/lib/utils';
+import { AppTooltip } from '@/components/ui/tooltip';
 
 interface MarkdownRendererProps {
   content: string;
@@ -231,17 +232,19 @@ export const MarkdownRenderer: React.FC<MarkdownRendererProps> = ({
             };
             
             const displayText = getDisplayText(href);
+            const linkTooltip = isLongUrl ? linkText : undefined;
             
             return (
-              <a 
-                href={href} 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="text-primary hover:border-b hover:border-primary/80 transition-[color,border-color] motion-duration-fast"
-                data-tooltip={isLongUrl ? linkText : undefined}
-              >
-                {displayText}
-              </a>
+              <AppTooltip content={linkTooltip}>
+                <a 
+                  href={href} 
+                  target="_blank" 
+                  rel="noopener noreferrer"
+                  className="text-primary hover:border-b hover:border-primary/80 transition-[color,border-color] motion-duration-fast"
+                >
+                  {displayText}
+                </a>
+              </AppTooltip>
             );
           },
           // 段落
