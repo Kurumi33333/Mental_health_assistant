@@ -1,0 +1,40 @@
+.root {
+  @apply absolute inline-flex items-center rounded-full;
+  gap: 4px;
+  padding: 2px;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity var(--duration-normal) var(--ease-out),
+              transform var(--duration-normal) var(--ease-out);
+  z-index: 10;
+}
+
+/* 显隐模式：hover 时显示 */
+.showOnHover:hover,
+.showOnHover:focus-within {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* 显隐模式：始终显示 */
+.always {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}
+
+/* 禁用状态 */
+.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* 支持 group 容器的 hover/focus-within 状态 */
+:global(.group:hover) .group-aware,
+:global(.group:focus-within) .group-aware {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+}

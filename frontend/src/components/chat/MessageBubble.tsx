@@ -2,8 +2,8 @@ import { type FC } from 'react';
 import { ActionBarPrimitive, AuiIf, MessagePrimitive, useMessage } from '@assistant-ui/react';
 import { Copy, RefreshCw, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { toast } from 'sonner';
-import { Button } from '@/components/ui/button';
 import { MessageTime, Prose } from '@/components/ui/Typography';
+import { ActionBar } from '@/components/common/ActionBar';
 import styles from './MessageBubble.module.css';
 
 export interface MessageBubbleProps {
@@ -113,64 +113,52 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
           ) : null}
 
           <AuiIf condition={(s) => !s.thread.isRunning}>
-            <ActionBarPrimitive.Root className={`glass-pill ${styles.actions}`}>
+            <ActionBar.Root variant="glass-pill">
               <ActionBarPrimitive.Copy asChild>
-                <Button
-                  type="button"
-                  variant="iconGlass"
-                  size="iconXs"
+                <ActionBar.Item
+                  label="复制消息"
                   data-tooltip="复制消息"
-                  aria-label="复制消息"
                   onClick={() => showActionToast('已复制消息')}
                 >
                   <Copy size={12} />
-                </Button>
+                </ActionBar.Item>
               </ActionBarPrimitive.Copy>
 
               {isAssistant ? (
                 <>
-                  <Button
-                    type="button"
-                    variant="iconGlass"
-                    size="iconXs"
+                  <ActionBar.Item
+                    label="重新生成"
                     data-tooltip="重新生成"
-                    aria-label="重新生成"
                     onClick={() => {
                       window.dispatchEvent(new CustomEvent('chat:regenerate-last-assistant'));
                       showActionToast('正在重新生成回答...');
                     }}
                   >
                     <RefreshCw size={12} />
-                  </Button>
+                  </ActionBar.Item>
 
                   <ActionBarPrimitive.FeedbackPositive asChild>
-                    <Button
-                      type="button"
-                      variant="iconGlass"
-                      size="iconXs"
+                    <ActionBar.Item
+                      label="有帮助"
                       data-tooltip="有帮助"
-                      aria-label="有帮助"
                       onClick={() => showActionToast('已收到你的正向反馈')}
                     >
                       <ThumbsUp size={12} />
-                    </Button>
+                    </ActionBar.Item>
                   </ActionBarPrimitive.FeedbackPositive>
 
                   <ActionBarPrimitive.FeedbackNegative asChild>
-                    <Button
-                      type="button"
-                      variant="iconGlass"
-                      size="iconXs"
+                    <ActionBar.Item
+                      label="需要改进"
                       data-tooltip="需要改进"
-                      aria-label="需要改进"
                       onClick={() => showActionToast('感谢反馈，我会继续优化回答')}
                     >
                       <ThumbsDown size={12} />
-                    </Button>
+                    </ActionBar.Item>
                   </ActionBarPrimitive.FeedbackNegative>
                 </>
               ) : null}
-            </ActionBarPrimitive.Root>
+            </ActionBar.Root>
           </AuiIf>
         </div>
 

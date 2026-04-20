@@ -99,26 +99,6 @@
   color: var(--text-tertiary);
 }
 
-.actions {
-  position: absolute;
-  right: 8px;
-  bottom: 8px;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px;
-  opacity: 0;
-  transform: translateY(4px);
-  pointer-events: none;
-  transition: opacity var(--duration-normal) var(--ease-out), transform var(--duration-normal) var(--ease-out);
-}
-
-.bubble:hover .actions {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: auto;
-}
-
 .streamingCursor {
   margin-left: 2px;
   display: inline-block;
@@ -169,7 +149,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .bubble,
-  .actions,
   .time {
     transition: none;
   }

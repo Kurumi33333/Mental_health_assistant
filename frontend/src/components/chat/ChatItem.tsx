@@ -2,6 +2,7 @@ import React, { useRef, useEffect, useCallback } from "react";
 import { Trash2, Pencil, Check, X, Pin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { ActionBar } from "@/components/common/ActionBar";
 import ConfirmDialog from "@/components/ui/ConfirmDialog";
 import { MessageTime } from "@/components/ui/Typography";
 import { useEditState } from "@/hooks/useEditState";
@@ -135,44 +136,37 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
           <MessageTime time={timestamp} className="text-token-meta mt-0.5 block text-foreground/35" />
         </div>
 
-        <div
-          className="glass-boundary-safe absolute inset-y-0 right-2 z-10 my-auto h-fit rounded-full flex items-center gap-[4px] p-[2px] opacity-0 transition-opacity motion-duration-fast motion-ease-out pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto group-focus-within:opacity-100 group-focus-within:pointer-events-auto"
-          onClick={(e) => e.stopPropagation()}
+        <ActionBar.Root
+          variant="glass-boundary-safe"
+          mode="group"
+          className="inset-y-0 right-2 my-auto h-fit"
         >
-          <Button
-            type="button"
-            variant="iconGlass"
-            size="iconXs"
+          <ActionBar.Item
+            label="置顶"
             data-tooltip="置顶"
-            aria-label="置顶"
             onClick={() => onPin?.(id)}
             disabled={isSaving}
           >
             <Pin className="h-3 w-3" />
-          </Button>
-          <Button
-            type="button"
-            variant="iconGlass"
-            size="iconXs"
+          </ActionBar.Item>
+          <ActionBar.Item
+            label="重命名"
             data-tooltip="重命名"
-            aria-label="重命名"
             onClick={() => startEdit()}
             disabled={isSaving}
           >
             <Pencil className="h-3 w-3" />
-          </Button>
-          <Button
-            type="button"
-            variant="iconGlassDanger"
-            size="iconXs"
+          </ActionBar.Item>
+          <ActionBar.Item
+            label="删除"
+            variant="danger"
             data-tooltip="删除"
-            aria-label="删除"
             onClick={() => startDelete()}
             disabled={isSaving}
           >
             <Trash2 className="h-3 w-3" />
-          </Button>
-        </div>
+          </ActionBar.Item>
+        </ActionBar.Root>
       </div>
 
       {/* 删除确认弹窗 */}
