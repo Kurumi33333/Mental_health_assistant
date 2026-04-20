@@ -115,12 +115,12 @@
     max-width: min(260px, 76vw);
     padding: var(--space-2) var(--space-3);
     border-radius: var(--radius-sm);
-    border: 1px solid var(--glass-dark-border);
+    border: var(--glass-border-width) solid var(--glass-dark-border);
     background: var(--glass-dark-bg);
-    color: hsl(var(--background));
+    color: var(--text-primary);
     box-shadow: none;
-    backdrop-filter: none;
-    -webkit-backdrop-filter: none;
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     font-size: var(--font-size-meta);
     font-weight: 500;
     line-height: 1.4;

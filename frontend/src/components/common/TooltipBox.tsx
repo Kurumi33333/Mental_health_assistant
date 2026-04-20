@@ -23,15 +23,9 @@ export function TooltipBox({ children, className, style }: TooltipBoxProps) {
   return (
     <div
       className={cn(
-        // 基础样式：MD圆角（12px）
         "rounded-[var(--radius-md)]",
-        // 背景与边框：柔和的玻璃拟态效果
-        "bg-card/94",
-        "border border-border/70",
-        "glass-boundary-safe",
-        // 阴影：柔和的悬浮效果
-        "shadow-[var(--shadow-tooltip)]",
-        // 内边距
+        "glass-elevated",
+        "text-[color:var(--text-primary)]",
         "p-3",
         className
       )}
@@ -67,7 +61,7 @@ export function TooltipTitle({ color, title, className }: TooltipTitleProps) {
           style={{ backgroundColor: color }}
         />
       )}
-      <p className="text-token-body-sm font-medium text-foreground">{title}</p>
+      <p className="text-token-body-sm font-medium text-[color:var(--text-primary)]">{title}</p>
     </div>
   );
 }
@@ -96,14 +90,14 @@ export function TooltipDataRow({ label, value, color, highlight = false, classNa
             style={{ backgroundColor: color }}
           />
         )}
-        <span className="text-muted-foreground">{label}</span>
+        <span className="text-[color:var(--text-primary)]">{label}</span>
       </div>
       <span
         className={cn(
           "font-semibold font-mono",
           highlight
-            ? "text-primary bg-primary/10 px-1.5 py-0.5 rounded-[var(--radius-sm)]"
-            : "text-foreground"
+            ? "text-[color:var(--text-primary)] bg-accent/45 px-1.5 py-0.5 rounded-[var(--radius-sm)]"
+            : "text-[color:var(--text-primary)]"
         )}
       >
         {value}
