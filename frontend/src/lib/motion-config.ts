@@ -38,21 +38,19 @@ export const FRAMER_MOTION = {
       loopDelayStepSeconds: 0.28,
     },
     welcomePhysics: {
-      playfieldHeightPx: 340,
-      wallThicknessPx: 48,
-      bubbleRadiiPx: [76, 72, 78, 74],
-      restitution: 0.9,
-      friction: 0.01,
-      frictionAir: 0.008,
-      initialVelocity: 2.2,
-      impulseIntervalMs: 900,
-      impulseForce: 0.0014,
-    },
-    welcomeBubbleBreathing: {
-      scale: [1, 1.03, 1],
-      opacity: [0.93, 1, 0.93],
-      highlightOpacity: [0.42, 0.62, 0.42],
-      durationSeconds: msToSeconds(MOTION.duration.slow) * 2.2,
+      playfieldHeightPx: 340,// 迎新气泡运动场地高度，需配合组件内的绝对定位调整
+      wallThicknessPx: 55,// 碰撞墙厚度，增大该值可避免气泡在边界处卡住
+      bubbleRadiiPx: [76, 72, 78, 74],// 气泡半径范围，随机取值增加运动多样性
+      restitution: 10,// 碰撞弹性，接近1时碰撞更有弹性，接近0时更像粘球
+      friction: 0.01,// 摩擦力，增大该值可让气泡更快停下来，减小该值可让气泡持续运动
+      frictionAir: 0.013,// 空气阻力，增大该值可让气泡更快停下来，减小该值可让气泡持续运动
+      initialVelocity: 1,// 初始速度，增大该值可让气泡飞得更快更远，减小该值可让气泡更温和地展开
+      maxSpeed: 0.96,// 速度上限，增大该值可让气泡飞得更快，减小该值可让气泡运动更受控
+      wanderForce: 0.00042,// 基础游走推力，决定泡泡持续漂移的强度
+      wanderJitterForce: 0.003,// 游走推力波动幅度，增加后随机感更强
+      wanderFrequencyHz: 1,// 游走主频，越低越平滑，越高越活跃
+      wanderEnvelopeHz: 0.06,// 推力包络频率，控制快慢节奏变化
+      centerPullForce: 0.0001,// 轻微回中心力，避免泡泡长期贴边滑行
     },
     mount: {
       reducedDuration: 0.1,

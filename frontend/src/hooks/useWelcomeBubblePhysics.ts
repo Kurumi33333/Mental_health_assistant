@@ -19,8 +19,12 @@ export interface WelcomeBubblePhysicsConfig {
   friction: number;
   frictionAir: number;
   initialVelocity: number;
-  impulseIntervalMs: number;
-  impulseForce: number;
+  maxSpeed: number;
+  wanderForce: number;
+  wanderJitterForce: number;
+  wanderFrequencyHz: number;
+  wanderEnvelopeHz: number;
+  centerPullForce: number;
 }
 
 interface UseWelcomeBubblePhysicsOptions {
@@ -73,7 +77,7 @@ export function useWelcomeBubblePhysics({
     let containerHeight = Math.max(playfieldElement.clientHeight, 1);
     let wallBodies: MatterBody[] = [];
     let animationFrameId = 0;
-    let previousImpulseAt = 0;
+    let previousFrameAt = 0;
 
     const createWalls = (): MatterBody[] => {
       const halfWidth = containerWidth / 2;
@@ -106,6 +110,12 @@ export function useWelcomeBubblePhysics({
       return body;
     });
 
+    const wanderSeeds = bubbleBodies.map(() => ({
+      phaseX: Math.random() * Math.PI * 2,
+      phaseY: Math.random() * Math.PI * 2,
+      phaseMix: Math.random() * Math.PI * 2,
+    }));
+
     const syncBubblePositions = () => {
       bubbleBodies.forEach((body, index) => {
         const bubbleNode = bubbleNodeRefs.current[index];
@@ -126,6 +136,61 @@ export function useWelcomeBubblePhysics({
       }
     };
 
+    const limitBubbleSpeed = (body: MatterBody) => {
+      const currentSpeed = Math.hypot(body.velocity.x, body.velocity.y);
+      if (currentSpeed === 0 || currentSpeed <= physicsConfig.maxSpeed) {
+        return;
+      }
+
+      const ratio = physicsConfig.maxSpeed / currentSpeed;
+      Body.setVelocity(body, {
+        x: body.velocity.x * ratio,
+        y: body.velocity.y * ratio,
+      });
+    };
+
+    const applyWanderForce = (body: MatterBody, index: number, nowMs: number) => {
+      const seed = wanderSeeds[index];
+      if (!seed) {
+        return;
+      }
+
+      const nowSeconds = nowMs / 1000;
+      const baseOmega = Math.PI * 2 * physicsConfig.wanderFrequencyHz;
+      const envelopeOmega = Math.PI * 2 * physicsConfig.wanderEnvelopeHz;
+      const envelope = (Math.sin(nowSeconds * envelopeOmega + seed.phaseMix) + 1) / 2;
+      const forceMagnitude = physicsConfig.wanderForce + envelope * physicsConfig.wanderJitterForce;
+
+      const xWave =
+        Math.sin(nowSeconds * baseOmega + seed.phaseX) +
+        0.52 * Math.sin(nowSeconds * baseOmega * 1.7 + seed.phaseMix);
+      const yWave =
+        Math.cos(nowSeconds * baseOmega * 1.3 + seed.phaseY) +
+        0.48 * Math.sin(nowSeconds * baseOmega * 1.9 + seed.phaseMix);
+      const vectorLength = Math.hypot(xWave, yWave) || 1;
+
+      Body.applyForce(body, body.position, {
+        x: (xWave / vectorLength) * forceMagnitude,
+        y: (yWave / vectorLength) * forceMagnitude,
+      });
+
+      const centerX = containerWidth / 2;
+      const centerY = containerHeight / 2;
+      const toCenterX = centerX - body.position.x;
+      const toCenterY = centerY - body.position.y;
+      const distanceToCenter = Math.hypot(toCenterX, toCenterY);
+
+      if (distanceToCenter > 0) {
+        const normalizedDistance = Math.min(distanceToCenter / Math.max(containerWidth, containerHeight), 1);
+        const centerPullMagnitude = physicsConfig.centerPullForce * normalizedDistance;
+
+        Body.applyForce(body, body.position, {
+          x: (toCenterX / distanceToCenter) * centerPullMagnitude,
+          y: (toCenterY / distanceToCenter) * centerPullMagnitude,
+        });
+      }
+    };
+
     const rebuildWalls = () => {
       if (wallBodies.length > 0) {
         World.remove(world, wallBodies);
@@ -139,6 +204,7 @@ export function useWelcomeBubblePhysics({
         if (radius) {
           clampBubblePosition(body, radius);
         }
+        limitBubbleSpeed(body);
       });
 
       syncBubblePositions();
@@ -148,22 +214,22 @@ export function useWelcomeBubblePhysics({
     rebuildWalls();
 
     const tick = (now: number) => {
-      if (previousImpulseAt === 0) {
-        previousImpulseAt = now;
+      if (previousFrameAt === 0) {
+        previousFrameAt = now;
       }
 
-      Engine.update(engine, 1000 / 60);
+      const frameDeltaMs = Math.min(now - previousFrameAt, 34);
+      previousFrameAt = now;
 
-      if (now - previousImpulseAt >= physicsConfig.impulseIntervalMs) {
-        previousImpulseAt = now;
-        bubbleBodies.forEach((body) => {
-          const angle = Math.random() * Math.PI * 2;
-          Body.applyForce(body, body.position, {
-            x: Math.cos(angle) * physicsConfig.impulseForce,
-            y: Math.sin(angle) * physicsConfig.impulseForce,
-          });
-        });
-      }
+      bubbleBodies.forEach((body, index) => {
+        applyWanderForce(body, index, now);
+      });
+
+      Engine.update(engine, frameDeltaMs);
+
+      bubbleBodies.forEach((body) => {
+        limitBubbleSpeed(body);
+      });
 
       syncBubblePositions();
       animationFrameId = requestAnimationFrame(tick);

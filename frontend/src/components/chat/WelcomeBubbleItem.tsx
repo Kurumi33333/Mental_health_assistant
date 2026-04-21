@@ -1,8 +1,6 @@
 import { type FC } from 'react';
-import { motion } from 'framer-motion';
 import { ThreadPrimitive } from '@assistant-ui/react';
 import { Button } from '@/components/ui/button';
-import { CHAT_UX } from '@/lib/chat-ux-config';
 
 interface WelcomeBubbleItemProps {
   question: string;
@@ -27,9 +25,6 @@ export const WelcomeBubbleItem: FC<WelcomeBubbleItemProps> = ({
   setBubbleNodeRef,
 }) => {
   const diameter = radius * 2;
-  const breathingScale = [...CHAT_UX.welcomeMotion.bubbleBreathing.scale];
-  const breathingOpacity = [...CHAT_UX.welcomeMotion.bubbleBreathing.opacity];
-  const highlightOpacity = [...CHAT_UX.welcomeMotion.bubbleBreathing.highlightOpacity];
   const bubbleClassName =
     'chat-message-text glass-surface relative inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-[hsl(var(--primary)/0.28)] px-4 text-center font-normal leading-snug text-[color:var(--text-primary)] shadow-[var(--glass-shadow-interactive)] transition-[border-color,background-color,box-shadow,transform] motion-duration-fast hover:border-[hsl(var(--primary)/0.45)] hover:bg-[var(--glass-bg-hover)] hover:shadow-[var(--glass-shadow-interactive)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--background)]';
   const bubbleBackgroundStyle = {
@@ -54,7 +49,7 @@ export const WelcomeBubbleItem: FC<WelcomeBubbleItemProps> = ({
   }
 
   return (
-    <motion.div
+    <div
       ref={(node) => {
         setBubbleNodeRef?.(index, node);
       }}
@@ -62,39 +57,18 @@ export const WelcomeBubbleItem: FC<WelcomeBubbleItemProps> = ({
       style={{
         width: diameter,
         height: diameter,
-        willChange: 'transform, opacity',
-      }}
-      animate={{
-        scale: breathingScale,
-        opacity: breathingOpacity,
-      }}
-      transition={{
-        duration: CHAT_UX.welcomeMotion.bubbleBreathing.durationSeconds,
-        ease: CHAT_UX.mountMotion.ease,
-        repeat: Infinity,
-        repeatType: 'mirror',
-        delay: index * CHAT_UX.welcomeMotion.bubble.loopDelayStepSeconds,
+        willChange: 'left, top',
       }}
     >
       <ThreadPrimitive.Suggestion prompt={question} autoSend asChild>
         <Button type="button" variant="outline" className={bubbleClassName} style={bubbleBackgroundStyle}>
-          <motion.span
-            className="pointer-events-none absolute inset-[9%] rounded-full bg-[radial-gradient(circle_at_24%_20%,hsl(var(--background)/0.74)_0%,hsl(var(--background)/0)_55%)]"
-            animate={{ opacity: highlightOpacity }}
-            transition={{
-              duration: CHAT_UX.welcomeMotion.bubbleBreathing.durationSeconds,
-              ease: CHAT_UX.mountMotion.ease,
-              repeat: Infinity,
-              repeatType: 'mirror',
-              delay: index * CHAT_UX.welcomeMotion.bubble.loopDelayStepSeconds,
-            }}
-          />
+          <span className="pointer-events-none absolute inset-[9%] rounded-full bg-[radial-gradient(circle_at_24%_20%,hsl(var(--background)/0.74)_0%,hsl(var(--background)/0)_55%)]" />
           <span className="pointer-events-none absolute inset-[11%] rounded-full border border-[hsl(var(--background)/0.45)]" />
           <span className="text-token-chat-bubble relative z-[1] px-1 text-balance" style={BUBBLE_TEXT_CLAMP_STYLE}>
             {question}
           </span>
         </Button>
       </ThreadPrimitive.Suggestion>
-    </motion.div>
+    </div>
   );
 };
