@@ -39,7 +39,7 @@ interface AppTooltipProps {
 export function AppTooltip({
   children,
   content,
-  side = "right",
+  side = "top",
   align = "center",
   sideOffset = TOOLTIP_SIDE_OFFSET,
   className,

@@ -96,7 +96,7 @@ const ActionBarItem: FC<ActionBarItemProps> = ({
   variant = 'default',
   label,
   tooltip,
-  tooltipSide = 'right',
+  tooltipSide = 'top',
   tooltipDisabled = false,
   children,
   ...props
