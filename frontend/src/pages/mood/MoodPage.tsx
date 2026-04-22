@@ -1,19 +1,65 @@
 import { useMemo, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarDays, ClipboardList, HeartPulse, MessageCircleMore, TrendingUp } from 'lucide-react';
+import { CalendarDays, ChevronLeft, ClipboardList, HeartPulse, Info, TrendingUp } from 'lucide-react';
 
 import MainLayout from '@/components/layout/MainLayout';
-import { EmptyState, ErrorFallback, GlassCard, PageEntrance, EntrancePart, PageHeader, StatCard } from '@/components/common';
+import { EmptyState, ErrorFallback, GlassCard, PageEntrance, EntrancePart, PageHeader, QuestionFlowCard, StatCard } from '@/components/common';
 import { EmotionHeatmap, TrendLineChart } from '@/components/analytics';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { AppTooltip } from '@/components/ui/tooltip';
+import { useStepQuestionFlow } from '@/hooks';
 import { api } from '@/services/api';
 import type { MoodCheckinCreate, MoodCheckin, MoodTrendDataPoint as MoodTrendPoint } from '@/types/mood';
 import type { TrendDataPoint as AnalyticsTrendPoint } from '@/types/analytics';
 
-const MOOD_SCORE_OPTIONS = [1, 2, 3, 4, 5] as const;
-const OPTIONAL_SCORE_OPTIONS = [null, 1, 2, 3, 4, 5] as const;
+const MOOD_STEPS = [
+  {
+    id: 'mood',
+    title: '此刻的心情更像哪一种？',
+    description: '先选最接近你的感受。',
+    options: [
+      { value: 1, emoji: '😞', label: '低落' },
+      { value: 2, emoji: '😕', label: '沉闷' },
+      { value: 3, emoji: '😌', label: '平稳' },
+      { value: 4, emoji: '🙂', label: '轻松' },
+      { value: 5, emoji: '😄', label: '愉快' },
+    ],
+  },
+  {
+    id: 'energy',
+    title: '今天的精力怎么样？',
+    description: '不必想太久，凭直觉就好。',
+    options: [
+      { value: 1, emoji: '🪫', label: '很累' },
+      { value: 2, emoji: '🥱', label: '偏累' },
+      { value: 3, emoji: '🌤️', label: '一般' },
+      { value: 4, emoji: '⚡', label: '不错' },
+      { value: 5, emoji: '🌟', label: '充沛' },
+    ],
+  },
+  {
+    id: 'stress',
+    title: '今天的压力感受如何？',
+    description: '选择最贴近身体和情绪的状态。',
+    options: [
+      { value: 1, emoji: '🍃', label: '很轻' },
+      { value: 2, emoji: '🙂', label: '可控' },
+      { value: 3, emoji: '😐', label: '一般' },
+      { value: 4, emoji: '😣', label: '偏重' },
+      { value: 5, emoji: '😵', label: '很重' },
+    ],
+  },
+  {
+    id: 'note',
+    title: '要不要给今天留一句话？',
+    description: '这一页可以跳过。',
+  },
+] as const;
+
+type MoodStepId = (typeof MOOD_STEPS)[number]['id'];
+type MoodFlowValue = number | string;
 
 const toDateKey = () => {
   const now = new Date();
@@ -48,25 +94,16 @@ function mapTrendData(data: MoodTrendPoint[]): AnalyticsTrendPoint[] {
   }));
 }
 
-function scoreButtonClass(isSelected: boolean) {
-  return isSelected
-    ? 'border-primary/45 bg-primary text-primary-foreground hover:bg-primary/90'
-    : 'border-border/60 bg-background/45 hover:border-primary/35 hover:bg-accent/55';
-}
-
-function scoreValueText(score: number | null): string {
-  if (score === null) return '不填写';
-  return `${score} 分`;
-}
-
 export default function MoodPage() {
   const queryClient = useQueryClient();
   const [checkinDate, setCheckinDate] = useState(toDateKey());
-  const [moodScore, setMoodScore] = useState<number>(3);
-  const [energyScore, setEnergyScore] = useState<number | null>(3);
-  const [stressScore, setStressScore] = useState<number | null>(3);
-  const [note, setNote] = useState('');
   const [submitHint, setSubmitHint] = useState<string>('');
+
+  const stepFlow = useStepQuestionFlow<(typeof MOOD_STEPS)[number], MoodFlowValue, MoodStepId>({
+    items: MOOD_STEPS,
+    getItemKey: (step) => step.id,
+    autoAdvanceDelayMs: 240,
+  });
 
   const trendQuery = useQuery({
     queryKey: ['moodTrend', 30],
@@ -82,7 +119,7 @@ export default function MoodPage() {
     mutationFn: (payload: MoodCheckinCreate) => api.upsertMoodCheckin(payload),
     onSuccess: async (saved: MoodCheckin) => {
       setSubmitHint(`已保存 ${saved.checkin_date} 的情绪打卡`);
-      setNote('');
+      stepFlow.resetFlow();
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['moodTrend'] }),
         queryClient.invalidateQueries({ queryKey: ['moodCheckins'] }),
@@ -102,14 +139,26 @@ export default function MoodPage() {
   const submitDisabled = upsertMutation.isPending;
   const hasTrendError = Boolean(trendQuery.error && !trendQuery.data);
   const recentCheckins = checkinQuery.data ?? [];
+  const currentStep = stepFlow.currentStep;
+  const noteValue = typeof stepFlow.answers.get('note') === 'string' ? String(stepFlow.answers.get('note')) : '';
+  const answeredRequiredCount = ['mood', 'energy', 'stress'].filter((key) => stepFlow.answers.has(key as MoodStepId)).length;
+  const canSubmit = answeredRequiredCount === 3 && !submitDisabled;
 
   const handleSubmit = async () => {
+    const moodScore = Number(stepFlow.answers.get('mood'));
+    const energyScore = Number(stepFlow.answers.get('energy'));
+    const stressScore = Number(stepFlow.answers.get('stress'));
+
+    if (![moodScore, energyScore, stressScore].every((value) => Number.isFinite(value))) {
+      return;
+    }
+
     const payload: MoodCheckinCreate = {
       checkin_date: checkinDate,
       mood_score: moodScore,
       energy_score: energyScore,
       stress_score: stressScore,
-      note: note.trim() ? note.trim() : null,
+      note: noteValue.trim() ? noteValue.trim() : null,
     };
     setSubmitHint('');
     upsertMutation.mutate(payload);
@@ -132,10 +181,10 @@ export default function MoodPage() {
         <PageEntrance>
           <PageHeader
             title="情绪打卡"
-            description="每天花一分钟记录自己的状态，系统会自动保存当天记录并生成趋势图。"
+            description="选一个最贴近此刻心情的表情，轻轻记录今天。"
             action={
-              <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-4 py-2 text-token-body-sm text-[color:var(--text-secondary)]">
-                {privacyNotice}
+              <div className="rounded-[var(--radius-pill)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-1.5 text-token-meta text-[color:var(--text-secondary)]">
+                最近 {retentionDays} 天
               </div>
             }
           />
@@ -143,117 +192,175 @@ export default function MoodPage() {
           <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,0.95fr)]">
             <EntrancePart delay={100}>
               <GlassCard
-                title="今天的状态"
-                description="提交当天记录时会覆盖同一天已有记录。"
+                title={
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="text-lg font-semibold tracking-tight">今天的状态</div>
+                      <p className="mt-1 text-token-body-sm font-normal leading-relaxed text-[color:var(--text-secondary)]">
+                        先记录感受，其他内容都可以稍后补充。
+                      </p>
+                    </div>
+                    <AppTooltip
+                      content={
+                        <div className="space-y-1">
+                          <p>同一天再次提交会自动覆盖旧记录。</p>
+                          <p>保存后会刷新趋势图与最近记录。</p>
+                          <p>流程会依次询问心情、精力、压力，最后可选备注。</p>
+                        </div>
+                      }
+                      side="left"
+                    >
+                      <button
+                        type="button"
+                        aria-label="查看提交说明"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-pill)] border border-border/60 bg-background/45 text-[color:var(--text-secondary)] transition-colors motion-duration-normal motion-ease-out hover:border-primary/35 hover:bg-accent/55 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      >
+                        <Info className="h-4 w-4" />
+                      </button>
+                    </AppTooltip>
+                  </div>
+                }
                 hover={false}
                 contentClassName="space-y-6"
               >
-                <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-                  <div className="space-y-5 rounded-[var(--radius-xl)] border border-border/60 bg-background/30 p-4">
+                <div className="space-y-5 rounded-[var(--radius-xl)] border border-border/60 bg-background/30 p-5">
+                  <div className="flex justify-end">
                     <div className="space-y-2">
-                      <label className="text-token-meta font-medium text-muted-foreground">打卡日期</label>
-                      <Input type="date" value={checkinDate} onChange={(e) => setCheckinDate(e.target.value)} />
-                    </div>
-
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2 text-token-body-sm font-medium text-foreground/80">
-                        <HeartPulse className="h-4 w-4 text-primary/80" />
-                        心情分数
-                      </div>
-                      <div className="grid grid-cols-5 gap-2">
-                        {MOOD_SCORE_OPTIONS.map((score) => (
-                          <Button
-                            key={score}
-                            type="button"
-                            variant="outline"
-                            className={scoreButtonClass(moodScore === score)}
-                            onClick={() => setMoodScore(score)}
-                          >
-                            {score}
-                          </Button>
-                        ))}
-                      </div>
-                      <p className="text-token-meta text-muted-foreground">1 分表示很低，5 分表示很好。</p>
-                    </div>
-
-                    <div className="space-y-3">
-                      <div className="flex items-center gap-2 text-token-body-sm font-medium text-foreground/80">
-                        <CalendarDays className="h-4 w-4 text-primary/80" />
-                        精力 / 压力
-                      </div>
-                      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-                        {[
-                          { key: 'energy', label: '精力', value: energyScore, setValue: setEnergyScore },
-                          { key: 'stress', label: '压力', value: stressScore, setValue: setStressScore },
-                        ].map((field) => (
-                          <div key={field.key} className="space-y-2 rounded-[var(--radius-lg)] border border-border/55 bg-background/40 p-3">
-                            <div className="flex items-center justify-between gap-3">
-                              <span className="text-token-body-sm font-medium text-foreground/80">{field.label}</span>
-                              <span className="text-token-meta text-muted-foreground">{scoreValueText(field.value)}</span>
-                            </div>
-                            <div className="grid grid-cols-6 gap-1.5">
-                              {OPTIONAL_SCORE_OPTIONS.map((option) => (
-                                <Button
-                                  key={String(option ?? 'none')}
-                                  type="button"
-                                  variant="outline"
-                                  size="sm"
-                                  className={scoreButtonClass(field.value === option)}
-                                  onClick={() => field.setValue(option)}
-                                >
-                                  {option ?? '不填'}
-                                </Button>
-                              ))}
-                            </div>
-                          </div>
-                        ))}
-                      </div>
+                      <label className="text-token-meta font-medium text-[color:var(--text-secondary)]">日期</label>
+                      <Input type="date" value={checkinDate} onChange={(e) => setCheckinDate(e.target.value)} className="sm:w-[180px]" />
                     </div>
                   </div>
 
-                  <div className="space-y-5 rounded-[var(--radius-xl)] border border-border/60 bg-background/30 p-4">
-                    <div className="space-y-2">
-                      <label className="text-token-meta font-medium text-muted-foreground">今日备注</label>
+                  {currentStep?.id !== 'note' && currentStep && 'options' in currentStep ? (
+                    <QuestionFlowCard
+                      title="情绪打卡"
+                      subtitle="沿着提示一步步完成记录。"
+                      stepLabel={`步骤 ${stepFlow.currentStepIndex + 1} / ${MOOD_STEPS.length}`}
+                      progress={stepFlow.progress}
+                      prompt={currentStep.title}
+                      description={currentStep.description}
+                      options={currentStep.options.map((option) => ({
+                        value: option.value,
+                        label: option.label,
+                        emoji: option.emoji,
+                      }))}
+                      currentValue={typeof stepFlow.currentAnswer === 'number' ? stepFlow.currentAnswer : undefined}
+                      answeredCountLabel={`已完成 ${answeredRequiredCount} / 3`}
+                      onSelect={(value) => stepFlow.handleAnswerSelect(currentStep.id, value)}
+                      onPrevious={stepFlow.handlePrevious}
+                      previousDisabled={stepFlow.currentStepIndex === 0 || submitDisabled}
+                      footerHint={submitHint || '选择后会自动进入下一步'}
+                    />
+                  ) : currentStep ? (
+                    <div className="space-y-4 rounded-[var(--radius-xl)] border border-border/55 bg-background/28 p-4">
+                      <div className="space-y-2">
+                        <p className="text-xl font-semibold text-foreground/95">{currentStep.title}</p>
+                        <p className="text-token-body-sm text-[color:var(--text-secondary)]">{currentStep.description}</p>
+                      </div>
                       <Textarea
-                        value={note}
-                        onChange={(e) => setNote(e.target.value)}
-                        placeholder="可以写下今天的心情、触发事件，或者你想对自己说的话。"
+                        value={noteValue}
+                        onChange={(e) => stepFlow.handleAnswerSelect('note', e.target.value, { autoAdvance: false })}
+                        placeholder="例如：今天有点累，但也完成了重要的事。"
                         maxLength={1000}
-                        className="min-h-[200px]"
+                        className="min-h-[180px]"
                       />
                     </div>
+                  ) : null}
 
-                    <div className="space-y-3 rounded-[var(--radius-lg)] border border-border/55 bg-background/35 p-4">
-                      <div className="flex items-center gap-2 text-token-body-sm font-medium text-foreground/80">
-                        <MessageCircleMore className="h-4 w-4 text-primary/80" />
-                        提交说明
-                      </div>
-                      <ul className="space-y-2 text-token-body-sm text-muted-foreground leading-relaxed">
-                        <li>• 同一天再次提交会自动覆盖旧记录。</li>
-                        <li>• 打卡后会刷新趋势图与最近记录列表。</li>
-                        <li>• 备注最多 1000 字。</li>
-                      </ul>
-                    </div>
-
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                      <p className="text-token-meta text-muted-foreground">
-                        {submitHint || '保存后即可在下方查看趋势变化。'}
-                      </p>
+                  {currentStep?.id === 'note' && (
+                    <div className="flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
                       <Button
                         type="button"
-                        onClick={handleSubmit}
-                        disabled={submitDisabled}
-                        className="sm:min-w-[140px]"
+                        variant="outline"
+                        onClick={stepFlow.handlePrevious}
+                        disabled={stepFlow.currentStepIndex === 0 || submitDisabled}
                       >
-                        {submitDisabled ? '保存中...' : '保存打卡'}
+                        <ChevronLeft className="mr-2 h-4 w-4" />
+                        上一步
                       </Button>
+                      {currentStep?.id === 'note' && (
+                        <Button type="button" variant="ghost" onClick={handleSubmit} disabled={!canSubmit}>
+                          跳过备注
+                        </Button>
+                      )}
                     </div>
-                    {upsertMutation.error && (
-                      <div className="rounded-[var(--radius-lg)] border border-destructive/30 bg-destructive/8 px-3 py-2 text-token-body-sm text-destructive">
-                        {upsertMutation.error.message || '提交情绪打卡失败'}
-                      </div>
-                    )}
+                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                      <p className="text-token-meta text-[color:var(--text-secondary)]">
+                        {submitHint || privacyNotice}
+                      </p>
+                      {currentStep?.id === 'note' ? (
+                        <Button type="button" onClick={handleSubmit} disabled={!canSubmit} className="sm:min-w-[140px]">
+                          {submitDisabled ? '保存中...' : '提交打卡'}
+                        </Button>
+                      ) : (
+                        <div className="text-token-meta text-[color:var(--text-secondary)]">
+                          选择后会自动进入下一步
+                        </div>
+                      )}
+                    </div>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 gap-3 rounded-[var(--radius-xl)] border border-border/55 bg-background/28 p-4 sm:grid-cols-3">
+                    {MOOD_STEPS.filter((step) => step.id !== 'note').map((step) => {
+                      const answeredValue = stepFlow.answers.get(step.id);
+                      const answeredOption = 'options' in step
+                        ? step.options.find((option) => option.value === answeredValue)
+                        : null;
+                      return (
+                        <div key={step.id} className="rounded-[var(--radius-lg)] border border-border/50 bg-background/35 p-3">
+                          <p className="text-token-meta text-[color:var(--text-secondary)]">{step.title}</p>
+                          <p className="mt-2 text-token-body-sm font-medium text-foreground/90">
+                            {answeredOption ? `${answeredOption.emoji} ${answeredOption.label}` : '待选择'}
+                          </p>
+                        </div>
+                      );
+                    })}
                   </div>
+
+                  {noteValue && currentStep?.id !== 'note' && (
+                    <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/25 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
+                      已填写备注，将在最后一步一起提交。
+                    </div>
+                  )}
+
+                  {stepFlow.currentStepIndex === MOOD_STEPS.length - 1 && noteValue && (
+                    <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/35 p-4">
+                      <p className="text-token-meta text-[color:var(--text-secondary)]">备注预览</p>
+                      <p className="mt-2 text-token-body-sm leading-relaxed text-foreground/85">{noteValue}</p>
+                    </div>
+                  )}
+
+                  {stepFlow.currentStepIndex < MOOD_STEPS.length - 1 && answeredRequiredCount === 3 && (
+                    <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/25 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
+                      三项已完成，下一步可以补一句备注，也可以直接跳过提交。
+                    </div>
+                  )}
+
+                  {stepFlow.currentStepIndex === MOOD_STEPS.length - 1 && !noteValue && (
+                    <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/25 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
+                      备注是可选的，不写也可以直接提交。
+                    </div>
+                  )}
+
+                  {currentStep?.id === 'note' && (
+                    <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/25 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
+                      今天的心情、精力和压力已经记录完成。
+                    </div>
+                  )}
+
+                  {currentStep?.id !== 'note' && currentStep && 'options' in currentStep && (
+                    <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/25 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
+                      当前问题回答后会自动切换到下一步。
+                    </div>
+                  )}
+
+                  {upsertMutation.error && (
+                    <div className="rounded-[var(--radius-lg)] border border-destructive/30 bg-destructive/8 px-3 py-2 text-token-body-sm text-destructive">
+                      {upsertMutation.error.message || '提交情绪打卡失败'}
+                    </div>
+                  )}
                 </div>
               </GlassCard>
             </EntrancePart>

@@ -43,6 +43,8 @@ export function useWelcomeBubblePhysics({
   questionsKey,
   physicsConfig,
 }: UseWelcomeBubblePhysicsOptions): UseWelcomeBubblePhysicsResult {
+  const MATTER_MAX_DELTA_MS = 1000 / 60;
+  const MATTER_MAX_ACCUMULATED_MS = MATTER_MAX_DELTA_MS * 2;
   const playfieldRef = useRef<HTMLDivElement | null>(null);
   const bubbleNodeRefs = useRef<Array<HTMLDivElement | null>>([]);
 
@@ -78,6 +80,7 @@ export function useWelcomeBubblePhysics({
     let wallBodies: MatterBody[] = [];
     let animationFrameId = 0;
     let previousFrameAt = 0;
+    let accumulatedDeltaMs = 0;
 
     const createWalls = (): MatterBody[] => {
       const halfWidth = containerWidth / 2;
@@ -218,14 +221,18 @@ export function useWelcomeBubblePhysics({
         previousFrameAt = now;
       }
 
-      const frameDeltaMs = Math.min(now - previousFrameAt, 34);
+      const frameDeltaMs = Math.min(now - previousFrameAt, MATTER_MAX_ACCUMULATED_MS);
       previousFrameAt = now;
+      accumulatedDeltaMs = Math.min(accumulatedDeltaMs + frameDeltaMs, MATTER_MAX_ACCUMULATED_MS);
 
       bubbleBodies.forEach((body, index) => {
         applyWanderForce(body, index, now);
       });
 
-      Engine.update(engine, frameDeltaMs);
+      while (accumulatedDeltaMs >= MATTER_MAX_DELTA_MS) {
+        Engine.update(engine, MATTER_MAX_DELTA_MS);
+        accumulatedDeltaMs -= MATTER_MAX_DELTA_MS;
+      }
 
       bubbleBodies.forEach((body) => {
         limitBubbleSpeed(body);

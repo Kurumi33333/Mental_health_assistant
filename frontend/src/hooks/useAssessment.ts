@@ -17,6 +17,7 @@ import { api } from '@/services/api';
 import type { AssessmentTemplateDetail, AssessmentSubmit, AssessmentQuestion } from '@/services/api';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
+import { useStepQuestionFlow } from './useStepQuestionFlow';
 
 export interface UseAssessmentOptions {
   templateId: string | undefined;
@@ -73,8 +74,6 @@ export function useAssessment({ templateId }: UseAssessmentOptions): UseAssessme
   const navigate = useNavigate();
   
   // 基础状态
-  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
-  const [answers, setAnswers] = useState<Map<number, number>>(new Map());
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAnimating, setIsAnimating] = useState(false);
   const [isConfirmDialogOpen, setConfirmDialogOpen] = useState(false);
@@ -101,44 +100,35 @@ export function useAssessment({ templateId }: UseAssessmentOptions): UseAssessme
     return () => clearTimeout(timer);
   }, []);
 
+  const stepFlow = useStepQuestionFlow<AssessmentQuestion, number, number>({
+    items: template?.questions ?? [],
+    getItemKey: (question) => question.id,
+    autoAdvanceDelayMs: 300,
+  });
+
   // 计算属性
-  const currentQuestion = template?.questions[currentQuestionIndex];
-  const progress = template 
-    ? ((currentQuestionIndex + 1) / template.questions.length) * 100 
-    : 0;
-  const currentAnswer = currentQuestion ? answers.get(currentQuestion.id) : undefined;
-  const isLastQuestion = template 
-    ? currentQuestionIndex === template.questions.length - 1 
-    : false;
+  const currentQuestionIndex = stepFlow.currentStepIndex;
+  const answers = stepFlow.answers;
+  const currentQuestion = stepFlow.currentStep;
+  const progress = stepFlow.progress;
+  const currentAnswer = stepFlow.currentAnswer;
+  const isLastQuestion = stepFlow.isLastStep;
   const allAnswered = template ? answers.size === template.questions.length : false;
 
   // 选择答案
   const handleAnswerSelect = useCallback((questionId: number, value: number) => {
-    setAnswers(prev => {
-      const newAnswers = new Map(prev);
-      newAnswers.set(questionId, value);
-      return newAnswers;
-    });
-    
-    // 自动跳转到下一题
-    if (template && currentQuestionIndex < template.questions.length - 1) {
-      setTimeout(() => {
-        setCurrentQuestionIndex(prev => prev + 1);
-      }, 300);
-    }
-  }, [template, currentQuestionIndex]);
+    stepFlow.handleAnswerSelect(questionId, value);
+  }, [stepFlow]);
 
   // 上一题
   const handlePrevious = useCallback(() => {
-    setCurrentQuestionIndex(prev => (prev > 0 ? prev - 1 : prev));
-  }, []);
+    stepFlow.handlePrevious();
+  }, [stepFlow]);
 
   // 下一题
   const handleNext = useCallback(() => {
-    if (template && currentQuestionIndex < template.questions.length - 1) {
-      setCurrentQuestionIndex(prev => prev + 1);
-    }
-  }, [template, currentQuestionIndex]);
+    stepFlow.handleNext();
+  }, [stepFlow]);
 
   // 提交测评
   const handleSubmit = useCallback(async () => {

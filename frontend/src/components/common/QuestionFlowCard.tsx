@@ -1,0 +1,131 @@
+import { ChevronLeft } from 'lucide-react';
+
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Progress } from '@/components/ui/progress';
+
+export interface QuestionFlowOption<TValue extends string | number> {
+  value: TValue;
+  label: string;
+  emoji?: string;
+}
+
+interface QuestionFlowCardProps<TValue extends string | number> {
+  title: string;
+  subtitle?: string;
+  stepLabel: string;
+  progress: number;
+  prompt: string;
+  description?: string;
+  options: readonly QuestionFlowOption<TValue>[];
+  currentValue?: TValue;
+  answeredCountLabel?: string;
+  isAnimating?: boolean;
+  onSelect: (value: TValue) => void;
+  onPrevious?: () => void;
+  previousDisabled?: boolean;
+  previousLabel?: string;
+  footerHint?: string;
+  footerAction?: React.ReactNode;
+  optionHeight?: 'sm' | 'md' | 'lg';
+  columnsClassName?: string;
+}
+
+export function QuestionFlowCard<TValue extends string | number>({
+  title,
+  subtitle,
+  stepLabel,
+  progress,
+  prompt,
+  description,
+  options,
+  currentValue,
+  answeredCountLabel,
+  isAnimating = true,
+  onSelect,
+  onPrevious,
+  previousDisabled = false,
+  previousLabel = '上一步',
+  footerHint,
+  footerAction,
+  optionHeight = 'md',
+  columnsClassName = 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-5',
+}: QuestionFlowCardProps<TValue>) {
+  const optionHeightClass =
+    optionHeight === 'sm'
+      ? 'min-h-[84px] gap-2 px-3 py-3'
+      : optionHeight === 'lg'
+        ? 'min-h-[128px] gap-3 px-3 py-5'
+        : 'min-h-[112px] gap-3 px-3 py-4';
+
+  return (
+    <>
+      <div className={`mb-8 transition-opacity motion-duration-normal ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
+        <div className="mb-4 flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-bold text-foreground">{title}</h2>
+            {subtitle && <p className="mt-1 text-token-body-sm text-muted-foreground">{subtitle}</p>}
+          </div>
+          {answeredCountLabel && <div className="text-token-body-sm text-muted-foreground">{answeredCountLabel}</div>}
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex justify-between text-token-body-sm text-muted-foreground">
+            <span>{stepLabel}</span>
+            <span className="font-medium text-primary">{Math.round(progress)}%</span>
+          </div>
+          <Progress value={progress} className="h-2" />
+        </div>
+      </div>
+
+      <Card className={`mb-8 border border-border transition-opacity motion-duration-normal delay-75 ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
+        <CardContent className="pt-6 pb-6">
+          <div className="mb-6">
+            <div className="mb-4 text-token-body font-semibold text-muted-foreground">{prompt}</div>
+            {description && <p className="text-token-body leading-relaxed text-muted-foreground">{description}</p>}
+          </div>
+
+          <div className={`grid gap-3 ${columnsClassName}`}>
+            {options.map((option) => {
+              const isSelected = currentValue === option.value;
+              return (
+                <button
+                  key={String(option.value)}
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-label={option.label}
+                  onClick={() => onSelect(option.value)}
+                  className={[
+                    'flex w-full flex-col items-center justify-center rounded-[var(--radius-xl)] border text-center transition-colors motion-duration-normal motion-ease-out',
+                    optionHeightClass,
+                    isSelected
+                      ? 'border-primary/45 bg-primary text-primary-foreground'
+                      : 'border-border/60 bg-background/45 text-foreground hover:border-primary/35 hover:bg-accent/55',
+                  ].join(' ')}
+                >
+                  {option.emoji && (
+                    <span className="text-4xl leading-none" aria-hidden="true">
+                      {option.emoji}
+                    </span>
+                  )}
+                  <span className="text-token-body-sm font-medium">{option.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        </CardContent>
+      </Card>
+
+      <div className="flex items-center justify-between gap-4">
+        <Button variant="outline" onClick={onPrevious} disabled={!onPrevious || previousDisabled}>
+          <ChevronLeft className="mr-2 h-4 w-4" />
+          {previousLabel}
+        </Button>
+
+        <div className="text-token-body-sm text-muted-foreground">{footerHint}</div>
+
+        {footerAction ?? <div className="w-24" />}
+      </div>
+    </>
+  );
+}

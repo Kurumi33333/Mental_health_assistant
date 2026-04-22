@@ -30,6 +30,11 @@ export {
 } from './useAssessment';
 
 export {
+  useStepQuestionFlow,
+  type UseStepQuestionFlowResult,
+} from './useStepQuestionFlow';
+
+export {
   useChatState,
   type UseChatStateResult,
 } from './useChatState';

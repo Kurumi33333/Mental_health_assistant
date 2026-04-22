@@ -13,5 +13,6 @@ export * from './FadeIn';
 export * from './TooltipBox';
 export * from './Skeleton';
 export * from './ActionCard';
+export * from './QuestionFlowCard';
 export { ActionBar } from './ActionBar';
 export { Dropdown, type DropdownMenuItemConfig, type DropdownMenuItem } from './ActionDropdown';
