@@ -43,24 +43,36 @@ export interface PaletteFieldDefinition {
   label: string;
   description: string;
   cssVariable: string;
+  kind: 'hsl' | 'color';
 }
 
 export const PALETTE_FIELDS: PaletteFieldDefinition[] = [
-  { key: 'primary', label: '主题色', description: '主按钮与核心强调色', cssVariable: '--primary' },
-  { key: 'primaryForeground', label: '主题反色', description: '主题按钮上的文字', cssVariable: '--primary-foreground' },
-  { key: 'secondary', label: '次主题色', description: '次级容器与弱化按钮', cssVariable: '--secondary' },
-  { key: 'secondaryForeground', label: '次主题反色', description: '次级容器上的文字', cssVariable: '--secondary-foreground' },
-  { key: 'accent', label: 'Hover 色', description: '悬浮与轻强调背景', cssVariable: '--accent' },
-  { key: 'accentForeground', label: 'Hover 反色', description: '轻强调背景上的文字', cssVariable: '--accent-foreground' },
-  { key: 'background', label: '页面背景', description: '页面主背景', cssVariable: '--background' },
-  { key: 'card', label: '卡片背景', description: '卡片与面板背景', cssVariable: '--card' },
-  { key: 'textPrimary', label: '主文字', description: '正文主文字', cssVariable: '--text-primary' },
-  { key: 'textSecondary', label: '次文字', description: '说明与辅助文案', cssVariable: '--text-secondary' },
-  { key: 'textTertiary', label: '弱文字', description: 'meta 与更弱提示', cssVariable: '--text-tertiary' },
-  { key: 'hoverSurface', label: '悬浮表面', description: 'surface hover 背景', cssVariable: '--bg-hover' },
-  { key: 'brandPrimary', label: '品牌色', description: '品牌 alias 与聊天强调', cssVariable: '--brand-primary' },
-  { key: 'brandSubtle', label: '品牌弱化色', description: '轻量品牌背景', cssVariable: '--brand-subtle' },
-  { key: 'borderDefault', label: '边框色', description: '默认边框', cssVariable: '--border-default' },
+  { key: 'primary', label: '主题色', description: '主按钮与核心强调色', cssVariable: '--primary', kind: 'hsl' },
+  { key: 'primaryForeground', label: '主题反色', description: '主题按钮上的文字', cssVariable: '--primary-foreground', kind: 'hsl' },
+  { key: 'secondary', label: '次主题色', description: '次级容器与弱化按钮', cssVariable: '--secondary', kind: 'hsl' },
+  { key: 'secondaryForeground', label: '次主题反色', description: '次级容器上的文字', cssVariable: '--secondary-foreground', kind: 'hsl' },
+  { key: 'accent', label: 'Hover 色', description: '悬浮与轻强调背景', cssVariable: '--accent', kind: 'hsl' },
+  { key: 'accentForeground', label: 'Hover 反色', description: '轻强调背景上的文字', cssVariable: '--accent-foreground', kind: 'hsl' },
+  { key: 'background', label: '页面背景', description: '页面主背景', cssVariable: '--background', kind: 'hsl' },
+  { key: 'card', label: '卡片背景', description: '卡片与面板背景', cssVariable: '--card', kind: 'hsl' },
+  { key: 'textPrimary', label: '主文字', description: '正文主文字', cssVariable: '--text-primary', kind: 'color' },
+  { key: 'textSecondary', label: '次文字', description: '说明与辅助文案', cssVariable: '--text-secondary', kind: 'color' },
+  { key: 'textTertiary', label: '弱文字', description: 'meta 与更弱提示', cssVariable: '--text-tertiary', kind: 'color' },
+  { key: 'hoverSurface', label: '悬浮表面', description: 'surface hover 背景', cssVariable: '--bg-hover', kind: 'color' },
+  { key: 'brandPrimary', label: '品牌色', description: '品牌 alias 与聊天强调', cssVariable: '--brand-primary', kind: 'color' },
+  { key: 'brandSubtle', label: '品牌弱化色', description: '轻量品牌背景', cssVariable: '--brand-subtle', kind: 'color' },
+  { key: 'borderDefault', label: '边框色', description: '默认边框', cssVariable: '--border-default', kind: 'color' },
+];
+
+const SEMANTIC_HSL_KEYS: Array<keyof PaletteConfig> = [
+  'primary',
+  'primaryForeground',
+  'secondary',
+  'secondaryForeground',
+  'accent',
+  'accentForeground',
+  'background',
+  'card',
 ];
 
 export function sanitizePaletteConfig(input: Partial<PaletteConfig> | null | undefined): PaletteConfig {
@@ -142,4 +154,135 @@ export function palettePreviewStyle(config: PaletteConfig): Record<string, strin
     '--brand-subtle': config.brandSubtle,
     '--border-default': config.borderDefault,
   } as Record<string, string>;
+}
+
+export function applyPaletteConfigToDocument(config: PaletteConfig): void {
+  if (typeof document === 'undefined') {
+    return;
+  }
+
+  const root = document.documentElement;
+  const styles = palettePreviewStyle(config);
+  Object.entries(styles).forEach(([key, value]) => {
+    root.style.setProperty(key, value);
+  });
+}
+
+export function resolvePalettePreviewColor(key: keyof PaletteConfig, config: PaletteConfig): string {
+  const value = config[key];
+  return SEMANTIC_HSL_KEYS.includes(key) ? `hsl(${value})` : value;
+}
+
+function clamp(value: number, min: number, max: number): number {
+  return Math.min(Math.max(value, min), max);
+}
+
+function componentToHex(value: number): string {
+  return value.toString(16).padStart(2, '0');
+}
+
+export function hexToRgb(hex: string): { r: number; g: number; b: number } | null {
+  const normalized = hex.trim().replace('#', '');
+  if (!/^[0-9a-fA-F]{6}$/.test(normalized)) {
+    return null;
+  }
+  return {
+    r: Number.parseInt(normalized.slice(0, 2), 16),
+    g: Number.parseInt(normalized.slice(2, 4), 16),
+    b: Number.parseInt(normalized.slice(4, 6), 16),
+  };
+}
+
+export function rgbToHex(r: number, g: number, b: number): string {
+  return `#${componentToHex(clamp(Math.round(r), 0, 255))}${componentToHex(clamp(Math.round(g), 0, 255))}${componentToHex(clamp(Math.round(b), 0, 255))}`;
+}
+
+export function rgbToHslTriplet(r: number, g: number, b: number): string {
+  const red = r / 255;
+  const green = g / 255;
+  const blue = b / 255;
+  const max = Math.max(red, green, blue);
+  const min = Math.min(red, green, blue);
+  const delta = max - min;
+  const lightness = (max + min) / 2;
+
+  let hue = 0;
+  if (delta !== 0) {
+    switch (max) {
+      case red:
+        hue = ((green - blue) / delta) % 6;
+        break;
+      case green:
+        hue = (blue - red) / delta + 2;
+        break;
+      default:
+        hue = (red - green) / delta + 4;
+        break;
+    }
+    hue *= 60;
+    if (hue < 0) hue += 360;
+  }
+
+  const saturation = delta === 0 ? 0 : delta / (1 - Math.abs(2 * lightness - 1));
+  return `${Math.round(hue)} ${Math.round(saturation * 100)}% ${Math.round(lightness * 100)}%`;
+}
+
+export function hslTripletToHex(value: string): string | null {
+  const match = value.trim().match(/^(-?\d+(?:\.\d+)?)\s+(-?\d+(?:\.\d+)?)%\s+(-?\d+(?:\.\d+)?)%$/);
+  if (!match) {
+    return null;
+  }
+
+  const h = ((Number.parseFloat(match[1]) % 360) + 360) % 360;
+  const s = clamp(Number.parseFloat(match[2]), 0, 100) / 100;
+  const l = clamp(Number.parseFloat(match[3]), 0, 100) / 100;
+  const chroma = (1 - Math.abs(2 * l - 1)) * s;
+  const x = chroma * (1 - Math.abs(((h / 60) % 2) - 1));
+  const m = l - chroma / 2;
+
+  let red = 0;
+  let green = 0;
+  let blue = 0;
+
+  if (h < 60) {
+    red = chroma; green = x; blue = 0;
+  } else if (h < 120) {
+    red = x; green = chroma; blue = 0;
+  } else if (h < 180) {
+    red = 0; green = chroma; blue = x;
+  } else if (h < 240) {
+    red = 0; green = x; blue = chroma;
+  } else if (h < 300) {
+    red = x; green = 0; blue = chroma;
+  } else {
+    red = chroma; green = 0; blue = x;
+  }
+
+  return rgbToHex((red + m) * 255, (green + m) * 255, (blue + m) * 255);
+}
+
+export function parseColorForPicker(field: PaletteFieldDefinition, value: string): string {
+  if (field.kind === 'hsl') {
+    return hslTripletToHex(value) ?? '#7a5c3a';
+  }
+
+  const rgbaMatch = value.trim().match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
+  if (rgbaMatch) {
+    return rgbToHex(Number(rgbaMatch[1]), Number(rgbaMatch[2]), Number(rgbaMatch[3]));
+  }
+
+  return hexToRgb(value) ? value : '#7a5c3a';
+}
+
+export function formatPickerValue(field: PaletteFieldDefinition, hex: string): string {
+  const rgb = hexToRgb(hex);
+  if (!rgb) {
+    return field.kind === 'hsl' ? DEFAULT_PALETTE_CONFIG[field.key] : hex;
+  }
+
+  if (field.kind === 'hsl') {
+    return rgbToHslTriplet(rgb.r, rgb.g, rgb.b);
+  }
+
+  return hex;
 }

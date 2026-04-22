@@ -7,27 +7,36 @@ import { GlassCard, PageHeader } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { DEFAULT_PALETTE_CONFIG, PALETTE_FIELDS, clearPaletteConfig, exportPaletteConfig, loadPaletteConfig, palettePreviewStyle, savePaletteConfig, type PaletteConfig } from '@/lib/palette-config';
+import { DEFAULT_PALETTE_CONFIG, PALETTE_FIELDS, applyPaletteConfigToDocument, clearPaletteConfig, exportPaletteConfig, formatPickerValue, loadPaletteConfig, palettePreviewStyle, parseColorForPicker, resolvePalettePreviewColor, savePaletteConfig, type PaletteConfig } from '@/lib/palette-config';
 
 export default function PalettePage() {
   const [config, setConfig] = useState<PaletteConfig>(() => loadPaletteConfig());
+  const [advancedMode, setAdvancedMode] = useState(false);
   const previewStyle = useMemo(() => palettePreviewStyle(config), [config]);
 
   const handleChange = (key: keyof PaletteConfig, value: string) => {
-    setConfig((prev) => ({ ...prev, [key]: value }));
+    setConfig((prev) => {
+      const next = { ...prev, [key]: value };
+      applyPaletteConfigToDocument(next);
+      return next;
+    });
   };
 
   const handleReset = () => {
     clearPaletteConfig();
-    setConfig({ ...DEFAULT_PALETTE_CONFIG });
+    const next = { ...DEFAULT_PALETTE_CONFIG };
+    applyPaletteConfigToDocument(next);
+    setConfig(next);
   };
 
   const handleSave = () => {
     savePaletteConfig(config);
+    applyPaletteConfigToDocument(config);
   };
 
   return (
     <MainLayout>
+      <div className="h-full overflow-y-auto">
       <div className="container mx-auto px-4 py-6">
         <div className="mb-4">
           <Button asChild variant="ghost">
@@ -56,23 +65,38 @@ export default function PalettePage() {
                     </div>
                     <div
                       className="h-9 w-9 rounded-[var(--radius-md)] border border-border/60"
-                      style={{ backgroundColor: config[field.key] }}
+                      style={{ backgroundColor: resolvePalettePreviewColor(field.key, config) }}
                       aria-hidden="true"
                     />
                   </div>
 
                   <Input
-                    type="text"
-                    value={config[field.key]}
-                    onChange={(event) => handleChange(field.key, event.target.value)}
-                    aria-label={field.label}
+                    type="color"
+                    value={parseColorForPicker(field, config[field.key])}
+                    onChange={(event) => handleChange(field.key, formatPickerValue(field, event.target.value))}
+                    aria-label={`${field.label} 颜色选择器`}
+                    className="h-11 w-full cursor-pointer p-1"
                   />
-                  <div className="text-token-meta text-[color:var(--text-tertiary)]">映射变量：{field.cssVariable}</div>
+                  {advancedMode && (
+                    <Input
+                      type="text"
+                      value={config[field.key]}
+                      onChange={(event) => handleChange(field.key, event.target.value)}
+                      aria-label={field.label}
+                    />
+                  )}
+                  <div className="flex items-center justify-between gap-3 text-token-meta text-[color:var(--text-tertiary)]">
+                    <span>映射变量：{field.cssVariable}</span>
+                    <span>{field.kind === 'hsl' ? 'HSL 语义色' : 'HEX / RGBA 颜色'}</span>
+                  </div>
                 </div>
               ))}
             </div>
 
             <div className="flex flex-wrap gap-3 border-t border-border/60 pt-4">
+              <Button type="button" variant="outline" onClick={() => setAdvancedMode((value) => !value)}>
+                {advancedMode ? '关闭高级模式' : '开启高级模式'}
+              </Button>
               <Button type="button" onClick={handleSave}>
                 <Save className="mr-2 h-4 w-4" />
                 保存到浏览器
@@ -99,23 +123,32 @@ export default function PalettePage() {
                   <button
                     type="button"
                     className="rounded-[var(--radius-md)] px-4 py-2 text-token-body-sm font-medium"
-                    style={{ backgroundColor: 'var(--primary)', color: 'var(--primary-foreground)' }}
+                    style={{ backgroundColor: 'hsl(var(--primary))', color: 'hsl(var(--primary-foreground))' }}
                   >
                     主题按钮
                   </button>
                   <button
                     type="button"
                     className="rounded-[var(--radius-md)] px-4 py-2 text-token-body-sm font-medium"
-                    style={{ backgroundColor: 'var(--secondary)', color: 'var(--secondary-foreground)' }}
+                    style={{ backgroundColor: 'hsl(var(--secondary))', color: 'hsl(var(--secondary-foreground))' }}
                   >
                     次主题按钮
                   </button>
                   <button
                     type="button"
                     className="rounded-[var(--radius-md)] border px-4 py-2 text-token-body-sm font-medium"
-                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-foreground)', borderColor: 'var(--border-default)' }}
+                    style={{ backgroundColor: 'hsl(var(--accent))', color: 'hsl(var(--accent-foreground))', borderColor: 'var(--border-default)' }}
                   >
                     Hover / 强调背景
+                  </button>
+                  <button
+                    type="button"
+                    className="rounded-[var(--radius-md)] border px-4 py-2 text-token-body-sm font-medium transition-colors"
+                    style={{ backgroundColor: 'transparent', color: 'var(--text-primary)', borderColor: 'var(--border-default)' }}
+                    onMouseEnter={(event) => { event.currentTarget.style.backgroundColor = 'var(--bg-hover)'; }}
+                    onMouseLeave={(event) => { event.currentTarget.style.backgroundColor = 'transparent'; }}
+                  >
+                    Hover 状态预览
                   </button>
                 </div>
               </div>
@@ -125,6 +158,10 @@ export default function PalettePage() {
                 <div className="mt-2 text-token-body-sm" style={{ color: 'var(--text-primary)' }}>主文字用于标题与重点信息</div>
                 <div className="mt-1 text-token-body-sm" style={{ color: 'var(--text-secondary)' }}>次文字用于说明与辅助内容</div>
                 <div className="mt-1 text-token-meta" style={{ color: 'var(--text-tertiary)' }}>弱文字用于 meta 与提示</div>
+                <div className="mt-4 rounded-[var(--radius-md)] border px-3 py-3" style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--brand-subtle)' }}>
+                  <div className="text-token-body-sm font-medium" style={{ color: 'var(--brand-primary)' }}>品牌 / 边框 / 弱化背景预览</div>
+                  <div className="mt-1 text-token-meta" style={{ color: 'var(--text-secondary)' }}>用于品牌强调、hover 弱背景与边框观感检查</div>
+                </div>
               </div>
             </div>
 
@@ -133,6 +170,7 @@ export default function PalettePage() {
             </div>
           </GlassCard>
         </div>
+      </div>
       </div>
     </MainLayout>
   );
