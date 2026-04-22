@@ -26,6 +26,7 @@ const AssessmentListPage = lazy(() => import('./pages/assessment/AssessmentListP
 const AssessmentTestPage = lazy(() => import('./pages/assessment/AssessmentTestPage'));
 const AssessmentResultPage = lazy(() => import('./pages/assessment/AssessmentResultPage'));
 const ProfilePage = lazy(() => import('./pages/profile/ProfilePage'));
+const MoodPage = lazy(() => import('./pages/mood/MoodPage'));
 const AnalyticsPage = lazy(() => import('./pages/analytics/AnalyticsPage'));
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
 const DesignSystemPreviewPage = lazy(() => import('./pages/admin/DesignSystemPreviewPage'));
@@ -117,6 +118,14 @@ function App() {
                         element={
                           <ProtectedRoute>
                             <AnalyticsPage />
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/mood"
+                        element={
+                          <ProtectedRoute>
+                            <MoodPage />
                           </ProtectedRoute>
                         }
                       />

@@ -23,6 +23,7 @@ def run_sqlite_migrations(db_file: Path, echo: EchoFn, secho: SechoFn) -> None:
         _migrate_users_rbac_fields(cursor, conn, echo, secho)
         _migrate_teacher_class_scopes(cursor, conn, echo, secho)
         _migrate_authorization_audit_logs(cursor, conn, echo, secho)
+        _migrate_mood_checkins(cursor, conn, echo, secho)
     except sqlite3.Error:
         conn.rollback()
         raise
@@ -207,3 +208,42 @@ def _migrate_authorization_audit_logs(cursor: sqlite3.Cursor, conn: sqlite3.Conn
     cursor.execute("CREATE INDEX ix_authorization_audit_logs_target_user_id ON authorization_audit_logs (target_user_id)")
     conn.commit()
     secho("✅ authorization_audit_logs 迁移成功！")
+
+
+def _migrate_mood_checkins(cursor: sqlite3.Cursor, conn: sqlite3.Connection, echo: EchoFn, secho: SechoFn) -> None:
+    cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='mood_checkins'")
+    exists = cursor.fetchone() is not None
+    if exists:
+        secho("✅ mood_checkins 已存在，跳过。")
+        return
+
+    echo("🔧 开始迁移：创建 mood_checkins 表...")
+    cursor.execute(
+        """
+        CREATE TABLE mood_checkins (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            user_id INTEGER NOT NULL,
+            checkin_date TEXT NOT NULL,
+            mood_score INTEGER NOT NULL,
+            energy_score INTEGER,
+            note TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+            updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
+            FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+        )
+        """
+    )
+    cursor.execute(
+        """
+        CREATE UNIQUE INDEX uq_mood_checkins_user_date
+        ON mood_checkins (user_id, checkin_date)
+        """
+    )
+    cursor.execute(
+        """
+        CREATE INDEX ix_mood_checkins_user_date_desc
+        ON mood_checkins (user_id, checkin_date DESC)
+        """
+    )
+    conn.commit()
+    secho("✅ mood_checkins 迁移成功！")

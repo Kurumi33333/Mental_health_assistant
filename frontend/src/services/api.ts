@@ -11,6 +11,16 @@ export type {
 } from '@/types/auth';
 
 export type {
+  MoodCheckinBase,
+  MoodCheckinCreate,
+  MoodCheckin,
+  MoodTrendDataPoint,
+  MoodStatisticsOverview,
+  MoodAnalyticsResponse,
+  TeacherMoodHeatmapResponse,
+} from '@/types/mood';
+
+export type {
   Conversation,
   Message,
   SendMessageRequest,
@@ -59,6 +69,12 @@ export type {
 
 // 导入供 ApiClient 方法签名使用
 import type { LoginRequest, RegisterRequest, AuthResponse, User } from '@/types/auth';
+import type {
+  MoodCheckinCreate,
+  MoodCheckin,
+  MoodAnalyticsResponse,
+  TeacherMoodHeatmapResponse,
+} from '@/types/mood';
 import type {
   Conversation,
   Message,
@@ -360,6 +376,47 @@ class ApiClient {
     return this.request('/assessments/analytics', {
       params: { days, category },
       errorMsg: '获取分析数据失败',
+    });
+  }
+
+  // ============== 情绪打卡 ==============
+
+  async upsertMoodCheckin(data: MoodCheckinCreate): Promise<MoodCheckin> {
+    return this.request('/mood/checkins', {
+      method: 'POST',
+      body: data,
+      errorMsg: '提交情绪打卡失败',
+    });
+  }
+
+  async getMoodCheckins(params?: {
+    start_date?: string;
+    end_date?: string;
+    limit?: number;
+    offset?: number;
+  }): Promise<MoodCheckin[]> {
+    return this.request('/mood/checkins', {
+      params,
+      errorMsg: '获取情绪打卡列表失败',
+    });
+  }
+
+  async getMoodTrend(days: number = 30): Promise<MoodAnalyticsResponse> {
+    return this.request('/mood/trend', {
+      params: { days },
+      errorMsg: '获取情绪趋势失败',
+    });
+  }
+
+  async getTeacherMoodHeatmap(params?: {
+    days?: number;
+    department?: string;
+    grade?: string;
+    class_name?: string;
+  }): Promise<TeacherMoodHeatmapResponse> {
+    return this.request('/mood/teacher/heatmap', {
+      params,
+      errorMsg: '获取班级情绪热力图失败',
     });
   }
 

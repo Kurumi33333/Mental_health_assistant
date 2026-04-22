@@ -8,3 +8,4 @@ export * from './auth';
 export * from './chat';
 export * from './assessment';
 export * from './analytics';
+export * from './mood';
