@@ -88,44 +88,40 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
   return (
     <MessagePrimitive.Root className={rowClassName}>
       <div className={contentColClassName}>
-        <div className={bubbleClassName}>
-          {isAssistant ? (
-            <MessagePrimitive.Content
-              components={{
-                Text: ({ text }) => (
-                  <Prose
-                    markdown={text}
-                    className="chat-message-text chat-markdown text-[color:var(--text-primary)]"
-                  />
-                ),
-                Empty: AssistantThinkingInline,
-              }}
-            />
-          ) : (
-            <div className={`${styles.userText} chat-message-text`}>
-              <MessagePrimitive.Content />
+        {isAssistant ? (
+          <div className="group flex w-full min-w-0 flex-col items-start">
+            <div className={bubbleClassName}>
+              <MessagePrimitive.Content
+                components={{
+                  Text: ({ text }) => (
+                    <Prose
+                      markdown={text}
+                      className="chat-message-text chat-markdown text-[color:var(--text-primary)]"
+                    />
+                  ),
+                  Empty: AssistantThinkingInline,
+                }}
+              />
+
+              {isStreaming && isLast && hasRenderedAssistantContent ? (
+                <span className={styles.streamingCursor} aria-hidden>
+                  |
+                </span>
+              ) : null}
             </div>
-          )}
 
-          {isStreaming && isLast && hasRenderedAssistantContent ? (
-            <span className={styles.streamingCursor} aria-hidden>
-              |
-            </span>
-          ) : null}
+            <AuiIf condition={(s) => !s.thread.isRunning}>
+              <ActionBar.Root placement="inline" variant="glass-pill" mode="group" className="mt-2 self-start">
+                <ActionBarPrimitive.Copy asChild>
+                  <ActionBar.Item
+                    label="复制消息"
+                    tooltip="复制消息"
+                    onClick={() => showActionToast('已复制消息')}
+                  >
+                    <Copy size={12} />
+                  </ActionBar.Item>
+                </ActionBarPrimitive.Copy>
 
-          <AuiIf condition={(s) => !s.thread.isRunning}>
-            <ActionBar.Root variant="glass-pill" mode="group" className="top-2 right-2">
-              <ActionBarPrimitive.Copy asChild>
-                <ActionBar.Item
-                  label="复制消息"
-                  tooltip="复制消息"
-                  onClick={() => showActionToast('已复制消息')}
-                >
-                  <Copy size={12} />
-                </ActionBar.Item>
-              </ActionBarPrimitive.Copy>
-
-              {isAssistant ? (
                 <>
                   <ActionBar.Item
                     label="重新生成"
@@ -158,10 +154,36 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                     </ActionBar.Item>
                   </ActionBarPrimitive.FeedbackNegative>
                 </>
-              ) : null}
-            </ActionBar.Root>
-          </AuiIf>
-        </div>
+              </ActionBar.Root>
+            </AuiIf>
+          </div>
+        ) : (
+          <div className={bubbleClassName}>
+            <div className={`${styles.userText} chat-message-text`}>
+              <MessagePrimitive.Content />
+            </div>
+
+            {isStreaming && isLast && hasRenderedAssistantContent ? (
+              <span className={styles.streamingCursor} aria-hidden>
+                |
+              </span>
+            ) : null}
+
+            <AuiIf condition={(s) => !s.thread.isRunning}>
+              <ActionBar.Root variant="glass-pill" mode="group" className="top-2 right-2">
+                <ActionBarPrimitive.Copy asChild>
+                  <ActionBar.Item
+                    label="复制消息"
+                    tooltip="复制消息"
+                    onClick={() => showActionToast('已复制消息')}
+                  >
+                    <Copy size={12} />
+                  </ActionBar.Item>
+                </ActionBarPrimitive.Copy>
+              </ActionBar.Root>
+            </AuiIf>
+          </div>
+        )}
 
         {isAssistant ? (
           <div className={metaRowClassName}>

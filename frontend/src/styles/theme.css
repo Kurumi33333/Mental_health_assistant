@@ -27,6 +27,7 @@
     --glass-field-border: color-mix(in srgb, var(--palette-neutral-white) 62%, transparent);/* 输入控件边框：降低高光亮度，视觉上更细 */
     --glass-border-width: calc(var(--space-1) / 40);/* 统一细边框宽度（通常约 0.33px） */
     --glass-blur: blur(13px) saturate(145%);
+    --glass-blur-subtle: blur(10px) saturate(132%);
     --tooltip-glass-bg: var(--glass-panel);
     --tooltip-glass-border: var(--glass-border-strong);
     --tooltip-glass-blur: blur(18px) saturate(180%);

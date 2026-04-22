@@ -124,7 +124,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
   const visibleSuggestedQuestions = suggestedQuestions.slice(0, CHAT_UX.runtime.maxSuggestedQuestions);
 
   return (
-    <ThreadPrimitive.Root className="flex h-full flex-col">
+    <ThreadPrimitive.Root className="flex h-full min-w-0 flex-1 flex-col self-stretch">
       {/* 可滚动区域 — 库自动管理 autoScroll / scrollToBottom */}
       <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-scroll overflow-x-hidden scroll-smooth bg-[var(--bg)]">
         {/* 1. 欢迎界面 — 仅当消息为空时显示（无论对话是否存在） */}

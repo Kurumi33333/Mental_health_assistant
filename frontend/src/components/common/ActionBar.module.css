@@ -19,6 +19,11 @@
   isolation: isolate;
 }
 
+.inlineFlow {
+  position: static;
+  transform: translateY(0);
+}
+
 .root::before {
   content: "";
   position: absolute;

@@ -16,6 +16,8 @@ interface ActionBarRootProps {
   className?: string;
   /** 玻璃样式类型 */
   variant?: 'glass-pill' | 'glass-boundary-safe';
+  /** 布局位置 */
+  placement?: 'overlay' | 'inline';
   /** 显隐模式 */
   mode?: 'hover' | 'always' | 'group';
   /** 是否在不活跃时禁用 */
@@ -24,6 +26,7 @@ interface ActionBarRootProps {
 
 type ActionBarMode = NonNullable<ActionBarRootProps['mode']>;
 type ActionBarRootVariant = NonNullable<ActionBarRootProps['variant']>;
+type ActionBarPlacement = NonNullable<ActionBarRootProps['placement']>;
 
 const ACTION_BAR_MODE_CLASS_NAMES: Record<ActionBarMode, string> = {
   hover: styles.showOnHover,
@@ -36,19 +39,27 @@ const ACTION_BAR_ROOT_VARIANT_CLASS_NAMES: Record<ActionBarRootVariant, string |
   'glass-boundary-safe': styles['glass-boundary-safe'],
 };
 
+const ACTION_BAR_PLACEMENT_CLASS_NAMES: Record<ActionBarPlacement, string | null> = {
+  overlay: null,
+  inline: styles.inlineFlow,
+};
+
 const ActionBarRoot: FC<ActionBarRootProps> = ({
   children,
   className,
   variant = 'glass-pill',
+  placement = 'overlay',
   mode = 'hover',
   disabled,
 }) => {
   const modeClass = ACTION_BAR_MODE_CLASS_NAMES[mode];
   const variantClassName = ACTION_BAR_ROOT_VARIANT_CLASS_NAMES[variant];
+  const placementClassName = ACTION_BAR_PLACEMENT_CLASS_NAMES[placement];
 
   const rootClassName = [
     styles.root,
     variantClassName,
+    placementClassName,
     modeClass,
     disabled && styles.disabled,
     className,

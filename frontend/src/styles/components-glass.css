@@ -26,6 +26,11 @@
     box-shadow: none;
   }
 
+  .glass-surface-subtle {
+    backdrop-filter: var(--glass-blur-subtle);
+    -webkit-backdrop-filter: var(--glass-blur-subtle);
+  }
+
   /* 输入控件使用边框与填充分离协议，避免边框高光影响填充层颜色 */
   .glass-field {
     border-color: var(--glass-field-border);

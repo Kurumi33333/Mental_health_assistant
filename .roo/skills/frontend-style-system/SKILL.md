@@ -70,6 +70,8 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
   - duration/ease 统一从 `MOTION` / `TRANSITIONS` / `FRAMER_MOTION` 读取。
 - 全站毛玻璃效果必须复用 `frontend/src/index.css` 的统一玻璃协议：`--glass-*` 变量与 `.glass-*` 语义类（如 `.glass-surface`、`.glass-pill`）；禁止在业务组件重复定义 `background/backdrop-filter/box-shadow` 的玻璃参数。
 - `--glass-*` 变量定义在 `frontend/src/index.css`，其数值必须引用 `tokens.css` 中已生成的变量，禁止对 glass 参数硬编码色值；需要调整玻璃颜色时，先改 `tokens.json` 重新生成，再由 `index.css` 消费。
+- 当为现有布局新增玻璃 overlay、绝对定位遮罩或额外包装层时，必须先检查尺寸传递是否保持不变；不得因为新增 `relative/absolute` 包裹层破坏子节点的 `flex` 伸展、`min-w-0`、`w-full` 或 `self-stretch` 约束。
+- 对 `MainLayout`、聊天线程、侧栏、滚动区这类依赖 flex 尺寸传递的容器，新增包装层后必须显式验证“内容仍占满原可用宽高、无侧边空白、无额外滚动区域”；必要时在子根节点补回 `flex-1 min-w-0 w-full self-stretch` 中的适用约束。
 - 禁止在同一域组件内重复定义近似但不一致的动画参数（例如 A 用 `80ms`、B 用 `50ms`）。
 - 组件使用 `Button` 承载网格交互时，必须显式声明该场景的 focus-visible contract；不要只依赖 Button 默认焦点样式。
 - 日期网格/热力图类组件，非当前范围单元（如非当月）必须明确 disabled 或统一 tabbable 策略，不允许隐式可聚焦导致交互不一致。
@@ -253,5 +255,6 @@ transition: var(--motion-normal) var(--easing-out);
 - 是否与现有聊天域 token（`tokens.css`）保持一致？
 - 是否避免了动效魔法值并统一走 `motion token / design-system / motion utility`？
 - glass 样式是否复用了 `.glass-*` 类，未在组件内重复定义？
+- 若新增了 overlay / 包装层，是否验证了 flex 子项仍保持原尺寸传递、没有出现侧边空白或多余滚动？
 - 新增颜色是否走了 `tokens.json → token:build → var()` 完整流程？
 - 是否通过了 `npm run token:check` 验证？
