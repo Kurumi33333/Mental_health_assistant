@@ -1,5 +1,5 @@
 import { useNavigate, useLocation } from 'react-router-dom';
-import { MessageSquare, ClipboardList, User, Home, BarChart3, ShieldCheck, GraduationCap, HeartPulse } from 'lucide-react';
+import { MessageSquare, ClipboardList, User, Home, BarChart3, ShieldCheck, GraduationCap, HeartPulse, Palette } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -16,6 +16,7 @@ export default function VerticalNav() {
     { path: '/assessment', icon: ClipboardList, label: '心理自测' },
     { path: '/mood', icon: HeartPulse, label: '情绪打卡' },
     { path: '/analytics', icon: BarChart3, label: '数据分析' },
+    { path: '/palette', icon: Palette, label: '调色板' },
     ...(user?.role === 'teacher' || user?.role === 'admin'
       ? [{ path: '/teacher', icon: GraduationCap, label: '教师看板' }]
       : []),

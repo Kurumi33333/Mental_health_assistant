@@ -30,6 +30,7 @@ const MoodPage = lazy(() => import('./pages/mood/MoodPage'));
 const AnalyticsPage = lazy(() => import('./pages/analytics/AnalyticsPage'));
 const AdminPage = lazy(() => import('./pages/admin/AdminPage'));
 const DesignSystemPreviewPage = lazy(() => import('./pages/admin/DesignSystemPreviewPage'));
+const PalettePage = lazy(() => import('./pages/admin/PalettePage'));
 const TeacherPage = lazy(() => import('./pages/teacher/TeacherPage'));
 
 function LazyFallback() {
@@ -144,6 +145,14 @@ function App() {
                             <RoleRoute roles={['teacher', 'admin']}>
                               <TeacherPage />
                             </RoleRoute>
+                          </ProtectedRoute>
+                        }
+                      />
+                      <Route
+                        path="/palette"
+                        element={
+                          <ProtectedRoute>
+                            <PalettePage />
                           </ProtectedRoute>
                         }
                       />
