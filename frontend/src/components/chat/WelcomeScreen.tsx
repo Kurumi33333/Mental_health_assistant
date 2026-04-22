@@ -3,6 +3,7 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { WelcomeBubbleItem } from '@/components/chat/WelcomeBubbleItem';
 import { useWelcomeBubblePhysics } from '@/hooks/useWelcomeBubblePhysics';
 import { CHAT_UX } from '@/lib/chat-ux-config';
+import { FRAMER_MOTION } from '@/lib/motion-config';
 
 interface WelcomeScreenProps {
   suggestedQuestions: string[];
@@ -28,9 +29,9 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-[var(--space-6)] px-6 py-8">
       <motion.div
-        initial={CHAT_UX.welcomeMotion.icon.initial}
-        animate={CHAT_UX.welcomeMotion.icon.animate}
-        transition={CHAT_UX.welcomeMotion.icon.transition}
+        initial={FRAMER_MOTION.chat.welcome.initial}
+        animate={FRAMER_MOTION.chat.welcome.animate}
+        transition={FRAMER_MOTION.chat.welcome.transition}
         className="relative flex h-20 w-20 items-center justify-center rounded-full"
         style={{
           background: 'radial-gradient(circle at 30% 30%, hsl(var(--primary) / 0.35), hsl(var(--primary) / 0.15) 70%, transparent 100%)',

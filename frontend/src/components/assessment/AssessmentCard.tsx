@@ -3,8 +3,7 @@ import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/common/GlassCard';
 import { AssessmentInfoBadges } from './AssessmentInfoBadges';
 import { cn } from '@/lib/utils';
-import { MOTION } from '@/lib/design-system';
-import { FRAMER_MOTION } from '@/lib/motion-config';
+import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
 
 export interface AssessmentCardProps {
   /** 量表ID */
@@ -52,8 +51,8 @@ export function AssessmentCard({
     <div
       className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both h-full"
       style={{
-        animationDuration: MOTION.duration.slow,
-        animationTimingFunction: MOTION.easing.soft,
+        animationDuration: MOTION_FOUNDATION.time.durationMs.slow,
+        animationTimingFunction: MOTION_FOUNDATION.easing.cssSoft,
         animationDelay: `${index * FRAMER_MOTION.stagger.assessmentListCardDelayMs}ms`,
       }}
     >

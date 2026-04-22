@@ -1,24 +1,161 @@
-import { MOTION } from '@/lib/design-system';
+import { MOTION, TRANSITIONS } from '@/lib/design-system';
 
 function msToSeconds(msValue: string): number {
   const parsed = Number.parseFloat(msValue.replace('ms', '').trim());
   return Number.isFinite(parsed) ? parsed / 1000 : 0;
 }
 
+const MS_PER_SECOND = 1000;
 const EASE_STANDARD = [0.16, 1, 0.3, 1] as const;
 const EASE_GENTLE = [0.22, 1, 0.36, 1] as const;
 
-export const FRAMER_MOTION = {
+export const MOTION_FOUNDATION = {
   time: {
-    msPerSecond: 1000,
-    fastSeconds: msToSeconds(MOTION.duration.fast),
-    normalSeconds: msToSeconds(MOTION.duration.normal),
-    slowSeconds: msToSeconds(MOTION.duration.slow),
+    msPerSecond: MS_PER_SECOND,
+    durationMs: {
+      instant: MOTION.duration.instant,
+      fast: MOTION.duration.fast,
+      normal: MOTION.duration.normal,
+      slow: MOTION.duration.slow,
+      xslow: MOTION.duration.xslow,
+    },
+    durationSeconds: {
+      fast: msToSeconds(MOTION.duration.fast),
+      normal: msToSeconds(MOTION.duration.normal),
+      slow: msToSeconds(MOTION.duration.slow),
+      xslow: msToSeconds(MOTION.duration.xslow),
+    },
   },
   easing: {
     standard: EASE_STANDARD,
     gentle: EASE_GENTLE,
+    cssStandard: TRANSITIONS.ease,
+    cssSoft: MOTION.easing.soft,
   },
+  distance: {
+    subtleY: 6,
+    normalY: 8,
+    lateral: 12,
+    hoverShiftX: 2,
+    scaleGentle: 0.985,
+    scaleSoft: 0.98,
+  },
+  stagger: {
+    analyticsCardDelayMs: 80,
+    assessmentListCardDelayMs: 50,
+    chatSuggestionChildrenSeconds: 0.04,
+    chatSuggestionItemSeconds: 0.06,
+  },
+  framer: {
+    entrance: {
+      fade: {
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0 },
+        transition: {
+          duration: msToSeconds(MOTION.duration.normal),
+          ease: EASE_STANDARD,
+        },
+      },
+      fadeUp: {
+        initial: { opacity: 0, y: 8 },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: -8 },
+        transition: {
+          duration: msToSeconds(MOTION.duration.normal),
+          ease: EASE_STANDARD,
+        },
+      },
+      fadeDown: {
+        initial: { opacity: 0, y: -8 },
+        animate: { opacity: 1, y: 0 },
+        exit: { opacity: 0, y: 8 },
+        transition: {
+          duration: msToSeconds(MOTION.duration.normal),
+          ease: EASE_STANDARD,
+        },
+      },
+      scaleIn: {
+        initial: { opacity: 0, scale: 0.98 },
+        animate: { opacity: 1, scale: 1 },
+        exit: { opacity: 0, scale: 0.98 },
+        transition: {
+          duration: msToSeconds(MOTION.duration.normal),
+          ease: EASE_STANDARD,
+        },
+      },
+      slideInRight: {
+        initial: { x: 12, opacity: 0 },
+        animate: { x: 0, opacity: 1 },
+        exit: { x: 12, opacity: 0 },
+        transition: {
+          duration: msToSeconds(MOTION.duration.slow),
+          ease: EASE_STANDARD,
+        },
+      },
+      slideInLeft: {
+        initial: { x: -12, opacity: 0 },
+        animate: { x: 0, opacity: 1 },
+        exit: { x: -12, opacity: 0 },
+        transition: {
+          duration: msToSeconds(MOTION.duration.slow),
+          ease: EASE_STANDARD,
+        },
+      },
+    },
+    feedback: {
+      hoverShiftX: 2,
+      hoverShiftDuration: msToSeconds(MOTION.duration.fast),
+    },
+    page: {
+      fade: {
+        initial: { opacity: 0 },
+        animate: { opacity: 1 },
+        exit: { opacity: 0 },
+        transition: {
+          duration: msToSeconds(MOTION.duration.normal),
+          ease: EASE_GENTLE,
+        },
+      },
+    },
+  },
+  css: {
+    transitions: {
+      default: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] motion-duration-normal motion-ease-out',
+      colors: 'transition-[color,background-color,border-color] motion-duration-normal motion-ease-out',
+      transform: 'transition-transform motion-duration-normal motion-ease-out',
+      opacity: 'transition-opacity motion-duration-normal motion-ease-out',
+      fast: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] motion-duration-fast motion-ease-out',
+      slow: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] motion-duration-slow motion-ease-out',
+    },
+    hover: {
+      card: {
+        className: 'transition-[transform,border-color,box-shadow] motion-duration-normal motion-ease-out',
+        hover: '-translate-y-0.5 border-border shadow-[var(--shadow-card-hover)]',
+      },
+      button: {
+        className: 'transition-[background-color,box-shadow] motion-duration-normal motion-ease-out',
+        hover: 'shadow-[var(--shadow-card-hover)]',
+      },
+    },
+  },
+} as const;
+
+export const FRAMER_MOTION = {
+  time: {
+    msPerSecond: MOTION_FOUNDATION.time.msPerSecond,
+    fastSeconds: MOTION_FOUNDATION.time.durationSeconds.fast,
+    normalSeconds: MOTION_FOUNDATION.time.durationSeconds.normal,
+    slowSeconds: MOTION_FOUNDATION.time.durationSeconds.slow,
+  },
+  easing: {
+    standard: MOTION_FOUNDATION.easing.standard,
+    gentle: MOTION_FOUNDATION.easing.gentle,
+  },
+  duration: MOTION_FOUNDATION.time.durationSeconds,
+  entrance: MOTION_FOUNDATION.framer.entrance,
+  feedback: MOTION_FOUNDATION.framer.feedback,
+  page: MOTION_FOUNDATION.framer.page,
   chat: {
     welcome: {
       initial: { scale: 0.8, opacity: 0 },
@@ -27,7 +164,7 @@ export const FRAMER_MOTION = {
         duration: 0.32,
         ease: EASE_STANDARD,
       },
-      suggestionDelayStepMs: 80,
+      suggestionDelayStepMs: MOTION_FOUNDATION.stagger.analyticsCardDelayMs,
     },
     welcomeBubble: {
       floatOffsetY: [0, -4, 0, 3, 0],
@@ -66,8 +203,8 @@ export const FRAMER_MOTION = {
     },
   },
   stagger: {
-    analyticsCardDelayMs: 80,
-    assessmentListCardDelayMs: 50,
+    analyticsCardDelayMs: MOTION_FOUNDATION.stagger.analyticsCardDelayMs,
+    assessmentListCardDelayMs: MOTION_FOUNDATION.stagger.assessmentListCardDelayMs,
   },
   aurora: {
     primary: {

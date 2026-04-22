@@ -7,35 +7,26 @@
  * - 克制：避免过度的弹跳、缩放等炫技效果
  * - 稳定：保持视觉稳定性，不使用剧烈位移
  * 
- * 动画时长标准：
- * - 统一从 design-system 的 motion token 读取
- * - fast/default/slow 对应 motion-duration-fast/normal/slow
- * 
- * 缓动函数：
- * - 统一从 design-system 的 motion token 读取
+ * 动画时长与缓动统一从 motion foundation 读取，
+ * 不在业务层重复定义 duration / easing / stagger。
  */
 
-import { MOTION, TRANSITIONS } from '@/lib/design-system';
-
-function msToSeconds(ms: string): number {
-  const parsed = Number.parseFloat(ms.replace('ms', '').trim());
-  return Number.isFinite(parsed) ? parsed / 1000 : 0;
-}
+import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
 
 // ============ 基础动画配置 ============
 export const ANIMATION_CONFIG = {
   // 动画时长
   duration: {
-    fast: TRANSITIONS.fast,
-    default: TRANSITIONS.default,
-    slow: TRANSITIONS.slow,
+    fast: MOTION_FOUNDATION.time.durationMs.fast,
+    default: MOTION_FOUNDATION.time.durationMs.normal,
+    slow: MOTION_FOUNDATION.time.durationMs.slow,
   },
   
   // 缓动曲线
   easing: {
-    easeOut: TRANSITIONS.ease,
-    easeInOut: TRANSITIONS.ease,
-    gentle: MOTION.easing.soft,
+    easeOut: MOTION_FOUNDATION.easing.cssStandard,
+    easeInOut: MOTION_FOUNDATION.easing.cssStandard,
+    gentle: MOTION_FOUNDATION.easing.cssSoft,
   },
 } as const;
 
@@ -45,13 +36,7 @@ export const ANIMATION_CONFIG = {
  * 适用场景：内容加载、Tooltip出现、卡片入场
  */
 export const fadeIn = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  exit: { opacity: 0 },
-  transition: {
-    duration: msToSeconds(ANIMATION_CONFIG.duration.default),
-    ease: ANIMATION_CONFIG.easing.easeOut,
-  },
+  ...FRAMER_MOTION.entrance.fade,
 };
 
 /**
@@ -59,13 +44,7 @@ export const fadeIn = {
  * 移动距离：8px（克制，避免过度位移）
  */
 export const fadeInUp = {
-  initial: { opacity: 0, y: 8 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: -8 },
-  transition: {
-    duration: msToSeconds(ANIMATION_CONFIG.duration.default),
-    ease: ANIMATION_CONFIG.easing.easeOut,
-  },
+  ...FRAMER_MOTION.entrance.fadeUp,
 };
 
 /**
@@ -73,13 +52,7 @@ export const fadeInUp = {
  * 适用场景：下拉菜单、Tooltip
  */
 export const fadeInDown = {
-  initial: { opacity: 0, y: -8 },
-  animate: { opacity: 1, y: 0 },
-  exit: { opacity: 0, y: 8 },
-  transition: {
-    duration: msToSeconds(ANIMATION_CONFIG.duration.default),
-    ease: ANIMATION_CONFIG.easing.easeOut,
-  },
+  ...FRAMER_MOTION.entrance.fadeDown,
 };
 
 // ============ 缩放动画（极度克制）============
@@ -89,13 +62,7 @@ export const fadeInDown = {
  * 注意：仅2%缩放，避免过度效果
  */
 export const scaleIn = {
-  initial: { opacity: 0, scale: 0.98 },
-  animate: { opacity: 1, scale: 1 },
-  exit: { opacity: 0, scale: 0.98 },
-  transition: {
-    duration: msToSeconds(ANIMATION_CONFIG.duration.default),
-    ease: ANIMATION_CONFIG.easing.easeOut,
-  },
+  ...FRAMER_MOTION.entrance.scaleIn,
 };
 
 // ============ 滑入动画（适度位移）============
@@ -104,26 +71,14 @@ export const scaleIn = {
  * 适用场景：侧边栏、抽屉
  */
 export const slideInRight = {
-  initial: { x: 12, opacity: 0 },
-  animate: { x: 0, opacity: 1 },
-  exit: { x: 12, opacity: 0 },
-  transition: {
-    duration: msToSeconds(ANIMATION_CONFIG.duration.slow),
-    ease: ANIMATION_CONFIG.easing.easeOut,
-  },
+  ...FRAMER_MOTION.entrance.slideInRight,
 };
 
 /**
  * 从左侧滑入（12px位移）
  */
 export const slideInLeft = {
-  initial: { x: -12, opacity: 0 },
-  animate: { x: 0, opacity: 1 },
-  exit: { x: -12, opacity: 0 },
-  transition: {
-    duration: msToSeconds(ANIMATION_CONFIG.duration.slow),
-    ease: ANIMATION_CONFIG.easing.easeOut,
-  },
+  ...FRAMER_MOTION.entrance.slideInLeft,
 };
 
 // ============ 渐进式入场动画（列表项）============
@@ -141,14 +96,13 @@ export const slideInLeft = {
  * ))}
  * ```
  */
-export function staggerFadeIn(index: number, delayStep = 50) {
+export function staggerFadeIn(index: number, delayStep = FRAMER_MOTION.stagger.assessmentListCardDelayMs) {
   return {
-    initial: { opacity: 0, y: 8 },
-    animate: { opacity: 1, y: 0 },
+    initial: { ...fadeInUp.initial },
+    animate: { ...fadeInUp.animate },
     transition: {
-      duration: msToSeconds(ANIMATION_CONFIG.duration.default),
-      ease: ANIMATION_CONFIG.easing.easeOut,
-      delay: index * (delayStep / 1000),
+      ...fadeInUp.transition,
+      delay: index * (delayStep / MOTION_FOUNDATION.time.msPerSecond),
     },
   };
 }
@@ -159,23 +113,7 @@ export function staggerFadeIn(index: number, delayStep = 50) {
  * 适用于不需要JavaScript动画库的场景
  */
 export const CSS_TRANSITIONS = {
-  // 标准过渡
-  default: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] motion-duration-normal motion-ease-out',
-  
-  // 仅颜色过渡（性能更好）
-  colors: 'transition-[color,background-color,border-color] motion-duration-normal motion-ease-out',
-  
-  // 仅变换过渡（用于hover效果）
-  transform: 'transition-transform motion-duration-normal motion-ease-out',
-  
-  // 仅透明度（淡入淡出）
-  opacity: 'transition-opacity motion-duration-normal motion-ease-out',
-  
-  // 快速过渡（按钮等微交互）
-  fast: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] motion-duration-fast motion-ease-out',
-  
-  // 慢速过渡（大型容器）
-  slow: 'transition-[background-color,border-color,color,box-shadow,transform,opacity] motion-duration-slow motion-ease-out',
+  ...MOTION_FOUNDATION.css.transitions,
 } as const;
 
 // ============ Hover动画预设 ============
@@ -186,8 +124,7 @@ export const CSS_TRANSITIONS = {
  * - 阴影提升
  */
 export const CARD_HOVER = {
-  className: 'transition-[transform,border-color,box-shadow] motion-duration-normal motion-ease-out',
-  hover: '-translate-y-0.5 border-border shadow-[var(--shadow-card-hover)]',
+  ...MOTION_FOUNDATION.css.hover.card,
 } as const;
 
 /**
@@ -196,8 +133,7 @@ export const CARD_HOVER = {
  * - 轻微阴影
  */
 export const BUTTON_HOVER = {
-  className: 'transition-[background-color,box-shadow] motion-duration-normal motion-ease-out',
-  hover: 'shadow-[var(--shadow-card-hover)]',
+  ...MOTION_FOUNDATION.css.hover.button,
 } as const;
 
 // ============ 页面过渡动画 ============
@@ -206,13 +142,7 @@ export const BUTTON_HOVER = {
  * 仅淡入淡出，避免复杂动画引发不适
  */
 export const PAGE_TRANSITION = {
-  initial: { opacity: 0 },
-  animate: { opacity: 1 },
-  exit: { opacity: 0 },
-  transition: {
-    duration: msToSeconds(ANIMATION_CONFIG.duration.default),
-    ease: ANIMATION_CONFIG.easing.gentle,
-  },
+  ...FRAMER_MOTION.page.fade,
 };
 
 // ============ 禁忌动画（不要使用）============

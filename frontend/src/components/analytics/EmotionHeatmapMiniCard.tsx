@@ -5,8 +5,7 @@ import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { TrendDataPoint } from '@/services/api';
 import { cn } from '@/lib/utils';
 import { getHeatmapLevelByScore } from '@/lib/analytics-config';
-import { MOTION, TRANSITIONS } from '@/lib/design-system';
-import { FRAMER_MOTION } from '@/lib/motion-config';
+import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
 
 interface EmotionHeatmapMiniCardProps {
   data: TrendDataPoint[];
@@ -118,7 +117,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
     <div
       className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both h-full"
       style={{
-        animationDuration: MOTION.duration.normal,
+        animationDuration: MOTION_FOUNDATION.time.durationMs.normal,
         animationDelay: `${index * FRAMER_MOTION.stagger.analyticsCardDelayMs}ms`,
       }}
     >
@@ -130,15 +129,18 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
           className
         )}
         style={{
-          transitionDuration: TRANSITIONS.default,
-          transitionTimingFunction: TRANSITIONS.ease,
+          transitionDuration: MOTION_FOUNDATION.time.durationMs.normal,
+          transitionTimingFunction: MOTION_FOUNDATION.easing.cssStandard,
         }}
       >
       <CardContent className="p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div
             className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-primary/15 text-primary transition-[background-color,color] group-hover:bg-primary/25"
-            style={{ transitionDuration: TRANSITIONS.default, transitionTimingFunction: TRANSITIONS.ease }}
+            style={{
+              transitionDuration: MOTION_FOUNDATION.time.durationMs.normal,
+              transitionTimingFunction: MOTION_FOUNDATION.easing.cssStandard,
+            }}
           >
             <CalendarDays className="h-5 w-5" strokeWidth={2} />
           </div>
@@ -202,8 +204,8 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
               )}
               style={{
                 backgroundColor: cell.color,
-                transitionDuration: TRANSITIONS.default,
-                transitionTimingFunction: TRANSITIONS.ease,
+                transitionDuration: MOTION_FOUNDATION.time.durationMs.normal,
+                transitionTimingFunction: MOTION_FOUNDATION.easing.cssStandard,
               }}
               tooltip={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score} 分`}`}
             />

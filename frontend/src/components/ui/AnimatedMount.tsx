@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
 import { CHAT_UX } from '@/lib/chat-ux-config';
+import { MOTION_FOUNDATION } from '@/lib/motion-config';
 
 export interface AnimatedMountProps {
   children: ReactNode;
@@ -10,16 +11,18 @@ export interface AnimatedMountProps {
 }
 
 const getOffset = (direction: NonNullable<AnimatedMountProps['direction']>) => {
+  const distance = MOTION_FOUNDATION.distance.normalY;
+
   switch (direction) {
     case 'down':
-      return { x: 0, y: -8 };
+      return { x: 0, y: -distance };
     case 'left':
-      return { x: 8, y: 0 };
+      return { x: distance, y: 0 };
     case 'right':
-      return { x: -8, y: 0 };
+      return { x: -distance, y: 0 };
     case 'up':
     default:
-      return { x: 0, y: 8 };
+      return { x: 0, y: distance };
   }
 };
 

@@ -1,8 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { GlassCard } from '@/components/common/GlassCard';
-import { MOTION } from '@/lib/design-system';
-import { FRAMER_MOTION } from '@/lib/motion-config';
+import { MOTION_FOUNDATION, FRAMER_MOTION } from '@/lib/motion-config';
 
 interface StatCardProps {
   icon: LucideIcon;
@@ -36,7 +35,7 @@ export function StatCard({
     <div
       className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both h-full"
       style={{
-        animationDuration: MOTION.duration.normal,
+        animationDuration: MOTION_FOUNDATION.time.durationMs.normal,
         animationDelay: `${index * FRAMER_MOTION.stagger.analyticsCardDelayMs}ms`,
       }}
     >

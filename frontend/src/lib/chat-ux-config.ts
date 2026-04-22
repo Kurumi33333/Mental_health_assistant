@@ -1,4 +1,4 @@
-import { FRAMER_MOTION } from '@/lib/motion-config';
+import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
 
 export const CHAT_UX = {
   thinkingIndicatorDelayMs: 600,
@@ -16,7 +16,7 @@ export const CHAT_UX = {
     warnOnSuggestedFetchFailure: true,
   },
   bubbleMotion: {
-    initial: { opacity: 0, scale: 0.985, y: 7 },
+    initial: { opacity: 0, scale: MOTION_FOUNDATION.distance.scaleGentle, y: 7 },
     animate: { opacity: 1, scale: 1, y: 0 },
     transition: {
       duration: FRAMER_MOTION.chat.threadReveal.duration,
@@ -25,18 +25,18 @@ export const CHAT_UX = {
   },
   suggestionMotion: {
     list: {
-      staggerChildren: 0.06,
-      delayChildren: 0.04,
+      staggerChildren: MOTION_FOUNDATION.stagger.chatSuggestionItemSeconds,
+      delayChildren: MOTION_FOUNDATION.stagger.chatSuggestionChildrenSeconds,
     },
     item: {
-      initial: { opacity: 0, y: 6 },
+      initial: { opacity: 0, y: MOTION_FOUNDATION.distance.subtleY },
       animate: { opacity: 1, y: 0 },
       transition: {
         duration: FRAMER_MOTION.time.normalSeconds,
         ease: FRAMER_MOTION.easing.gentle,
       },
-      hoverShiftX: 2,
-      hoverDuration: FRAMER_MOTION.time.fastSeconds,
+      hoverShiftX: FRAMER_MOTION.feedback.hoverShiftX,
+      hoverDuration: FRAMER_MOTION.feedback.hoverShiftDuration,
     },
   },
   welcomeMotion: {

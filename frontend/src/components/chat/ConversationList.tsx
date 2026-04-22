@@ -9,6 +9,7 @@ import ChatItem from '@/components/chat/ChatItem';
 import { LoadingState } from '@/components/common';
 import type { Conversation } from '@/services/api';
 import { CHAT_UX } from '@/lib/chat-ux-config';
+import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
 import styles from './ConversationList.module.css';
 
 /**
@@ -137,10 +138,13 @@ export default function ConversationList({
                     {items.map((conv) => (
                       <motion.div
                         key={conv.id}
-                        initial={{ opacity: 0, x: -6 }}
-                        animate={{ opacity: 1, x: 0 }}
-                        exit={{ opacity: 0, x: -10 }}
-                        transition={{ duration: CHAT_UX.conversationListMotion.duration }}
+                        initial={{ ...FRAMER_MOTION.entrance.slideInLeft.initial, x: -MOTION_FOUNDATION.distance.subtleY }}
+                        animate={FRAMER_MOTION.entrance.slideInLeft.animate}
+                        exit={{ ...FRAMER_MOTION.entrance.slideInLeft.exit, x: -10 }}
+                        transition={{
+                          ...FRAMER_MOTION.entrance.slideInLeft.transition,
+                          duration: CHAT_UX.conversationListMotion.duration,
+                        }}
                       >
                         <ChatItem
                           id={conv.id}
