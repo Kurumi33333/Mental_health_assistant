@@ -199,32 +199,35 @@ export default function MoodPage() {
           <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,0.95fr)]">
             <EntrancePart delay={100}>
               <div className="space-y-5">
-                <div className="flex items-start justify-end gap-3">
-                  <AppTooltip
-                    content={
-                      <div className="space-y-1">
-                        <p>同一天再次提交会自动覆盖旧记录。</p>
-                        <p>保存后会刷新趋势图与最近记录。</p>
-                        <p>流程会依次询问心情、精力、压力，最后可选备注。</p>
-                      </div>
-                    }
-                    side="left"
-                  >
-                    <button
-                      type="button"
-                      aria-label="查看提交说明"
-                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-pill)] border border-border/60 bg-background/45 text-[color:var(--text-secondary)] transition-colors motion-duration-normal motion-ease-out hover:border-primary/35 hover:bg-accent/55 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                    >
-                      <Info className="h-4 w-4" />
-                    </button>
-                  </AppTooltip>
-                </div>
-
                 <div className="space-y-5 rounded-[var(--radius-xl)] border border-border/60 bg-background/30 p-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h2 className="text-xl font-bold text-foreground">情绪打卡</h2>
+                      <p className="mt-1 text-token-body-sm text-muted-foreground">沿着提示一步步完成记录。</p>
+                    </div>
+                    <AppTooltip
+                      content={
+                        <div className="space-y-1">
+                          <p>同一天再次提交会自动覆盖旧记录。</p>
+                          <p>保存后会刷新趋势图与最近记录。</p>
+                          <p>流程会依次询问心情、精力、压力，最后可选备注。</p>
+                        </div>
+                      }
+                      side="left"
+                    >
+                      <button
+                        type="button"
+                        aria-label="查看提交说明"
+                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-pill)] border border-border/60 bg-background/45 text-[color:var(--text-secondary)] transition-colors motion-duration-normal motion-ease-out hover:border-primary/35 hover:bg-accent/55 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                      >
+                        <Info className="h-4 w-4" />
+                      </button>
+                    </AppTooltip>
+                  </div>
+
                   {currentStep?.id !== 'note' && currentStep && 'options' in currentStep ? (
                     <QuestionFlowCard
-                      title="情绪打卡"
-                      subtitle="沿着提示一步步完成记录。"
+                      title=""
                       stepLabel={`步骤 ${stepFlow.currentStepIndex + 1} / ${MOOD_STEPS.length}`}
                       progress={stepFlow.progress}
                       prompt={currentStep.title}
@@ -302,24 +305,6 @@ export default function MoodPage() {
                     <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/35 p-4">
                       <p className="text-token-meta text-[color:var(--text-secondary)]">备注预览</p>
                       <p className="mt-2 text-token-body-sm leading-relaxed text-foreground/85">{noteValue}</p>
-                    </div>
-                  )}
-
-                  {stepFlow.currentStepIndex < MOOD_STEPS.length - 1 && answeredRequiredCount === 3 && (
-                    <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/25 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
-                      三项已完成，下一步可以补一句备注，也可以直接跳过提交。
-                    </div>
-                  )}
-
-                  {stepFlow.currentStepIndex === MOOD_STEPS.length - 1 && !noteValue && (
-                    <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/25 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
-                      备注是可选的，不写也可以直接提交。
-                    </div>
-                  )}
-
-                  {currentStep?.id === 'note' && (
-                    <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/25 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
-                      今天的心情、精力和压力已经记录完成。
                     </div>
                   )}
 
