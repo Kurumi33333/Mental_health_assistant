@@ -189,48 +189,38 @@ export default function MoodPage() {
             }
           />
 
+          <div className="mt-4 flex items-start justify-between gap-3">
+            <div className="space-y-2">
+              <label className="text-token-meta font-medium text-[color:var(--text-secondary)]">日期</label>
+              <Input type="date" value={checkinDate} onChange={(e) => setCheckinDate(e.target.value)} className="sm:w-[180px]" />
+            </div>
+          </div>
+
           <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,0.95fr)]">
             <EntrancePart delay={100}>
-              <GlassCard
-                title={
-                  <div className="flex items-start justify-between gap-3">
-                    <div>
-                      <div className="text-lg font-semibold tracking-tight">今天的状态</div>
-                      <p className="mt-1 text-token-body-sm font-normal leading-relaxed text-[color:var(--text-secondary)]">
-                        先记录感受，其他内容都可以稍后补充。
-                      </p>
-                    </div>
-                    <AppTooltip
-                      content={
-                        <div className="space-y-1">
-                          <p>同一天再次提交会自动覆盖旧记录。</p>
-                          <p>保存后会刷新趋势图与最近记录。</p>
-                          <p>流程会依次询问心情、精力、压力，最后可选备注。</p>
-                        </div>
-                      }
-                      side="left"
+              <div className="space-y-5">
+                <div className="flex items-start justify-end gap-3">
+                  <AppTooltip
+                    content={
+                      <div className="space-y-1">
+                        <p>同一天再次提交会自动覆盖旧记录。</p>
+                        <p>保存后会刷新趋势图与最近记录。</p>
+                        <p>流程会依次询问心情、精力、压力，最后可选备注。</p>
+                      </div>
+                    }
+                    side="left"
+                  >
+                    <button
+                      type="button"
+                      aria-label="查看提交说明"
+                      className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-pill)] border border-border/60 bg-background/45 text-[color:var(--text-secondary)] transition-colors motion-duration-normal motion-ease-out hover:border-primary/35 hover:bg-accent/55 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
                     >
-                      <button
-                        type="button"
-                        aria-label="查看提交说明"
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-pill)] border border-border/60 bg-background/45 text-[color:var(--text-secondary)] transition-colors motion-duration-normal motion-ease-out hover:border-primary/35 hover:bg-accent/55 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                      >
-                        <Info className="h-4 w-4" />
-                      </button>
-                    </AppTooltip>
-                  </div>
-                }
-                hover={false}
-                contentClassName="space-y-6"
-              >
-                <div className="space-y-5 rounded-[var(--radius-xl)] border border-border/60 bg-background/30 p-5">
-                  <div className="flex justify-end">
-                    <div className="space-y-2">
-                      <label className="text-token-meta font-medium text-[color:var(--text-secondary)]">日期</label>
-                      <Input type="date" value={checkinDate} onChange={(e) => setCheckinDate(e.target.value)} className="sm:w-[180px]" />
-                    </div>
-                  </div>
+                      <Info className="h-4 w-4" />
+                    </button>
+                  </AppTooltip>
+                </div>
 
+                <div className="space-y-5 rounded-[var(--radius-xl)] border border-border/60 bg-background/30 p-5">
                   {currentStep?.id !== 'note' && currentStep && 'options' in currentStep ? (
                     <QuestionFlowCard
                       title="情绪打卡"
@@ -249,7 +239,7 @@ export default function MoodPage() {
                       onSelect={(value) => stepFlow.handleAnswerSelect(currentStep.id, value)}
                       onPrevious={stepFlow.handlePrevious}
                       previousDisabled={stepFlow.currentStepIndex === 0 || submitDisabled}
-                      footerHint={submitHint || '选择后会自动进入下一步'}
+                      footerHint={submitHint || undefined}
                     />
                   ) : currentStep ? (
                     <div className="space-y-4 rounded-[var(--radius-xl)] border border-border/55 bg-background/28 p-4">
@@ -302,23 +292,6 @@ export default function MoodPage() {
                     </div>
                   )}
 
-                  <div className="grid grid-cols-1 gap-3 rounded-[var(--radius-xl)] border border-border/55 bg-background/28 p-4 sm:grid-cols-3">
-                    {MOOD_STEPS.filter((step) => step.id !== 'note').map((step) => {
-                      const answeredValue = stepFlow.answers.get(step.id);
-                      const answeredOption = 'options' in step
-                        ? step.options.find((option) => option.value === answeredValue)
-                        : null;
-                      return (
-                        <div key={step.id} className="rounded-[var(--radius-lg)] border border-border/50 bg-background/35 p-3">
-                          <p className="text-token-meta text-[color:var(--text-secondary)]">{step.title}</p>
-                          <p className="mt-2 text-token-body-sm font-medium text-foreground/90">
-                            {answeredOption ? `${answeredOption.emoji} ${answeredOption.label}` : '待选择'}
-                          </p>
-                        </div>
-                      );
-                    })}
-                  </div>
-
                   {noteValue && currentStep?.id !== 'note' && (
                     <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/25 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
                       已填写备注，将在最后一步一起提交。
@@ -350,19 +323,13 @@ export default function MoodPage() {
                     </div>
                   )}
 
-                  {currentStep?.id !== 'note' && currentStep && 'options' in currentStep && (
-                    <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/25 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
-                      当前问题回答后会自动切换到下一步。
-                    </div>
-                  )}
-
                   {upsertMutation.error && (
                     <div className="rounded-[var(--radius-lg)] border border-destructive/30 bg-destructive/8 px-3 py-2 text-token-body-sm text-destructive">
                       {upsertMutation.error.message || '提交情绪打卡失败'}
                     </div>
                   )}
                 </div>
-              </GlassCard>
+              </div>
             </EntrancePart>
 
             <EntrancePart delay={200}>
