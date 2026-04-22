@@ -1,18 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { CalendarDays, ChevronLeft, ClipboardList, HeartPulse, Info, TrendingUp } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronUp, Info } from 'lucide-react';
 
 import MainLayout from '@/components/layout/MainLayout';
-import { EmptyState, ErrorFallback, GlassCard, PageEntrance, EntrancePart, PageHeader, QuestionFlowCard, StatCard } from '@/components/common';
-import { EmotionHeatmap, TrendLineChart } from '@/components/analytics';
+import { EmptyState, ErrorFallback, PageEntrance, EntrancePart, PageHeader, QuestionFlowCard } from '@/components/common';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { AppTooltip } from '@/components/ui/tooltip';
 import { useStepQuestionFlow } from '@/hooks';
 import { api } from '@/services/api';
-import type { MoodCheckinCreate, MoodCheckin, MoodTrendDataPoint as MoodTrendPoint } from '@/types/mood';
-import type { TrendDataPoint as AnalyticsTrendPoint } from '@/types/analytics';
+import type { MoodCheckinCreate, MoodCheckin } from '@/types/mood';
 
 const MOOD_STEPS = [
   {
@@ -82,22 +79,11 @@ function formatScore(score: number | null | undefined): string {
   return `${score} · ${scoreLabelMap[score] ?? ''}`;
 }
 
-function mapTrendData(data: MoodTrendPoint[]): AnalyticsTrendPoint[] {
-  return data.map((item) => ({
-    date: item.date,
-    score: item.score,
-    level: item.level,
-    template_name: item.template_name,
-    category: item.category,
-    energy_score: item.energy_score,
-    stress_score: item.stress_score,
-  }));
-}
-
 export default function MoodPage() {
   const queryClient = useQueryClient();
-  const [checkinDate, setCheckinDate] = useState(toDateKey());
+  const [checkinDate] = useState(toDateKey());
   const [submitHint, setSubmitHint] = useState<string>('');
+  const [showRecentCheckins, setShowRecentCheckins] = useState(false);
 
   const stepFlow = useStepQuestionFlow<(typeof MOOD_STEPS)[number], MoodFlowValue, MoodStepId>({
     items: MOOD_STEPS,
@@ -127,14 +113,8 @@ export default function MoodPage() {
     },
   });
 
-  const trendData = useMemo(
-    () => mapTrendData(trendQuery.data?.trend_data ?? []),
-    [trendQuery.data]
-  );
-
   const overview = trendQuery.data?.overview;
-  const retentionDays = trendQuery.data?.retention_days ?? 365;
-  const privacyNotice = trendQuery.data?.privacy_notice ?? `统计结果默认仅展示近 ${retentionDays} 天数据。`;
+  const privacyNotice = trendQuery.data?.privacy_notice ?? '统计结果默认仅展示近 365 天数据。';
 
   const submitDisabled = upsertMutation.isPending;
   const hasTrendError = Boolean(trendQuery.error && !trendQuery.data);
@@ -183,20 +163,13 @@ export default function MoodPage() {
             title="情绪打卡"
             description="选一个最贴近此刻心情的表情，轻轻记录今天。"
             action={
-              <div className="rounded-[var(--radius-pill)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-3 py-1.5 text-token-meta text-[color:var(--text-secondary)]">
-                最近 {retentionDays} 天
+              <div className="text-token-body-sm text-[color:var(--text-secondary)]">
+                累计打卡 {overview?.total_count ?? 0} 天
               </div>
             }
           />
 
-          <div className="mt-4 flex items-start justify-between gap-3">
-            <div className="space-y-2">
-              <label className="text-token-meta font-medium text-[color:var(--text-secondary)]">日期</label>
-              <Input type="date" value={checkinDate} onChange={(e) => setCheckinDate(e.target.value)} className="sm:w-[180px]" />
-            </div>
-          </div>
-
-          <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,0.95fr)]">
+          <div className="mx-auto mt-8 max-w-4xl">
             <EntrancePart delay={100}>
               <div className="space-y-5">
                 <div className="space-y-5 rounded-[var(--radius-xl)] border border-border/60 bg-background/30 p-5">
@@ -313,115 +286,64 @@ export default function MoodPage() {
                     </div>
                   )}
                 </div>
-              </div>
-            </EntrancePart>
 
-            <EntrancePart delay={200}>
-              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-1">
-                <StatCard
-                  index={0}
-                  icon={ClipboardList}
-                  title="累计打卡"
-                  description="当前数据窗口内的记录数"
-                  value={overview?.total_count ?? 0}
-                  subtitle="越稳定，趋势越清晰"
-                />
-                <StatCard
-                  index={1}
-                  icon={TrendingUp}
-                  title="平均心情"
-                  description="窗口期内的平均得分"
-                  value={(overview?.average_score ?? 0).toFixed(1)}
-                  subtitle="分数越高，状态越好"
-                />
-                <StatCard
-                  index={2}
-                  icon={CalendarDays}
-                  title="最近一次"
-                  description="最后一次打卡的信息"
-                  value={overview?.latest_score ?? '—'}
-                  subtitle={overview?.latest_date ? `${overview.latest_date}` : '暂无记录'}
-                />
-                <StatCard
-                  index={3}
-                  icon={HeartPulse}
-                  title="每周频率"
-                  description="平均每周提交次数"
-                  value={(overview?.frequency_per_week ?? 0).toFixed(1)}
-                  subtitle="保持规律更容易观察变化"
-                />
-              </div>
-            </EntrancePart>
-          </div>
+                <div className="rounded-[var(--radius-xl)] border border-border/60 bg-background/30 p-5">
+                  <button
+                    type="button"
+                    onClick={() => setShowRecentCheckins((value) => !value)}
+                    className="flex w-full items-center justify-between gap-4 text-left"
+                    aria-expanded={showRecentCheckins}
+                  >
+                    <div>
+                      <h3 className="text-lg font-semibold text-foreground">最近打卡记录</h3>
+                      <p className="mt-1 text-token-body-sm text-[color:var(--text-secondary)]">默认折叠，可查看最近 7 条记录</p>
+                    </div>
+                    <span className="inline-flex items-center gap-2 text-token-body-sm text-[color:var(--text-secondary)]">
+                      {showRecentCheckins ? '收起' : '展开'}
+                      {showRecentCheckins ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                    </span>
+                  </button>
 
-          <div className="mt-8 grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1.45fr)_minmax(0,0.95fr)]">
-            <EntrancePart delay={300}>
-              <GlassCard
-                title="趋势图"
-                description="查看最近 30 天的情绪变化节奏"
-                hover={false}
-                contentClassName="space-y-4"
-              >
-                {trendQuery.isLoading ? (
-                  <div className="py-8">
-                    <EmptyState title="正在加载趋势数据" description="请稍候" />
-                  </div>
-                ) : trendData.length === 0 ? (
-                  <EmptyState
-                    title="暂无趋势数据"
-                    description="先完成一次打卡，系统就会开始绘制趋势图。"
-                  />
-                ) : (
-                  <>
-                    <TrendLineChart data={trendData} />
-                    <EmotionHeatmap data={trendData} days={30} />
-                  </>
-                )}
-              </GlassCard>
-            </EntrancePart>
-
-            <EntrancePart delay={400}>
-              <GlassCard
-                title="最近打卡"
-                description="查看最近保存的情绪记录"
-                hover={false}
-                contentClassName="space-y-4"
-              >
-                {checkinQuery.isLoading ? (
-                  <EmptyState title="正在加载记录" description="请稍候" />
-                ) : recentCheckins.length === 0 ? (
-                  <EmptyState
-                    title="还没有打卡记录"
-                    description="完成一次提交后，这里会显示最近几条打卡内容。"
-                  />
-                ) : (
-                  <div className="space-y-3">
-                    {recentCheckins.map((item) => (
-                      <div
-                        key={item.id}
-                        className="rounded-[var(--radius-lg)] border border-border/60 bg-background/35 p-4"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="font-medium text-foreground/90">{item.checkin_date}</p>
-                            <p className="mt-1 text-token-meta text-muted-foreground">
-                              心情 {formatScore(item.mood_score)} · 精力 {formatScore(item.energy_score)} · 压力 {formatScore(item.stress_score)}
-                            </p>
-                          </div>
-                          <span className="rounded-full border border-border/55 bg-primary/10 px-3 py-1 text-token-meta text-primary">
-                            #{item.id}
-                          </span>
+                  {showRecentCheckins && (
+                    <div className="mt-4 space-y-4 border-t border-border/50 pt-4">
+                      {checkinQuery.isLoading ? (
+                        <EmptyState title="正在加载记录" description="请稍候" />
+                      ) : recentCheckins.length === 0 ? (
+                        <EmptyState
+                          title="还没有打卡记录"
+                          description="完成一次提交后，这里会显示最近几条打卡内容。"
+                        />
+                      ) : (
+                        <div className="space-y-3">
+                          {recentCheckins.map((item) => (
+                            <div
+                              key={item.id}
+                              className="rounded-[var(--radius-lg)] border border-border/60 bg-background/35 p-4"
+                            >
+                              <div className="flex items-start justify-between gap-3">
+                                <div>
+                                  <p className="font-medium text-foreground/90">{item.checkin_date}</p>
+                                  <p className="mt-1 text-token-meta text-muted-foreground">
+                                    心情 {formatScore(item.mood_score)} · 精力 {formatScore(item.energy_score)} · 压力 {formatScore(item.stress_score)}
+                                  </p>
+                                </div>
+                                <span className="rounded-full border border-border/55 bg-primary/10 px-3 py-1 text-token-meta text-primary">
+                                  #{item.id}
+                                </span>
+                              </div>
+                              {item.note && (
+                                <p className="mt-3 line-clamp-3 text-token-body-sm leading-relaxed text-muted-foreground">
+                                  {item.note}
+                                </p>
+                              )}
+                            </div>
+                          ))}
                         </div>
-                        {item.note && (
-                          <p className="mt-3 line-clamp-3 text-token-body-sm leading-relaxed text-muted-foreground">
-                            {item.note}
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </GlassCard>
+                      )}
+                    </div>
+                  )}
+                </div>
+              </div>
             </EntrancePart>
           </div>
         </PageEntrance>

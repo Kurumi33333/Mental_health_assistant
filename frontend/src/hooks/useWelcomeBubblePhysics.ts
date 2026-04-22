@@ -11,6 +11,9 @@
 import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react';
 import { Bodies, Body, Engine, World, type Body as MatterBody } from 'matter-js';
 
+const MATTER_MAX_DELTA_MS = 1000 / 60;
+const MATTER_MAX_ACCUMULATED_MS = MATTER_MAX_DELTA_MS * 2;
+
 export interface WelcomeBubblePhysicsConfig {
   playfieldHeightPx: number;
   wallThicknessPx: number;
@@ -43,8 +46,6 @@ export function useWelcomeBubblePhysics({
   questionsKey,
   physicsConfig,
 }: UseWelcomeBubblePhysicsOptions): UseWelcomeBubblePhysicsResult {
-  const MATTER_MAX_DELTA_MS = 1000 / 60;
-  const MATTER_MAX_ACCUMULATED_MS = MATTER_MAX_DELTA_MS * 2;
   const playfieldRef = useRef<HTMLDivElement | null>(null);
   const bubbleNodeRefs = useRef<Array<HTMLDivElement | null>>([]);
 
