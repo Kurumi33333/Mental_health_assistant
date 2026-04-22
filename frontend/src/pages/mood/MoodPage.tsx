@@ -238,7 +238,6 @@ export default function MoodPage() {
                         emoji: option.emoji,
                       }))}
                       currentValue={typeof stepFlow.currentAnswer === 'number' ? stepFlow.currentAnswer : undefined}
-                      answeredCountLabel={`已完成 ${answeredRequiredCount} / 3`}
                       onSelect={(value) => stepFlow.handleAnswerSelect(currentStep.id, value)}
                       onPrevious={stepFlow.handlePrevious}
                       previousDisabled={stepFlow.currentStepIndex === 0 || submitDisabled}

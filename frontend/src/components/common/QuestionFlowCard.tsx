@@ -60,13 +60,13 @@ export function QuestionFlowCard<TValue extends string | number>({
 
   return (
     <>
-      <div className={`mb-8 transition-opacity motion-duration-normal ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
-        <div className="mb-4 flex items-center justify-between gap-4">
+      <div className={`mb-6 transition-opacity motion-duration-normal ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
+        <div className="mb-3 flex items-start justify-between gap-4">
           <div>
             <h2 className="text-xl font-bold text-foreground">{title}</h2>
             {subtitle && <p className="mt-1 text-token-body-sm text-muted-foreground">{subtitle}</p>}
           </div>
-          {answeredCountLabel && <div className="text-token-body-sm text-muted-foreground">{answeredCountLabel}</div>}
+          {answeredCountLabel && <div className="pt-0.5 text-token-body-sm text-muted-foreground">{answeredCountLabel}</div>}
         </div>
 
         <div className="space-y-2">
