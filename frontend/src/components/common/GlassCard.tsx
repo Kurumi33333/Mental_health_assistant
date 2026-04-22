@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
+import { MOTION_FOUNDATION } from '@/lib/motion-config';
 
 interface GlassCardProps {
     children: ReactNode;
@@ -25,11 +26,16 @@ export function GlassCard({
     contentClassName,
     hover = true
 }: GlassCardProps) {
-    // 兼容现有调用方参数；当前阶段不启用交互增强样式。
-    void hover;
     return (
         <Card className={cn(
             "glass-card rounded-[var(--radius-xl)] border-border/70 overflow-hidden flex flex-col",
+            hover && [
+              'group',
+              MOTION_FOUNDATION.css.hover.card.className,
+              'hover:bg-[var(--glass-bg-hover)] hover:border-primary/30 hover:shadow-[var(--shadow-card-hover)]',
+              MOTION_FOUNDATION.css.hover.card.hover,
+              MOTION_FOUNDATION.css.hover.card.active,
+            ],
             className
         )}>
             {(title || description) && (

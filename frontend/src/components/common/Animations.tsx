@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
+import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
-import { MOTION } from '@/lib/design-system';
+import { FRAMER_MOTION } from '@/lib/motion-config';
 
 interface PageEntranceProps {
     children: ReactNode;
@@ -17,23 +18,31 @@ export function PageEntrance({
     className,
     speed = 'normal'
 }: PageEntranceProps) {
-    const durations = {
-        fast: MOTION.duration.normal,
-        normal: MOTION.duration.slow,
-        slow: MOTION.duration.xslow,
+    const containerVariants = {
+        fast: FRAMER_MOTION.page.container,
+        normal: FRAMER_MOTION.page.container,
+        slow: {
+            ...FRAMER_MOTION.page.container,
+            visible: {
+                ...FRAMER_MOTION.page.container.visible,
+                transition: {
+                    ...FRAMER_MOTION.page.container.visible.transition,
+                    staggerChildren: 0.11,
+                    delayChildren: 0.06,
+                },
+            },
+        },
     };
 
     return (
-        <div className={cn(
-            "animate-in fade-in slide-in-from-bottom-4 fill-mode-both",
-            className
-        )}
-        style={{
-            animationDuration: durations[speed],
-            animationTimingFunction: MOTION.easing.soft,
-        }}>
+        <motion.div
+            variants={containerVariants[speed]}
+            initial="hidden"
+            animate="visible"
+            className={cn("w-full", className)}
+        >
             {children}
-        </div>
+        </motion.div>
     );
 }
 
@@ -54,22 +63,23 @@ export function EntrancePart({
     className,
     type = 'slide'
 }: EntrancePartProps) {
-    const animations = {
-        slide: "animate-in fade-in slide-in-from-bottom-4",
-        fade: "animate-in fade-in",
-        zoom: "animate-in fade-in zoom-in-95"
+    const variants = {
+        slide: FRAMER_MOTION.page.item.slide,
+        fade: FRAMER_MOTION.page.item.fade,
+        zoom: FRAMER_MOTION.page.item.zoom,
     };
 
     return (
-        <div
-            className={cn(animations[type], "fill-mode-both", className)}
-            style={{
-                animationDelay: `${delay}ms`,
-                animationDuration: MOTION.duration.slow,
-                animationTimingFunction: MOTION.easing.soft,
-                }}
-            >
+        <motion.div
+            variants={variants[type]}
+            custom={delay}
+            className={cn("w-full", className)}
+            transition={{
+                ...variants[type].visible.transition,
+                delay: delay / FRAMER_MOTION.time.msPerSecond,
+            }}
+        >
             {children}
-        </div>
+        </motion.div>
     );
 }

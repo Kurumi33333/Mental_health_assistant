@@ -24,23 +24,24 @@ export const CHAT_UX = {
     },
   },
   suggestionMotion: {
-    list: {
-      staggerChildren: MOTION_FOUNDATION.stagger.chatSuggestionItemSeconds,
-      delayChildren: MOTION_FOUNDATION.stagger.chatSuggestionChildrenSeconds,
-    },
+    list: FRAMER_MOTION.chatMotion.thread.suggestions.container.show.transition,
     item: {
-      initial: { opacity: 0, y: MOTION_FOUNDATION.distance.subtleY },
-      animate: { opacity: 1, y: 0 },
-      transition: {
-        duration: FRAMER_MOTION.time.normalSeconds,
-        ease: FRAMER_MOTION.easing.gentle,
+      initial: FRAMER_MOTION.chatMotion.thread.suggestions.item.hidden,
+      animate: {
+        opacity: FRAMER_MOTION.chatMotion.thread.suggestions.item.show.opacity,
+        x: FRAMER_MOTION.chatMotion.thread.suggestions.item.show.x,
+        y: FRAMER_MOTION.chatMotion.thread.suggestions.item.show.y,
       },
+      transition: FRAMER_MOTION.chatMotion.thread.suggestions.item.show.transition,
       hoverShiftX: FRAMER_MOTION.feedback.hoverShiftX,
       hoverDuration: FRAMER_MOTION.feedback.hoverShiftDuration,
     },
   },
   welcomeMotion: {
-    icon: FRAMER_MOTION.chat.welcome,
+    icon: FRAMER_MOTION.chatMotion.welcome.icon,
+    container: FRAMER_MOTION.chatMotion.welcome.container,
+    copy: FRAMER_MOTION.chatMotion.welcome.copy,
+    board: FRAMER_MOTION.chatMotion.welcome.board,
     suggestionDelayStepMs: FRAMER_MOTION.chat.welcome.suggestionDelayStepMs,
     bubble: FRAMER_MOTION.chat.welcomeBubble,
     physics: FRAMER_MOTION.chat.welcomePhysics,
@@ -53,8 +54,13 @@ export const CHAT_UX = {
   },
   conversationListMotion: {
     duration: FRAMER_MOTION.chat.conversationListItem.duration,
+    group: FRAMER_MOTION.chatMotion.conversationList.group,
+    header: FRAMER_MOTION.chatMotion.conversationList.header,
+    item: FRAMER_MOTION.chatMotion.conversationList.item,
   },
   threadMotion: {
     reveal: FRAMER_MOTION.chat.threadReveal,
+    welcome: FRAMER_MOTION.chatMotion.thread.welcomeFade,
+    messages: FRAMER_MOTION.chatMotion.thread.messagesReveal,
   },
 } as const;

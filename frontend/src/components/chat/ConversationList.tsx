@@ -9,7 +9,6 @@ import ChatItem from '@/components/chat/ChatItem';
 import { LoadingState } from '@/components/common';
 import type { Conversation } from '@/services/api';
 import { CHAT_UX } from '@/lib/chat-ux-config';
-import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
 import styles from './ConversationList.module.css';
 
 /**
@@ -133,32 +132,35 @@ export default function ConversationList({
 
               return (
                 <div key={group}>
-                  <div className={styles.groupHeader}>{group}</div>
-                  <AnimatePresence initial={false}>
-                    {items.map((conv) => (
-                      <motion.div
-                        key={conv.id}
-                        initial={{ ...FRAMER_MOTION.entrance.slideInLeft.initial, x: -MOTION_FOUNDATION.distance.subtleY }}
-                        animate={FRAMER_MOTION.entrance.slideInLeft.animate}
-                        exit={{ ...FRAMER_MOTION.entrance.slideInLeft.exit, x: -10 }}
-                        transition={{
-                          ...FRAMER_MOTION.entrance.slideInLeft.transition,
-                          duration: CHAT_UX.conversationListMotion.duration,
-                        }}
-                      >
-                        <ChatItem
-                          id={conv.id}
-                          title={conv.title || `会话 ${conv.id}`}
-                          timestamp={conv.created_at}
-                          isActive={currentConversation?.id === conv.id}
-                          onClick={() => onSelectConversation(conv)}
-                          onDelete={onDeleteConversation}
-                          onRename={onRenameConversation}
-                          onPin={onPinConversation}
-                        />
-                      </motion.div>
-                    ))}
-                  </AnimatePresence>
+                  <motion.div
+                    variants={CHAT_UX.conversationListMotion.group}
+                    initial="hidden"
+                    animate="visible"
+                  >
+                    <motion.div variants={CHAT_UX.conversationListMotion.header} className={styles.groupHeader}>{group}</motion.div>
+                    <AnimatePresence initial={false}>
+                      {items.map((conv) => (
+                        <motion.div
+                          key={conv.id}
+                          variants={CHAT_UX.conversationListMotion.item}
+                          initial="hidden"
+                          animate="visible"
+                          exit="exit"
+                        >
+                          <ChatItem
+                            id={conv.id}
+                            title={conv.title || `会话 ${conv.id}`}
+                            timestamp={conv.created_at}
+                            isActive={currentConversation?.id === conv.id}
+                            onClick={() => onSelectConversation(conv)}
+                            onDelete={onDeleteConversation}
+                            onRename={onRenameConversation}
+                            onPin={onPinConversation}
+                          />
+                        </motion.div>
+                      ))}
+                    </AnimatePresence>
+                  </motion.div>
                 </div>
               );
             })

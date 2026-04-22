@@ -18,7 +18,6 @@ import { WelcomeScreen } from '@/components/chat/WelcomeScreen';
 import { AnimatedMount } from '@/components/ui/AnimatedMount';
 import { Button } from '@/components/ui/button';
 import { CHAT_UX } from '@/lib/chat-ux-config';
-import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
 import {
   ArrowDown,
 } from 'lucide-react';
@@ -27,14 +26,8 @@ import {
 /*  可复用：建议文本柔和入场动画                                         */
 /* ------------------------------------------------------------------ */
 const suggestionListMotion = {
-  hidden: { opacity: 0 },
-  show: {
-    opacity: 1,
-    transition: {
-      staggerChildren: CHAT_UX.suggestionMotion.list.staggerChildren,
-      delayChildren: CHAT_UX.suggestionMotion.list.delayChildren,
-    },
-  },
+  hidden: CHAT_UX.threadMotion.messages.initial,
+  show: CHAT_UX.suggestionMotion.list ? { opacity: 1, transition: CHAT_UX.suggestionMotion.list } : { opacity: 1 },
 };
 
 const suggestionItemMotion = {
@@ -131,9 +124,10 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
         {/* 1. 欢迎界面 — 仅当消息为空时显示（无论对话是否存在） */}
         <AuiIf condition={(s) => s.thread.isEmpty}>
           <motion.div
-            initial={FRAMER_MOTION.entrance.fade.initial}
-            animate={FRAMER_MOTION.entrance.fade.animate}
-            transition={FRAMER_MOTION.entrance.fade.transition}
+            initial={CHAT_UX.threadMotion.welcome.initial}
+            animate={CHAT_UX.threadMotion.welcome.animate}
+            exit={CHAT_UX.threadMotion.welcome.exit}
+            transition={CHAT_UX.threadMotion.welcome.transition}
             className="flex-1 flex flex-col"
           >
             <WelcomeScreen suggestedQuestions={visibleSuggestedQuestions} />
@@ -145,9 +139,9 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
         {/* 3. 消息列表 — 当有消息时平滑淡入显示 */}
         <AuiIf condition={(s) => !s.thread.isEmpty}>
           <motion.div
-            initial={{ ...FRAMER_MOTION.entrance.fadeUp.initial, y: MOTION_FOUNDATION.distance.subtleY - 1 }}
-            animate={FRAMER_MOTION.entrance.fadeUp.animate}
-            transition={CHAT_UX.threadMotion.reveal}
+            initial={CHAT_UX.threadMotion.messages.initial}
+            animate={CHAT_UX.threadMotion.messages.animate}
+            transition={CHAT_UX.threadMotion.messages.transition}
             className="mx-auto w-full max-w-[1040px] px-4 py-8 md:px-8"
           >
             <div>

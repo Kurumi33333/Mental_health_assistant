@@ -27,11 +27,17 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
   });
 
   return (
-    <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-[var(--space-6)] px-6 py-8">
+    <motion.div
+      variants={prefersReducedMotion ? undefined : CHAT_UX.welcomeMotion.container}
+      initial={prefersReducedMotion ? false : 'hidden'}
+      animate={prefersReducedMotion ? undefined : 'visible'}
+      className="mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center gap-[var(--space-6)] px-6 py-8"
+    >
       <motion.div
-        initial={FRAMER_MOTION.chat.welcome.initial}
-        animate={FRAMER_MOTION.chat.welcome.animate}
-        transition={FRAMER_MOTION.chat.welcome.transition}
+        variants={prefersReducedMotion ? undefined : CHAT_UX.welcomeMotion.icon}
+        initial={prefersReducedMotion ? FRAMER_MOTION.chat.welcome.initial : undefined}
+        animate={prefersReducedMotion ? FRAMER_MOTION.chat.welcome.animate : undefined}
+        transition={prefersReducedMotion ? FRAMER_MOTION.chat.welcome.transition : undefined}
         className="relative flex h-20 w-20 items-center justify-center rounded-full"
         style={{
           background: 'radial-gradient(circle at 30% 30%, hsl(var(--primary) / 0.35), hsl(var(--primary) / 0.15) 70%, transparent 100%)',
@@ -43,13 +49,14 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
         </svg>
       </motion.div>
 
-      <div className="text-center">
+      <motion.div variants={prefersReducedMotion ? undefined : CHAT_UX.welcomeMotion.copy} className="text-center">
         <h2 className="text-[length:var(--font-size-chat-message)] text-center text-[color:var(--text-primary)] font-semibold">今天，你感觉怎么样？</h2>
         <p className="text-token-body mx-auto mt-2 max-w-[320px] text-center leading-[1.6] text-[color:var(--text-tertiary)]">
           你可以直接倾诉，或从下面的问题开始。我会陪你一起梳理当下的感受与压力来源。
         </p>
-      </div>
+      </motion.div>
 
+      <motion.div variants={prefersReducedMotion ? undefined : CHAT_UX.welcomeMotion.board} className="w-full">
       {prefersReducedMotion ? (
         <div className="grid w-full grid-cols-1 gap-4 sm:grid-cols-2">
           {displayQuestions.map((question, index) => {
@@ -82,7 +89,8 @@ export const WelcomeScreen: FC<WelcomeScreenProps> = ({ suggestedQuestions }) =>
           })}
         </div>
       )}
-    </div>
+      </motion.div>
+    </motion.div>
   );
 };
 

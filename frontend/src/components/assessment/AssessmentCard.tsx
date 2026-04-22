@@ -63,12 +63,16 @@ export function AssessmentCard({
         {/* 顶部：分类图标和标题 */}
         <header className="flex items-start gap-4 mb-4">
           {categoryIcon && (
-            <div className="flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-[var(--radius-lg)] bg-primary/10 text-2xl transition-transform motion-duration-normal group-hover:scale-110">
+            <div className={cn(
+              'flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-[var(--radius-lg)] bg-primary/10 text-2xl',
+              MOTION_FOUNDATION.css.hover.cardSubtle.className,
+              'group-hover:scale-[1.06] group-hover:-translate-y-px group-active:scale-[0.985]'
+            )}>
               {categoryIcon}
             </div>
           )}
           <div className="flex-1 min-w-0 mt-1">
-            <h3 className="truncate text-lg font-semibold text-foreground/90 transition-colors motion-duration-normal group-hover:text-primary">
+            <h3 className="truncate text-lg font-semibold text-foreground/90 transition-[color,transform] motion-duration-normal motion-ease-out group-hover:text-primary group-hover:-translate-y-px">
               {title}
             </h3>
           </div>

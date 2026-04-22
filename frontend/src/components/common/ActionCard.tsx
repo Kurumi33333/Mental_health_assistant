@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
+import { MOTION_FOUNDATION } from '@/lib/motion-config';
 
 interface ActionCardProps {
   icon?: ReactNode;
@@ -44,10 +45,12 @@ export function ActionCard({
         // 玻璃态背景（统一协议）
         'glass-surface border-border/65',
         // 过渡效果
-        'transition-[transform,background-color,border-color,box-shadow,color] motion-duration-normal ease-out',
+        MOTION_FOUNDATION.css.hover.cardSubtle.className,
         // 悬浮效果：背景升亮、边框主色高亮、阴影加深、轻微上浮
         'hover:bg-[var(--glass-bg-hover)] hover:border-primary/35',
-        'hover:shadow-[var(--shadow-action-card-hover)] hover:-translate-y-1',
+        'hover:shadow-[var(--shadow-action-card-hover)]',
+        MOTION_FOUNDATION.css.hover.cardSubtle.hover,
+        MOTION_FOUNDATION.css.hover.cardSubtle.active,
         // 禁用态
         'disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 disabled:hover:border-border/65',
         // 高光效果
@@ -66,12 +69,12 @@ export function ActionCard({
           {(icon || label) && (
             <div className="relative z-10 flex flex-col items-center gap-2.5">
               {icon && (
-                <span className="text-2xl flex-shrink-0 transition-colors motion-duration-normal group-hover:text-primary/90">
+                <span className="text-2xl flex-shrink-0 transition-[transform,color] motion-duration-normal motion-ease-out group-hover:text-primary/90 group-hover:scale-[1.04] group-active:scale-[0.98]">
                   {icon}
                 </span>
               )}
               {label && (
-                <span className="text-token-body-sm font-semibold text-foreground/75 group-hover:text-foreground transition-colors motion-duration-fast leading-tight">
+                <span className="text-token-body-sm font-semibold text-foreground/75 group-hover:text-foreground transition-[color,transform,opacity] motion-duration-fast motion-ease-out leading-tight group-hover:-translate-y-px">
                   {label}
                 </span>
               )}
@@ -85,4 +88,3 @@ export function ActionCard({
     </Button>
   );
 }
-

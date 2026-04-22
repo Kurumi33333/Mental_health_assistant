@@ -5,5 +5,5 @@ interface PageTransitionProps {
 }
 
 export default function PageTransition({ children }: PageTransitionProps) {
-  return <>{children}</>;
+  return <div className="h-full w-full">{children}</div>;
 }

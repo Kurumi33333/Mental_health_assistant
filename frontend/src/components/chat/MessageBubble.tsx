@@ -4,6 +4,8 @@ import { Copy, RefreshCw, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { toast } from 'sonner';
 import { MessageTime, Prose } from '@/components/ui/Typography';
 import { ActionBar } from '@/components/common/ActionBar';
+import { MOTION_FOUNDATION } from '@/lib/motion-config';
+import { cn } from '@/lib/utils';
 import styles from './MessageBubble.module.css';
 
 export interface MessageBubbleProps {
@@ -111,7 +113,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
             </div>
 
             <AuiIf condition={(s) => !s.thread.isRunning}>
-              <ActionBar.Root placement="inline" variant="glass-pill" mode="group" className="mt-2 self-start">
+              <ActionBar.Root placement="inline" variant="glass-pill" mode="group" className={cn('mt-2 self-start opacity-80', MOTION_FOUNDATION.css.hover.messageActions.className, MOTION_FOUNDATION.css.hover.messageActions.hover)}>
                 <ActionBarPrimitive.Copy asChild>
                   <ActionBar.Item
                     label="复制消息"
@@ -182,7 +184,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
             ) : null}
 
             <AuiIf condition={(s) => !s.thread.isRunning}>
-              <ActionBar.Root variant="glass-pill" mode="group" className="top-2 right-2">
+              <ActionBar.Root variant="glass-pill" mode="group" className={cn('top-2 right-2 opacity-75', MOTION_FOUNDATION.css.hover.messageActions.className, MOTION_FOUNDATION.css.hover.messageActions.hover)}>
                 <ActionBarPrimitive.Copy asChild>
                   <ActionBar.Item
                     label="复制消息"
