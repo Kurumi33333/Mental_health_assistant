@@ -214,7 +214,17 @@ def _migrate_mood_checkins(cursor: sqlite3.Cursor, conn: sqlite3.Connection, ech
     cursor.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='mood_checkins'")
     exists = cursor.fetchone() is not None
     if exists:
-        secho("✅ mood_checkins 已存在，跳过。")
+        cursor.execute("PRAGMA table_info(mood_checkins)")
+        columns = [col[1] for col in cursor.fetchall()]
+
+        if "stress_score" not in columns:
+            echo("🔧 开始迁移：为 'mood_checkins' 表添加 'stress_score' 字段...")
+            cursor.execute("ALTER TABLE mood_checkins ADD COLUMN stress_score INTEGER")
+            conn.commit()
+            secho("✅ mood_checkins.stress_score 迁移成功！")
+        else:
+            secho("✅ 'mood_checkins.stress_score' 已存在，跳过。")
+
         return
 
     echo("🔧 开始迁移：创建 mood_checkins 表...")
@@ -226,6 +236,7 @@ def _migrate_mood_checkins(cursor: sqlite3.Cursor, conn: sqlite3.Connection, ech
             checkin_date TEXT NOT NULL,
             mood_score INTEGER NOT NULL,
             energy_score INTEGER,
+            stress_score INTEGER,
             note TEXT,
             created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
             updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP NOT NULL,
