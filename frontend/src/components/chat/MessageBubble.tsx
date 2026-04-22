@@ -116,6 +116,9 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                   <ActionBar.Item
                     label="复制消息"
                     tooltip="复制消息"
+                    tooltipSide="bottom"
+                    tooltipSideOffset={6}
+                    tooltipDelayDuration={360}
                     onClick={() => showActionToast('已复制消息')}
                   >
                     <Copy size={12} />
@@ -126,6 +129,9 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                   <ActionBar.Item
                     label="重新生成"
                     tooltip="重新生成"
+                    tooltipSide="bottom"
+                    tooltipSideOffset={6}
+                    tooltipDelayDuration={360}
                     onClick={() => {
                       window.dispatchEvent(new CustomEvent('chat:regenerate-last-assistant'));
                       showActionToast('正在重新生成回答...');
@@ -138,6 +144,9 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                     <ActionBar.Item
                       label="有帮助"
                       tooltip="有帮助"
+                      tooltipSide="bottom"
+                      tooltipSideOffset={6}
+                      tooltipDelayDuration={360}
                       onClick={() => showActionToast('已收到你的正向反馈')}
                     >
                       <ThumbsUp size={12} />
@@ -148,6 +157,9 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                     <ActionBar.Item
                       label="需要改进"
                       tooltip="需要改进"
+                      tooltipSide="bottom"
+                      tooltipSideOffset={6}
+                      tooltipDelayDuration={360}
                       onClick={() => showActionToast('感谢反馈，我会继续优化回答')}
                     >
                       <ThumbsDown size={12} />
@@ -175,6 +187,10 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                   <ActionBar.Item
                     label="复制消息"
                     tooltip="复制消息"
+                    tooltipSide="left"
+                    tooltipAlign="start"
+                    tooltipSideOffset={6}
+                    tooltipDelayDuration={260}
                     onClick={() => showActionToast('已复制消息')}
                   >
                     <Copy size={12} />

@@ -32,6 +32,7 @@ interface AppTooltipProps {
   side?: TooltipSide
   align?: TooltipAlign
   sideOffset?: number
+  delayDuration?: number
   className?: string
   disabled?: boolean
 }
@@ -42,6 +43,7 @@ export function AppTooltip({
   side = "top",
   align = "center",
   sideOffset = TOOLTIP_SIDE_OFFSET,
+  delayDuration,
   className,
   disabled = false,
 }: AppTooltipProps) {
@@ -50,7 +52,7 @@ export function AppTooltip({
   }
 
   return (
-    <TooltipPrimitive.Root>
+    <TooltipPrimitive.Root delayDuration={delayDuration}>
       <TooltipPrimitive.Trigger asChild>{children}</TooltipPrimitive.Trigger>
       <TooltipPrimitive.Portal>
         <TooltipPrimitive.Content

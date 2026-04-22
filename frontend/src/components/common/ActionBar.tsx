@@ -91,6 +91,12 @@ interface ActionBarItemProps extends Omit<ButtonProps, 'variant' | 'size' | 'chi
   tooltip?: ReactNode;
   /** Tooltip 弹出方向 */
   tooltipSide?: 'top' | 'right' | 'bottom' | 'left';
+  /** Tooltip 对齐方式 */
+  tooltipAlign?: 'start' | 'center' | 'end';
+  /** Tooltip 偏移 */
+  tooltipSideOffset?: number;
+  /** Tooltip 单实例延迟 */
+  tooltipDelayDuration?: number;
   /** 是否禁用 Tooltip */
   tooltipDisabled?: boolean;
 }
@@ -108,6 +114,9 @@ const ActionBarItem: FC<ActionBarItemProps> = ({
   label,
   tooltip,
   tooltipSide = 'top',
+  tooltipAlign = 'center',
+  tooltipSideOffset,
+  tooltipDelayDuration,
   tooltipDisabled = false,
   children,
   ...props
@@ -131,7 +140,14 @@ const ActionBarItem: FC<ActionBarItemProps> = ({
   }
 
   return (
-    <AppTooltip content={tooltip} side={tooltipSide} disabled={tooltipDisabled}>
+    <AppTooltip
+      content={tooltip}
+      side={tooltipSide}
+      align={tooltipAlign}
+      sideOffset={tooltipSideOffset}
+      delayDuration={tooltipDelayDuration}
+      disabled={tooltipDisabled}
+    >
       {actionButton}
     </AppTooltip>
   );
