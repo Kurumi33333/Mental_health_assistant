@@ -143,11 +143,26 @@ export interface ButtonProps
   asChild?: boolean
   tooltip?: React.ReactNode
   tooltipSide?: "top" | "right" | "bottom" | "left"
+  tooltipAlign?: "start" | "center" | "end"
+  tooltipSideOffset?: number
+  tooltipDelayDuration?: number
   tooltipDisabled?: boolean
 }
 
 const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
-  ({ className, variant, size, asChild = false, tooltip, tooltipSide = "top", tooltipDisabled = false, ...props }, ref) => {
+  ({
+    className,
+    variant,
+    size,
+    asChild = false,
+    tooltip,
+    tooltipSide = "top",
+    tooltipAlign = "center",
+    tooltipSideOffset,
+    tooltipDelayDuration,
+    tooltipDisabled = false,
+    ...props
+  }, ref) => {
     const Comp = asChild ? Slot : "button"
     const buttonNode = (
       <Comp
@@ -162,7 +177,14 @@ const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     }
 
     return (
-      <AppTooltip content={tooltip} side={tooltipSide} disabled={tooltipDisabled}>
+      <AppTooltip
+        content={tooltip}
+        side={tooltipSide}
+        align={tooltipAlign}
+        sideOffset={tooltipSideOffset}
+        delayDuration={tooltipDelayDuration}
+        disabled={tooltipDisabled}
+      >
         {buttonNode}
       </AppTooltip>
     )

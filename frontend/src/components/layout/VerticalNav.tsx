@@ -41,6 +41,9 @@ export default function VerticalNav() {
         className="mb-2 hover:bg-accent"
         onClick={() => navigate('/chat')}
         tooltip="首页"
+        tooltipSide="right"
+        tooltipSideOffset={10}
+        tooltipDelayDuration={280}
         aria-label="首页"
       >
         <Home className="w-5 h-5" />
@@ -56,6 +59,9 @@ export default function VerticalNav() {
           size="icon"
           onClick={() => navigate(item.path)}
           tooltip={item.label}
+          tooltipSide="right"
+          tooltipSideOffset={10}
+          tooltipDelayDuration={280}
           aria-label={item.label}
           className="w-11 h-11 mb-1"
         >
@@ -72,6 +78,9 @@ export default function VerticalNav() {
         size="icon"
         onClick={() => navigate('/profile')}
         tooltip="个人中心"
+        tooltipSide="right"
+        tooltipSideOffset={10}
+        tooltipDelayDuration={280}
         aria-label="个人中心"
         className="w-11 h-11 mb-1"
       >

@@ -91,32 +91,36 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             maxLength={100}
           />
           <div className="flex gap-1">
-            <AppTooltip content="保存">
-              <Button
-                variant="iconGlassSuccess"
-                size="iconXs"
-                type="button"
-                onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
-                onClick={saveEdit}
-                disabled={isSaving}
-                aria-label="保存"
-              >
-                <Check className="h-3 w-3" />
-              </Button>
-            </AppTooltip>
-            <AppTooltip content="取消">
-              <Button
-                variant="iconGlass"
-                size="iconXs"
-                type="button"
-                onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
-                onClick={cancelEdit}
-                disabled={isSaving}
-                aria-label="取消"
-              >
-                <X className="h-3 w-3" />
-              </Button>
-            </AppTooltip>
+            <Button
+              variant="iconGlassSuccess"
+              size="iconXs"
+              type="button"
+              onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
+              onClick={saveEdit}
+              disabled={isSaving}
+              tooltip="保存"
+              tooltipSide="top"
+              tooltipSideOffset={6}
+              tooltipDelayDuration={240}
+              aria-label="保存"
+            >
+              <Check className="h-3 w-3" />
+            </Button>
+            <Button
+              variant="iconGlass"
+              size="iconXs"
+              type="button"
+              onMouseDown={() => { isMouseDownOnActionRef.current = true; }}
+              onClick={cancelEdit}
+              disabled={isSaving}
+              tooltip="取消"
+              tooltipSide="top"
+              tooltipSideOffset={6}
+              tooltipDelayDuration={240}
+              aria-label="取消"
+            >
+              <X className="h-3 w-3" />
+            </Button>
           </div>
         </div>
       </div>
@@ -149,6 +153,9 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
           <ActionBar.Item
             label="置顶"
             tooltip="置顶"
+            tooltipSide="top"
+            tooltipSideOffset={6}
+            tooltipDelayDuration={280}
             onClick={() => onPin?.(id)}
             disabled={isSaving}
           >
@@ -157,6 +164,9 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
           <ActionBar.Item
             label="重命名"
             tooltip="重命名"
+            tooltipSide="top"
+            tooltipSideOffset={6}
+            tooltipDelayDuration={280}
             onClick={() => startEdit()}
             disabled={isSaving}
           >
@@ -166,6 +176,9 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
             label="删除"
             variant="danger"
             tooltip="删除"
+            tooltipSide="top"
+            tooltipSideOffset={6}
+            tooltipDelayDuration={280}
             onClick={() => startDelete()}
             disabled={isSaving}
           >
@@ -187,4 +200,3 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
 };
 
 export default ChatItem;
-

@@ -73,6 +73,11 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - 当为现有布局新增玻璃 overlay、绝对定位遮罩或额外包装层时，必须先检查尺寸传递是否保持不变；不得因为新增 `relative/absolute` 包裹层破坏子节点的 `flex` 伸展、`min-w-0`、`w-full` 或 `self-stretch` 约束。
 - 对 `MainLayout`、聊天线程、侧栏、滚动区这类依赖 flex 尺寸传递的容器，新增包装层后必须显式验证“内容仍占满原可用宽高、无侧边空白、无额外滚动区域”；必要时在子根节点补回 `flex-1 min-w-0 w-full self-stretch` 中的适用约束。
 - 禁止在同一域组件内重复定义近似但不一致的动画参数（例如 A 用 `80ms`、B 用 `50ms`）。
+- Tooltip 必须按场景选择弹出方向，不允许默认一律使用 `top`：左侧导航优先 `right`，消息正文附近避免遮挡正文，assistant 下方操作栏优先 `bottom`，user 贴边轻操作可优先 `left`。
+- 高频图标按钮区（聊天操作栏、侧栏导航、输入区发送/停止、会话列表快操作）必须使用更克制的 tooltip 触发策略：允许单实例 delay/offset 覆盖，但应通过统一入口（如 `Button` / `ActionBar.Item` / `AppTooltip` 参数透传）配置，禁止在业务层分散造轮子。
+- Tooltip 的 hover/focus 行为不得破坏按钮本体显隐逻辑；若操作栏本身依赖 `.group:hover` / `:focus-within` 显示，tooltip 必须与同一交互作用域兼容，避免“按钮刚出现 tooltip 抢占 hover”或“tooltip 永远不显示”的问题。
+- 组件使用 `Button` 承载网格交互时，必须显式声明该场景的 focus-visible contract；不要只依赖 Button 默认焦点样式。
+- Tooltip 不是唯一信息来源：图标按钮必须保留 `aria-label` 或等价可访问名称，且 tooltip 文案默认应与可访问名称一致，除非明确需要更长说明。
 - 组件使用 `Button` 承载网格交互时，必须显式声明该场景的 focus-visible contract；不要只依赖 Button 默认焦点样式。
 - 日期网格/热力图类组件，非当前范围单元（如非当月）必须明确 disabled 或统一 tabbable 策略，不允许隐式可聚焦导致交互不一致。
 
@@ -236,6 +241,8 @@ transition: var(--motion-normal) var(--easing-out);
 - `frontend/src/lib/analytics-config.ts` 中的颜色、圆角、阴影必须来自 token 或 `design-system` 导出映射
 - `frontend/src/lib/design-system.ts` 与 `frontend/src/index.css` 中阴影必须由 token 驱动；不得新增未映射阴影值
 - `--glass-*` 变量的数值必须引用 tokens.css 中已生成变量，index.css 中禁止对玻璃参数硬编码色值
+- Tooltip 配置优先走统一组件入口：优先给 `Button` / `ActionBar.Item` / `AppTooltip` 扩展 `side`、`align`、`sideOffset`、`delayDuration` 等参数透传能力，再由业务消费点按场景传参。
+- 若某按钮组件已内置 tooltip 能力，禁止再在外层额外套一层 `AppTooltip`，避免形成双重 tooltip 结构、事件竞争和 DOM 包装不一致。
 
 ## Forbidden Patterns
 
@@ -246,6 +253,10 @@ transition: var(--motion-normal) var(--easing-out);
 - Light/Dark 只改一套，不做另一套映射
 - 在业务源码中写动效时长魔法值（例如 `duration-250`、`'250ms'`、`'0.3s'`）
 - 跳过 `tokens.json` 直接在组件或 index.css 中新增颜色字面量
+- 对高频图标按钮区一律使用默认 tooltip 配置而不验证遮挡关系
+- 在按钮已支持 `tooltip` 参数的情况下，再外层包裹一层 `AppTooltip`
+- 让 tooltip 文案与 `aria-label` / `label` 长期分叉，造成视觉提示与无障碍语义不一致
+- 通过改全局 z-index 粗暴解决局部 tooltip 遮挡问题，而不先检查 `side` / `align` / `offset` / `delay` 是否更适合
 
 ## Quick Checklist (Before Submitting Frontend Changes)
 
@@ -256,5 +267,9 @@ transition: var(--motion-normal) var(--easing-out);
 - 是否避免了动效魔法值并统一走 `motion token / design-system / motion utility`？
 - glass 样式是否复用了 `.glass-*` 类，未在组件内重复定义？
 - 若新增了 overlay / 包装层，是否验证了 flex 子项仍保持原尺寸传递、没有出现侧边空白或多余滚动？
+- tooltip 是否按场景选择了合适的 `side` / `align` / `offset`，没有遮挡正文、输入区或边缘控件？
+- 高频图标按钮区的 tooltip 是否验证了 hover 与 focus 行为一致，且不会与按钮栏显隐机制互相抢占？
+- 是否避免了按钮内置 tooltip 与外层 `AppTooltip` 的双重包装？
+- tooltip 文案是否与 `aria-label` / `label` 保持一致，未把 tooltip 当成唯一信息来源？
 - 新增颜色是否走了 `tokens.json → token:build → var()` 完整流程？
 - 是否通过了 `npm run token:check` 验证？
