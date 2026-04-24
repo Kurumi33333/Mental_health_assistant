@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
-import { PageHeader, EmptyState, ErrorFallback, PageEntrance, EntrancePart } from '@/components/common';
+import { PageHeader, EmptyState, ErrorFallback, PageEntrance, EntrancePart, RevealList, RevealListItem } from '@/components/common';
 import { api } from '@/services/api';
 
 import { AlertCircle, TrendingUp } from 'lucide-react';
@@ -66,23 +66,29 @@ export default function AnalyticsPage() {
               {!analyticsData || totalCount === 0 ? (
                 !isLoading && <EmptyState icon={TrendingUp} title="暂无测评数据" description="完成一次心理评估测试后，这里将为您展示深度的数据洞察" />
               ) : (
-                <div className="space-y-8">
-                  <StatsCards data={analyticsData.overview} trendData={analyticsData.trend_data} selectedDays={selectedDays} />
+                <RevealList className="space-y-8">
+                  <RevealListItem>
+                    <StatsCards data={analyticsData.overview} trendData={analyticsData.trend_data} selectedDays={selectedDays} />
+                  </RevealListItem>
                   {!hasSufficientData && (
-                    <div className="flex items-start gap-3 rounded-[var(--radius-lg)] border px-4 py-3 text-[color:color-mix(in_oklab,var(--severity-mid)_78%,hsl(var(--foreground)))]"
-                      style={{
-                        borderColor: 'color-mix(in oklab, var(--severity-mid) 35%, transparent)',
-                        backgroundColor: 'color-mix(in oklab, var(--severity-mid) 16%, transparent)',
-                      }}
-                    >
-                      <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
-                      <div className="text-token-body-sm leading-relaxed">
-                        当前测评样本较少，图表趋势仅供参考。继续完成测评后可获得更稳定的分析结果。
+                    <RevealListItem>
+                      <div className="flex items-start gap-3 rounded-[var(--radius-lg)] border px-4 py-3 text-[color:color-mix(in_oklab,var(--severity-mid)_78%,hsl(var(--foreground)))]"
+                        style={{
+                          borderColor: 'color-mix(in oklab, var(--severity-mid) 35%, transparent)',
+                          backgroundColor: 'color-mix(in oklab, var(--severity-mid) 16%, transparent)',
+                        }}
+                      >
+                        <AlertCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+                        <div className="text-token-body-sm leading-relaxed">
+                          当前测评样本较少，图表趋势仅供参考。继续完成测评后可获得更稳定的分析结果。
+                        </div>
                       </div>
-                    </div>
+                    </RevealListItem>
                   )}
-                  <TrendLineChart data={analyticsData.trend_data} />
-                </div>
+                  <RevealListItem emphasis>
+                    <TrendLineChart data={analyticsData.trend_data} />
+                  </RevealListItem>
+                </RevealList>
               )}
             </div>
           </div>

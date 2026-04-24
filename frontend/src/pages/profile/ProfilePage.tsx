@@ -16,8 +16,10 @@ import { useQuery } from '@tanstack/react-query';
 import { api } from '@/services/api';
 import { toast } from 'sonner';
 import { useForm, validators } from '@/hooks/useForm';
+import { MOTION_FOUNDATION } from '@/lib/motion-config';
+import { cn } from '@/lib/utils';
 
-import { PageHeader, EmptyState, StatCard, InfoItem, PageEntrance, EntrancePart, GlassCard } from '@/components/common';
+import { PageHeader, EmptyState, StatCard, InfoItem, PageEntrance, EntrancePart, GlassCard, RevealList, RevealListItem } from '@/components/common';
 import { formatDate } from '@/lib/helpers';
 
 const getResultLevelBadgeStyle = (level?: string | null): React.CSSProperties => {
@@ -316,33 +318,47 @@ export default function ProfilePage() {
                 </EntrancePart>
               </div>
 
-              <EntrancePart delay={400}>
-                <GlassCard title="测评历史" hover={false}>
-                  {(assessmentHistory?.length ?? 0) > 0 ? (
-                    <div className="space-y-3">
-                      {(assessmentHistory ?? []).map((record) => (
-                        <div key={record.id} className="group flex items-center justify-between rounded-[var(--radius-xl)] border border-border/60 bg-card/40 p-4 transition-colors hover:bg-card/65">
-                          <div className="flex-1">
-                            <div className="font-semibold text-token-body-sm mb-1 group-hover:text-primary transition-colors">{record.template_name}</div>
-                            <div className="text-token-meta text-muted-foreground/60 uppercase tracking-wider font-medium">
-                              完成时间: {formatDate(record.completed_at, 'datetime')}
-                            </div>
-                          </div>
-                          <div className="text-right ml-4">
-                            <div className="text-xl font-bold text-foreground group-hover:text-primary transition-colors">{record.total_score}</div>
-                            <div
-                              className="text-token-meta px-2 py-0.5 rounded-full font-medium"
-                              style={getResultLevelBadgeStyle(record.result_level)}
-                            >
-                              {record.result_level || '已评估'}
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  ) : (
-                    <EmptyState icon={ClipboardList} title="暂无测评记录" description="完成心理测评后记录将显示在这里" />
-                  )}
+                  <EntrancePart delay={400}>
+                    <GlassCard title="测评历史" hover={false}>
+                      {(assessmentHistory?.length ?? 0) > 0 ? (
+                        <RevealList className="space-y-3">
+                          {(assessmentHistory ?? []).map((record) => (
+                            <RevealListItem key={record.id}>
+                              <div className={cn(
+                                'group flex items-center justify-between rounded-[var(--radius-xl)] border border-border/60 bg-card/40 p-4 transition-[background-color,border-color,color,box-shadow,transform] motion-duration-normal motion-ease-out hover:bg-card/65 hover:border-border/80',
+                                MOTION_FOUNDATION.css.hover.cardSubtle.className,
+                                MOTION_FOUNDATION.css.hover.cardSubtle.hover,
+                                MOTION_FOUNDATION.css.hover.cardSubtle.active,
+                                MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
+                              )}>
+                                <div className="flex-1">
+                                  <div className={cn(
+                                    'font-semibold text-token-body-sm mb-1 group-hover:text-primary transition-colors',
+                                    MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
+                                  )}>{record.template_name}</div>
+                                  <div className="text-token-meta text-muted-foreground/60 uppercase tracking-wider font-medium">
+                                    完成时间: {formatDate(record.completed_at, 'datetime')}
+                                  </div>
+                                </div>
+                                <div className="text-right ml-4">
+                                  <div className={cn(
+                                    'text-xl font-bold text-foreground group-hover:text-primary transition-colors',
+                                    MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
+                                  )}>{record.total_score}</div>
+                                  <div
+                                    className="text-token-meta px-2 py-0.5 rounded-full font-medium"
+                                    style={getResultLevelBadgeStyle(record.result_level)}
+                                  >
+                                    {record.result_level || '已评估'}
+                                  </div>
+                                </div>
+                              </div>
+                            </RevealListItem>
+                          ))}
+                        </RevealList>
+                      ) : (
+                        <EmptyState icon={ClipboardList} title="暂无测评记录" description="完成心理测评后记录将显示在这里" />
+                      )}
                 </GlassCard>
               </EntrancePart>
 
@@ -350,14 +366,24 @@ export default function ProfilePage() {
                 <div className="mt-8 flex gap-4">
                   <Button
                     variant="outline"
-                    className="flex-1 rounded-[var(--radius-lg)] border-border/70 py-6 transition-[background-color,border-color,color,box-shadow] motion-duration-normal hover:bg-accent/45"
+                    className={cn(
+                      'flex-1 rounded-[var(--radius-lg)] border-border/70 py-6 hover:bg-accent/45',
+                      MOTION_FOUNDATION.css.hover.button.className,
+                      MOTION_FOUNDATION.css.hover.button.hover,
+                      MOTION_FOUNDATION.css.hover.button.active,
+                    )}
                     onClick={() => setEditOpen(true)}
                   >
                     编辑资料
                   </Button>
                   <Button
                     variant="outline"
-                    className="flex-1 rounded-[var(--radius-lg)] border-border/70 py-6 transition-[background-color,border-color,color,box-shadow] motion-duration-normal hover:bg-accent/45"
+                    className={cn(
+                      'flex-1 rounded-[var(--radius-lg)] border-border/70 py-6 hover:bg-accent/45',
+                      MOTION_FOUNDATION.css.hover.button.className,
+                      MOTION_FOUNDATION.css.hover.button.hover,
+                      MOTION_FOUNDATION.css.hover.button.active,
+                    )}
                     onClick={() => setPwOpen(true)}
                   >
                     修改密码

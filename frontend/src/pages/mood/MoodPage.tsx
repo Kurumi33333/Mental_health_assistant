@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronLeft, ChevronUp, Info } from 'lucide-react';
 
 import MainLayout from '@/components/layout/MainLayout';
-import { EmptyState, ErrorFallback, PageEntrance, EntrancePart, PageHeader, QuestionFlowCard } from '@/components/common';
+import { EmptyState, ErrorFallback, PageEntrance, EntrancePart, PageHeader, QuestionFlowCard, RevealList, RevealListItem } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { AppTooltip } from '@/components/ui/tooltip';
@@ -154,6 +154,8 @@ export default function MoodPage() {
       </MainLayout>
     );
   }
+
+  const shouldDimRecentCheckins = checkinQuery.isFetching && recentCheckins.length > 0;
 
   return (
     <MainLayout>
@@ -314,31 +316,30 @@ export default function MoodPage() {
                           description="完成一次提交后，这里会显示最近几条打卡内容。"
                         />
                       ) : (
-                        <div className="space-y-3">
+                        <RevealList className="space-y-3" isFetching={shouldDimRecentCheckins}>
                           {recentCheckins.map((item) => (
-                            <div
-                              key={item.id}
-                              className="rounded-[var(--radius-lg)] border border-border/60 bg-background/35 p-4"
-                            >
-                              <div className="flex items-start justify-between gap-3">
-                                <div>
-                                  <p className="font-medium text-foreground/90">{item.checkin_date}</p>
-                                  <p className="mt-1 text-token-meta text-muted-foreground">
-                                    心情 {formatScore(item.mood_score)} · 精力 {formatScore(item.energy_score)} · 压力 {formatScore(item.stress_score)}
-                                  </p>
+                            <RevealListItem key={item.id}>
+                              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-background/35 p-4">
+                                <div className="flex items-start justify-between gap-3">
+                                  <div>
+                                    <p className="font-medium text-foreground/90">{item.checkin_date}</p>
+                                    <p className="mt-1 text-token-meta text-muted-foreground">
+                                      心情 {formatScore(item.mood_score)} · 精力 {formatScore(item.energy_score)} · 压力 {formatScore(item.stress_score)}
+                                    </p>
+                                  </div>
+                                  <span className="rounded-full border border-border/55 bg-primary/10 px-3 py-1 text-token-meta text-primary">
+                                    #{item.id}
+                                  </span>
                                 </div>
-                                <span className="rounded-full border border-border/55 bg-primary/10 px-3 py-1 text-token-meta text-primary">
-                                  #{item.id}
-                                </span>
+                                {item.note && (
+                                  <p className="mt-3 line-clamp-3 text-token-body-sm leading-relaxed text-muted-foreground">
+                                    {item.note}
+                                  </p>
+                                )}
                               </div>
-                              {item.note && (
-                                <p className="mt-3 line-clamp-3 text-token-body-sm leading-relaxed text-muted-foreground">
-                                  {item.note}
-                                </p>
-                              )}
-                            </div>
+                            </RevealListItem>
                           ))}
-                        </div>
+                        </RevealList>
                       )}
                     </div>
                   )}

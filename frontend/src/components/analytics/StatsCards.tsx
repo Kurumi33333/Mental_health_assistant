@@ -48,7 +48,6 @@ export function StatsCards({ data, trendData, selectedDays }: StatsCardsProps) {
       {cards.map((card, index) => (
         <StatCard
           key={index}
-          index={index}
           title={card.title}
           value={card.value}
           subtitle={card.subtitle}
@@ -56,7 +55,7 @@ export function StatsCards({ data, trendData, selectedDays }: StatsCardsProps) {
           description={card.description}
         />
       ))}
-      <EmotionHeatmapMiniCard data={trendData} days={selectedDays} index={3} />
+      <EmotionHeatmapMiniCard data={trendData} days={selectedDays} />
     </div>
   );
 }

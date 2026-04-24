@@ -531,7 +531,6 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
           description="近一周完成次数"
           value={6}
           subtitle="保持稳定节奏"
-          index={0}
         />
       </div>
     ),

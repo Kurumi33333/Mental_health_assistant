@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { CHAT_UX } from '@/lib/chat-ux-config';
 import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
+import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 
 export interface AnimatedMountProps {
   children: ReactNode;
@@ -27,15 +28,15 @@ const getOffset = (direction: NonNullable<AnimatedMountProps['direction']>) => {
 };
 
 export function AnimatedMount({ children, direction = 'up', delay = 0, isNew = true }: AnimatedMountProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const { prefersReducedMotion } = useMotionPreferences();
 
   if (!isNew) return <>{children}</>;
 
   if (prefersReducedMotion) {
     return (
       <motion.div
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
+        initial={FRAMER_MOTION.reducedMotion.message.initial}
+        animate={FRAMER_MOTION.reducedMotion.message.animate}
         transition={{
           duration: CHAT_UX.mountMotion.reducedDuration,
           ease: CHAT_UX.mountMotion.ease,

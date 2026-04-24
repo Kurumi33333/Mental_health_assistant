@@ -3,7 +3,7 @@ import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/common/GlassCard';
 import { AssessmentInfoBadges } from './AssessmentInfoBadges';
 import { cn } from '@/lib/utils';
-import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
+import { MOTION_FOUNDATION } from '@/lib/motion-config';
 import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 
 export interface AssessmentCardProps {
@@ -25,8 +25,6 @@ export interface AssessmentCardProps {
   className?: string;
   /** 点击开始测评的回调函数 */
   onStart: (id: number) => void;
-  /** 入场动画延迟索引 */
-  index?: number;
 }
 
 /**
@@ -34,7 +32,7 @@ export interface AssessmentCardProps {
  * 
  * 优化点：
  * 1. 样式复用: 收敛大量零散的 hardcode tailwind 到 <GlassCard> 中，保证统一微质感。
- * 2. 和谐动效: 使用统一的卡片延迟入场 (animate-in slide-in) 和贝塞尔曲线。
+ * 2. 和谐动效: 入场 reveal 交由上层列表容器统一编排，组件内部只保留 hover 反馈。
  * 3. 视觉呼吸感: 合理调配内联间距与文本层级。
  */
 export function AssessmentCard({
@@ -46,40 +44,35 @@ export function AssessmentCard({
   categoryIcon,
   className,
   onStart,
-  index = 0,
 }: AssessmentCardProps) {
   const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight();
 
   return (
-    <div
-      className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both h-full"
-      style={{
-        animationDuration: MOTION_FOUNDATION.time.durationMs.slow,
-        animationTimingFunction: MOTION_FOUNDATION.easing.cssSoft,
-        animationDelay: `${index * FRAMER_MOTION.stagger.assessmentListCardDelayMs}ms`,
-      }}
+    <GlassCard
+      className={cn("glass-card-spotlight p-6 group h-full", className)}
+      contentClassName="p-0"
+      hover={false}
+      edgeHighlight={false}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
     >
-      <GlassCard
-        className={cn("glass-card-spotlight p-6 group h-full", className)}
-        contentClassName="p-0"
-        hover={false}
-        edgeHighlight={false}
-        onPointerMove={handlePointerMove}
-        onPointerLeave={handlePointerLeave}
-      >
         {/* 顶部：分类图标和标题 */}
         <header className="flex items-start gap-4 mb-4">
           {categoryIcon && (
             <div className={cn(
               'flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-[var(--radius-lg)] bg-primary/10 text-2xl',
               MOTION_FOUNDATION.css.hover.cardSubtle.className,
-              'group-hover:scale-[1.06] group-hover:-translate-y-px group-active:scale-[0.985]'
+              MOTION_FOUNDATION.css.hover.cardSubtle.hover,
+              MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
             )}>
               {categoryIcon}
             </div>
           )}
           <div className="flex-1 min-w-0 mt-1">
-            <h3 className="truncate text-lg font-semibold text-foreground/90 transition-[color,transform] motion-duration-normal motion-ease-out group-hover:text-primary group-hover:-translate-y-px">
+            <h3 className={cn(
+              'truncate text-lg font-semibold text-foreground/90 transition-[color,transform] motion-duration-normal motion-ease-out group-hover:text-primary group-hover:-translate-y-px',
+              MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
+            )}>
               {title}
             </h3>
           </div>
@@ -107,9 +100,6 @@ export function AssessmentCard({
           <ClipboardList className="w-4 h-4 mr-2" />
           开始测评
         </Button>
-      </GlassCard>
-    </div>
+    </GlassCard>
   );
 }
-
-

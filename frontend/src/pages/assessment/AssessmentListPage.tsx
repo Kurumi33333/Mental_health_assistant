@@ -1,14 +1,12 @@
-import { FRAMER_MOTION } from '@/lib/motion-config';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
 import MainLayout from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ClipboardList, AlertCircle } from 'lucide-react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { api } from '@/services/api';
-import { PageHeader, EmptyState, PageEntrance, EntrancePart } from '@/components/common';
+import { PageHeader, EmptyState, PageEntrance, RevealList, RevealListItem } from '@/components/common';
 import { AssessmentCard } from '@/components/assessment';
 import { getCategoryIcon } from '@/lib/assessment-constants';
 
@@ -97,15 +95,12 @@ export default function AssessmentListPage() {
               ) : !isLoading && templates.length === 0 ? (
                 <EmptyState icon={ClipboardList} title="暂无量表" description="该分类下暂时没有可用的心理量表" />
               ) : !isLoading ? (
-                <motion.div
-                  key={`${selectedCategory ?? 'all'}-${selectedTrack ?? 'all'}`}
-                  initial={{ opacity: 0.82 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ duration: FRAMER_MOTION.duration.fast, ease: FRAMER_MOTION.easing.gentle }}
-                  className={`grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12 transition-opacity motion-duration-normal ${isFetching ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}
+                <RevealList
+                  className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12"
+                  isFetching={isFetching}
                 >
-                  {templates.map((template, index) => (
-                    <EntrancePart key={template.id} delay={index * FRAMER_MOTION.stagger.assessmentListCardDelayMs}>
+                  {templates.map((template) => (
+                    <RevealListItem key={template.id}>
                       <AssessmentCard
                         id={template.id}
                         title={template.name}
@@ -115,11 +110,10 @@ export default function AssessmentListPage() {
                         questionCount={template.total_questions}
                         duration="约 2-3 分钟"
                         onStart={handleStartAssessment}
-                        index={index}
                       />
-                    </EntrancePart>
+                    </RevealListItem>
                   ))}
-                </motion.div>
+                </RevealList>
               ) : null}
             </div>
           </PageEntrance>

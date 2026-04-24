@@ -5,14 +5,13 @@ import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { TrendDataPoint } from '@/services/api';
 import { cn } from '@/lib/utils';
 import { getHeatmapLevelByScore } from '@/lib/analytics-config';
-import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
+import { MOTION_FOUNDATION } from '@/lib/motion-config';
 import { GlassCard } from '@/components/common';
 import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 
 interface EmotionHeatmapMiniCardProps {
   data: TrendDataPoint[];
   days: number;
-  index?: number;
   className?: string;
 }
 
@@ -44,7 +43,7 @@ function buildDailyScoreMap(data: TrendDataPoint[]): Map<string, number> {
   return map;
 }
 
-export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: EmotionHeatmapMiniCardProps) {
+export function EmotionHeatmapMiniCard({ data, days, className }: EmotionHeatmapMiniCardProps) {
   const [monthOffsetFromLatest, setMonthOffsetFromLatest] = useState(0);
   const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight();
 
@@ -117,28 +116,21 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
   }, [selectedMonth, rangeStart, rangeEnd, scoreMap]);
 
   return (
-    <div
-      className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both h-full"
-      style={{
-        animationDuration: MOTION_FOUNDATION.time.durationMs.normal,
-        animationDelay: `${index * FRAMER_MOTION.stagger.analyticsCardDelayMs}ms`,
-      }}
+    <GlassCard
+      className={cn('glass-card-spotlight overflow-hidden shadow-[var(--shadow-card)] group', className)}
+      hover={false}
+      edgeHighlight={false}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
     >
-        <GlassCard
-          className={cn('glass-card-spotlight overflow-hidden shadow-[var(--shadow-card)] group', className)}
-          hover={false}
-          edgeHighlight={false}
-          onPointerMove={handlePointerMove}
-          onPointerLeave={handlePointerLeave}
-        >
       <CardContent className="p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div
-            className="inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-primary/15 text-primary transition-[background-color,color] group-hover:bg-primary/25"
-            style={{
-              transitionDuration: MOTION_FOUNDATION.time.durationMs.normal,
-              transitionTimingFunction: MOTION_FOUNDATION.easing.cssStandard,
-            }}
+            className={cn(
+              'inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-primary/15 text-primary group-hover:bg-primary/25',
+              MOTION_FOUNDATION.css.hover.cardSubtle.className,
+              MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
+            )}
           >
             <CalendarDays className="h-5 w-5" strokeWidth={2} />
           </div>
@@ -194,23 +186,22 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
               aria-label={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score}分`}`}
               className={cn(
                 'h-4 w-4 min-h-0 min-w-0 rounded-[calc(var(--radius-sm)/2)] border border-border/50 p-0 transition-colors',
+                MOTION_FOUNDATION.css.hover.heatmapCell.className,
                 cell.inMonth ? 'cursor-pointer' : 'opacity-30 cursor-default',
-                cell.inMonth && cell.score !== null && 'hover:scale-110 hover:ring-2 hover:ring-primary/35 hover:ring-offset-1 hover:ring-offset-background hover:z-10',
-                cell.inMonth && cell.score === null && 'hover:border-primary/40 hover:bg-muted/55',
+                cell.inMonth && cell.score !== null && MOTION_FOUNDATION.css.hover.heatmapCell.hover,
+                cell.inMonth && cell.score === null && MOTION_FOUNDATION.css.hover.heatmapCell.emptyHover,
+                cell.inMonth && MOTION_FOUNDATION.css.hover.heatmapCell.active,
                 cell.isToday && 'border-primary/80 ring-1 ring-primary/40',
-                'focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-1 focus-visible:ring-offset-background focus-visible:z-10'
+                MOTION_FOUNDATION.css.hover.heatmapCell.focus,
               )}
               style={{
                 backgroundColor: cell.color,
-                transitionDuration: MOTION_FOUNDATION.time.durationMs.normal,
-                transitionTimingFunction: MOTION_FOUNDATION.easing.cssStandard,
               }}
               tooltip={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score} 分`}`}
             />
           ))}
         </div>
       </CardContent>
-      </GlassCard>
-    </div>
+    </GlassCard>
   );
 }

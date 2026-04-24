@@ -1,5 +1,5 @@
 import { lazy, Suspense } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
 import PageTransition from './components/layout/PageTransition';
@@ -69,6 +69,118 @@ function RoleRoute({
   return roles.includes(user.role) ? <>{children}</> : <Navigate to="/chat" replace />;
 }
 
+function AppRoutes() {
+  const location = useLocation();
+
+  return (
+    <div className="h-full w-full">
+      <PageTransition routeKey={location.pathname}>
+        <Suspense fallback={<LazyFallback />}>
+          <Routes location={location}>
+            <Route path="/auth" element={<AuthPage />} />
+            <Route
+              path="/chat"
+              element={
+                <ProtectedRoute>
+                  <ChatPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/assessment"
+              element={
+                <ProtectedRoute>
+                  <AssessmentListPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/assessment/result/:resultId"
+              element={
+                <ProtectedRoute>
+                  <AssessmentResultPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/assessment/:templateId"
+              element={
+                <ProtectedRoute>
+                  <AssessmentTestPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/analytics"
+              element={
+                <ProtectedRoute>
+                  <AnalyticsPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/mood"
+              element={
+                <ProtectedRoute>
+                  <MoodPage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/profile"
+              element={
+                <ProtectedRoute>
+                  <ProfilePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/teacher"
+              element={
+                <ProtectedRoute>
+                  <RoleRoute roles={['teacher', 'admin']}>
+                    <TeacherPage />
+                  </RoleRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/palette"
+              element={
+                <ProtectedRoute>
+                  <PalettePage />
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin"
+              element={
+                <ProtectedRoute>
+                  <RoleRoute roles={['admin']}>
+                    <AdminPage />
+                  </RoleRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route
+              path="/admin/design-system"
+              element={
+                <ProtectedRoute>
+                  <RoleRoute roles={['admin']}>
+                    <DesignSystemPreviewPage />
+                  </RoleRoute>
+                </ProtectedRoute>
+              }
+            />
+            <Route path="/" element={<Navigate to="/chat" replace />} />
+            <Route path="*" element={<Navigate to="/chat" replace />} />
+          </Routes>
+        </Suspense>
+      </PageTransition>
+    </div>
+  );
+}
+
 function App() {
   return (
     <ErrorBoundary>
@@ -77,111 +189,7 @@ function App() {
           <BrowserRouter future={{ v7_startTransition: true, v7_relativeSplatPath: true }}>
             <AuthProvider>
               <AppToaster />
-              <div className="h-full w-full">
-                <PageTransition>
-                  <Suspense fallback={<LazyFallback />}>
-                    <Routes>
-                      <Route path="/auth" element={<AuthPage />} />
-                      <Route
-                        path="/chat"
-                        element={
-                          <ProtectedRoute>
-                            <ChatPage />
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/assessment"
-                        element={
-                          <ProtectedRoute>
-                            <AssessmentListPage />
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/assessment/result/:resultId"
-                        element={
-                          <ProtectedRoute>
-                            <AssessmentResultPage />
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/assessment/:templateId"
-                        element={
-                          <ProtectedRoute>
-                            <AssessmentTestPage />
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/analytics"
-                        element={
-                          <ProtectedRoute>
-                            <AnalyticsPage />
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/mood"
-                        element={
-                          <ProtectedRoute>
-                            <MoodPage />
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/profile"
-                        element={
-                          <ProtectedRoute>
-                            <ProfilePage />
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/teacher"
-                        element={
-                          <ProtectedRoute>
-                            <RoleRoute roles={['teacher', 'admin']}>
-                              <TeacherPage />
-                            </RoleRoute>
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/palette"
-                        element={
-                          <ProtectedRoute>
-                            <PalettePage />
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/admin"
-                        element={
-                          <ProtectedRoute>
-                            <RoleRoute roles={['admin']}>
-                              <AdminPage />
-                            </RoleRoute>
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route
-                        path="/admin/design-system"
-                        element={
-                          <ProtectedRoute>
-                            <RoleRoute roles={['admin']}>
-                              <DesignSystemPreviewPage />
-                            </RoleRoute>
-                          </ProtectedRoute>
-                        }
-                      />
-                      <Route path="/" element={<Navigate to="/chat" replace />} />
-                      <Route path="*" element={<Navigate to="/chat" replace />} />
-                    </Routes>
-                  </Suspense>
-                </PageTransition>
-              </div>
+              <AppRoutes />
             </AuthProvider>
           </BrowserRouter>
         </AppTooltipProvider>

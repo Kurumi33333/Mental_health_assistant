@@ -1,5 +1,6 @@
 import { cn } from '@/lib/utils';
-import { BORDER_RADIUS, TRANSITIONS } from '@/lib/design-system';
+import { BORDER_RADIUS } from '@/lib/design-system';
+import { MOTION_FOUNDATION } from '@/lib/motion-config';
 import { memo, type FocusEvent, type MouseEvent } from 'react';
 import { Button } from '@/components/ui/button';
 
@@ -54,20 +55,19 @@ export const HeatmapCell = memo(({
       disabled={!inMonth}
       className={cn(
         'h-8 w-8 border border-border/50 p-0 outline-none',
+        MOTION_FOUNDATION.css.hover.heatmapCell.className,
         inMonth ? 'cursor-pointer' : 'opacity-10 cursor-default',
-        inMonth && hasData && 'hover:scale-110 hover:ring-2 hover:ring-primary/35 hover:ring-offset-1 hover:ring-offset-background hover:z-10',
-        inMonth && !hasData && 'hover:scale-105 hover:border-primary/40 hover:bg-muted/55',
+        inMonth && hasData && MOTION_FOUNDATION.css.hover.heatmapCell.hover,
+        inMonth && !hasData && MOTION_FOUNDATION.css.hover.heatmapCell.emptyHover,
+        inMonth && MOTION_FOUNDATION.css.hover.heatmapCell.active,
         isToday && inMonth && 'border-primary/80 ring-1 ring-primary/35',
-        'focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:z-10',
+        MOTION_FOUNDATION.css.hover.heatmapCell.focus,
         !hasData && 'opacity-70',
         className
       )}
       style={{ 
         backgroundColor: color,
         borderRadius: BORDER_RADIUS.xs,
-        transitionProperty: 'transform, opacity, box-shadow, background-color, border-color',
-        transitionDuration: TRANSITIONS.default,
-        transitionTimingFunction: TRANSITIONS.ease
       }}
     />
   );

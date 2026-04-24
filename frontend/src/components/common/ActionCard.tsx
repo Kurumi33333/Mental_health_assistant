@@ -8,7 +8,6 @@ interface ActionCardProps {
   label?: ReactNode;
   onClick?: () => void;
   className?: string;
-  animationDelay?: number;
   disabled?: boolean;
   children?: ReactNode;
 }
@@ -27,7 +26,6 @@ export function ActionCard({
   label,
   onClick,
   className,
-  animationDelay = 0,
   disabled = false,
   children,
 }: ActionCardProps) {
@@ -57,9 +55,6 @@ export function ActionCard({
         'before:absolute before:inset-0 before:rounded-[var(--radius-lg)] before:bg-gradient-to-b before:from-foreground/[0.04] before:to-transparent before:opacity-0 before:transition-opacity before:motion-duration-normal group-hover:before:opacity-100',
         className
       )}
-      style={{
-        animationDelay: `${animationDelay}ms`,
-      }}
     >
       {/* 内容层 */}
       {children ? (
@@ -69,12 +64,18 @@ export function ActionCard({
           {(icon || label) && (
             <div className="relative z-10 flex flex-col items-center gap-2.5">
               {icon && (
-                <span className="text-2xl flex-shrink-0 transition-[transform,color] motion-duration-normal motion-ease-out group-hover:text-primary/90 group-hover:scale-[1.04] group-active:scale-[0.98]">
+                <span className={cn(
+                  'text-2xl flex-shrink-0 transition-[transform,color] motion-duration-normal motion-ease-out group-hover:text-primary/90 group-hover:scale-[1.04]',
+                  MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
+                )}>
                   {icon}
                 </span>
               )}
               {label && (
-                <span className="text-token-body-sm font-semibold text-foreground/75 group-hover:text-foreground transition-[color,transform,opacity] motion-duration-fast motion-ease-out leading-tight group-hover:-translate-y-px">
+                <span className={cn(
+                  'text-token-body-sm font-semibold text-foreground/75 group-hover:text-foreground transition-[color,transform,opacity] motion-duration-fast motion-ease-out leading-tight group-hover:-translate-y-px',
+                  MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
+                )}>
                   {label}
                 </span>
               )}
