@@ -26,7 +26,7 @@ export const MessageInput: FC = () => {
   const over200 = text.length > 200;
 
   return (
-    <ComposerPrimitive.Root className={`${styles.root} glass-pill glass-field`}>
+    <ComposerPrimitive.Root className={`glass-card glass-no-border rounded-[var(--radius-pill)] glass-boundary-clip ${styles.root}`}>
       <div className={styles.inputWrap}>
         <ComposerPrimitive.Input
           ref={inputRef}

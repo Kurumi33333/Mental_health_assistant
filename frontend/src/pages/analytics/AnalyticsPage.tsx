@@ -47,7 +47,7 @@ export default function AnalyticsPage() {
       <div className="container mx-auto px-4 py-6 h-full overflow-y-scroll overflow-x-hidden">
         <PageEntrance>
           <PageHeader title="数据分析" description="查看您的心理健康评估数据分析" />
-          <div className="mt-4 rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
+          <div className="mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
             {analyticsData?.privacy_notice ??
               `统计结果默认仅展示近 ${analyticsData?.retention_days ?? 365} 天数据，用于校园心理支持，不用于公开排名。`}
           </div>

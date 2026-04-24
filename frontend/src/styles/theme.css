@@ -22,7 +22,7 @@
     --glass-border-strong: color-mix(in srgb, var(--palette-neutral-white) 90%, transparent);/* 聚焦边框：白色增强 */
     --glass-dark-bg: color-mix(in srgb, var(--bg-elevated) 20%, transparent);/* 深色玻璃降低不透明度，保留层次 */
     --glass-dark-border: color-mix(in srgb, var(--border-default) 70%, transparent);/* 深色边框与全局边框语义保持一致 */
-    --glass-edge-highlight: color-mix(in srgb, var(--palette-neutral-white) 84%, transparent);/* 边缘高光：白色细描边 */
+    --glass-edge-highlight: color-mix(in srgb, var(--palette-neutral-white) 92%, transparent);/* 边缘高光：增强白色细描边 */
     --glass-field-fill: color-mix(in srgb, var(--bg-surface) 6%, transparent);/* 输入控件填充更轻，强化透明模糊 */
     --glass-field-border: color-mix(in srgb, var(--palette-neutral-white) 62%, transparent);/* 输入控件边框：降低高光亮度，视觉上更细 */
     --glass-border-width: calc(var(--space-1) / 40);/* 统一细边框宽度（通常约 0.33px） */
@@ -34,9 +34,28 @@
     --glass-highlight-edge-opacity: 1;/* 玻璃高光描边强度（静态） */
     --glass-highlight-inner-opacity: 1;/* 玻璃内层描边强度（静态） */
     --glass-highlight-inner-inset: calc(var(--space-1) / 4);/* 内层描边缩进，统一由 spacing token 推导 */
-    --glass-shadow: none;
-    --glass-shadow-interactive: none;
+    --glass-shadow: 0 0 0 0 transparent;
+    --glass-shadow-interactive: 0 10px 30px color-mix(in srgb, var(--palette-neutral-white) 12%, transparent);
     --glass-shadow-elevated: none;
+    --glass-card-spotlight-bg: color-mix(in srgb, var(--bg-surface) 4%, transparent);
+    --glass-card-edge-border: color-mix(in srgb, var(--palette-neutral-white) 14%, transparent);
+    --glass-card-edge-highlight: color-mix(in srgb, var(--palette-neutral-white) 24%, transparent);
+    --glass-card-spotlight-color: color-mix(in srgb, var(--palette-neutral-white) 18%, transparent);
+    --glass-card-spotlight-size: calc(var(--space-10) * 4.5);
+    --glass-card-spotlight-falloff: 60%;
+    --glass-card-spotlight-opacity: 1;
+    --glass-card-tilt-max: 4deg;
+    --glass-card-tilt-perspective: calc(var(--space-10) * 20);
+    --glass-card-fill-top: color-mix(in srgb, var(--palette-neutral-white) 18%, transparent);
+    --glass-card-fill-bottom: color-mix(in srgb, var(--bg-surface) 12%, transparent);
+    --glass-card-fill-hover-top: color-mix(in srgb, var(--palette-neutral-white) 24%, transparent);
+    --glass-card-fill-hover-bottom: color-mix(in srgb, var(--bg-surface) 16%, transparent);
+    --glass-card-outline: color-mix(in srgb, var(--text-primary) 12%, transparent);
+    --glass-card-outline-strong: color-mix(in srgb, var(--text-primary) 18%, transparent);
+    --glass-card-inner-shadow: color-mix(in srgb, var(--text-primary) 28%, transparent);
+    --glass-card-inner-highlight: color-mix(in srgb, var(--palette-neutral-white) 82%, transparent);
+    --glass-card-overlay-ring: color-mix(in srgb, var(--palette-neutral-white) 20%, transparent);
+    --glass-card-glint: color-mix(in srgb, var(--palette-neutral-white) 72%, transparent);
   }
 
   * {

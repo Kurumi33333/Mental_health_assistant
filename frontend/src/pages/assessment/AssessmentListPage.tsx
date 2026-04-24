@@ -1,6 +1,7 @@
 import { FRAMER_MOTION } from '@/lib/motion-config';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import MainLayout from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
@@ -96,7 +97,13 @@ export default function AssessmentListPage() {
               ) : !isLoading && templates.length === 0 ? (
                 <EmptyState icon={ClipboardList} title="暂无量表" description="该分类下暂时没有可用的心理量表" />
               ) : !isLoading ? (
-                <div className={`grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12 transition-opacity motion-duration-normal ${isFetching ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}>
+                <motion.div
+                  key={`${selectedCategory ?? 'all'}-${selectedTrack ?? 'all'}`}
+                  initial={{ opacity: 0.82 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ duration: FRAMER_MOTION.duration.fast, ease: FRAMER_MOTION.easing.gentle }}
+                  className={`grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12 transition-opacity motion-duration-normal ${isFetching ? 'opacity-50 pointer-events-none' : 'opacity-100'}`}
+                >
                   {templates.map((template, index) => (
                     <EntrancePart key={template.id} delay={index * FRAMER_MOTION.stagger.assessmentListCardDelayMs}>
                       <AssessmentCard
@@ -112,7 +119,7 @@ export default function AssessmentListPage() {
                       />
                     </EntrancePart>
                   ))}
-                </div>
+                </motion.div>
               ) : null}
             </div>
           </PageEntrance>

@@ -9,8 +9,9 @@
  */
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { LoadingState, EmptyState } from '@/components/common';
+import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { LoadingState, EmptyState, GlassCard } from '@/components/common';
+import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 import { CHART_CONFIG } from '@/lib/analytics-config';
 
 interface BaseChartProps {
@@ -32,17 +33,16 @@ export function BaseChart({
   children,
   className = ''
 }: BaseChartProps) {
+  const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight();
+
   return (
-    <Card className={cn(
-      // LG圆角（16px），统一主卡片样式
-      "rounded-[var(--radius-xl)]",
-      // 极低对比度边框，避免视觉噪音
-      "border-border/70",
-      // 柔和阴影
-      "shadow-[var(--shadow-card)]",
-      "overflow-hidden",
-      className
-    )}>
+    <GlassCard
+      className={cn("glass-card-spotlight overflow-hidden shadow-[var(--shadow-card)]", className)}
+      hover={false}
+      edgeHighlight={false}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
       <CardHeader className="pb-3">
         <CardTitle className="text-lg font-semibold text-foreground">
           {title}
@@ -72,6 +72,6 @@ export function BaseChart({
           children
         )}
       </CardContent>
-    </Card>
+    </GlassCard>
   );
 }

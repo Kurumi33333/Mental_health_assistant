@@ -4,17 +4,9 @@
   gap: var(--space-2);
   width: 100%;
   max-width: var(--chat-input-max-width);
-  border-radius: var(--radius-pill);
-  transition: box-shadow var(--duration-fast) var(--ease-out), border-color var(--duration-fast) var(--ease-out);
   /* 输入框整体高度：改这个值可快速调高/调矮容器 */
   min-height: 65px;
-  /* 容器内边距：右侧会影响按钮贴边程度 */
   padding: 3px 6px 3px var(--space-3);
-}
-
-.root:focus-within {
-  border-color: var(--glass-border-strong);
-  box-shadow: none;
 }
 
 .inputWrap {

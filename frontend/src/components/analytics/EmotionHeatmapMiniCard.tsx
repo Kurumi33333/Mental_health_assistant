@@ -1,11 +1,13 @@
 import { useMemo, useState } from 'react';
-import { Card, CardContent } from '@/components/ui/card';
+import { CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
 import type { TrendDataPoint } from '@/services/api';
 import { cn } from '@/lib/utils';
 import { getHeatmapLevelByScore } from '@/lib/analytics-config';
 import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
+import { GlassCard } from '@/components/common';
+import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 
 interface EmotionHeatmapMiniCardProps {
   data: TrendDataPoint[];
@@ -44,6 +46,7 @@ function buildDailyScoreMap(data: TrendDataPoint[]): Map<string, number> {
 
 export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: EmotionHeatmapMiniCardProps) {
   const [monthOffsetFromLatest, setMonthOffsetFromLatest] = useState(0);
+  const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight();
 
   const { months, scoreMap, rangeStart, rangeEnd } = useMemo(() => {
     const map = buildDailyScoreMap(data);
@@ -121,18 +124,13 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
         animationDelay: `${index * FRAMER_MOTION.stagger.analyticsCardDelayMs}ms`,
       }}
     >
-        <Card
-          className={cn(
-          'overflow-hidden rounded-[var(--radius-lg)] border-border/60 bg-gradient-to-br from-card/72 to-card/45',
-          'shadow-[var(--shadow-card)] transition-[transform,box-shadow,border-color,background-color] group',
-          'hover:shadow-[var(--shadow-card-hover)] hover:-translate-y-1',
-          className
-        )}
-        style={{
-          transitionDuration: MOTION_FOUNDATION.time.durationMs.normal,
-          transitionTimingFunction: MOTION_FOUNDATION.easing.cssStandard,
-        }}
-      >
+        <GlassCard
+          className={cn('glass-card-spotlight overflow-hidden shadow-[var(--shadow-card)] group', className)}
+          hover={false}
+          edgeHighlight={false}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+        >
       <CardContent className="p-5">
         <div className="mb-3 flex items-start justify-between gap-3">
           <div
@@ -150,7 +148,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
           </div>
         </div>
 
-        <div className="mb-3 flex items-center justify-between rounded-[var(--radius-md)] border border-border/60 bg-background/45 px-2 py-1.5">
+        <div className="mb-3 flex items-center justify-between rounded-[var(--radius-md)] border border-transparent bg-background/45 px-2 py-1.5">
           <Button
             type="button"
             variant="ghost"
@@ -212,7 +210,7 @@ export function EmotionHeatmapMiniCard({ data, days, index = 0, className }: Emo
           ))}
         </div>
       </CardContent>
-      </Card>
+      </GlassCard>
     </div>
   );
 }

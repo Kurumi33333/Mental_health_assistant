@@ -50,6 +50,8 @@ export {
   type UseWelcomeBubblePhysicsResult,
 } from './useWelcomeBubblePhysics';
 
+export { useGlassCardSpotlight } from './useGlassCardSpotlight';
+
 /**
  * 使用示例集合
  */

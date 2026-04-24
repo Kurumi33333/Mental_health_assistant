@@ -73,6 +73,8 @@ export function EntrancePart({
         <motion.div
             variants={variants[type]}
             custom={delay}
+            initial="hidden"
+            animate="visible"
             className={cn("w-full", className)}
             transition={{
                 ...variants[type].visible.transition,

@@ -1,9 +1,8 @@
-import type { ReactNode } from 'react';
+import type { HTMLAttributes, ReactNode } from 'react';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { cn } from '@/lib/utils';
-import { MOTION_FOUNDATION } from '@/lib/motion-config';
 
-interface GlassCardProps {
+interface GlassCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 'children'> {
     children: ReactNode;
     title?: ReactNode;
     description?: string;
@@ -11,6 +10,7 @@ interface GlassCardProps {
     headerClassName?: string;
     contentClassName?: string;
     hover?: boolean;
+    edgeHighlight?: boolean;
 }
 
 /**
@@ -24,20 +24,17 @@ export function GlassCard({
     className,
     headerClassName,
     contentClassName,
-    hover = true
+    hover = true,
+    edgeHighlight = false,
+    ...props
 }: GlassCardProps) {
     return (
         <Card className={cn(
-            "glass-card rounded-[var(--radius-xl)] border-border/70 overflow-hidden flex flex-col",
-            hover && [
-              'group',
-              MOTION_FOUNDATION.css.hover.card.className,
-              'hover:bg-[var(--glass-bg-hover)] hover:border-primary/30 hover:shadow-[var(--shadow-card-hover)]',
-              MOTION_FOUNDATION.css.hover.card.hover,
-              MOTION_FOUNDATION.css.hover.card.active,
-            ],
+            "glass-card rounded-[var(--radius-xl)] overflow-hidden flex flex-col",
+            !edgeHighlight && 'glass-no-border',
+            hover && ['group', 'glass-card-interactive'],
             className
-        )}>
+        )} {...props}>
             {(title || description) && (
                 <CardHeader className={cn("pb-4", headerClassName)}>
                     {title && <CardTitle className="text-lg font-semibold tracking-tight">{title}</CardTitle>}

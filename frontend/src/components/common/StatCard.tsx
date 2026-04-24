@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { GlassCard } from '@/components/common/GlassCard';
 import { MOTION_FOUNDATION, FRAMER_MOTION } from '@/lib/motion-config';
+import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 
 interface StatCardProps {
   icon: LucideIcon;
@@ -31,6 +32,8 @@ export function StatCard({
   className,
   index = 0,
 }: StatCardProps) {
+  const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight();
+
   return (
     <div
       className="animate-in fade-in slide-in-from-bottom-4 fill-mode-both h-full"
@@ -40,40 +43,39 @@ export function StatCard({
       }}
     >
       <GlassCard 
-        className={cn("p-5 sm:p-6 group h-full justify-between", className)}
+        className={cn("glass-card-spotlight p-6 group h-full justify-between", className)}
         contentClassName="p-0 flex flex-col h-full"
+        hover={false}
+        edgeHighlight={false}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
       >
         {/* 顶部：图标与标题区域 */}
-        <header className="flex justify-between items-start mb-6 gap-3">
-          {/* 交互反馈容器 */}
+        <header className="flex items-start gap-4 mb-4">
           <div className={cn(
-            'flex-shrink-0 inline-flex items-center justify-center w-11 h-11 rounded-[var(--radius-md)] bg-primary/10 text-primary group-hover:bg-primary/20',
+            'flex-shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-[var(--radius-lg)] bg-primary/10 text-primary group-hover:bg-primary/20',
             MOTION_FOUNDATION.css.hover.cardSubtle.className,
             'group-hover:scale-[1.06] group-hover:-translate-y-px group-active:scale-[0.985]'
           )}>
             <Icon className="w-5 h-5 transition-[transform,color] motion-duration-normal motion-ease-out group-hover:scale-[1.08] group-active:scale-[0.98]" strokeWidth={2} />
           </div>
-          
-          {/* 标题 */}
-          <div className="text-right flex-1 min-w-0">
-            <h4 className="text-token-meta font-semibold uppercase tracking-wider text-muted-foreground/80 truncate">
+
+          <div className="flex-1 min-w-0 mt-1">
+            <h3 className="truncate text-lg font-semibold text-foreground/90 transition-[color,transform] motion-duration-normal motion-ease-out group-hover:text-primary group-hover:-translate-y-px">
               {title}
-            </h4>
-            <p className="text-token-meta font-medium text-muted-foreground/50 mt-1 line-clamp-1">
+            </h3>
+            <p className="text-token-body-sm leading-relaxed text-muted-foreground/80 mt-2 line-clamp-2">
               {description}
             </p>
           </div>
         </header>
 
-        {/* 数值与副标题区域 */}
-        <div className="space-y-2 mt-auto">
-          {/* 数据展示：极强的视觉冲击力 */}
+        <div className="flex-1 mt-auto">
           <div className="text-[2.25rem] sm:text-[2.5rem] leading-none font-bold tracking-tighter text-foreground tabular-nums">
             {value}
           </div>
-          
-          {/* 副标题：以微量点缀作为进度暗示 */}
-          <div className="flex items-center gap-2 text-token-meta font-medium text-muted-foreground/70">
+
+          <div className="mt-4 flex items-center gap-2 text-token-meta font-medium text-muted-foreground/70">
             <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary/60 flex-shrink-0 shadow-[var(--shadow-stat-indicator)]" />
             <span className="truncate">{subtitle}</span>
           </div>

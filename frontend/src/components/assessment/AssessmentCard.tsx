@@ -4,6 +4,7 @@ import { GlassCard } from '@/components/common/GlassCard';
 import { AssessmentInfoBadges } from './AssessmentInfoBadges';
 import { cn } from '@/lib/utils';
 import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
+import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 
 export interface AssessmentCardProps {
   /** 量表ID */
@@ -47,6 +48,8 @@ export function AssessmentCard({
   onStart,
   index = 0,
 }: AssessmentCardProps) {
+  const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight();
+
   return (
     <div
       className="animate-in fade-in slide-in-from-bottom-6 fill-mode-both h-full"
@@ -57,8 +60,12 @@ export function AssessmentCard({
       }}
     >
       <GlassCard
-        className={cn("h-full p-6 group", className)}
+        className={cn("glass-card-spotlight p-6 group h-full", className)}
         contentClassName="p-0"
+        hover={false}
+        edgeHighlight={false}
+        onPointerMove={handlePointerMove}
+        onPointerLeave={handlePointerLeave}
       >
         {/* 顶部：分类图标和标题 */}
         <header className="flex items-start gap-4 mb-4">

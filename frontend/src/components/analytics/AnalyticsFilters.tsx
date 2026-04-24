@@ -2,7 +2,8 @@
  * 数据筛选器组件
  * 提供时间范围和类别筛选功能
  */
-import { Card } from '@/components/ui/card';
+import { GlassCard } from '@/components/common';
+import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 import { TIME_RANGES } from '@/lib/analytics-config';
 import { CATEGORY_CONFIG } from '@/lib/assessment-constants';
 import {
@@ -26,8 +27,17 @@ export function AnalyticsFilters({
   onDaysChange,
   onCategoryChange
 }: AnalyticsFiltersProps) {
+  const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight();
+
   return (
-    <Card className="glass-card rounded-[var(--radius-xl)] border-border/70 p-6 shadow-[var(--shadow-card)]">
+    <GlassCard
+      className="glass-card-spotlight p-6 shadow-[var(--shadow-card)]"
+      contentClassName="p-0"
+      hover={false}
+      edgeHighlight={false}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={handlePointerLeave}
+    >
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="flex-1">
           <label className="text-token-body-sm font-medium text-muted-foreground mb-2 block px-1">
@@ -85,6 +95,6 @@ export function AnalyticsFilters({
           </Select>
         </div>
       </div>
-    </Card>
+    </GlassCard>
   );
 }
