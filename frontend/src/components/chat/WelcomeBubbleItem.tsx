@@ -1,6 +1,6 @@
 import { type FC } from 'react';
 import { ThreadPrimitive } from '@assistant-ui/react';
-import { Button } from '@/components/ui/button';
+import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 
 interface WelcomeBubbleItemProps {
   question: string;
@@ -25,24 +25,24 @@ export const WelcomeBubbleItem: FC<WelcomeBubbleItemProps> = ({
   setBubbleNodeRef,
 }) => {
   const diameter = radius * 2;
+  const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight({ disabled: !animated });
   const bubbleClassName =
-    'chat-message-text glass-surface relative inline-flex h-full w-full items-center justify-center overflow-hidden rounded-full border border-[hsl(var(--primary)/0.28)] px-4 text-center font-normal leading-snug text-[color:var(--text-primary)] shadow-[var(--glass-shadow-interactive)] transition-[border-color,background-color,box-shadow,transform] motion-duration-fast hover:border-[hsl(var(--primary)/0.45)] hover:bg-[var(--glass-bg-hover)] hover:shadow-[var(--glass-shadow-interactive)] focus-visible:ring-2 focus-visible:ring-[color:var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--background)]';
-  const bubbleBackgroundStyle = {
-    background:
-      'radial-gradient(circle at 26% 22%, hsl(var(--background) / 0.88), hsl(var(--bg-elevated) / 0.58) 52%, hsl(var(--primary) / 0.2) 100%)',
-  };
+    'focus-ring-soft chat-message-text glass-card glass-card-spotlight glass-shadow-interactive glass-no-border relative inline-flex h-full w-full cursor-pointer items-center justify-center overflow-hidden rounded-full px-4 text-center font-normal leading-snug text-[color:var(--text-primary)] transition-[border-color,background-color,box-shadow,transform] motion-duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--background)]';
 
   if (!animated) {
     return (
       <div className="mx-auto w-full" style={{ maxWidth: diameter }}>
         <ThreadPrimitive.Suggestion prompt={question} autoSend asChild>
-          <Button type="button" variant="outline" className={`${bubbleClassName} aspect-square h-auto`} style={bubbleBackgroundStyle}>
-            <span className="pointer-events-none absolute inset-[9%] rounded-full bg-[radial-gradient(circle_at_24%_20%,hsl(var(--background)/0.74)_0%,hsl(var(--background)/0)_55%)]" />
-            <span className="pointer-events-none absolute inset-[11%] rounded-full border border-[hsl(var(--background)/0.45)]" />
+          <button
+            type="button"
+            className={`${bubbleClassName} aspect-square h-auto`}
+            onPointerMove={handlePointerMove}
+            onPointerLeave={handlePointerLeave}
+          >
             <span className="text-token-chat-bubble relative z-[1] px-1 text-balance" style={BUBBLE_TEXT_CLAMP_STYLE}>
               {question}
             </span>
-          </Button>
+          </button>
         </ThreadPrimitive.Suggestion>
       </div>
     );
@@ -61,13 +61,16 @@ export const WelcomeBubbleItem: FC<WelcomeBubbleItemProps> = ({
       }}
     >
       <ThreadPrimitive.Suggestion prompt={question} autoSend asChild>
-        <Button type="button" variant="outline" className={bubbleClassName} style={bubbleBackgroundStyle}>
-          <span className="pointer-events-none absolute inset-[9%] rounded-full bg-[radial-gradient(circle_at_24%_20%,hsl(var(--background)/0.74)_0%,hsl(var(--background)/0)_55%)]" />
-          <span className="pointer-events-none absolute inset-[11%] rounded-full border border-[hsl(var(--background)/0.45)]" />
+        <button
+          type="button"
+          className={bubbleClassName}
+          onPointerMove={handlePointerMove}
+          onPointerLeave={handlePointerLeave}
+        >
           <span className="text-token-chat-bubble relative z-[1] px-1 text-balance" style={BUBBLE_TEXT_CLAMP_STYLE}>
             {question}
           </span>
-        </Button>
+        </button>
       </ThreadPrimitive.Suggestion>
     </div>
   );

@@ -239,6 +239,15 @@
     background-color: var(--glass-bg-hover);
   }
 
+  .glass-card-spotlight.glass-shadow-interactive {
+    box-shadow: var(--shadow-input-capsule);
+  }
+
+  .glass-card-spotlight.glass-shadow-interactive:hover,
+  .glass-card-spotlight.glass-shadow-interactive:focus-within {
+    box-shadow: var(--shadow-input-capsule-hover);
+  }
+
   .glass-card-spotlight:hover::after,
   .glass-card-spotlight:focus-within::after {
     opacity: var(--glass-card-spotlight-opacity);

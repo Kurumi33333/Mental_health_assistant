@@ -12,7 +12,7 @@ interface UseGlassCardSpotlightOptions {
  * 供 `.glass-card-spotlight` 在不同业务卡片中复用。
  */
 export function useGlassCardSpotlight({ tiltMax = 4, disabled = false }: UseGlassCardSpotlightOptions = {}) {
-  const handlePointerMove = useCallback((event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerMove = useCallback((event: PointerEvent<HTMLElement>) => {
     if (disabled) {
       return;
     }
@@ -38,7 +38,7 @@ export function useGlassCardSpotlight({ tiltMax = 4, disabled = false }: UseGlas
     target.style.setProperty('--glass-tilt-rotate-y', `${ratioX * tiltMax}deg`);
   }, [disabled, tiltMax]);
 
-  const handlePointerLeave = useCallback((event: PointerEvent<HTMLDivElement>) => {
+  const handlePointerLeave = useCallback((event: PointerEvent<HTMLElement>) => {
     const target = event.currentTarget;
     target.style.setProperty('--glass-spotlight-x', '50%');
     target.style.setProperty('--glass-spotlight-y', '50%');
