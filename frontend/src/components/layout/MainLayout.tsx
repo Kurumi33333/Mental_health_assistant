@@ -3,7 +3,6 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import VerticalNav from './VerticalNav';
 import { Button } from '@/components/ui/button';
-import { AuroraBackground } from '@/components/ui/aurora-background';
 import { ChevronLeft } from 'lucide-react';
 
 interface MainLayoutProps {
@@ -81,13 +80,6 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
 
   return (
     <div className="relative h-screen w-full overflow-hidden bg-background">
-      {/* 背景层 - 极光动画 */}
-      <div className="absolute inset-0 z-0">
-        <AuroraBackground className="bg-background" showRadialGradient={true}>
-          <span />
-        </AuroraBackground>
-      </div>
-
       <div className="relative z-10 flex h-full">
         {/* 最左侧：竖向导航栏 */}
         <VerticalNav />

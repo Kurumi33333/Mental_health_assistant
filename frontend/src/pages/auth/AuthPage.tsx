@@ -7,7 +7,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { AuroraBackground } from '@/components/ui/aurora-background';
 import { Loader2 } from 'lucide-react';
 
 interface AuthFormValues {
@@ -74,13 +73,7 @@ export default function AuthPage() {
   }, [isLogin, reset]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative">
-      {/* Aurora 背景 */}
-      <div className="absolute inset-0 z-0">
-        <AuroraBackground className="bg-background" showRadialGradient={false}>
-          <span />
-        </AuroraBackground>
-      </div>
+    <div className="min-h-screen flex items-center justify-center p-4 relative bg-background">
       <Card className="w-full max-w-md glass-elevated relative z-10">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-bold">

@@ -1,18 +1,4 @@
 @layer utilities {
-  /* Aurora Animation */
-  @keyframes aurora {
-    from {
-      background-position: 50% 50%, 50% 50%;
-    }
-    to {
-      background-position: 350% 50%, 350% 50%;
-    }
-  }
-
-  .animate-aurora {
-    animation: aurora 60s linear infinite;
-  }
-
   /* 统一按压反馈：用于 glass-card-spotlight 类卡片，保留 spotlight tilt 链路。 */
   .pressable-card {
     transform-origin: center;

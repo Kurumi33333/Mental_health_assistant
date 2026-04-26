@@ -606,18 +606,4 @@ export const FRAMER_MOTION = {
     analyticsCardDelayMs: MOTION_FOUNDATION.stagger.analyticsCardDelayMs,
     assessmentListCardDelayMs: MOTION_FOUNDATION.stagger.assessmentListCardDelayMs,
   },
-  aurora: {
-    primary: {
-      duration: 10,
-      ease: 'linear' as const,
-    },
-    secondary: {
-      duration: 15,
-      ease: 'easeInOut' as const,
-    },
-    tertiary: {
-      duration: 12,
-      ease: 'easeInOut' as const,
-    },
-  },
 } as const;

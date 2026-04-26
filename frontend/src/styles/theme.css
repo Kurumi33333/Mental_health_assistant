@@ -4,7 +4,6 @@
     --noise-texture: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
     /* panel 半透明玻璃底：由主题层统一管理，不放入 tokens 静态链路 */
     --glass-panel: rgba(237, 228, 214, 0.6);
-    --aurora-blur: 130px;
     /* 玻璃与阴影协议：动态依赖语义变量，保证主题切换时一致。 */
     --shadow-card: none;
     --shadow-card-hover: none;

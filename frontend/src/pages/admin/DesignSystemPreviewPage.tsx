@@ -13,7 +13,6 @@ import { TrendLineChart } from '@/components/analytics/TrendLineChart';
 import { AssessmentCard } from '@/components/assessment/AssessmentCard';
 import { AssessmentInfoBadges } from '@/components/assessment/AssessmentInfoBadges';
 import { ActionCard, Dropdown, GlassCard, InfoItem, PageHeader, StatCard, TooltipBox, TooltipDataRow, TooltipTitle } from '@/components/common';
-import { AuroraBackground } from '@/components/ui/aurora-background';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -110,7 +109,7 @@ const PAGE_META: Record<PreviewPageKey, { label: string; route: string; descript
 
 const PAGE_SHARED_DEPENDENCIES: Record<Exclude<PreviewPageKey, 'shared'>, string[]> = {
   auth: [
-    '../../components/ui/aurora-background.tsx',
+    '../../pages/auth/AuthPage.tsx',
     '../../components/ui/button.tsx',
     '../../components/ui/input.tsx',
     '../../components/ui/label.tsx',
@@ -379,14 +378,13 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     id: 'AUTH-001',
     page: 'auth',
     title: '登录页容器与表单原语',
-    modulePath: '../../components/ui/aurora-background.tsx',
+    modulePath: '../../pages/auth/AuthPage.tsx',
     relatedModules: ['../../components/ui/input.tsx', '../../components/ui/button.tsx', '../../components/ui/label.tsx'],
     annotation: '注释：展示 Auth 页面常用容器、输入与按钮组合，背景与表单层次全部来自 token。',
     tokens: ['bg-background', 'glass-bg', 'radius-md', 'interaction-button-height-md'],
     render: () => (
-      <div className="overflow-hidden rounded-[var(--radius-xl)] border border-border/70">
-        <AuroraBackground className="h-[260px]">
-          <div className="mx-auto mt-8 w-full max-w-sm rounded-[var(--radius-xl)] border border-border/70 bg-[color:var(--bg-elevated)]/46 p-4 backdrop-blur-sm">
+      <div className="overflow-hidden rounded-[var(--radius-xl)] border border-border/70 bg-background">
+          <div className="mx-auto my-8 w-full max-w-sm rounded-[var(--radius-xl)] border border-border/70 bg-[color:var(--bg-elevated)]/46 p-4 backdrop-blur-sm">
             <div className="space-y-2">
               <Label htmlFor="preview-auth-email">邮箱</Label>
               <Input id="preview-auth-email" value="admin@example.com" readOnly />
@@ -397,7 +395,6 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
             </div>
             <Button className="mt-4 w-full">登录</Button>
           </div>
-        </AuroraBackground>
       </div>
     ),
   },

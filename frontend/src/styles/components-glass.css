@@ -422,22 +422,4 @@
     @apply text-primary;
   }
 
-  /* Aurora 背景光斑：使用语义 token，避免组件内硬编码色值 */
-  .aurora-blob {
-    @apply rounded-full;
-    filter: blur(var(--aurora-blur));
-  }
-
-  .aurora-blob-primary {
-    background: hsl(var(--primary) / 0.20);
-  }
-
-  .aurora-blob-secondary {
-    background: hsl(var(--accent) / 0.42);
-  }
-
-  .aurora-blob-tertiary {
-    background: color-mix(in srgb, hsl(var(--primary) / 0.26) 58%, var(--accent-data) 42%);
-  }
-
 }

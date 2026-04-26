@@ -33,7 +33,7 @@ export default function VerticalNav() {
   };
 
   return (
-    <div className="glass-surface glass-boundary-clip flex w-16 flex-col items-center gap-1 border-r border-border/65 py-4">
+    <div className="glass-surface glass-no-border glass-boundary-clip flex w-16 flex-col items-center gap-1 py-4">
       {/* Logo/Home */}
       <Button
         variant="ghost"
