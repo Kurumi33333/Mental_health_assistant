@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
@@ -24,7 +24,15 @@ export default function AssessmentListPage() {
     placeholderData: keepPreviousData,
   });
 
-  const templates = rawTemplates || [];
+  const templates = useMemo(() => rawTemplates ?? [], [rawTemplates]);
+  const visibleTemplates = useMemo(
+    () => templates.filter((template) => {
+      if (selectedCategory && template.category !== selectedCategory) return false;
+      if (selectedTrack && template.track !== selectedTrack) return false;
+      return true;
+    }),
+    [selectedCategory, selectedTrack, templates]
+  );
 
   const handleStartAssessment = (templateId: number) => {
     setSelectedTemplateId(templateId);
@@ -92,14 +100,15 @@ export default function AssessmentListPage() {
                   description={error.message || "无法连接到服务器，请检查网络连接"}
                   action={<Button onClick={() => refetch()}>重试</Button>}
                 />
-              ) : !isLoading && templates.length === 0 ? (
+              ) : !isLoading && visibleTemplates.length === 0 ? (
                 <EmptyState icon={ClipboardList} title="暂无量表" description="该分类下暂时没有可用的心理量表" />
               ) : !isLoading ? (
                 <RevealList
+                  key={`${selectedCategory ?? 'all'}-${selectedTrack ?? 'all'}`}
                   className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12"
                   isFetching={isFetching}
                 >
-                  {templates.map((template) => (
+                  {visibleTemplates.map((template) => (
                     <RevealListItem key={template.id}>
                       <AssessmentCard
                         id={template.id}
