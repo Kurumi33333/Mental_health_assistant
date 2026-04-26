@@ -26,59 +26,61 @@ export const MessageInput: FC = () => {
   const over200 = text.length > 200;
 
   return (
-    <ComposerPrimitive.Root className={`glass-card glass-no-border rounded-[var(--radius-pill)] glass-boundary-clip ${styles.root}`}>
-      <div className={styles.inputWrap}>
-        <ComposerPrimitive.Input
-          ref={inputRef}
-          autoFocus
-          rows={1}
-          onInput={resizeInput}
-          placeholder="和我聊聊你的心情..."
-          className={styles.input}
-        />
-      </div>
-
-      <div className={styles.toolbar}>
-        <div className={styles.counter}>{over200 ? `${text.length} 字` : ''}</div>
-
-        <div className={styles.actions}>
-          <AuiIf condition={(s) => s.thread.isRunning}>
-            <ComposerPrimitive.Cancel asChild>
-              <Button
-                type="button"
-                variant="iconDanger"
-                size="iconMd"
-                tooltip="停止生成"
-                tooltipSide="top"
-                tooltipSideOffset={8}
-                tooltipDelayDuration={280}
-                aria-label="停止生成"
-              >
-                {/* 停止按钮图标：可在此替换图标与 size */}
-                <CircleX size={16} />
-              </Button>
-            </ComposerPrimitive.Cancel>
-          </AuiIf>
-
-          <AuiIf condition={(s) => !s.thread.isRunning}>
-            <ComposerPrimitive.Send asChild>
-              <Button
-                type="submit"
-                variant="send"
-                size="iconMd"
-                tooltip="发送消息"
-                tooltipSide="top"
-                tooltipSideOffset={8}
-                tooltipDelayDuration={280}
-                aria-label="发送消息"
-              >
-                {/* 发送按钮图标：可在此替换图标与 size */}
-                <ArrowUp size={18} />
-              </Button>
-            </ComposerPrimitive.Send>
-          </AuiIf>
+    <div className={styles.shadowShell}>
+      <ComposerPrimitive.Root className={`glass-card glass-no-border rounded-[var(--radius-pill)] glass-pill-clip ${styles.root}`}>
+        <div className={styles.inputWrap}>
+          <ComposerPrimitive.Input
+            ref={inputRef}
+            autoFocus
+            rows={1}
+            onInput={resizeInput}
+            placeholder="和我聊聊你的心情..."
+            className={styles.input}
+          />
         </div>
-      </div>
-    </ComposerPrimitive.Root>
+
+        <div className={styles.toolbar}>
+          <div className={styles.counter}>{over200 ? `${text.length} 字` : ''}</div>
+
+          <div className={styles.actions}>
+            <AuiIf condition={(s) => s.thread.isRunning}>
+              <ComposerPrimitive.Cancel asChild>
+                <Button
+                  type="button"
+                  variant="iconDanger"
+                  size="iconMd"
+                  tooltip="停止生成"
+                  tooltipSide="top"
+                  tooltipSideOffset={8}
+                  tooltipDelayDuration={280}
+                  aria-label="停止生成"
+                >
+                  {/* 停止按钮图标：可在此替换图标与 size */}
+                  <CircleX size={16} />
+                </Button>
+              </ComposerPrimitive.Cancel>
+            </AuiIf>
+
+            <AuiIf condition={(s) => !s.thread.isRunning}>
+              <ComposerPrimitive.Send asChild>
+                <Button
+                  type="submit"
+                  variant="send"
+                  size="iconMd"
+                  tooltip="发送消息"
+                  tooltipSide="top"
+                  tooltipSideOffset={8}
+                  tooltipDelayDuration={280}
+                  aria-label="发送消息"
+                >
+                  {/* 发送按钮图标：可在此替换图标与 size */}
+                  <ArrowUp size={18} />
+                </Button>
+              </ComposerPrimitive.Send>
+            </AuiIf>
+          </div>
+        </div>
+      </ComposerPrimitive.Root>
+    </div>
   );
 };

@@ -1,3 +1,18 @@
+.shadowShell {
+  width: 100%;
+  max-width: var(--chat-input-max-width);
+  border-radius: var(--radius-pill);
+  box-shadow: var(--shadow-input-capsule);
+  transition: transform var(--motion-duration-normal) var(--motion-easing-out),
+              box-shadow var(--motion-duration-normal) var(--motion-easing-out);
+}
+
+.shadowShell:hover,
+.shadowShell:focus-within {
+  box-shadow: var(--shadow-input-capsule-hover);
+  transform: translateY(calc(var(--space-1) / -2));
+}
+
 .root {
   display: flex;
   align-items: center;

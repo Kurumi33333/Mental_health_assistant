@@ -256,6 +256,14 @@
     clip-path: inset(0);
   }
 
+  /* 胶囊裁剪容器：用于非矩形输入框，裁剪路径必须跟随 pill 圆角。 */
+  .glass-pill-clip {
+    isolation: isolate;
+    contain: paint;
+    overflow: hidden;
+    clip-path: inset(0 round var(--radius-pill));
+  }
+
   /* 幽灵图标按钮 (用于次要操作：编辑/复制/关闭) */
   .btn-ghost-icon {
     @apply flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] p-0 text-muted-foreground transition-colors hover:bg-accent/65 hover:text-foreground;
