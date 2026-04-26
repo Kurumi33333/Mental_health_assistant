@@ -31,7 +31,7 @@ export function AnalyticsFilters({
 
   return (
     <GlassCard
-      className="glass-card-spotlight p-6 shadow-[var(--shadow-card)]"
+      className="glass-card-spotlight p-6"
       contentClassName="p-0"
       hover={false}
       edgeHighlight={false}

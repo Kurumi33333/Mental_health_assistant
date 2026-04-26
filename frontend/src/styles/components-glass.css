@@ -79,6 +79,7 @@
   .glass-card {
     overflow: hidden;
     border-color: var(--glass-card-outline);
+    box-shadow: var(--shadow-glass-base);
     background:
       linear-gradient(
         145deg,
@@ -126,6 +127,7 @@
   .glass-card:hover,
   .glass-card:focus-within {
     border-color: var(--glass-card-outline-strong);
+    box-shadow: var(--shadow-glass-interactive);
     background:
       linear-gradient(
         145deg,
@@ -146,6 +148,7 @@
     transition: transform var(--motion-duration-normal) var(--motion-easing-out),
                 background-color var(--motion-duration-normal) var(--motion-easing-out),
                 border-color var(--motion-duration-normal) var(--motion-easing-out),
+                box-shadow var(--motion-duration-normal) var(--motion-easing-out),
                 filter var(--motion-duration-normal) var(--motion-easing-out);
   }
 
@@ -197,11 +200,13 @@
     background-color: var(--glass-card-spotlight-bg);
     backdrop-filter: var(--glass-blur-subtle);
     -webkit-backdrop-filter: var(--glass-blur-subtle);
+    box-shadow: var(--shadow-glass-base);
     transform-style: preserve-3d;
     will-change: transform;
     transition: transform var(--motion-duration-normal) var(--motion-easing-out),
                 background-color var(--motion-duration-normal) var(--motion-easing-out),
                 border-color var(--motion-duration-normal) var(--motion-easing-out),
+                box-shadow var(--motion-duration-normal) var(--motion-easing-out),
                 opacity var(--motion-duration-normal) var(--motion-easing-out);
     transform: perspective(var(--glass-card-tilt-perspective)) rotateX(var(--glass-tilt-rotate-x, 0deg)) rotateY(var(--glass-tilt-rotate-y, 0deg));
   }
@@ -230,6 +235,7 @@
   .glass-card-spotlight:hover,
   .glass-card-spotlight:focus-within {
     border-color: transparent;
+    box-shadow: var(--shadow-glass-interactive);
     background-color: var(--glass-bg-hover);
   }
 

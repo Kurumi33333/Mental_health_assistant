@@ -13,9 +13,9 @@
     --shadow-toast: none;
     --shadow-stat-indicator: none;
     --shadow-tooltip: none;
-    --shadow-glass-base: none;
-    --shadow-glass-interactive: none;
-    --shadow-glass-elevated: none;
+    --shadow-glass-base: var(--glass-shadow);
+    --shadow-glass-interactive: var(--glass-shadow-interactive);
+    --shadow-glass-elevated: var(--glass-shadow-elevated);
     --glass-bg: color-mix(in srgb, var(--bg-surface) 6%, transparent);/* 玻璃透明度：降低填充权重，避免近白观感 */
     --glass-bg-hover: color-mix(in srgb, var(--bg-surface) 12%, transparent);/* 交互态略增强，但仍保持透明 */
     --glass-border: color-mix(in srgb, var(--palette-neutral-white) 72%, transparent);/* 玻璃边框：白色细边 */
@@ -34,8 +34,9 @@
     --glass-highlight-edge-opacity: 1;/* 玻璃高光描边强度（静态） */
     --glass-highlight-inner-opacity: 1;/* 玻璃内层描边强度（静态） */
     --glass-highlight-inner-inset: calc(var(--space-1) / 4);/* 内层描边缩进，统一由 spacing token 推导 */
-    --glass-shadow: 0 0 0 0 transparent;
-    --glass-shadow-interactive: 0 10px 30px color-mix(in srgb, var(--palette-neutral-white) 12%, transparent);
+    /* GlassCard 不使用外投影，避免半透明玻璃层在裁剪容器/浅色背景上出现明显阴影边界。 */
+    --glass-shadow: none;
+    --glass-shadow-interactive: none;
     --glass-shadow-elevated: none;
     --glass-card-spotlight-bg: color-mix(in srgb, var(--bg-surface) 4%, transparent);
     --glass-card-edge-border: color-mix(in srgb, var(--palette-neutral-white) 14%, transparent);
