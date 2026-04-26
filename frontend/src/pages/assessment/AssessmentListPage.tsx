@@ -1,14 +1,16 @@
 import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion } from 'framer-motion';
 import MainLayout from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { ClipboardList, AlertCircle } from 'lucide-react';
 import { useQuery, keepPreviousData } from '@tanstack/react-query';
 import { api } from '@/services/api';
-import { PageHeader, EmptyState, PageEntrance, RevealList, RevealListItem } from '@/components/common';
+import { PageHeader, EmptyState, PageEntrance, RevealList, RevealListItem, LoadingState } from '@/components/common';
 import { AssessmentCard } from '@/components/assessment';
 import { getCategoryIcon } from '@/lib/assessment-constants';
+import { FRAMER_MOTION } from '@/lib/motion-config';
 
 export default function AssessmentListPage() {
   const navigate = useNavigate();
@@ -33,6 +35,8 @@ export default function AssessmentListPage() {
     }),
     [selectedCategory, selectedTrack, templates]
   );
+  const filterKey = `${selectedCategory ?? 'all'}-${selectedTrack ?? 'all'}`;
+  const shouldShowFilterLoading = isFetching && !isLoading;
 
   const handleStartAssessment = (templateId: number) => {
     setSelectedTemplateId(templateId);
@@ -93,37 +97,50 @@ export default function AssessmentListPage() {
             </div>
 
             <div>
-              {!isLoading && error ? (
-                <EmptyState
-                  icon={AlertCircle}
-                  title="加载失败"
-                  description={error.message || "无法连接到服务器，请检查网络连接"}
-                  action={<Button onClick={() => refetch()}>重试</Button>}
-                />
-              ) : !isLoading && visibleTemplates.length === 0 ? (
-                <EmptyState icon={ClipboardList} title="暂无量表" description="该分类下暂时没有可用的心理量表" />
-              ) : !isLoading ? (
-                <RevealList
-                  key={`${selectedCategory ?? 'all'}-${selectedTrack ?? 'all'}`}
-                  className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12"
-                  isFetching={isFetching}
-                >
-                  {visibleTemplates.map((template) => (
-                    <RevealListItem key={template.id}>
-                      <AssessmentCard
-                        id={template.id}
-                        title={template.name}
-                        description={template.description ?? ''}
-                        category={template.category ?? ''}
-                        categoryIcon={getCategoryIcon(template.category ?? '')}
-                        questionCount={template.total_questions}
-                        duration="约 2-3 分钟"
-                        onStart={handleStartAssessment}
-                      />
-                    </RevealListItem>
-                  ))}
-                </RevealList>
-              ) : null}
+              <AnimatePresence mode="wait">
+                {!isLoading && error ? (
+                  <motion.div key="assessment-error" {...FRAMER_MOTION.entrance.fade}>
+                    <EmptyState
+                      icon={AlertCircle}
+                      title="加载失败"
+                      description={error.message || "无法连接到服务器，请检查网络连接"}
+                      action={<Button onClick={() => refetch()}>重试</Button>}
+                    />
+                  </motion.div>
+                ) : shouldShowFilterLoading ? (
+                  <motion.div
+                    key={`assessment-loading-${filterKey}`}
+                    {...FRAMER_MOTION.entrance.fade}
+                  >
+                    <LoadingState text="正在切换量表..." className="min-h-[240px]" size="md" />
+                  </motion.div>
+                ) : !isLoading && visibleTemplates.length === 0 ? (
+                  <motion.div key={`assessment-empty-${filterKey}`} {...FRAMER_MOTION.entrance.fade}>
+                    <EmptyState icon={ClipboardList} title="暂无量表" description="该分类下暂时没有可用的心理量表" />
+                  </motion.div>
+                ) : !isLoading ? (
+                  <RevealList
+                    key={`assessment-list-${filterKey}`}
+                    className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12"
+                    isFetching={false}
+                  >
+                    {visibleTemplates.map((template) => (
+                      <RevealListItem key={template.id}>
+                        <AssessmentCard
+                          id={template.id}
+                          title={template.name}
+                          description={template.description ?? ''}
+                          category={template.category ?? ''}
+                          categoryIcon={getCategoryIcon(template.category ?? '')}
+                          questionCount={template.total_questions}
+                          duration="约 2-3 分钟"
+                          onStart={handleStartAssessment}
+                        />
+                      </RevealListItem>
+                    ))}
+                  </RevealList>
+                ) : null}
+              </AnimatePresence>
             </div>
           </PageEntrance>
         </div>

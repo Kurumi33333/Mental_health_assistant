@@ -6,9 +6,9 @@ import { cn } from "@/lib/utils"
 import { AppTooltip } from "@/components/ui/tooltip"
 
 const CTA_GLOW_VARIANT_STYLES =
-  "bg-primary/10 text-primary border border-primary/30 shadow-[var(--shadow-card)] " +
-  "hover:bg-primary/16 hover:text-primary hover:border-primary/42 hover:shadow-[var(--shadow-action-card-hover)] " +
-  "active:bg-primary/22 " +
+  "bg-primary/10 text-primary border-transparent shadow-[var(--shadow-card)] " +
+  "hover:bg-[color:color-mix(in_srgb,var(--brand-primary)_30%,transparent)] hover:text-primary hover:border-transparent hover:shadow-[var(--shadow-cta-hover-glow)] " +
+  "active:bg-[color:color-mix(in_srgb,var(--brand-primary)_38%,transparent)] " +
   "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out"
 
 const SEND_BUTTON_VARIANT_STYLES =

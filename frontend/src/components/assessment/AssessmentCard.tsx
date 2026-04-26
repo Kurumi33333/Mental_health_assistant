@@ -1,4 +1,3 @@
-import { ClipboardList } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { GlassCard } from '@/components/common/GlassCard';
 import { AssessmentInfoBadges } from './AssessmentInfoBadges';
@@ -49,8 +48,8 @@ export function AssessmentCard({
 
   return (
     <GlassCard
-      className={cn("glass-card-spotlight p-6 group h-full", className)}
-      contentClassName="p-0"
+      className={cn("glass-card-spotlight pressable-card p-6 group h-full", className)}
+      contentClassName="p-0 pressable-card-content"
       hover={false}
       edgeHighlight={false}
       onPointerMove={handlePointerMove}
@@ -94,11 +93,10 @@ export function AssessmentCard({
         {/* 底部：操作按钮 */}
         <Button
           variant="cta"
-          className="w-full mt-6 h-11"
+          className="w-full mt-6 h-11 cta-hover-glow"
           onClick={() => onStart(id)}
         >
-          <ClipboardList className="w-4 h-4 mr-2" />
-          开始测评
+          开始
         </Button>
     </GlassCard>
   );

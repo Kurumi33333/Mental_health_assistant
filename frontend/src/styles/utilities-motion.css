@@ -12,4 +12,34 @@
   .animate-aurora {
     animation: aurora 60s linear infinite;
   }
+
+  /* 统一按压反馈：用于 glass-card-spotlight 类卡片，保留 spotlight tilt 链路。 */
+  .pressable-card {
+    transform-origin: center;
+  }
+
+  .pressable-card:active,
+  .pressable-card:focus-within:active {
+    transform: perspective(var(--glass-card-tilt-perspective)) rotateX(var(--glass-tilt-rotate-x, 0deg)) rotateY(var(--glass-tilt-rotate-y, 0deg)) translateY(0) scale(0.994);
+  }
+
+  .pressable-card-content {
+    transform-origin: center;
+    transition: transform var(--motion-duration-normal) var(--motion-easing-out);
+  }
+
+  .pressable-card:active .pressable-card-content,
+  .pressable-card:focus-within:active .pressable-card-content {
+    transform: scale(0.994);
+  }
+
+  /* CTA hover glow：底色与 glow 均来自 --brand-primary，同步响应 hover/focus-visible。 */
+  .cta-hover-glow {
+    box-shadow: var(--shadow-card);
+  }
+
+  .cta-hover-glow:hover,
+  .cta-hover-glow:focus-visible {
+    box-shadow: var(--shadow-cta-hover-glow);
+  }
 }
