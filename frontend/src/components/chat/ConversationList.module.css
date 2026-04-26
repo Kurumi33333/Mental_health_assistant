@@ -15,27 +15,39 @@
 
 .searchWrap {
   margin: 0 var(--space-2) var(--space-4);
-  padding: 0 var(--space-1);
 }
 
 .searchBox {
   position: relative;
+  width: 100%;
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-input-capsule);
+  transition: transform var(--motion-duration-normal) var(--motion-easing-out),
+              box-shadow var(--motion-duration-normal) var(--motion-easing-out);
 }
 
-.searchIcon {
-  position: absolute;
-  left: var(--space-2);
-  top: 50%;
-  transform: translateY(-50%);
-  color: var(--text-tertiary);
-  pointer-events: none;
+.searchBox:hover,
+.searchBox:focus-within {
+  box-shadow: var(--shadow-input-capsule-hover);
+  transform: translateY(calc(var(--space-1) / -2));
 }
 
 .searchInput {
   width: 100%;
-  height: 36px;
-  padding-left: calc(var(--space-2) + 14px + var(--space-2));
+  height: var(--interaction-button-height-md);
+  border-radius: var(--radius-md);
+  border-color: transparent;
+  background-color: hsl(var(--primary) / 0.1);
   font-size: var(--font-size-body-sm);
+}
+
+.searchInput:hover,
+.searchInput:focus-visible {
+  background-color: hsl(var(--primary) / 0.1);
+}
+
+.searchInput:focus-visible {
+  border-color: hsl(var(--primary) / 0.55);
 }
 
 .groupHeader {

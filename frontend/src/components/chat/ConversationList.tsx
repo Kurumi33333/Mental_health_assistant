@@ -3,7 +3,6 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
-import { Sparkles, Search } from 'lucide-react';
 import Header from '@/components/layout/Header';
 import ChatItem from '@/components/chat/ChatItem';
 import { LoadingState } from '@/components/common';
@@ -101,19 +100,17 @@ export default function ConversationList({
           onClick={onCreateConversation}
           className={styles.newButton}
         >
-          <Sparkles className="w-4 h-4 mr-2" />
           新建聊天
         </Button>
       </div>
 
       <div className={styles.searchWrap}>
         <div className={styles.searchBox}>
-          <Search size={14} className={styles.searchIcon} />
           <Input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className={`${styles.searchInput} focus-visible:ring-0 focus-visible:bg-card/70`}
+            className={styles.searchInput}
             placeholder="搜索会话"
           />
         </div>
