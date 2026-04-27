@@ -2,9 +2,10 @@ import { type FC, useCallback, useEffect, useRef } from 'react';
 import { AuiIf, ComposerPrimitive, useThreadComposer } from '@assistant-ui/react';
 import { ArrowUp, CircleX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { TOKENS } from '@/generated/tokens';
 import styles from './MessageInput.module.css';
 
-const MAX_HEIGHT = 200;
+const MAX_HEIGHT = Number.parseFloat(TOKENS.shared['space-10']) * 5;
 
 export const MessageInput: FC = () => {
   const inputRef = useRef<HTMLTextAreaElement | null>(null);

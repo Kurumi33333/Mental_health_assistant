@@ -8,9 +8,8 @@
   gap: var(--space-2);
   width: 100%;
   max-width: var(--chat-input-max-width);
-  /* 输入框整体高度：改这个值可快速调高/调矮容器 */
-  min-height: 65px;
-  padding: 3px 6px 3px var(--space-3);
+  min-height: calc(var(--interaction-button-height-md) + var(--space-5));
+  padding: calc(var(--space-1) * 0.75) calc(var(--space-2) * 0.75) calc(var(--space-1) * 0.75) var(--space-3);
 }
 
 .inputWrap {
@@ -21,10 +20,8 @@
 }
 
 .input {
-  /* 文本区目标最小高度（按需求调到 8px） */
-  min-height: 8px;
-  /* 注意：最终可见高度还会受 rows、line-height、按钮尺寸与容器 min-height 共同限制 */
-  max-height: 200px;
+  min-height: var(--space-2);
+  max-height: calc(var(--space-10) * 5);
   line-height: 1.45;
   text-align: left;
   padding: 0;
@@ -35,8 +32,7 @@
   align-items: center;
   justify-content: flex-end;
   gap: var(--space-1);
-  /* 按钮整体向左偏移：数值越大越往左 */
-  margin-right: 2px;
+  margin-right: calc(var(--space-1) / 2);
 }
 
 .counter {

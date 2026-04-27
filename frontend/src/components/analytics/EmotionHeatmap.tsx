@@ -271,7 +271,7 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
               inMonth={cell.inMonth}
               onHover={(e) => handleCellHover(e, cell)}
               onLeave={handleCellLeave}
-              onSelect={() => {}}
+              onSelect={(e) => handleCellHover(e, cell)}
               onFocusSelect={(e) => handleCellHover(e, cell)}
             />
           ))}

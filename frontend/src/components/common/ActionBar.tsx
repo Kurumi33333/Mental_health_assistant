@@ -1,6 +1,5 @@
 import { type FC, type ReactNode } from 'react';
 import { Button, type ButtonProps } from '@/components/ui/button';
-import { AppTooltip } from '@/components/ui/tooltip';
 import styles from './ActionBar.module.css';
 
 /**
@@ -123,33 +122,22 @@ const ActionBarItem: FC<ActionBarItemProps> = ({
 }) => {
   const buttonVariant = ACTION_BAR_ITEM_VARIANT_MAP[variant];
 
-  const actionButton = (
+  return (
     <Button
       type="button"
       variant={buttonVariant}
       size="iconXs"
       aria-label={label}
+      tooltip={tooltip}
+      tooltipSide={tooltipSide}
+      tooltipAlign={tooltipAlign}
+      tooltipSideOffset={tooltipSideOffset}
+      tooltipDelayDuration={tooltipDelayDuration}
+      tooltipDisabled={tooltipDisabled}
       {...props}
     >
       {children}
     </Button>
-  );
-
-  if (!tooltip) {
-    return actionButton;
-  }
-
-  return (
-    <AppTooltip
-      content={tooltip}
-      side={tooltipSide}
-      align={tooltipAlign}
-      sideOffset={tooltipSideOffset}
-      delayDuration={tooltipDelayDuration}
-      disabled={tooltipDisabled}
-    >
-      {actionButton}
-    </AppTooltip>
   );
 };
 
