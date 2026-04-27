@@ -13,14 +13,14 @@ interface PageHeaderProps {
  */
 export function PageHeader({ title, description, action, className = '' }: PageHeaderProps) {
   return (
-    <div className={`mb-8 flex items-start justify-between ${className}`}>
-      <div>
-        <h1 className="text-3xl font-bold mb-2">{title}</h1>
+    <div className={`mb-8 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between ${className}`}>
+      <div className="min-w-0">
+        <h1 className="mb-2 text-[length:var(--font-size-chat-message)] font-semibold tracking-tight text-[color:var(--text-primary)]">{title}</h1>
         {description && (
-          <p className="text-muted-foreground text-token-body-sm">{description}</p>
+          <p className="text-token-body-sm leading-relaxed text-[color:var(--text-secondary)]">{description}</p>
         )}
       </div>
-      {action && <div className="ml-4">{action}</div>}
+      {action && <div className="shrink-0 sm:ml-4">{action}</div>}
     </div>
   );
 }

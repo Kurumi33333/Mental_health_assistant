@@ -81,7 +81,7 @@ export default function AdminPage() {
 
   return (
     <MainLayout>
-      <div className="h-full overflow-y-auto px-6 py-6">
+      <div className="h-full overflow-y-auto overflow-x-hidden px-4 py-6">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
           <PageHeader title="管理员中心" description="管理账号权限与查看全局心理数据概览" />
           <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">

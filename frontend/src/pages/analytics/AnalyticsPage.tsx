@@ -30,7 +30,7 @@ export default function AnalyticsPage() {
   if (error && !analyticsData) {
     return (
       <MainLayout>
-        <div className="container mx-auto px-4 py-6">
+        <div className="mx-auto w-full max-w-6xl px-4 py-6">
           <PageHeader title="数据分析" description="查看您的心理健康评估数据分析" />
           <ErrorFallback error={error} />
         </div>
@@ -44,7 +44,7 @@ export default function AnalyticsPage() {
 
   return (
     <MainLayout>
-      <div className="container mx-auto px-4 py-6 h-full overflow-y-scroll overflow-x-hidden">
+      <div className="mx-auto h-full w-full max-w-6xl overflow-y-scroll overflow-x-hidden px-4 py-6">
         <PageEntrance>
           <PageHeader title="数据分析" description="查看您的心理健康评估数据分析" />
           <div className="mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">

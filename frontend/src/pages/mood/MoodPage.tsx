@@ -147,7 +147,7 @@ export default function MoodPage() {
   if (hasTrendError) {
     return (
       <MainLayout>
-        <div className="container mx-auto px-4 py-6">
+        <div className="mx-auto w-full max-w-6xl px-4 py-6">
           <PageHeader title="情绪打卡" description="记录今日情绪，并查看趋势与最近打卡" />
           <ErrorFallback error={trendQuery.error as Error} />
         </div>
@@ -159,7 +159,7 @@ export default function MoodPage() {
 
   return (
     <MainLayout>
-      <div className="container mx-auto h-full overflow-x-hidden overflow-y-scroll px-4 py-6">
+      <div className="mx-auto h-full w-full max-w-6xl overflow-x-hidden overflow-y-scroll px-4 py-6">
         <PageEntrance>
           <PageHeader
             title="情绪打卡"

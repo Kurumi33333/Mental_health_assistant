@@ -30,8 +30,8 @@ export default function AssessmentTestPage() {
 
   return (
     <MainLayout>
-      <div className="flex-1 overflow-auto">
-        <div className="max-w-3xl mx-auto p-8">
+      <div className="h-full overflow-auto overflow-x-hidden px-4 py-6">
+        <div className="mx-auto w-full max-w-3xl">
           <div className="mb-6 flex items-center justify-between">
             <Button variant="ghost" onClick={assessment.handleNavigateBack} size="sm">
               <ChevronLeft className="w-4 h-4 mr-2" />

@@ -131,60 +131,63 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
   return (
     <>
       <div
-        className={`group relative w-full cursor-pointer rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] pr-0 transition-[background-color,padding-right] motion-duration-fast group-hover:pr-24 group-focus-within:pr-24 ${itemBgClass}`}
+        className={`group relative w-full cursor-pointer rounded-[var(--radius-md)] px-[var(--space-3)] py-[var(--space-2)] transition-colors motion-duration-fast ${itemBgClass}`}
         onClick={onClick}
       >
         {isActive ? <span className="absolute left-0 top-1/2 h-5 w-0.5 -translate-y-1/2 rounded bg-[var(--brand-primary)]" /> : null}
 
-        <div className="min-w-0 overflow-hidden">
-          <AppTooltip content={title}>
-            <div className={`text-token-body-sm truncate font-medium ${titleColorClass}`}>
-              {title}
-            </div>
-          </AppTooltip>
-          <MessageTime time={timestamp} className="text-token-meta mt-0.5 block text-foreground/35" />
-        </div>
+        <div className="flex min-w-0 items-center gap-2">
+          <div className="min-w-0 flex-1 overflow-hidden">
+            <AppTooltip content={title}>
+              <div className={`text-token-body-sm truncate font-medium ${titleColorClass}`}>
+                {title}
+              </div>
+            </AppTooltip>
+            <MessageTime time={timestamp} className="text-token-meta mt-0.5 block text-foreground/35" />
+          </div>
 
-        <ActionBar.Root
-          variant="glass-boundary-safe"
-          mode="group"
-          className="inset-y-0 right-2 my-auto h-fit"
-        >
-          <ActionBar.Item
-            label="置顶"
-            tooltip="置顶"
-            tooltipSide="top"
-            tooltipSideOffset={6}
-            tooltipDelayDuration={280}
-            onClick={() => onPin?.(id)}
-            disabled={isSaving}
+          <ActionBar.Root
+            variant="glass-boundary-safe"
+            mode="group"
+            placement="inline"
+            className="shrink-0"
           >
-            <Pin className="h-3 w-3" />
-          </ActionBar.Item>
-          <ActionBar.Item
-            label="重命名"
-            tooltip="重命名"
-            tooltipSide="top"
-            tooltipSideOffset={6}
-            tooltipDelayDuration={280}
-            onClick={() => startEdit()}
-            disabled={isSaving}
-          >
-            <Pencil className="h-3 w-3" />
-          </ActionBar.Item>
-          <ActionBar.Item
-            label="删除"
-            variant="danger"
-            tooltip="删除"
-            tooltipSide="top"
-            tooltipSideOffset={6}
-            tooltipDelayDuration={280}
-            onClick={() => startDelete()}
-            disabled={isSaving}
-          >
-            <Trash2 className="h-3 w-3" />
-          </ActionBar.Item>
-        </ActionBar.Root>
+            <ActionBar.Item
+              label="置顶"
+              tooltip="置顶"
+              tooltipSide="top"
+              tooltipSideOffset={6}
+              tooltipDelayDuration={280}
+              onClick={() => onPin?.(id)}
+              disabled={isSaving}
+            >
+              <Pin className="h-3 w-3" />
+            </ActionBar.Item>
+            <ActionBar.Item
+              label="重命名"
+              tooltip="重命名"
+              tooltipSide="top"
+              tooltipSideOffset={6}
+              tooltipDelayDuration={280}
+              onClick={() => startEdit()}
+              disabled={isSaving}
+            >
+              <Pencil className="h-3 w-3" />
+            </ActionBar.Item>
+            <ActionBar.Item
+              label="删除"
+              variant="danger"
+              tooltip="删除"
+              tooltipSide="top"
+              tooltipSideOffset={6}
+              tooltipDelayDuration={280}
+              onClick={() => startDelete()}
+              disabled={isSaving}
+            >
+              <Trash2 className="h-3 w-3" />
+            </ActionBar.Item>
+          </ActionBar.Root>
+        </div>
       </div>
 
       {/* 删除确认弹窗 */}

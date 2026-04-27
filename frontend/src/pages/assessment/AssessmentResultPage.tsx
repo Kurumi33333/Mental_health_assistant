@@ -1,12 +1,11 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
-import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { CheckCircle2, AlertCircle, ArrowLeft, FileText } from 'lucide-react';
 import { api } from '@/services/api';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
-import { PageHeader, FadeIn, LoadingState } from '@/components/common';
+import { PageHeader, FadeIn, LoadingState, GlassCard } from '@/components/common';
 import { formatDate } from '@/lib/helpers';
 import { getCategoryMaxScore, getLevelText, getLevelColor, getLevelBgColor } from '@/lib/assessment-constants';
 
@@ -47,11 +46,11 @@ export default function AssessmentResultPage() {
 
   return (
     <MainLayout>
-      <div className="flex-1 overflow-auto">
-        <div className="max-w-4xl mx-auto p-8">
+      <div className="h-full overflow-y-auto overflow-x-hidden px-4 py-6">
+        <div className="mx-auto flex w-full max-w-5xl flex-col gap-6">
           {/* 返回按鈕 */}
           <FadeIn>
-            <Button variant="ghost" onClick={() => navigate('/assessment')} className="mb-6" size="sm">
+            <Button variant="ghost" onClick={() => navigate('/assessment')} size="sm" className="self-start">
               <ArrowLeft className="w-4 h-4 mr-2" />
               返回量表列表
             </Button>
@@ -67,18 +66,17 @@ export default function AssessmentResultPage() {
 
           {/* 分数卡片 */}
           <FadeIn delay={75}>
-            <Card className="mb-8 border-2 border-border">
-              <CardContent className="pt-8 pb-8">
+            <GlassCard hover={false} className="glass-card-spotlight" contentClassName="py-8">
                 <div className="text-center">
                   <div className="text-token-body-sm text-muted-foreground mb-3">{result.template_name}</div>
-                  <div className="text-6xl font-bold mb-6">
+                  <div className="mb-6 text-[length:calc(var(--font-size-chat-message)*2)] font-semibold tracking-tight text-[color:var(--text-primary)]">
                     {result.total_score}
                     <span className="text-xl text-muted-foreground ml-2">/ {maxScore}</span>
                   </div>
 
                   {/* 进度条 */}
                   <div className="max-w-md mx-auto mb-6">
-                    <div className="h-3 bg-muted rounded-full overflow-hidden">
+                    <div className="h-[calc(var(--space-2)+var(--space-1))] overflow-hidden rounded-[var(--radius-pill)] bg-muted">
                       <div
                         className={`h-full transition-[width] motion-duration-slow ${getLevelBgColor(resultLevel)}`}
                         style={{ width: `${scorePercentage}%` }}
@@ -87,20 +85,18 @@ export default function AssessmentResultPage() {
                   </div>
 
                   {/* 等级标签 */}
-                  <div className="inline-flex items-center gap-2 px-6 py-3 rounded-full border-2">
+                  <div className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-6 py-3">
                     <span className={`text-xl font-semibold ${getLevelColor(resultLevel)}`}>
                       {getLevelText(resultLevel)}
                     </span>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+            </GlassCard>
           </FadeIn>
 
           {/* 结果解释 */}
           <FadeIn delay={150}>
-            <Card className="mb-6 border border-border">
-              <CardContent className="pt-6">
+            <GlassCard hover={false}>
                 <div className="flex items-start gap-3 mb-3">
                   <AlertCircle className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                   <div>
@@ -108,15 +104,13 @@ export default function AssessmentResultPage() {
                     <p className="text-muted-foreground leading-relaxed text-token-body-sm">{result.interpretation}</p>
                   </div>
                 </div>
-              </CardContent>
-            </Card>
+            </GlassCard>
           </FadeIn>
 
           {/* 建议 */}
           {result.recommendations && result.recommendations.length > 0 && (
             <FadeIn delay={200}>
-              <Card className="mb-6 border border-border">
-                <CardContent className="pt-6">
+              <GlassCard hover={false}>
                   <div className="flex items-start gap-3 mb-4">
                     <CheckCircle2 className="w-5 h-5 text-[color:var(--severity-low)] mt-0.5 flex-shrink-0" />
                     <div className="flex-1">
@@ -133,15 +127,13 @@ export default function AssessmentResultPage() {
                       </div>
                     </div>
                   </div>
-                </CardContent>
-              </Card>
+              </GlassCard>
             </FadeIn>
           )}
 
           {/* 答题详情 */}
           <FadeIn delay={300}>
-            <Card className="mb-6 border border-border">
-              <CardContent className="pt-6">
+            <GlassCard hover={false}>
                 <div className="flex items-start gap-3 mb-4">
                   <FileText className="w-5 h-5 text-primary mt-0.5 flex-shrink-0" />
                   <h2 className="text-lg font-semibold">答题详情</h2>
@@ -160,8 +152,7 @@ export default function AssessmentResultPage() {
                     </div>
                   ))}
                 </div>
-              </CardContent>
-            </Card>
+            </GlassCard>
           </FadeIn>
 
           {/* 操作按鈕 */}
@@ -174,8 +165,7 @@ export default function AssessmentResultPage() {
 
           {/* 免责声明 */}
           <FadeIn delay={400}>
-            <Card className="bg-muted/30 border-border">
-              <CardContent className="pt-6">
+            <GlassCard hover={false} className="glass-no-border" edgeHighlight={false}>
                 <div className="text-token-body-sm text-muted-foreground space-y-2">
                   <p className="font-semibold text-foreground flex items-start gap-2">
                     <span className="text-lg">⚠️</span>
@@ -187,8 +177,7 @@ export default function AssessmentResultPage() {
                     <li>心理健康问题是可以得到帮助的，请不要犹豫寻求支持</li>
                   </ul>
                 </div>
-              </CardContent>
-            </Card>
+            </GlassCard>
           </FadeIn>
         </div>
       </div>

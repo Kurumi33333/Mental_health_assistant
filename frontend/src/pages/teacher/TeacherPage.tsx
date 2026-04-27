@@ -17,7 +17,7 @@ export default function TeacherPage() {
 
   return (
     <MainLayout>
-      <div className="h-full overflow-y-auto px-6 py-6">
+      <div className="h-full overflow-y-auto overflow-x-hidden px-4 py-6">
         <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
           <PageHeader title="教师看板" description="查看已授权班级的学生心理状态概览" />
           <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
