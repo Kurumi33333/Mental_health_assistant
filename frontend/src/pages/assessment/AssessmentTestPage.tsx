@@ -1,10 +1,10 @@
-import { useParams } from 'react-router-dom';
+import { Link, useParams } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft } from 'lucide-react';
+import { ChevronLeft, FileQuestion } from 'lucide-react';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { useAssessment } from '@/hooks';
-import { LoadingState, QuestionFlowCard } from '@/components/common';
+import { EmptyState, LoadingState, QuestionFlowCard } from '@/components/common';
 
 export default function AssessmentTestPage() {
   const { templateId } = useParams<{ templateId: string }>();
@@ -23,7 +23,22 @@ export default function AssessmentTestPage() {
   }
 
   if (!assessment.template || !assessment.currentQuestion) {
-    return null;
+    return (
+      <MainLayout>
+        <div className="flex h-full items-center justify-center px-4 py-6">
+          <EmptyState
+            icon={FileQuestion}
+            title="量表不存在或题目加载失败"
+            description="请返回量表列表后重新选择测评。"
+            action={(
+              <Button asChild variant="cta">
+                <Link to="/assessment">返回量表列表</Link>
+              </Button>
+            )}
+          />
+        </div>
+      </MainLayout>
+    );
   }
 
   const { currentQuestion } = assessment;

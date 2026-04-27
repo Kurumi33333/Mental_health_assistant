@@ -30,7 +30,7 @@ export default function ChatPage() {
   );
 
   const threadFallback = (
-    <div className="text-token-body h-full w-full flex items-center justify-center text-foreground/50">
+    <div className="text-token-body h-full w-full flex items-center justify-center text-muted-foreground">
       正在加载聊天模块...
     </div>
   );

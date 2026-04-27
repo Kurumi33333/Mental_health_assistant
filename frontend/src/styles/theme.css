@@ -2,13 +2,14 @@
   :root {
     /* 保留项目特化变量：噪点纹理。基础 token 统一由 generated/tokens.css 提供。 */
     --noise-texture: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.05'/%3E%3C/svg%3E");
-    /* panel 半透明玻璃底：由主题层统一管理，不放入 tokens 静态链路 */
-    --glass-panel: rgba(237, 228, 214, 0.6);
+    /* panel 半透明玻璃底：由主题 token 推导，避免局部色值游离。 */
+    --glass-panel: color-mix(in srgb, var(--bg-elevated) 64%, transparent);
     /* 玻璃与阴影协议：动态依赖语义变量，保证主题切换时一致。 */
     --shadow-card: none;
     --shadow-card-hover: none;
     --shadow-action-card-hover: none;
-    --shadow-cta-hover-glow: 0 var(--space-2) calc(var(--space-10) + var(--space-2)) color-mix(in srgb, var(--brand-primary) 34%, transparent);
+    --shadow-hover-glow: 0 var(--space-2) calc(var(--space-10) + var(--space-2)) color-mix(in srgb, var(--brand-primary) 30%, transparent);
+    --shadow-cta-hover-glow: var(--shadow-hover-glow);
     --shadow-message-user: none;
     --shadow-toast: none;
     --shadow-stat-indicator: none;
@@ -24,6 +25,7 @@
     --glass-bg-hover: color-mix(in srgb, var(--bg-surface) 16%, transparent);/* hover 时增强液态折射感 */
     --glass-border: color-mix(in srgb, var(--palette-neutral-white) 76%, transparent);/* 去暗化：边缘改为高光白边 */
     --glass-border-strong: color-mix(in srgb, var(--palette-neutral-white) 90%, transparent);/* 交互态高光增强 */
+    --border-emphasis: color-mix(in srgb, var(--brand-primary) 42%, var(--border-default));
     --glass-dark-bg: color-mix(in srgb, var(--bg-elevated) 26%, transparent);/* 深色玻璃维持同协议但提高层级 */
     --glass-dark-border: color-mix(in srgb, var(--palette-neutral-white) 84%, transparent);/* 去暗化：深层容器也使用高光白边 */
     --glass-edge-highlight: color-mix(in srgb, var(--palette-neutral-white) 88%, transparent);/* 液态边缘高光 */
@@ -115,7 +117,7 @@
     /* 添加噪点纹理叠加 */
     background-image: var(--noise-texture);
     color: var(--text-primary);
-    font-family: var(--font-chat);
+    font-family: var(--font-ui);
     font-size: var(--font-size-body);
     line-height: var(--line-height-body);
     letter-spacing: -0.011em;

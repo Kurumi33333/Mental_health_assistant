@@ -18,11 +18,11 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         type={type}
         className={cn(
           // 基础样式：44px高度 + 12px圆角
-          "flex h-11 w-full rounded-[var(--radius-md)]",
+          "flex h-[var(--interaction-button-height-md)] w-full rounded-[var(--radius-md)]",
           // 玻璃协议：统一复用 index.css 的 .glass 语义类
           "glass glass-field",
           // 内边距与字体
-          "px-4 py-2.5 text-token-body-sm text-foreground",
+          "px-[var(--space-4)] py-[var(--space-2)] text-token-body-sm text-foreground",
           // 温和的过渡效果
           "transition-[border-color,background-color,box-shadow] motion-duration-normal motion-ease-out",
           // 文件输入样式

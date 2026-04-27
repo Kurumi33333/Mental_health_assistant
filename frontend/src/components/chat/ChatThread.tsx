@@ -122,7 +122,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
   return (
     <ThreadPrimitive.Root className="flex h-full min-w-0 flex-1 flex-col self-stretch">
       {/* 可滚动区域 — 库自动管理 autoScroll / scrollToBottom */}
-      <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-scroll overflow-x-hidden scroll-smooth bg-[var(--bg)]">
+      <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden scroll-smooth bg-[var(--bg)]" style={{ scrollbarGutter: 'stable' }}>
         {/* 1. 欢迎界面 — 仅当消息为空时显示（无论对话是否存在） */}
         <AuiIf condition={(s) => s.thread.isEmpty}>
           <motion.div
@@ -169,9 +169,9 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
                             asChild
                           >
                             <SuggestionItemMotion
-                              className="group chat-message-text inline-flex items-start gap-3 w-auto max-w-[94%] md:max-w-[82%] px-0 py-0 text-left whitespace-normal text-foreground/62 hover:text-foreground/80 transition-colors outline-none focus-visible:text-foreground/88 focus-visible:underline focus-visible:underline-offset-4"
+                              className="group chat-message-text inline-flex items-start gap-3 w-auto max-w-[94%] md:max-w-[82%] px-0 py-0 text-left whitespace-normal text-muted-foreground hover:text-foreground transition-colors outline-none focus-visible:text-foreground focus-visible:underline focus-visible:underline-offset-4"
                             >
-                              <span className="pt-[1px] text-foreground/45 transition-colors group-hover:text-foreground/58 group-focus-visible:text-foreground/68">-</span>
+                              <span className="pt-[1px] text-muted-foreground transition-colors group-hover:text-foreground group-focus-visible:text-foreground">-</span>
                               <span>{question}</span>
                             </SuggestionItemMotion>
                           </ThreadPrimitive.Suggestion>

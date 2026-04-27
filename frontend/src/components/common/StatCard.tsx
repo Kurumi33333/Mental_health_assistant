@@ -55,7 +55,7 @@ export function StatCard({
 
           <div className="flex-1 min-w-0 mt-1">
             <h3 className={cn(
-              'truncate text-lg font-semibold text-foreground/90 transition-[color,transform] motion-duration-normal motion-ease-out group-hover:text-primary group-hover:-translate-y-px',
+              'truncate text-lg font-medium text-foreground/90 transition-[color,transform] motion-duration-normal motion-ease-out group-hover:text-primary group-hover:-translate-y-px',
               MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
             )}>
               {title}
@@ -67,7 +67,7 @@ export function StatCard({
         </header>
 
         <div className="flex-1 mt-auto">
-          <div className="text-[2.25rem] sm:text-[2.5rem] leading-none font-bold tracking-tighter text-foreground tabular-nums">
+          <div className="text-[2.25rem] sm:text-[2.5rem] leading-none font-semibold tracking-tighter text-foreground tabular-nums">
             {value}
           </div>
 

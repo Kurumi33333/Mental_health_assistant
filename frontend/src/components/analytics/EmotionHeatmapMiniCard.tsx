@@ -134,8 +134,8 @@ export function EmotionHeatmapMiniCard({ data, days, className }: EmotionHeatmap
             <CalendarDays className="h-5 w-5" strokeWidth={2} />
           </div>
           <div className="text-right">
-            <p className="text-token-meta font-medium uppercase tracking-wider text-foreground/70">情绪热力图</p>
-            <p className="mt-1 text-token-meta text-foreground/50">月历切换</p>
+            <p className="text-token-meta font-medium uppercase tracking-wider text-muted-foreground">情绪热力图</p>
+            <p className="mt-1 text-token-meta text-muted-foreground">月历切换</p>
           </div>
         </div>
 

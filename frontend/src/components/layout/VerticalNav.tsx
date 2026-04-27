@@ -38,7 +38,7 @@ export default function VerticalNav() {
       <Button
         variant="ghost"
         size="icon"
-        className="mb-2 hover:bg-accent"
+          className="mb-2 hover:bg-accent"
         onClick={() => navigate('/chat')}
         tooltip="首页"
         tooltipSide="right"

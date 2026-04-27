@@ -123,7 +123,7 @@ export const CHART_CONFIG = {
     labelStyle: {
       color: 'var(--text-primary)',
       fontWeight: 600,
-      marginBottom: '4px'
+      marginBottom: SPACING.xs
     },
     // 禁用Recharts自带的平移滑入动画，改用CSS淡入
     defaultProps: {
@@ -144,13 +144,13 @@ export const CHART_CONFIG = {
 // ============ 情绪热力图配置 (GitHub风格日历网格) ============
 export const HEATMAP_CONFIG = {
   defaultDays: 365,
-  emptyColor: 'var(--border-subtle)',
+  emptyColor: 'var(--bg-surface)',
   levels: [
-    { key: 'very_low', label: '轻微波动', min: 1, max: 20, color: COLORS.safe.light },
-    { key: 'low', label: '轻度负担', min: 21, max: 40, color: COLORS.safe.main },
-    { key: 'medium', label: '中等负担', min: 41, max: 60, color: COLORS.attention.main },
-    { key: 'high', label: '较高负担', min: 61, max: 80, color: 'var(--crisis-medium)' },
-    { key: 'very_high', label: '高负担', min: 81, max: 100, color: 'var(--crisis-high)' }
+    { key: 'very_low', label: '轻微波动', min: 1, max: 20, color: 'color-mix(in srgb, var(--brand-primary) 18%, var(--bg-surface) 82%)' },
+    { key: 'low', label: '轻度负担', min: 21, max: 40, color: 'color-mix(in srgb, var(--brand-primary) 36%, var(--bg-surface) 64%)' },
+    { key: 'medium', label: '中等负担', min: 41, max: 60, color: 'color-mix(in srgb, var(--severity-mid) 52%, var(--bg-surface) 48%)' },
+    { key: 'high', label: '较高负担', min: 61, max: 80, color: 'color-mix(in srgb, var(--crisis-medium) 70%, var(--bg-surface) 30%)' },
+    { key: 'very_high', label: '高负担', min: 81, max: 100, color: 'color-mix(in srgb, var(--crisis-high) 76%, var(--bg-surface) 24%)' }
   ]
 } as const;
 

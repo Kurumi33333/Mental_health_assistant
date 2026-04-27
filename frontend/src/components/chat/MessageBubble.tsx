@@ -123,7 +123,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                     tooltipDelayDuration={360}
                     onClick={() => showActionToast('已复制消息')}
                   >
-                    <Copy size={12} />
+                    <Copy size={14} />
                   </ActionBar.Item>
                 </ActionBarPrimitive.Copy>
 
@@ -139,7 +139,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                       showActionToast('正在重新生成回答...');
                     }}
                   >
-                    <RefreshCw size={12} />
+                      <RefreshCw size={14} />
                   </ActionBar.Item>
 
                   <ActionBarPrimitive.FeedbackPositive asChild>
@@ -151,7 +151,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                       tooltipDelayDuration={360}
                       onClick={() => showActionToast('已收到你的正向反馈')}
                     >
-                      <ThumbsUp size={12} />
+                      <ThumbsUp size={14} />
                     </ActionBar.Item>
                   </ActionBarPrimitive.FeedbackPositive>
 
@@ -164,7 +164,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                       tooltipDelayDuration={360}
                       onClick={() => showActionToast('感谢反馈，我会继续优化回答')}
                     >
-                      <ThumbsDown size={12} />
+                      <ThumbsDown size={14} />
                     </ActionBar.Item>
                   </ActionBarPrimitive.FeedbackNegative>
                 </>
@@ -195,7 +195,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                     tooltipDelayDuration={260}
                     onClick={() => showActionToast('已复制消息')}
                   >
-                    <Copy size={12} />
+                    <Copy size={14} />
                   </ActionBar.Item>
                 </ActionBarPrimitive.Copy>
               </ActionBar.Root>

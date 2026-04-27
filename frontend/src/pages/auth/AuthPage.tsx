@@ -76,7 +76,7 @@ export default function AuthPage() {
     <div className="min-h-screen flex items-center justify-center p-4 relative bg-background">
       <Card className="w-full max-w-md glass-elevated relative z-10">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-bold">
+          <CardTitle className="text-2xl font-semibold">
             {isLogin ? '欢迎回来' : '创建账号'}
           </CardTitle>
           <CardDescription className="text-token-body-sm">

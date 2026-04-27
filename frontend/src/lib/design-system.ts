@@ -22,10 +22,11 @@ const SHARED = TOKENS.shared;
  * 规则：卡片 > 按钮 > 标签 > 指示器
  */
 export const BORDER_RADIUS = {
-  xs: '4px',
+  xs: SHARED['radius-xs'],
   sm: SHARED['radius-sm'],
   md: SHARED['radius-md'],
   lg: SHARED['radius-lg'],
+  xl: SHARED['radius-xl'],
 } as const;
 
 // ============ 极简语义配色系统 ============

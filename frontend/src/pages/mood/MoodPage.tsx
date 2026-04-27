@@ -159,7 +159,7 @@ export default function MoodPage() {
 
   return (
     <MainLayout>
-      <div className="mx-auto h-full w-full max-w-6xl overflow-x-hidden overflow-y-scroll px-4 py-6">
+      <div className="mx-auto h-full w-full max-w-6xl overflow-x-hidden overflow-y-auto px-4 py-6">
         <PageEntrance>
           <PageHeader
             title="情绪打卡"
@@ -177,7 +177,7 @@ export default function MoodPage() {
                 <div className="space-y-5 rounded-[var(--radius-xl)] border border-border/60 bg-background/30 p-5">
                   <div className="flex items-start justify-between gap-4">
                     <div>
-                      <h2 className="text-xl font-bold text-foreground">情绪打卡</h2>
+                      <h2 className="text-xl font-semibold text-foreground">情绪打卡</h2>
                       <p className="mt-1 text-token-body-sm text-muted-foreground">沿着提示一步步完成记录。</p>
                     </div>
                     <AppTooltip

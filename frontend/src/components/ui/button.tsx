@@ -5,10 +5,16 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 import { AppTooltip } from "@/components/ui/tooltip"
 
-const CTA_GLOW_VARIANT_STYLES =
+const PRIMARY_CTA_VARIANT_STYLES =
+  "bg-primary text-primary-foreground border-[color:var(--brand-primary)] shadow-[var(--shadow-card)] " +
+  "hover:bg-[color:var(--brand-primary)] hover:border-[color:var(--border-emphasis)] hover:shadow-[var(--shadow-hover-glow)] " +
+  "active:bg-[color:color-mix(in_srgb,var(--brand-primary)_88%,var(--text-primary)_12%)] " +
+  "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out"
+
+const SECONDARY_CTA_VARIANT_STYLES =
   "bg-primary/10 text-primary border-transparent shadow-[var(--shadow-card)] " +
-  "hover:bg-[color:color-mix(in_srgb,var(--brand-primary)_30%,transparent)] hover:text-primary hover:border-transparent hover:shadow-[var(--shadow-cta-hover-glow)] " +
-  "active:bg-[color:color-mix(in_srgb,var(--brand-primary)_38%,transparent)] " +
+  "hover:bg-[color:color-mix(in_srgb,var(--brand-primary)_24%,transparent)] hover:text-primary hover:border-[color:var(--border-emphasis)] hover:shadow-none " +
+  "active:bg-[color:color-mix(in_srgb,var(--brand-primary)_32%,transparent)] " +
   "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out"
 
 const SEND_BUTTON_VARIANT_STYLES =
@@ -41,17 +47,15 @@ const buttonVariants = cva(
   {
     variants: {
       variant: {
-        // 主按钮：使用设计系统的trust主色（柔和蓝），确保可点击性
+        // Primary：实底主色，用于登录、开始测评、提交等全局主操作
         default:
-          "bg-primary text-primary-foreground shadow-[var(--shadow-card)] " +
-          "hover:bg-primary/90 hover:shadow-[var(--shadow-card-hover)] " +
-          "active:bg-primary/85",
+          PRIMARY_CTA_VARIANT_STYLES,
         
-        // 主 CTA：中性强调态（不占用发送按钮的专用绿色语义）
-        cta: CTA_GLOW_VARIANT_STYLES,
+        // Primary CTA：与 default 保持一致，供业务语义显式使用
+        cta: PRIMARY_CTA_VARIANT_STYLES,
 
-        // 兼容旧用法（逐步迁移到 cta）
-        glow: CTA_GLOW_VARIANT_STYLES,
+        // Secondary CTA：浅底，用于次级引导
+        glow: SECONDARY_CTA_VARIANT_STYLES,
 
         // 发送按钮：唯一彩色 CTA，统一由 --accent-brand 驱动
         send: SEND_BUTTON_VARIANT_STYLES,
@@ -68,11 +72,9 @@ const buttonVariants = cva(
           "hover:bg-accent/55 hover:border-border " +
           "active:bg-accent/70",
         
-        // 次要按钮：柔和的灰色背景
+        // Secondary：浅底次级操作
         secondary:
-          "bg-secondary/80 text-secondary-foreground " +
-          "hover:bg-secondary " +
-          "active:bg-secondary/90",
+          SECONDARY_CTA_VARIANT_STYLES,
         
         // 幽灵按钮：极轻的hover反馈
         ghost: 
@@ -121,13 +123,13 @@ const buttonVariants = cva(
       },
       size: {
         // 按钮尺寸：遵循MD圆角（12px）和最小44px高度
-        default: "h-[var(--interaction-button-height-md)] px-5 py-2.5 rounded-[var(--radius-md)]",  // 44px高度
-        sm: "text-token-button-sm h-[var(--interaction-button-height-sm)] px-3.5 rounded-[var(--radius-md)]", // 36px高度
-        lg: "h-[var(--interaction-button-height-lg)] px-6 rounded-[var(--radius-md)]",              // 48px高度
+        default: "h-[var(--interaction-button-height-md)] px-[var(--space-5)] py-[var(--space-2)] rounded-[var(--radius-md)]",  // 44px高度
+        sm: "text-token-button-sm h-[var(--interaction-button-height-sm)] px-[var(--space-3)] py-[var(--space-2)] rounded-[var(--radius-md)]", // 36px高度
+        lg: "h-[var(--interaction-button-height-lg)] px-[var(--space-6)] py-[var(--space-3)] rounded-[var(--radius-md)]",              // 48px高度
         icon: "h-[var(--interaction-button-height-md)] w-[var(--interaction-button-height-md)] rounded-[var(--radius-md)]", // 标准图标按钮
-        iconMd: "h-10 w-10 rounded-[var(--radius-pill)] p-0",    // 聊天发送/停止按钮（40px圆形）
-        iconSm: "h-7 w-7 rounded-[var(--radius-sm)] p-0",        // 紧凑图标按钮
-        iconXs: "h-6 w-6 rounded-[var(--radius-sm)] p-0",        // 超紧凑图标按钮
+        iconMd: "h-[var(--space-10)] w-[var(--space-10)] rounded-[var(--radius-pill)] p-0",    // 聊天发送/停止按钮（40px圆形）
+        iconSm: "h-[var(--space-8)] w-[var(--space-8)] rounded-[var(--radius-sm)] p-0",        // 紧凑图标按钮
+        iconXs: "h-[var(--space-6)] w-[var(--space-6)] rounded-[var(--radius-sm)] p-0",        // 超紧凑图标按钮
       },
     },
     defaultVariants: {

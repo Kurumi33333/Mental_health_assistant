@@ -281,7 +281,7 @@ export default function ProfilePage() {
 
   return (
     <MainLayout>
-      <div className="h-full overflow-y-scroll overflow-x-hidden px-4 py-6">
+      <div className="h-full overflow-y-auto overflow-x-hidden px-4 py-6">
         <div className="mx-auto w-full max-w-5xl">
           <PageEntrance>
             <PageHeader title="个人中心" description="查看您的个人信息和使用记录" />
@@ -342,7 +342,7 @@ export default function ProfilePage() {
                                 </div>
                                 <div className="text-right ml-4">
                                   <div className={cn(
-                                    'text-xl font-bold text-foreground group-hover:text-primary transition-colors',
+                                    'text-xl font-semibold text-foreground group-hover:text-primary transition-colors',
                                     MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
                                   )}>{record.total_score}</div>
                                   <div

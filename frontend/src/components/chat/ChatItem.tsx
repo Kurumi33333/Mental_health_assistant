@@ -68,7 +68,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
   }, [saveEdit]);
 
   const itemBgClass = isActive ? "bg-[var(--sidebar-active)]" : "hover:bg-[var(--glass-bg-hover)]";
-  const titleColorClass = isActive ? "text-foreground/95" : "text-foreground/70";
+  const titleColorClass = isActive ? "text-foreground" : "text-muted-foreground";
 
   // 编辑模式
   if (isEditing) {
@@ -104,7 +104,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
               tooltipDelayDuration={240}
               aria-label="保存"
             >
-              <Check className="h-3 w-3" />
+              <Check className="h-3.5 w-3.5" />
             </Button>
             <Button
               variant="iconGlass"
@@ -119,7 +119,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
               tooltipDelayDuration={240}
               aria-label="取消"
             >
-              <X className="h-3 w-3" />
+              <X className="h-3.5 w-3.5" />
             </Button>
           </div>
         </div>
@@ -143,7 +143,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
                 {title}
               </div>
             </AppTooltip>
-            <MessageTime time={timestamp} className="text-token-meta mt-0.5 block text-foreground/35" />
+            <MessageTime time={timestamp} className="text-token-meta mt-0.5 block text-muted-foreground" />
           </div>
 
           <ActionBar.Root
@@ -161,7 +161,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
               onClick={() => onPin?.(id)}
               disabled={isSaving}
             >
-              <Pin className="h-3 w-3" />
+              <Pin className="h-3.5 w-3.5" />
             </ActionBar.Item>
             <ActionBar.Item
               label="重命名"
@@ -172,7 +172,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
               onClick={() => startEdit()}
               disabled={isSaving}
             >
-              <Pencil className="h-3 w-3" />
+              <Pencil className="h-3.5 w-3.5" />
             </ActionBar.Item>
             <ActionBar.Item
               label="删除"
@@ -184,7 +184,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
               onClick={() => startDelete()}
               disabled={isSaving}
             >
-              <Trash2 className="h-3 w-3" />
+              <Trash2 className="h-3.5 w-3.5" />
             </ActionBar.Item>
           </ActionBar.Root>
         </div>

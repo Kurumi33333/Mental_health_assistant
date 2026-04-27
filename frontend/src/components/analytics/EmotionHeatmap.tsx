@@ -229,12 +229,12 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
             disabled={selectedMonthIndex <= 0}
             onClick={() => setMonthOffsetFromLatest(v => Math.min(latestMonthIndex, v + 1))}
           >
-            <ChevronLeft className="h-5 w-5" />
+            <ChevronLeft className="h-4 w-4" />
           </Button>
 
           <div className="flex flex-col items-center gap-1">
             <div className="flex items-center gap-2 text-token-body-sm font-semibold text-foreground tracking-tight">
-              <Calendar className="h-3.5 w-3.5 text-primary opacity-70" />
+              <Calendar className="h-4 w-4 text-primary opacity-70" />
               {selectedMonth?.label ?? '-'}
             </div>
             <div className="text-token-meta font-medium text-muted-foreground/70 uppercase tracking-widest leading-none">
@@ -249,14 +249,14 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
             disabled={selectedMonthIndex >= latestMonthIndex}
             onClick={() => setMonthOffsetFromLatest(v => Math.max(0, v - 1))}
           >
-            <ChevronRight className="h-5 w-5" />
+            <ChevronRight className="h-4 w-4" />
           </Button>
         </div>
 
         {/* 优化的网格布局 */}
         <div className="grid grid-cols-7 gap-2 justify-items-center mb-6">
           {WEEKDAY_LABELS.map(label => (
-            <span key={label} className="text-token-meta font-bold text-muted-foreground/50 uppercase">
+            <span key={label} className="text-token-meta font-medium text-muted-foreground uppercase">
               {label}
             </span>
           ))}

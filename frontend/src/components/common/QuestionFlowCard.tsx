@@ -63,7 +63,7 @@ export function QuestionFlowCard<TValue extends string | number>({
       <div className={`mb-6 transition-opacity motion-duration-normal ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
         <div className="mb-3 flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-foreground">{title}</h2>
+            <h2 className="text-xl font-semibold text-foreground">{title}</h2>
             {subtitle && <p className="mt-1 text-token-body-sm text-muted-foreground">{subtitle}</p>}
           </div>
           {answeredCountLabel && <div className="pt-0.5 text-token-body-sm text-muted-foreground">{answeredCountLabel}</div>}
@@ -81,7 +81,7 @@ export function QuestionFlowCard<TValue extends string | number>({
       <Card className={`mb-8 border border-border transition-opacity motion-duration-normal delay-75 ${isAnimating ? 'opacity-100' : 'opacity-0'}`}>
         <CardContent className="pt-6 pb-6">
           <div className="mb-6">
-            <div className="mb-4 text-token-body font-semibold text-muted-foreground">{prompt}</div>
+            <div className="mb-4 text-token-body font-medium text-muted-foreground">{prompt}</div>
             {description && <p className="text-token-body leading-relaxed text-muted-foreground">{description}</p>}
           </div>
 
@@ -96,10 +96,10 @@ export function QuestionFlowCard<TValue extends string | number>({
                   aria-label={option.label}
                   onClick={() => onSelect(option.value)}
                   className={[
-                    'flex w-full flex-col items-center justify-center rounded-[var(--radius-xl)] border text-center transition-colors motion-duration-normal motion-ease-out',
+                    'focus-ring-soft flex w-full flex-col items-center justify-center rounded-[var(--radius-xl)] border text-center transition-colors motion-duration-normal motion-ease-out focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background',
                     optionHeightClass,
                     isSelected
-                      ? 'border-primary/45 bg-primary text-primary-foreground'
+                      ? 'border-primary/45 bg-primary text-primary-foreground hover:border-primary/65'
                       : 'border-border/60 bg-background/45 text-foreground hover:border-primary/35 hover:bg-accent/55',
                   ].join(' ')}
                 >
