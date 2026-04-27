@@ -39,7 +39,6 @@ export function BaseChart({
     <GlassCard
       className={cn("glass-card-spotlight overflow-hidden", className)}
       hover={false}
-      edgeHighlight={false}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >

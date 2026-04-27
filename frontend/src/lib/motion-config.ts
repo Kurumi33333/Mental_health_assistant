@@ -576,18 +576,26 @@ export const FRAMER_MOTION = {
     },
     welcomePhysics: {
       playfieldHeightPx: 340,// 迎新气泡运动场地高度，需配合组件内的绝对定位调整
+      safeInsetPx: 32,// 泡泡运动安全区，预留阴影空间，避免阴影贴到裁剪边界形成硬边
       wallThicknessPx: 55,// 碰撞墙厚度，增大该值可避免气泡在边界处卡住
       bubbleRadiiPx: [76, 72, 78, 74],// 气泡半径范围，随机取值增加运动多样性
-      restitution: 10,// 碰撞弹性，接近1时碰撞更有弹性，接近0时更像粘球
-      friction: 0.01,// 摩擦力，增大该值可让气泡更快停下来，减小该值可让气泡持续运动
-      frictionAir: 0.013,// 空气阻力，增大该值可让气泡更快停下来，减小该值可让气泡持续运动
-      initialVelocity: 1,// 初始速度，增大该值可让气泡飞得更快更远，减小该值可让气泡更温和地展开
-      maxSpeed: 0.96,// 速度上限，增大该值可让气泡飞得更快，减小该值可让气泡运动更受控
-      wanderForce: 0.00042,// 基础游走推力，决定泡泡持续漂移的强度
-      wanderJitterForce: 0.003,// 游走推力波动幅度，增加后随机感更强
-      wanderFrequencyHz: 1,// 游走主频，越低越平滑，越高越活跃
-      wanderEnvelopeHz: 0.06,// 推力包络频率，控制快慢节奏变化
-      centerPullForce: 0.0001,// 轻微回中心力，避免泡泡长期贴边滑行
+      restitution: 0.82,// 碰撞弹性，低于1可避免硬弹跳，让碰撞更柔和
+      friction: 0.02,// 摩擦力，增大后减少僵硬反复弹跳
+      frictionAir: 0.032,// 空气阻力，控制漂移速度，提升舒缓感
+      initialVelocity: 0.42,// 初始速度，降低起步冲击感
+      maxSpeed: 0.42,// 速度上限，限制泡泡快速横穿造成的机械感
+      wanderForce: 0.00016,// 基础游走推力，保持轻微持续漂移
+      wanderJitterForce: 0.00082,// 游走推力波动幅度，降低突发加速度
+      wanderFrequencyHz: 0.28,// 游走主频，降低后运动更慢更平滑
+      wanderEnvelopeHz: 0.035,// 推力包络频率，形成更长周期的呼吸式节奏
+      centerPullForce: 0.00018,// 轻微回中心力，避免泡泡长期贴边滑行
+      visualLerp: 0.12,// 视觉位置追踪物理目标的平滑系数，降低刚体修正带来的顿挫
+      softRepelDistancePx: 18,// 泡泡之间提前避让的距离，减少硬碰撞
+      softRepelForce: 0.00018,// 泡泡之间软排斥力，保持轻柔分离
+      edgeSoftZonePx: 48,// 接近边界时提前转向的软边界区域
+      edgeSoftForce: 0.00028,// 软边界回推力，减少撞墙反弹感
+      speedSoftLimitStartRatio: 0.72,// 速度接近上限前开始软阻尼，避免突然截断
+      speedSoftDamping: 0.24,// 速度软阻尼强度
     },
     mount: {
       reducedDuration: 0.1,

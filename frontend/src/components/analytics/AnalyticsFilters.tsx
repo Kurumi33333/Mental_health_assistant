@@ -34,7 +34,6 @@ export function AnalyticsFilters({
       className="glass-card-spotlight p-6"
       contentClassName="p-0"
       hover={false}
-      edgeHighlight={false}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >

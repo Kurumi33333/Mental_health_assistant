@@ -51,7 +51,6 @@ export function AssessmentCard({
       className={cn("glass-card-spotlight pressable-card p-6 group h-full", className)}
       contentClassName="p-0 pressable-card-content"
       hover={false}
-      edgeHighlight={false}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >

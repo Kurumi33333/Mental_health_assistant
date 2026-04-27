@@ -27,7 +27,7 @@ description: Reuse the project's existing liquid glass card patterns, hover effe
 优先级规则：
 
 1. 先复用 `frontend/src/components/common/GlassCard.tsx`
-2. 再复用 `.glass-card` / `.glass-card-interactive` / `.glass-no-border` / `.glass-card-spotlight`
+2. 再复用 `.glass-card` / `.glass-card-interactive` / `.glass-no-border` / `.glass-card-spotlight`（全局已统一为重质感液态玻璃协议）
 3. 需要鼠标高光追踪时，接入 `frontend/src/hooks/useGlassCardSpotlight.ts`
 4. 不要在业务组件里重复实现近似的渐变、高光、内阴影、伪元素描边、hover 玻璃反馈
 
@@ -44,9 +44,9 @@ description: Reuse the project's existing liquid glass card patterns, hover effe
    - 需要 hover 浮起 + 鼠标高光追踪：在 `GlassCard` 上叠加 `.glass-card-spotlight`，并接入 `frontend/src/hooks/useGlassCardSpotlight.ts`
 
 2. 默认关闭轮廓描边。
-   - `GlassCard` 的 `edgeHighlight` 默认已视为关闭
-   - 只有确实需要强调卡片轮廓时，才显式开启
-   - 若出现“棕色边框”，先检查 `.glass-card::before` / `.glass-card::after` 与 `edgeHighlight`，不要先怀疑布局缝隙
+   - `GlassCard` 的 `edgeHighlight` 默认已开启（重质感液态玻璃需要边缘高光）
+   - 只有确实需要无描边拼接（例如贴边拼接容器）时，才显式关闭
+   - 若出现“棕色边框”，先检查 `.glass-card::before` / `.glass-card::after` 与 `edgeHighlight`，再判断是否应改为 `.glass-no-border`
 
 3. 为交互卡片选择合适协议。
    - 普通 hover：复用 `.glass-card-interactive`
@@ -68,7 +68,7 @@ description: Reuse the project's existing liquid glass card patterns, hover effe
 
 - 复用 `frontend/src/components/common/GlassCard.tsx`
 - 使用默认 `.glass-card`
-- 默认保持 `edgeHighlight` 关闭
+- 默认保持 `edgeHighlight` 开启
 
 ### B. Spotlight 卡片
 
@@ -79,7 +79,7 @@ description: Reuse the project's existing liquid glass card patterns, hover effe
 ## Forbidden patterns
 
 - 在业务组件重新手写一份玻璃渐变、伪元素高光、内阴影、hover 浮起协议
-- 不经评估就直接覆写 `.glass-card` 的局部变量或伪元素行为
+- 不经评估就直接覆写 `.glass-card` / `.glass-card-spotlight` 的局部变量或伪元素行为
 - 在业务组件里复制 `frontend/src/hooks/useGlassCardSpotlight.ts` 的鼠标坐标计算逻辑
 - 将“棕色边框”先归因到容器布局，而不先检查 `edgeHighlight` 与伪元素高光链路
 

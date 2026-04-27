@@ -119,7 +119,6 @@ export function EmotionHeatmapMiniCard({ data, days, className }: EmotionHeatmap
     <GlassCard
       className={cn('glass-card-spotlight overflow-hidden group', className)}
       hover={false}
-      edgeHighlight={false}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >

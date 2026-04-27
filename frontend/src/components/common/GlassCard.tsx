@@ -25,7 +25,7 @@ export function GlassCard({
     headerClassName,
     contentClassName,
     hover = true,
-    edgeHighlight = false,
+    edgeHighlight = true,
     ...props
 }: GlassCardProps) {
     return (

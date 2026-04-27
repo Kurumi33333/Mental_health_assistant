@@ -16,6 +16,7 @@ const MATTER_MAX_ACCUMULATED_MS = MATTER_MAX_DELTA_MS * 2;
 
 export interface WelcomeBubblePhysicsConfig {
   playfieldHeightPx: number;
+  safeInsetPx: number;
   wallThicknessPx: number;
   bubbleRadiiPx: readonly number[];
   restitution: number;
@@ -28,6 +29,13 @@ export interface WelcomeBubblePhysicsConfig {
   wanderFrequencyHz: number;
   wanderEnvelopeHz: number;
   centerPullForce: number;
+  visualLerp: number;
+  softRepelDistancePx: number;
+  softRepelForce: number;
+  edgeSoftZonePx: number;
+  edgeSoftForce: number;
+  speedSoftLimitStartRatio: number;
+  speedSoftDamping: number;
 }
 
 interface UseWelcomeBubblePhysicsOptions {
@@ -76,30 +84,33 @@ export function useWelcomeBubblePhysics({
       (_, index) => physicsConfig.bubbleRadiiPx[index] ?? physicsConfig.bubbleRadiiPx[physicsConfig.bubbleRadiiPx.length - 1],
     );
 
+    const safeInset = physicsConfig.safeInsetPx;
     let containerWidth = Math.max(playfieldElement.clientWidth, 1);
     let containerHeight = Math.max(playfieldElement.clientHeight, 1);
+    let simulationWidth = Math.max(containerWidth - safeInset * 2, 1);
+    let simulationHeight = Math.max(containerHeight - safeInset * 2, 1);
     let wallBodies: MatterBody[] = [];
     let animationFrameId = 0;
     let previousFrameAt = 0;
     let accumulatedDeltaMs = 0;
 
     const createWalls = (): MatterBody[] => {
-      const halfWidth = containerWidth / 2;
-      const halfHeight = containerHeight / 2;
+      const halfWidth = simulationWidth / 2;
+      const halfHeight = simulationHeight / 2;
       const wallThickness = physicsConfig.wallThicknessPx;
 
       return [
-        Bodies.rectangle(halfWidth, -wallThickness / 2, containerWidth, wallThickness, { isStatic: true }),
-        Bodies.rectangle(halfWidth, containerHeight + wallThickness / 2, containerWidth, wallThickness, { isStatic: true }),
-        Bodies.rectangle(-wallThickness / 2, halfHeight, wallThickness, containerHeight, { isStatic: true }),
-        Bodies.rectangle(containerWidth + wallThickness / 2, halfHeight, wallThickness, containerHeight, { isStatic: true }),
+        Bodies.rectangle(halfWidth, -wallThickness / 2, simulationWidth, wallThickness, { isStatic: true }),
+        Bodies.rectangle(halfWidth, simulationHeight + wallThickness / 2, simulationWidth, wallThickness, { isStatic: true }),
+        Bodies.rectangle(-wallThickness / 2, halfHeight, wallThickness, simulationHeight, { isStatic: true }),
+        Bodies.rectangle(simulationWidth + wallThickness / 2, halfHeight, wallThickness, simulationHeight, { isStatic: true }),
       ];
     };
 
     const bubbleBodies = radii.map((radius, index) => {
       const horizontalSeed = (index + 1) / (radii.length + 1);
       const verticalBand = index % 2 === 0 ? 0.36 : 0.64;
-      const body = Bodies.circle(containerWidth * horizontalSeed, containerHeight * verticalBand, radius, {
+      const body = Bodies.circle(simulationWidth * horizontalSeed, simulationHeight * verticalBand, radius, {
         restitution: physicsConfig.restitution,
         friction: physicsConfig.friction,
         frictionAir: physicsConfig.frictionAir,
@@ -114,6 +125,11 @@ export function useWelcomeBubblePhysics({
       return body;
     });
 
+    const visualPositions = bubbleBodies.map((body) => ({
+      x: body.position.x,
+      y: body.position.y,
+    }));
+
     const wanderSeeds = bubbleBodies.map(() => ({
       phaseX: Math.random() * Math.PI * 2,
       phaseY: Math.random() * Math.PI * 2,
@@ -127,14 +143,16 @@ export function useWelcomeBubblePhysics({
         if (!bubbleNode || !radius) {
           return;
         }
-        bubbleNode.style.left = `${body.position.x - radius}px`;
-        bubbleNode.style.top = `${body.position.y - radius}px`;
+        const visual = visualPositions[index] ?? body.position;
+        visual.x += (body.position.x - visual.x) * physicsConfig.visualLerp;
+        visual.y += (body.position.y - visual.y) * physicsConfig.visualLerp;
+        bubbleNode.style.transform = `translate3d(${safeInset + visual.x - radius}px, ${safeInset + visual.y - radius}px, 0)`;
       });
     };
 
     const clampBubblePosition = (body: MatterBody, radius: number) => {
-      const clampedX = Math.min(Math.max(body.position.x, radius), containerWidth - radius);
-      const clampedY = Math.min(Math.max(body.position.y, radius), containerHeight - radius);
+      const clampedX = Math.min(Math.max(body.position.x, radius), simulationWidth - radius);
+      const clampedY = Math.min(Math.max(body.position.y, radius), simulationHeight - radius);
       if (clampedX !== body.position.x || clampedY !== body.position.y) {
         Body.setPosition(body, { x: clampedX, y: clampedY });
       }
@@ -142,15 +160,64 @@ export function useWelcomeBubblePhysics({
 
     const limitBubbleSpeed = (body: MatterBody) => {
       const currentSpeed = Math.hypot(body.velocity.x, body.velocity.y);
-      if (currentSpeed === 0 || currentSpeed <= physicsConfig.maxSpeed) {
+      const softLimitStart = physicsConfig.maxSpeed * physicsConfig.speedSoftLimitStartRatio;
+      if (currentSpeed === 0 || currentSpeed <= softLimitStart) {
         return;
       }
 
-      const ratio = physicsConfig.maxSpeed / currentSpeed;
+      const overspeedRatio = Math.min((currentSpeed - softLimitStart) / Math.max(physicsConfig.maxSpeed - softLimitStart, 0.001), 1);
+      const targetSpeed = currentSpeed - (currentSpeed - physicsConfig.maxSpeed) * physicsConfig.speedSoftDamping * overspeedRatio;
+      const ratio = Math.min(targetSpeed, physicsConfig.maxSpeed) / currentSpeed;
       Body.setVelocity(body, {
         x: body.velocity.x * ratio,
         y: body.velocity.y * ratio,
       });
+    };
+
+    const applySoftEdgeForce = (body: MatterBody) => {
+      const zone = physicsConfig.edgeSoftZonePx;
+      const force = physicsConfig.edgeSoftForce;
+      const leftDepth = Math.max(zone - body.position.x, 0) / zone;
+      const rightDepth = Math.max(body.position.x - (simulationWidth - zone), 0) / zone;
+      const topDepth = Math.max(zone - body.position.y, 0) / zone;
+      const bottomDepth = Math.max(body.position.y - (simulationHeight - zone), 0) / zone;
+
+      const x = (leftDepth * leftDepth - rightDepth * rightDepth) * force;
+      const y = (topDepth * topDepth - bottomDepth * bottomDepth) * force;
+
+      if (x !== 0 || y !== 0) {
+        Body.applyForce(body, body.position, { x, y });
+      }
+    };
+
+    const applySoftBubbleRepulsion = () => {
+      const repelDistance = physicsConfig.softRepelDistancePx;
+      const repelForce = physicsConfig.softRepelForce;
+
+      for (let i = 0; i < bubbleBodies.length; i += 1) {
+        for (let j = i + 1; j < bubbleBodies.length; j += 1) {
+          const bodyA = bubbleBodies[i];
+          const bodyB = bubbleBodies[j];
+          const radiusA = radii[i] ?? 0;
+          const radiusB = radii[j] ?? 0;
+          const dx = bodyB.position.x - bodyA.position.x;
+          const dy = bodyB.position.y - bodyA.position.y;
+          const distance = Math.hypot(dx, dy) || 1;
+          const triggerDistance = radiusA + radiusB + repelDistance;
+
+          if (distance >= triggerDistance) {
+            continue;
+          }
+
+          const strength = ((triggerDistance - distance) / triggerDistance) ** 2 * repelForce;
+          const nx = dx / distance;
+          const ny = dy / distance;
+          const force = { x: nx * strength, y: ny * strength };
+
+          Body.applyForce(bodyA, bodyA.position, { x: -force.x, y: -force.y });
+          Body.applyForce(bodyB, bodyB.position, force);
+        }
+      }
     };
 
     const applyWanderForce = (body: MatterBody, index: number, nowMs: number) => {
@@ -178,14 +245,14 @@ export function useWelcomeBubblePhysics({
         y: (yWave / vectorLength) * forceMagnitude,
       });
 
-      const centerX = containerWidth / 2;
-      const centerY = containerHeight / 2;
+      const centerX = simulationWidth / 2;
+      const centerY = simulationHeight / 2;
       const toCenterX = centerX - body.position.x;
       const toCenterY = centerY - body.position.y;
       const distanceToCenter = Math.hypot(toCenterX, toCenterY);
 
       if (distanceToCenter > 0) {
-        const normalizedDistance = Math.min(distanceToCenter / Math.max(containerWidth, containerHeight), 1);
+        const normalizedDistance = Math.min(distanceToCenter / Math.max(simulationWidth, simulationHeight), 1);
         const centerPullMagnitude = physicsConfig.centerPullForce * normalizedDistance;
 
         Body.applyForce(body, body.position, {
@@ -227,8 +294,11 @@ export function useWelcomeBubblePhysics({
       accumulatedDeltaMs = Math.min(accumulatedDeltaMs + frameDeltaMs, MATTER_MAX_ACCUMULATED_MS);
 
       bubbleBodies.forEach((body, index) => {
+        applySoftEdgeForce(body);
         applyWanderForce(body, index, now);
       });
+
+      applySoftBubbleRepulsion();
 
       while (accumulatedDeltaMs >= MATTER_MAX_DELTA_MS) {
         Engine.update(engine, MATTER_MAX_DELTA_MS);
@@ -246,6 +316,8 @@ export function useWelcomeBubblePhysics({
     const resizeObserver = new ResizeObserver(() => {
       containerWidth = Math.max(playfieldElement.clientWidth, 1);
       containerHeight = Math.max(playfieldElement.clientHeight, 1);
+      simulationWidth = Math.max(containerWidth - safeInset * 2, 1);
+      simulationHeight = Math.max(containerHeight - safeInset * 2, 1);
       rebuildWalls();
     });
 

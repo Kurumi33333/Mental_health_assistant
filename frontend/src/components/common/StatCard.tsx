@@ -36,7 +36,6 @@ export function StatCard({
       className={cn("glass-card-spotlight p-6 group h-full justify-between", className)}
       contentClassName="p-0 flex flex-col h-full"
       hover={false}
-      edgeHighlight={false}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
     >

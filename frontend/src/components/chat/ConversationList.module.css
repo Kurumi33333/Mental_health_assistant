@@ -20,34 +20,19 @@
 .searchBox {
   position: relative;
   width: 100%;
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-input-capsule);
-  transition: transform var(--motion-duration-normal) var(--motion-easing-out),
-              box-shadow var(--motion-duration-normal) var(--motion-easing-out);
-}
-
-.searchBox:hover,
-.searchBox:focus-within {
-  box-shadow: var(--shadow-input-capsule-hover);
-  transform: translateY(calc(var(--space-1) / -2));
+  border-radius: var(--radius-pill);
 }
 
 .searchInput {
   width: 100%;
   height: var(--interaction-button-height-md);
-  border-radius: var(--radius-md);
-  border-color: transparent;
-  background-color: hsl(var(--primary) / 0.1);
+  border-radius: var(--radius-pill);
+  background-color: transparent;
   font-size: var(--font-size-body-sm);
 }
 
-.searchInput:hover,
 .searchInput:focus-visible {
-  background-color: hsl(var(--primary) / 0.1);
-}
-
-.searchInput:focus-visible {
-  border-color: hsl(var(--primary) / 0.55);
+  box-shadow: none;
 }
 
 .groupHeader {

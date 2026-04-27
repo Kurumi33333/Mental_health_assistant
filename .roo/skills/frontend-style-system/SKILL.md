@@ -70,8 +70,8 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
   - duration/ease 统一从 `MOTION` / `TRANSITIONS` / `FRAMER_MOTION` 读取。
 - 全站毛玻璃效果必须复用 `frontend/src/index.css` 的统一玻璃协议：`--glass-*` 变量与 `.glass-*` 语义类（如 `.glass-surface`、`.glass-pill`）；禁止在业务组件重复定义 `background/backdrop-filter/box-shadow` 的玻璃参数。
 - `--glass-*` 变量定义在 `frontend/src/index.css`，其数值必须引用 `tokens.css` 中已生成的变量，禁止对 glass 参数硬编码色值；需要调整玻璃颜色时，先改 `tokens.json` 重新生成，再由 `index.css` 消费。
-- `GlassCard` 的液态玻璃样式属于固定玻璃规则：统一复用 [`components-glass.css`](../../../frontend/src/styles/components-glass.css) 中的 `.glass-card`、`.glass-card-interactive`、`.glass-no-border`，禁止在业务组件局部重复造类似的液态玻璃外框、高光对角渐变、内阴影 blur、伪元素描边或 hover 反馈。
-- 使用 [`GlassCard`](../../../frontend/src/components/common/GlassCard.tsx) 时，必须先判断是否真的需要边缘高光描边；`edgeHighlight` 默认应视为关闭，仅在确实需要强调卡片轮廓时显式开启。排查“棕色边框/描边”时，优先检查 `edgeHighlight` 是否开启，以及 `.glass-card::before` / `.glass-card::after` 伪元素是否仍在生效，避免把玻璃高光误判为容器边框或布局缝隙。
+- `GlassCard` 的液态玻璃样式属于固定玻璃规则：统一复用 [`components-glass.css`](../../../frontend/src/styles/components-glass.css) 中的 `.glass-card`、`.glass-card-interactive`、`.glass-no-border`，并遵循“重质感液态玻璃”单一协议（内阴影壳层 + 对角高光 + 核心暗影），禁止在业务组件局部重复造近似协议。
+- 使用 [`GlassCard`](../../../frontend/src/components/common/GlassCard.tsx) 时，`edgeHighlight` 默认视为开启（重质感液态玻璃需要边缘高光）；仅在确实需要无边拼接（如侧栏贴边拼接）时显式关闭并配合 `.glass-no-border`。排查“棕色边框/描边”时，优先检查 `edgeHighlight` 与 `.glass-card::before` / `.glass-card::after`，避免误判布局问题。
 - 聊天主布局的左侧竖向导航栏与会话历史侧栏之间采用无边框拼接风格：`VerticalNav` 等相邻布局容器如需使用 `.glass-surface`，必须同时复用 `.glass-no-border` 关闭真实边框和伪元素高光边框；禁止用 `border-r-0` 单独处理，因为 `.glass-surface::before` 仍会绘制白色边缘线。
 - 当为现有布局新增玻璃 overlay、绝对定位遮罩或额外包装层时，必须先检查尺寸传递是否保持不变；不得因为新增 `relative/absolute` 包裹层破坏子节点的 `flex` 伸展、`min-w-0`、`w-full` 或 `self-stretch` 约束。
 - 对 `MainLayout`、聊天线程、侧栏、滚动区这类依赖 flex 尺寸传递的容器，新增包装层后必须显式验证“内容仍占满原可用宽高、无侧边空白、无额外滚动区域”；必要时在子根节点补回 `flex-1 min-w-0 w-full self-stretch` 中的适用约束。

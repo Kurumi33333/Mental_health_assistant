@@ -158,8 +158,8 @@ async def external_service_error_handler(request: Request, exc: ExternalServiceE
 - `frontend/src/lib/analytics-config.ts` 中颜色、圆角、阴影必须走 token 或 `design-system` 映射，不允许直接硬编码 hex/rgb/hsl 魔法值。
 - `frontend/src/lib/design-system.ts` 与 `frontend/src/index.css` 的阴影值同样必须走 token（`--shadow-*` 或 `TOKENS.light/dark['shadow-*']`），禁止新增 rgba/hsla 阴影字面量。
 - 全站毛玻璃参数必须单一真相源：统一复用 `frontend/src/index.css` 的 `--glass-*` 变量与 `.glass-*` 语义类；禁止在业务组件中新增玻璃背景透明度、`backdrop-filter`、玻璃阴影字面量。
-- `GlassCard` 的液态玻璃样式属于前端固定玻璃规则的一部分：统一以 `frontend/src/styles/components-glass.css` 中的 `.glass-card`、`.glass-card-interactive`、`.glass-no-border` 为单一真相源，不得在业务组件重复实现近似的液态玻璃边框、高光、内阴影、伪元素描边或 hover 玻璃反馈。
-- 使用 `GlassCard` 时，`edgeHighlight` 默认视为关闭；只有确实需要强调卡片轮廓时才显式开启。排查“棕色边框/描边”时，优先检查 `.glass-card::before` / `.glass-card::after` 与 `edgeHighlight` 开关，不要先把问题归因到容器布局或页面缝隙。
+- `GlassCard` 的液态玻璃样式属于前端固定玻璃规则的一部分：统一以 `frontend/src/styles/components-glass.css` 中的 `.glass-card`、`.glass-card-interactive`、`.glass-no-border` 为单一真相源，并采用重质感液态玻璃协议（内阴影壳层 + 对角高光 + 核心暗影）。不得在业务组件重复实现近似玻璃协议。
+- 使用 `GlassCard` 时，`edgeHighlight` 默认视为开启；仅在确实需要无边拼接（如侧栏贴边拼接）时才显式关闭并配合 `.glass-no-border`。排查“棕色边框/描边”时，优先检查 `.glass-card::before` / `.glass-card::after` 与 `edgeHighlight` 开关，不要先把问题归因到容器布局或页面缝隙。
 - 聊天主布局的左侧竖向导航栏与会话历史侧栏之间采用无边框拼接风格：`VerticalNav` 等相邻布局容器如使用 `.glass-surface`，必须同时复用 `.glass-no-border` 关闭真实边框和伪元素高光边框；禁止只写 `border-r-0`，因为 `.glass-surface::before` 仍会绘制白色边缘线。
 - 除 `frontend/tokens/tokens.json`（以及必要的 data URI 内容）外，禁止在前端源码新增颜色字面量；需要新颜色时必须先加 token 再消费。
 - 动效参数必须单一真相源：优先复用 `frontend/src/lib/design-system.ts`（`TRANSITIONS`/`MOTION`）与 `frontend/src/lib/motion-config.ts`、`frontend/src/lib/chat-ux-config.ts`，禁止在业务组件重复定义近似动画参数。

@@ -13,23 +13,36 @@
     --shadow-toast: none;
     --shadow-stat-indicator: none;
     --shadow-tooltip: none;
-    --shadow-input-capsule: 0 var(--space-2) var(--space-6) color-mix(in srgb, var(--text-primary) 8%, transparent);
-    --shadow-input-capsule-hover: 0 var(--space-3) calc(var(--space-8) + var(--space-2)) color-mix(in srgb, var(--text-primary) 12%, transparent);
+    --shadow-input-capsule:
+      0 calc(var(--space-1) / 2) var(--space-2) var(--glass-contrast-drop-shadow);
+    --shadow-input-capsule-hover:
+      0 var(--space-1) var(--space-3) var(--glass-contrast-drop-shadow);
     --shadow-glass-base: var(--glass-shadow);
     --shadow-glass-interactive: var(--glass-shadow-interactive);
     --shadow-glass-elevated: var(--glass-shadow-elevated);
-    --glass-bg: color-mix(in srgb, var(--bg-surface) 6%, transparent);/* 玻璃透明度：降低填充权重，避免近白观感 */
-    --glass-bg-hover: color-mix(in srgb, var(--bg-surface) 12%, transparent);/* 交互态略增强，但仍保持透明 */
-    --glass-border: color-mix(in srgb, var(--palette-neutral-white) 72%, transparent);/* 玻璃边框：白色细边 */
-    --glass-border-strong: color-mix(in srgb, var(--palette-neutral-white) 90%, transparent);/* 聚焦边框：白色增强 */
-    --glass-dark-bg: color-mix(in srgb, var(--bg-elevated) 20%, transparent);/* 深色玻璃降低不透明度，保留层次 */
-    --glass-dark-border: color-mix(in srgb, var(--border-default) 70%, transparent);/* 深色边框与全局边框语义保持一致 */
-    --glass-edge-highlight: color-mix(in srgb, var(--palette-neutral-white) 92%, transparent);/* 边缘高光：增强白色细描边 */
-    --glass-field-fill: color-mix(in srgb, var(--bg-surface) 6%, transparent);/* 输入控件填充更轻，强化透明模糊 */
-    --glass-field-border: color-mix(in srgb, var(--palette-neutral-white) 62%, transparent);/* 输入控件边框：降低高光亮度，视觉上更细 */
+    --glass-bg: color-mix(in srgb, var(--bg-surface) 10%, transparent);/* 统一为重质感液态玻璃底色 */
+    --glass-bg-hover: color-mix(in srgb, var(--bg-surface) 16%, transparent);/* hover 时增强液态折射感 */
+    --glass-border: color-mix(in srgb, var(--palette-neutral-white) 76%, transparent);/* 去暗化：边缘改为高光白边 */
+    --glass-border-strong: color-mix(in srgb, var(--palette-neutral-white) 90%, transparent);/* 交互态高光增强 */
+    --glass-dark-bg: color-mix(in srgb, var(--bg-elevated) 26%, transparent);/* 深色玻璃维持同协议但提高层级 */
+    --glass-dark-border: color-mix(in srgb, var(--palette-neutral-white) 84%, transparent);/* 去暗化：深层容器也使用高光白边 */
+    --glass-edge-highlight: color-mix(in srgb, var(--palette-neutral-white) 88%, transparent);/* 液态边缘高光 */
+    --glass-field-fill: var(--glass-bg);/* 输入控件沿用液态玻璃填充 */
+    --glass-field-border: var(--glass-border);/* 输入控件沿用液态玻璃描边 */
     --glass-border-width: calc(var(--space-1) / 40);/* 统一细边框宽度（通常约 0.33px） */
-    --glass-blur: blur(13px) saturate(145%);
-    --glass-blur-subtle: blur(10px) saturate(132%);
+    --glass-blur: blur(var(--space-2)) saturate(118%);
+    --glass-blur-subtle: blur(var(--space-2)) saturate(118%);
+    --glass-contrast-strength: 3;
+    --glass-contrast-bg: color-mix(in srgb, var(--bg-surface) 94%, var(--palette-neutral-white) 6%);
+    --glass-contrast-grid: color-mix(in srgb, var(--border-subtle) 78%, var(--palette-neutral-white) 22%);
+    --glass-contrast-surface: color-mix(in srgb, var(--palette-neutral-white) 6%, transparent);
+    --glass-contrast-border: color-mix(in srgb, var(--text-primary) 10%, transparent);
+    --glass-contrast-specular-strong: color-mix(in srgb, var(--palette-neutral-white) 90%, transparent);
+    --glass-contrast-specular-soft: color-mix(in srgb, var(--palette-neutral-white) 56%, transparent);
+    --glass-contrast-core-shadow: color-mix(in srgb, var(--text-primary) 82%, transparent);
+    --glass-contrast-drop-shadow: color-mix(in srgb, var(--text-primary) 22%, transparent);
+    --glass-contrast-inner-border: color-mix(in srgb, var(--palette-neutral-white) 20%, transparent);
+    --glass-contrast-text-shadow: color-mix(in srgb, var(--text-primary) 15%, transparent);
     --tooltip-glass-bg: var(--glass-panel);
     --tooltip-glass-border: var(--glass-border-strong);
     --tooltip-glass-blur: blur(18px) saturate(180%);
@@ -40,25 +53,54 @@
     --glass-shadow: none;
     --glass-shadow-interactive: none;
     --glass-shadow-elevated: none;
-    --glass-card-spotlight-bg: color-mix(in srgb, var(--bg-surface) 4%, transparent);
-    --glass-card-edge-border: color-mix(in srgb, var(--palette-neutral-white) 14%, transparent);
-    --glass-card-edge-highlight: color-mix(in srgb, var(--palette-neutral-white) 24%, transparent);
-    --glass-card-spotlight-color: color-mix(in srgb, var(--palette-neutral-white) 18%, transparent);
+    --glass-card-spotlight-bg: var(--glass-bg);
+    --glass-card-edge-border: var(--glass-border);
+    --glass-card-edge-highlight: color-mix(in srgb, var(--palette-neutral-white) 22%, transparent);
+    --glass-card-spotlight-color: color-mix(in srgb, var(--palette-neutral-white) 22%, transparent);
     --glass-card-spotlight-size: calc(var(--space-10) * 4.5);
     --glass-card-spotlight-falloff: 60%;
     --glass-card-spotlight-opacity: 1;
     --glass-card-tilt-max: 4deg;
     --glass-card-tilt-perspective: calc(var(--space-10) * 20);
-    --glass-card-fill-top: color-mix(in srgb, var(--palette-neutral-white) 18%, transparent);
-    --glass-card-fill-bottom: color-mix(in srgb, var(--bg-surface) 12%, transparent);
-    --glass-card-fill-hover-top: color-mix(in srgb, var(--palette-neutral-white) 24%, transparent);
-    --glass-card-fill-hover-bottom: color-mix(in srgb, var(--bg-surface) 16%, transparent);
-    --glass-card-outline: color-mix(in srgb, var(--text-primary) 12%, transparent);
-    --glass-card-outline-strong: color-mix(in srgb, var(--text-primary) 18%, transparent);
-    --glass-card-inner-shadow: color-mix(in srgb, var(--text-primary) 28%, transparent);
-    --glass-card-inner-highlight: color-mix(in srgb, var(--palette-neutral-white) 82%, transparent);
-    --glass-card-overlay-ring: color-mix(in srgb, var(--palette-neutral-white) 20%, transparent);
-    --glass-card-glint: color-mix(in srgb, var(--palette-neutral-white) 72%, transparent);
+    --glass-liquid-fill-top: color-mix(in srgb, var(--palette-neutral-white) 14%, transparent);
+    --glass-liquid-fill-bottom: color-mix(in srgb, var(--bg-surface) 14%, transparent);
+    --glass-liquid-fill-hover-top: color-mix(in srgb, var(--palette-neutral-white) 22%, transparent);
+    --glass-liquid-fill-hover-bottom: color-mix(in srgb, var(--bg-surface) 18%, transparent);
+    --glass-liquid-border: var(--glass-border);
+    --glass-liquid-overlay-ring: color-mix(in srgb, var(--palette-neutral-white) 26%, transparent);
+    --glass-liquid-specular-strong: color-mix(in srgb, var(--palette-neutral-white) 88%, transparent);
+    --glass-liquid-specular-soft: color-mix(in srgb, var(--palette-neutral-white) 78%, transparent);
+    --glass-liquid-specular-muted: color-mix(in srgb, var(--palette-neutral-white) 52%, transparent);
+    --glass-liquid-core-shadow: color-mix(in srgb, var(--palette-neutral-white) 46%, transparent);
+    --glass-liquid-drop-shadow: transparent;
+    --glass-liquid-diagonal-shadow: color-mix(in srgb, var(--text-primary) 10%, transparent);
+    --glass-liquid-diagonal-shadow-hover: color-mix(in srgb, var(--text-primary) 14%, transparent);
+    --glass-liquid-trim-stop: 25%;
+    --glass-liquid-blur: var(--glass-blur-subtle);
+    --glass-liquid-shell-shadow:
+      inset calc(var(--space-2) / 2) calc(var(--space-2) / -2) calc(var(--space-1) / 2) calc(var(--space-1) / -2) var(--glass-liquid-specular-strong),
+      inset calc(var(--space-2) / -2) calc(var(--space-2) / 2) calc(var(--space-1) / 2) calc(var(--space-1) / -2) var(--glass-liquid-specular-strong),
+      inset var(--space-2) calc(var(--space-2) / -1) calc(var(--space-1) / 2) calc(var(--space-2) / -1) var(--glass-liquid-specular-soft),
+      inset calc(var(--space-2) / -1) var(--space-2) calc(var(--space-1) / 2) calc(var(--space-2) / -1) var(--glass-liquid-specular-soft),
+      inset calc(var(--space-2) / -1.5) calc(var(--space-2) / 1.5) calc(var(--space-2) / 1.5) calc(var(--space-2) / -1.5) var(--glass-liquid-diagonal-shadow);
+    --glass-liquid-shell-shadow-hover:
+      inset calc(var(--space-2) / 2) calc(var(--space-2) / -2) calc(var(--space-1) / 2) calc(var(--space-1) / -2) var(--glass-liquid-specular-strong),
+      inset calc(var(--space-2) / -2) calc(var(--space-2) / 2) calc(var(--space-1) / 2) calc(var(--space-1) / -2) var(--glass-liquid-specular-strong),
+      inset var(--space-2) calc(var(--space-2) / -1) calc(var(--space-1) / 2) calc(var(--space-2) / -1) var(--glass-liquid-specular-muted),
+      inset calc(var(--space-2) / -1) var(--space-2) calc(var(--space-1) / 2) calc(var(--space-2) / -1) var(--glass-liquid-specular-muted),
+      inset calc(var(--space-2) / -1.5) calc(var(--space-2) / 1.5) calc(var(--space-2) / 1.5) calc(var(--space-2) / -1.5) var(--glass-liquid-diagonal-shadow-hover);
+
+    /* 向后兼容旧 glass-card 变量命名，避免组件层分叉。 */
+    --glass-card-fill-top: var(--glass-liquid-fill-top);
+    --glass-card-fill-bottom: var(--glass-liquid-fill-bottom);
+    --glass-card-fill-hover-top: var(--glass-liquid-fill-hover-top);
+    --glass-card-fill-hover-bottom: var(--glass-liquid-fill-hover-bottom);
+    --glass-card-outline: var(--glass-liquid-border);
+    --glass-card-outline-strong: var(--glass-liquid-border);
+    --glass-card-inner-shadow: var(--glass-liquid-core-shadow);
+    --glass-card-inner-highlight: var(--glass-liquid-specular-strong);
+    --glass-card-overlay-ring: var(--glass-liquid-overlay-ring);
+    --glass-card-glint: var(--glass-liquid-specular-strong);
   }
 
   * {

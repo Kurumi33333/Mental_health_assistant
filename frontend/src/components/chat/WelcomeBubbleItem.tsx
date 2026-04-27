@@ -57,7 +57,7 @@ export const WelcomeBubbleItem: FC<WelcomeBubbleItemProps> = ({
       style={{
         width: diameter,
         height: diameter,
-        willChange: 'left, top',
+        willChange: 'transform',
       }}
     >
       <ThreadPrimitive.Suggestion prompt={question} autoSend asChild>
