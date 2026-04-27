@@ -53,10 +53,10 @@ export function QuestionFlowCard<TValue extends string | number>({
 }: QuestionFlowCardProps<TValue>) {
   const optionHeightClass =
     optionHeight === 'sm'
-      ? 'min-h-[84px] gap-2 px-3 py-3'
+      ? 'min-h-[calc(var(--interaction-button-height-md)+var(--space-10))] gap-2 px-3 py-3'
       : optionHeight === 'lg'
-        ? 'min-h-[128px] gap-3 px-3 py-5'
-        : 'min-h-[112px] gap-3 px-3 py-4';
+        ? 'min-h-[calc(var(--interaction-button-height-md)+var(--space-10)+var(--space-8)+var(--space-3))] gap-3 px-3 py-5'
+        : 'min-h-[calc(var(--interaction-button-height-md)+var(--space-10)+var(--space-6)+var(--space-1))] gap-3 px-3 py-4';
 
   return (
     <>

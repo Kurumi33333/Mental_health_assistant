@@ -20,7 +20,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
       <textarea
         className={cn(
           // 基础样式：最小80px高度 + 12px圆角
-          "flex min-h-[80px] w-full rounded-[var(--radius-md)]",
+          "flex min-h-[calc(var(--space-10)*2)] w-full rounded-[var(--radius-md)]",
           // 玻璃协议：统一复用 index.css 的 .glass 语义类
           "glass glass-field",
           // 内边距与字体

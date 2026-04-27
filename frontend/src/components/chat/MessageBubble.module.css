@@ -1,19 +1,19 @@
 .row {
   display: flex;
   width: 100%;
-  margin-bottom: 24px;
+  margin-bottom: var(--space-6);
 }
 
 .userRow {
   flex-direction: row-reverse;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .assistantRow {
   flex-direction: row;
   align-items: flex-start;
-  gap: 12px;
+  gap: var(--space-3);
 }
 
 .contentCol {
@@ -41,8 +41,8 @@
   min-width: 0;
   box-sizing: border-box;
   border: 1px solid var(--border-default);
-  border-radius: 1rem;
-  padding: 0.875rem 1rem;
+  border-radius: var(--radius-lg);
+  padding: calc(var(--space-3) + (var(--space-1) / 2)) var(--space-4);
   line-height: 1.625;
   transition: border-color var(--duration-fast) var(--ease-out), box-shadow var(--duration-fast) var(--ease-out);
 }
@@ -53,7 +53,7 @@
   border-color: var(--msg-user-bg);
   max-width: min(100%, var(--chat-user-bubble-max-width, 80%));/* 用户气泡最大宽度：改这个值可快速调节用户气泡的最大宽度，建议不超过 90% */
   border-radius: var(--radius-bubble);/* 用户气泡圆角：改这个值可快速调节圆角大小 */
-  padding: 0.15rem 0.85rem;/* 用户气泡整体高度：改这个值可快速调高/调矮容器 */
+  padding: calc(var(--space-1) * 0.75) calc(var(--space-3) + (var(--space-1) / 2));/* 用户气泡整体高度：改这个值可快速调高/调矮容器 */
   line-height: 1.4;/* 用户气泡行距：改这个值可快速调节文本行距 */
 }
 
@@ -69,11 +69,11 @@
 }
 
 .crisisHigh {
-  border-left: 3px solid var(--crisis-high);
+  border-left: var(--space-1) solid var(--crisis-high);
 }
 
 .crisisMedium {
-  border-left: 3px solid var(--crisis-medium);
+  border-left: var(--space-1) solid var(--crisis-medium);
 }
 
 .userText {
@@ -82,7 +82,7 @@
 }
 
 .metaRow {
-  margin-top: 4px;
+  margin-top: var(--space-1);
   width: 100%;
 }
 
@@ -100,7 +100,7 @@
 }
 
 .streamingCursor {
-  margin-left: 2px;
+  margin-left: calc(var(--space-1) / 2);
   display: inline-block;
   color: var(--brand-primary);
   animation: blink 1s steps(2, start) infinite;
@@ -109,7 +109,7 @@
 .thinking {
   display: inline-flex;
   align-items: center;
-  gap: 2px;
+  gap: calc(var(--space-1) / 2);
 }
 
 .thinkingDots {

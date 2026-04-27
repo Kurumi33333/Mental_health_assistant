@@ -53,7 +53,7 @@ function CustomTooltip({ active, payload }: { active?: boolean; payload?: Toolti
   if (dedupedPayload.length === 0) return null;
 
   return (
-    <TooltipBox className="min-w-[150px]">
+    <TooltipBox className="min-w-[calc(var(--space-10)*3+var(--space-5))]">
       <TooltipTitle title={dedupedPayload[0].payload.date} />
       <div className="space-y-1.5">
         {dedupedPayload.map((entry) => (
@@ -187,7 +187,7 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
             verticalAlign="top"
             align="left"
             iconType="circle"
-            wrapperStyle={{ paddingBottom: '10px' }}
+            wrapperStyle={{ paddingBottom: 'var(--space-2)' }}
           />
 
           {templateNames.map((name) => {

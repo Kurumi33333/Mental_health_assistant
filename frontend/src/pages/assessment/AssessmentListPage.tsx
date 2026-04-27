@@ -70,7 +70,7 @@ export default function AssessmentListPage() {
                   key={cat.label || 'all'}
                   variant={selectedCategory === cat.value ? "default" : "outline"}
                   size="sm"
-                  className="min-w-[64px] rounded-[var(--radius-lg)] font-medium transition-[background-color,border-color,color,box-shadow] motion-duration-normal"
+                  className="min-w-[calc(var(--space-10)+var(--space-6))] rounded-[var(--radius-lg)] font-medium transition-[background-color,border-color,color,box-shadow] motion-duration-normal"
                   onClick={() => setSelectedCategory(cat.value)}
                 >
                   {cat.label}
@@ -88,7 +88,7 @@ export default function AssessmentListPage() {
                   key={track.label}
                   variant={selectedTrack === track.value ? "default" : "outline"}
                   size="sm"
-                  className="min-w-[88px] rounded-[var(--radius-lg)] font-medium transition-[background-color,border-color,color,box-shadow] motion-duration-normal"
+                  className="min-w-[calc(var(--space-10)*2+var(--space-2))] rounded-[var(--radius-lg)] font-medium transition-[background-color,border-color,color,box-shadow] motion-duration-normal"
                   onClick={() => setSelectedTrack(track.value)}
                 >
                   {track.label}
@@ -112,7 +112,7 @@ export default function AssessmentListPage() {
                     key={`assessment-loading-${filterKey}`}
                     {...FRAMER_MOTION.entrance.fade}
                   >
-                    <LoadingState text="正在切换量表..." className="min-h-[240px]" size="md" />
+                    <LoadingState text="正在切换量表..." className="min-h-[calc(var(--space-10)*6)]" size="md" />
                   </motion.div>
                 ) : !isLoading && visibleTemplates.length === 0 ? (
                   <motion.div key={`assessment-empty-${filterKey}`} {...FRAMER_MOTION.entrance.fade}>
@@ -121,7 +121,7 @@ export default function AssessmentListPage() {
                 ) : !isLoading ? (
                   <RevealList
                     key={`assessment-list-${filterKey}`}
-                    className="grid grid-cols-[repeat(auto-fill,minmax(320px,1fr))] gap-6 pb-12"
+                    className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--space-10)*8)),1fr))] gap-6 pb-12"
                     isFetching={false}
                   >
                     {visibleTemplates.map((template) => (

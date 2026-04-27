@@ -13,6 +13,7 @@ export default function PalettePage() {
   const [config, setConfig] = useState<PaletteConfig>(() => loadPaletteConfig());
   const [advancedMode, setAdvancedMode] = useState(false);
   const previewStyle = useMemo(() => palettePreviewStyle(config), [config]);
+  const previewHoverButtonClassName = 'rounded-[var(--radius-md)] border px-4 py-2 text-token-body-sm font-medium text-[color:var(--text-primary)] transition-[background-color,border-color,color] motion-duration-normal motion-ease-out hover:bg-[var(--bg-hover)]';
 
   const handleChange = (key: keyof PaletteConfig, value: string) => {
     setConfig((prev) => {
@@ -143,10 +144,8 @@ export default function PalettePage() {
                   </button>
                   <button
                     type="button"
-                    className="rounded-[var(--radius-md)] border px-4 py-2 text-token-body-sm font-medium transition-colors"
-                    style={{ backgroundColor: 'transparent', color: 'var(--text-primary)', borderColor: 'var(--border-default)' }}
-                    onMouseEnter={(event) => { event.currentTarget.style.backgroundColor = 'var(--bg-hover)'; }}
-                    onMouseLeave={(event) => { event.currentTarget.style.backgroundColor = 'transparent'; }}
+                    className={previewHoverButtonClassName}
+                    style={{ backgroundColor: 'transparent', borderColor: 'var(--border-default)' }}
                   >
                     Hover 状态预览
                   </button>

@@ -14,6 +14,30 @@ interface MainLayoutProps {
 
 const SIDEBAR_WIDTH = 'var(--chat-sidebar-width)';
 const SIDEBAR_TOGGLE_OFFSET = 'var(--chat-sidebar-toggle-offset)';
+const SIDEBAR_TOGGLE_TOP = 'var(--space-4)';
+const SIDEBAR_TOGGLE_COLLAPSED_LEFT = 'var(--space-3)';
+
+const parseCssTimeToMs = (value: string) => {
+  const trimmed = value.trim();
+  if (trimmed.endsWith('ms')) {
+    return Number.parseFloat(trimmed);
+  }
+  if (trimmed.endsWith('s')) {
+    return Number.parseFloat(trimmed) * 1000;
+  }
+  return 0;
+};
+
+const getLongestTransitionMs = (element: HTMLElement) => {
+  const style = window.getComputedStyle(element);
+  const durations = style.transitionDuration.split(',');
+  const delays = style.transitionDelay.split(',');
+
+  return durations.reduce((longest, duration, index) => {
+    const pairedDelay = delays[index] ?? delays[delays.length - 1] ?? '0s';
+    return Math.max(longest, parseCssTimeToMs(duration) + parseCssTimeToMs(pairedDelay));
+  }, 0);
+};
 
 export default function MainLayout({ children, showSidebar = false, sidebar, onToggleSidebar }: MainLayoutProps) {
   const sidebarRef = useRef<HTMLDivElement>(null);
@@ -39,7 +63,8 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
     prevShowSidebarRef.current = showSidebar;
 
     const mainContent = mainContentRef.current;
-    if (!mainContent) return;
+    const sidebarEl = sidebarRef.current;
+    if (!mainContent || !sidebarEl) return;
 
     // 找到所有可滚动的子元素
     const scrollableElements = mainContent.querySelectorAll<HTMLElement>('[class*="overflow-y-auto"], [class*="overflow-auto"]');
@@ -66,15 +91,25 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
     };
     animationId = requestAnimationFrame(maintainScroll);
 
-    // 过渡结束后清理（300ms + 20ms 缓冲）
-    const timeoutId = setTimeout(() => {
+    const stopMaintaining = () => {
       cancelAnimationFrame(animationId);
       restoreScroll();
-    }, 320);
+      sidebarEl.removeEventListener('transitionend', handleTransitionEnd);
+    };
+
+    const handleTransitionEnd = (event: TransitionEvent) => {
+      if (event.target === sidebarEl && event.propertyName === 'width') {
+        stopMaintaining();
+      }
+    };
+
+    sidebarEl.addEventListener('transitionend', handleTransitionEnd);
+    const timeoutId = window.setTimeout(stopMaintaining, getLongestTransitionMs(sidebarEl));
 
     return () => {
       cancelAnimationFrame(animationId);
       clearTimeout(timeoutId);
+      sidebarEl.removeEventListener('transitionend', handleTransitionEnd);
     };
   }, [showSidebar]);
 
@@ -107,8 +142,8 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
             className="glass-boundary-safe z-20 h-7 w-7 rounded-full transition-[left,background-color,border-color] motion-duration-normal ease-out hover:bg-[var(--glass-bg-hover)]"
             style={{
               position: 'absolute',
-              top: '16px',
-              left: showSidebar ? `calc(${SIDEBAR_WIDTH} - ${SIDEBAR_TOGGLE_OFFSET})` : '12px',
+              top: SIDEBAR_TOGGLE_TOP,
+              left: showSidebar ? `calc(${SIDEBAR_WIDTH} - ${SIDEBAR_TOGGLE_OFFSET})` : SIDEBAR_TOGGLE_COLLAPSED_LEFT,
             }}
             tooltip={showSidebar ? '收起侧栏' : '展开侧栏'}
             tooltipSide="right"

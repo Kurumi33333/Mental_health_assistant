@@ -1,6 +1,7 @@
 import { Component, type ReactNode, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, BarChart3, BookText, Mail, MoreHorizontal, Palette, Shield, Sparkles, UserRound } from 'lucide-react';
+import { toast } from 'sonner';
 
 import MainLayout from '@/components/layout/MainLayout';
 import Header from '@/components/layout/Header';
@@ -442,15 +443,15 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
           />
         </div>
         <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/32 p-2">
-          <ChatItem
-            id={999}
-            title="模拟会话条目"
-            timestamp={new Date().toISOString()}
-            isActive
-            onClick={() => {}}
-            onDelete={async () => {}}
-            onRename={async () => {}}
-          />
+            <ChatItem
+              id={999}
+              title="模拟会话条目"
+              timestamp={new Date().toISOString()}
+              isActive
+              onClick={() => { toast.message('设计预览模式下不会进入真实会话'); }}
+              onDelete={async () => { toast.message('设计预览模式下不会执行删除'); }}
+              onRename={async () => { toast.message('设计预览模式下不会执行重命名'); }}
+            />
         </div>
       </div>
     ),
