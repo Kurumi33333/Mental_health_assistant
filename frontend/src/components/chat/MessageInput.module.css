@@ -1,16 +1,5 @@
 .shadowShell {
   width: 100%;
-  max-width: var(--chat-input-max-width);
-  border-radius: var(--radius-pill);
-  box-shadow: var(--shadow-input-capsule);
-  transition: transform var(--motion-duration-normal) var(--motion-easing-out),
-              box-shadow var(--motion-duration-normal) var(--motion-easing-out);
-}
-
-.shadowShell:hover,
-.shadowShell:focus-within {
-  box-shadow: var(--shadow-input-capsule-hover);
-  transform: translateY(calc(var(--space-1) / -2));
 }
 
 .root {
@@ -32,23 +21,13 @@
 }
 
 .input {
-  width: 100%;
   /* 文本区目标最小高度（按需求调到 8px） */
   min-height: 8px;
   /* 注意：最终可见高度还会受 rows、line-height、按钮尺寸与容器 min-height 共同限制 */
   max-height: 200px;
-  border: 0;
-  outline: 0;
-  resize: none;
-  background: transparent;
-  color: var(--text-primary);
   line-height: 1.45;
   text-align: left;
   padding: 0;
-}
-
-.input::placeholder {
-  color: var(--text-tertiary);
 }
 
 .toolbar {

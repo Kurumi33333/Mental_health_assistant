@@ -11,6 +11,10 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - 配色表（Color Palette / Semantic Tokens）
 - 圆角规范（Border Radius System）
 
+并补充输入框液态玻璃（Input Capsule Glass）规范：
+- 以聊天输入框现有视觉协议作为单一真相源
+- 以“可复用基础样式”优先，不把 hover/浮起动画混入基础协议
+
 凡涉及前端页面、组件、样式、动效容器外观相关改动，必须先遵循本 Skill。
 
 ## When To Use
@@ -27,6 +31,7 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - 真相源：`frontend/tokens/tokens.json`
 - 生成产物：`frontend/src/generated/tokens.css`、`frontend/src/generated/tokens.ts`
 - 全局样式层：`frontend/src/index.css`（仅消费 token，不重复定义基础语义 token）
+- 输入框液态玻璃协议参考：`frontend/src/components/chat/MessageInput.tsx`、`frontend/src/components/chat/MessageInput.module.css`
 
 语义使用优先级：
 - 基础 UI（按钮、卡片、输入、边框）优先使用 `--primary` / `--background` / `--border` 等语义 token
@@ -73,6 +78,11 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - `GlassCard` 的液态玻璃样式属于固定玻璃规则：统一复用 [`components-glass.css`](../../../frontend/src/styles/components-glass.css) 中的 `.glass-card`、`.glass-card-interactive`、`.glass-no-border`，并遵循“重质感液态玻璃”单一协议（内阴影壳层 + 对角高光 + 核心暗影），禁止在业务组件局部重复造近似协议。
 - 使用 [`GlassCard`](../../../frontend/src/components/common/GlassCard.tsx) 时，`edgeHighlight` 默认视为开启（重质感液态玻璃需要边缘高光）；仅在确实需要无边拼接（如侧栏贴边拼接）时显式关闭并配合 `.glass-no-border`。排查“棕色边框/描边”时，优先检查 `edgeHighlight` 与 `.glass-card::before` / `.glass-card::after`，避免误判布局问题。
 - 聊天主布局的左侧竖向导航栏与会话历史侧栏之间采用无边框拼接风格：`VerticalNav` 等相邻布局容器如需使用 `.glass-surface`，必须同时复用 `.glass-no-border` 关闭真实边框和伪元素高光边框；禁止用 `border-r-0` 单独处理，因为 `.glass-surface::before` 仍会绘制白色边缘线。
+- 输入框液态玻璃（Input Capsule Glass）必须以聊天输入框协议为标准：根容器优先复用 `glass-card glass-no-border glass-pill-clip` + `rounded-[var(--radius-pill)]`，并复用输入场景 token（如 `--shadow-input-capsule`、`--chat-input-max-width`、`--text-primary`、`--text-tertiary`）。
+- 输入框液态玻璃基础协议默认不包含 hover/浮起动画（例如 `translateY`、hover 阴影切换）；如需动效，必须作为可选增强层，与基础协议解耦，且不可反向污染基础协议。
+- 输入框液态玻璃增强层（如 `*-interactive`）默认只允许由 `:hover` 触发，不得绑定 `:focus` / `:focus-within`；键入状态必须保持液态玻璃基态，避免“输入中出现漂浮/变形/阴影突变”。
+- 若需要键盘可访问反馈，必须使用不改变玻璃形态的轻量信号（例如按钮级 `focus-visible`），禁止在输入胶囊容器上叠加会破坏玻璃基态的 focus 强化。
+- 新增输入区（聊天、搜索、命令栏、过滤器胶囊等）时，必须优先抽象并复用“输入框液态玻璃基础协议”；禁止在各业务模块复制近似但不一致的玻璃参数与结构。
 - 当为现有布局新增玻璃 overlay、绝对定位遮罩或额外包装层时，必须先检查尺寸传递是否保持不变；不得因为新增 `relative/absolute` 包裹层破坏子节点的 `flex` 伸展、`min-w-0`、`w-full` 或 `self-stretch` 约束。
 - 对 `MainLayout`、聊天线程、侧栏、滚动区这类依赖 flex 尺寸传递的容器，新增包装层后必须显式验证“内容仍占满原可用宽高、无侧边空白、无额外滚动区域”；必要时在子根节点补回 `flex-1 min-w-0 w-full self-stretch` 中的适用约束。
 - 禁止在同一域组件内重复定义近似但不一致的动画参数（例如 A 用 `80ms`、B 用 `50ms`）。
@@ -256,6 +266,9 @@ transition: var(--motion-normal) var(--easing-out);
 - Light/Dark 只改一套，不做另一套映射
 - 在业务源码中写动效时长魔法值（例如 `duration-250`、`'250ms'`、`'0.3s'`）
 - 跳过 `tokens.json` 直接在组件或 index.css 中新增颜色字面量
+- 把输入框液态玻璃基础协议与 hover 动画耦合在同一个必选类里，导致业务无法按场景禁用动效
+- 在输入框液态玻璃增强层里混入 `:focus` / `:focus-within`，导致键入状态触发 hover 浮起或阴影增强
+- 在多个输入组件重复手写 `.glass-card + rounded-pill + 内阴影 + 透明输入区` 但参数不一致
 - 对高频图标按钮区一律使用默认 tooltip 配置而不验证遮挡关系
 - 在按钮已支持 `tooltip` 参数的情况下，再外层包裹一层 `AppTooltip`
 - 让 tooltip 文案与 `aria-label` / `label` 长期分叉，造成视觉提示与无障碍语义不一致
@@ -269,6 +282,8 @@ transition: var(--motion-normal) var(--easing-out);
 - 是否与现有聊天域 token（`tokens.css`）保持一致？
 - 是否避免了动效魔法值并统一走 `motion token / design-system / motion utility`？
 - glass 样式是否复用了 `.glass-*` 类，未在组件内重复定义？
+- 输入框液态玻璃是否复用了“无 hover 的基础协议”，而非在业务组件各自拼装一套？
+- 输入框在键入状态（focus/focus-within）是否保持液态玻璃基态，没有触发 `*-interactive` 的 hover 增强效果？
 - 若使用了 [`GlassCard`](../../../frontend/src/components/common/GlassCard.tsx)，是否确认 `edgeHighlight` 开关与 `.glass-card::before` / `.glass-card::after` 伪元素符合预期，没有把高光描边误当成真实边框？
 - 若新增了 overlay / 包装层，是否验证了 flex 子项仍保持原尺寸传递、没有出现侧边空白或多余滚动？
 - tooltip 是否按场景选择了合适的 `side` / `align` / `offset`，没有遮挡正文、输入区或边缘控件？

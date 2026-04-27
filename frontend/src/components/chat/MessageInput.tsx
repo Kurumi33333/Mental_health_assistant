@@ -26,8 +26,8 @@ export const MessageInput: FC = () => {
   const over200 = text.length > 200;
 
   return (
-    <div className={styles.shadowShell}>
-      <ComposerPrimitive.Root className={`glass-card glass-no-border rounded-[var(--radius-pill)] glass-pill-clip ${styles.root}`}>
+    <div className={`input-capsule-shell input-capsule-shell-interactive ${styles.shadowShell}`}>
+      <ComposerPrimitive.Root className={`glass-card glass-no-border rounded-[var(--radius-pill)] glass-pill-clip input-capsule input-capsule-interactive ${styles.root}`}>
         <div className={styles.inputWrap}>
           <ComposerPrimitive.Input
             ref={inputRef}
@@ -35,7 +35,7 @@ export const MessageInput: FC = () => {
             rows={1}
             onInput={resizeInput}
             placeholder="和我聊聊你的心情..."
-            className={styles.input}
+            className={`input-capsule-field ${styles.input}`}
           />
         </div>
 

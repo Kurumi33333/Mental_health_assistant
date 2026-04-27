@@ -159,6 +159,10 @@ async def external_service_error_handler(request: Request, exc: ExternalServiceE
 - `frontend/src/lib/design-system.ts` 与 `frontend/src/index.css` 的阴影值同样必须走 token（`--shadow-*` 或 `TOKENS.light/dark['shadow-*']`），禁止新增 rgba/hsla 阴影字面量。
 - 全站毛玻璃参数必须单一真相源：统一复用 `frontend/src/index.css` 的 `--glass-*` 变量与 `.glass-*` 语义类；禁止在业务组件中新增玻璃背景透明度、`backdrop-filter`、玻璃阴影字面量。
 - `GlassCard` 的液态玻璃样式属于前端固定玻璃规则的一部分：统一以 `frontend/src/styles/components-glass.css` 中的 `.glass-card`、`.glass-card-interactive`、`.glass-no-border` 为单一真相源，并采用重质感液态玻璃协议（内阴影壳层 + 对角高光 + 核心暗影）。不得在业务组件重复实现近似玻璃协议。
+- 输入框液态玻璃样式（Input Capsule Glass）属于固定玻璃规则的一部分：以 `frontend/src/components/chat/MessageInput.tsx` + `frontend/src/components/chat/MessageInput.module.css` 的现有协议为基准（`glass-card + glass-no-border + glass-pill-clip + rounded-[var(--radius-pill)]` + 输入域 token），并优先抽象成可复用基础样式。
+- 输入框液态玻璃基础协议默认不包含 hover/浮起动画；hover 阴影、位移、spotlight 等仅可作为可选增强层按需叠加，禁止与基础协议强耦合。
+- 输入框液态玻璃增强层（如 `*-interactive`）默认仅允许 `:hover` 触发，禁止 `:focus` / `:focus-within` 触发增强态；键入状态必须保持液态玻璃基态。
+- 若输入框需要键盘可访问反馈，必须采用不改变玻璃形态的轻量反馈（例如按钮或控件级 `focus-visible`）；禁止在输入胶囊容器层引入导致“键入即浮起/阴影突变”的 focus 强化。
 - 使用 `GlassCard` 时，`edgeHighlight` 默认视为开启；仅在确实需要无边拼接（如侧栏贴边拼接）时才显式关闭并配合 `.glass-no-border`。排查“棕色边框/描边”时，优先检查 `.glass-card::before` / `.glass-card::after` 与 `edgeHighlight` 开关，不要先把问题归因到容器布局或页面缝隙。
 - 聊天主布局的左侧竖向导航栏与会话历史侧栏之间采用无边框拼接风格：`VerticalNav` 等相邻布局容器如使用 `.glass-surface`，必须同时复用 `.glass-no-border` 关闭真实边框和伪元素高光边框；禁止只写 `border-r-0`，因为 `.glass-surface::before` 仍会绘制白色边缘线。
 - 除 `frontend/tokens/tokens.json`（以及必要的 data URI 内容）外，禁止在前端源码新增颜色字面量；需要新颜色时必须先加 token 再消费。

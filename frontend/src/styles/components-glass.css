@@ -287,15 +287,54 @@
     @apply flex h-7 w-7 items-center justify-center rounded-[var(--radius-sm)] p-0 text-muted-foreground transition-colors hover:bg-destructive/15 hover:text-destructive;
   }
 
-  /* 聊天输入框胶囊容器 */
+  /* 输入框液态玻璃：外层阴影壳（基础） */
+  .input-capsule-shell {
+    width: 100%;
+    max-width: var(--chat-input-max-width);
+    border-radius: var(--radius-pill);
+    box-shadow: var(--shadow-input-capsule);
+  }
+
+  /* 输入框液态玻璃：外层阴影壳（可选交互增强） */
+  .input-capsule-shell-interactive {
+    transition: transform var(--motion-duration-normal) var(--motion-easing-out),
+                box-shadow var(--motion-duration-normal) var(--motion-easing-out);
+  }
+
+  .input-capsule-shell-interactive:hover {
+    box-shadow: var(--shadow-input-capsule-hover);
+    transform: translateY(calc(var(--space-1) / -2));
+  }
+
+  /* 输入框液态玻璃：基础层（不含 hover/浮起） */
   .input-capsule {
-    @apply flex items-end gap-2 rounded-[var(--radius-pill)] border border-border/70 px-0 py-1.5 pl-4 pr-2;
+    @apply flex items-center gap-2 rounded-[var(--radius-pill)] px-0 py-1.5 pl-4 pr-2;
     --glass-r: var(--radius-pill);
     --glass-hl: 15%;
     --glass-depth: calc(var(--space-2) * 0.75);
     --glass-glow: calc(var(--space-1) / 2);
-    @apply transition-[border-color,background-color,box-shadow] motion-duration-fast motion-ease-out hover:border-border;
-    @apply focus-within:border-primary/55 focus-within:ring-1 focus-within:ring-ring/30;
+    @apply transition-[border-color,background-color,box-shadow] motion-duration-fast motion-ease-out;
+  }
+
+  /* 输入框液态玻璃：输入域基础样式 */
+  .input-capsule-field {
+    width: 100%;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    resize: none;
+    background: transparent;
+    color: var(--text-primary);
+    box-shadow: none;
+  }
+
+  .input-capsule-field::placeholder {
+    color: var(--text-tertiary);
+  }
+
+  .input-capsule-field:focus-visible {
+    outline: none;
+    box-shadow: none;
   }
 
   /* 聊天气泡基础 */

@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Header from '@/components/layout/Header';
 import ChatItem from '@/components/chat/ChatItem';
@@ -105,14 +104,16 @@ export default function ConversationList({
       </div>
 
       <div className={styles.searchWrap}>
-        <div className={styles.searchBox}>
-          <Input
-            type="text"
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            className={styles.searchInput}
-            placeholder="搜索会话"
-          />
+        <div className={`input-capsule-shell ${styles.searchShell}`}>
+          <div className={`glass-card glass-no-border rounded-[var(--radius-pill)] glass-pill-clip input-capsule ${styles.searchBox}`}>
+            <input
+              type="text"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className={`input-capsule-field ${styles.searchInput}`}
+              placeholder="搜索会话"
+            />
+          </div>
         </div>
       </div>
 

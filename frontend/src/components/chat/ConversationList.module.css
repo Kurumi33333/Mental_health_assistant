@@ -17,18 +17,27 @@
   margin: 0 var(--space-2) var(--space-4);
 }
 
+.searchShell {
+  width: 100%;
+  max-width: none;
+}
+
 .searchBox {
   position: relative;
+  display: flex;
+  align-items: center;
   width: 100%;
+  min-height: var(--interaction-button-height-md);
   border-radius: var(--radius-pill);
+  padding: 0 var(--space-3);
 }
 
 .searchInput {
   width: 100%;
-  height: var(--interaction-button-height-md);
-  border-radius: var(--radius-pill);
-  background-color: transparent;
+  height: 100%;
+  border-radius: 0;
   font-size: var(--font-size-body-sm);
+  padding: 0;
 }
 
 .searchInput:focus-visible {
