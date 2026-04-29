@@ -78,6 +78,9 @@ description: "前端视觉规范 Skill。用于配色表、语义色 token、圆
 - `GlassCard` 的液态玻璃样式属于固定玻璃规则：统一复用 [`components-glass.css`](../../../frontend/src/styles/components-glass.css) 中的 `.glass-card`、`.glass-card-interactive`、`.glass-no-border`，并遵循“重质感液态玻璃”单一协议（内阴影壳层 + 对角高光 + 核心暗影），禁止在业务组件局部重复造近似协议。
 - 使用 [`GlassCard`](../../../frontend/src/components/common/GlassCard.tsx) 时，`edgeHighlight` 默认视为开启（重质感液态玻璃需要边缘高光）；仅在确实需要无边拼接（如侧栏贴边拼接）时显式关闭并配合 `.glass-no-border`。排查“棕色边框/描边”时，优先检查 `edgeHighlight` 与 `.glass-card::before` / `.glass-card::after`，避免误判布局问题。
 - 聊天主布局的左侧竖向导航栏与会话历史侧栏之间采用无边框拼接风格：`VerticalNav` 等相邻布局容器如需使用 `.glass-surface`，必须同时复用 `.glass-no-border` 关闭真实边框和伪元素高光边框；禁止用 `border-r-0` 单独处理，因为 `.glass-surface::before` 仍会绘制白色边缘线。
+- 排查聊天历史侧栏“右侧显示不全 / 按钮显示不全 / 内容被截断”时，必须先做四层诊断：① 会话项内部是否把隐藏操作栏留在正常文档流；② 侧栏宽度 token 是否足够；③ `ScrollArea` 等滚动容器是否引入额外 gutter；④ 列表项左右 padding 是否进一步压缩正文区。禁止只修局部组件而不复查父级宽度预算。
+- 对固定宽度侧栏中的会话条目，若存在“标题 + 时间 + 快捷操作”组合，优先采用“正文区预留 padding + 操作栏 overlay”协议；若 overlay 后仍裁切，下一步应回到 `frontend/tokens/tokens.json` 调整 `chat.sidebar-width`，而不是继续在条目内部增加魔法值补丁。
+- 复盘规则：隐藏态元素如果仅使用 `opacity: 0`、`visibility: hidden` 或 `pointer-events: none`，默认仍可能占据布局空间；只有确认其脱离文档流，才能认定它不会影响固定宽度容器的横向预算。
 - 输入框液态玻璃（Input Capsule Glass）必须以聊天输入框协议为标准：根容器优先复用 `glass-card glass-no-border glass-pill-clip` + `rounded-[var(--radius-pill)]`，并复用输入场景 token（如 `--shadow-input-capsule`、`--chat-input-max-width`、`--text-primary`、`--text-tertiary`）。
 - 输入框液态玻璃基础协议默认不包含 hover/浮起动画（例如 `translateY`、hover 阴影切换）；如需动效，必须作为可选增强层，与基础协议解耦，且不可反向污染基础协议。
 - 输入框液态玻璃增强层（如 `*-interactive`）默认只允许由 `:hover` 触发，不得绑定 `:focus` / `:focus-within`；键入状态必须保持液态玻璃基态，避免“输入中出现漂浮/变形/阴影突变”。
@@ -266,6 +269,7 @@ transition: var(--motion-normal) var(--easing-out);
 - Light/Dark 只改一套，不做另一套映射
 - 在业务源码中写动效时长魔法值（例如 `duration-250`、`'250ms'`、`'0.3s'`）
 - 跳过 `tokens.json` 直接在组件或 index.css 中新增颜色字面量
+- 在固定宽度侧栏出现横向裁切时，只修改子组件布局却不检查父级宽度 token 与滚动条占位
 - 把输入框液态玻璃基础协议与 hover 动画耦合在同一个必选类里，导致业务无法按场景禁用动效
 - 在输入框液态玻璃增强层里混入 `:focus` / `:focus-within`，导致键入状态触发 hover 浮起或阴影增强
 - 在多个输入组件重复手写 `.glass-card + rounded-pill + 内阴影 + 透明输入区` 但参数不一致
@@ -286,6 +290,7 @@ transition: var(--motion-normal) var(--easing-out);
 - 输入框在键入状态（focus/focus-within）是否保持液态玻璃基态，没有触发 `*-interactive` 的 hover 增强效果？
 - 若使用了 [`GlassCard`](../../../frontend/src/components/common/GlassCard.tsx)，是否确认 `edgeHighlight` 开关与 `.glass-card::before` / `.glass-card::after` 伪元素符合预期，没有把高光描边误当成真实边框？
 - 若新增了 overlay / 包装层，是否验证了 flex 子项仍保持原尺寸传递、没有出现侧边空白或多余滚动？
+- 若修复的是固定宽度侧栏中的显示不全问题，是否验证了隐藏态操作栏不再占位、滚动条 gutter 已计入预算、`chat.sidebar-width` 也足以容纳最终布局？
 - tooltip 是否按场景选择了合适的 `side` / `align` / `offset`，没有遮挡正文、输入区或边缘控件？
 - 高频图标按钮区的 tooltip 是否验证了 hover 与 focus 行为一致，且不会与按钮栏显隐机制互相抢占？
 - 是否避免了按钮内置 tooltip 与外层 `AppTooltip` 的双重包装？

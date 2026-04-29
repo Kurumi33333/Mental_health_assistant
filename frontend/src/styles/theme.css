@@ -8,7 +8,8 @@
     --shadow-card: none;
     --shadow-card-hover: none;
     --shadow-action-card-hover: none;
-    --shadow-hover-glow: 0 var(--space-2) calc(var(--space-10) + var(--space-2)) color-mix(in srgb, var(--brand-primary) 30%, transparent);
+    --shadow-button-hover-glow: 0 var(--space-2) calc(var(--space-10) + var(--space-2)) color-mix(in srgb, var(--button-glow-color, var(--brand-primary)) 32%, transparent);
+    --shadow-hover-glow: var(--shadow-button-hover-glow);
     --shadow-cta-hover-glow: var(--shadow-hover-glow);
     --shadow-message-user: none;
     --shadow-toast: none;

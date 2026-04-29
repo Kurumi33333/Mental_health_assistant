@@ -52,7 +52,7 @@ export const TOKENS = {
     "motion-duration-slow": "380ms",
     "motion-easing-out": "cubic-bezier(0.16, 1, 0.3, 1)",
     "motion-easing-spring": "cubic-bezier(0.34, 1.56, 0.64, 1)",
-    "chat-sidebar-width": "260px",
+    "chat-sidebar-width": "288px",
     "chat-sidebar-toggle-offset": "40px",
     "chat-input-max-width": "820px",
     "chat-user-bubble-max-width": "80%",

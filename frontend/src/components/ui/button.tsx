@@ -5,21 +5,24 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 import { AppTooltip } from "@/components/ui/tooltip"
 
+const BUTTON_HOVER_GLOW_STYLES =
+  "hover:shadow-[var(--shadow-button-hover-glow)]"
+
 const PRIMARY_CTA_VARIANT_STYLES =
-  "bg-primary text-primary-foreground border-[color:var(--brand-primary)] shadow-[var(--shadow-card)] " +
-  "hover:bg-[color:var(--brand-primary)] hover:border-[color:var(--border-emphasis)] hover:shadow-[var(--shadow-hover-glow)] " +
+  "[--button-glow-color:var(--brand-primary)] bg-primary text-primary-foreground border-[color:var(--brand-primary)] shadow-[var(--shadow-card)] " +
+  `hover:bg-[color:var(--brand-primary)] hover:border-[color:var(--border-emphasis)] ${BUTTON_HOVER_GLOW_STYLES} ` +
   "active:bg-[color:color-mix(in_srgb,var(--brand-primary)_88%,var(--text-primary)_12%)] " +
   "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out"
 
 const SECONDARY_CTA_VARIANT_STYLES =
-  "bg-primary/10 text-primary border-transparent shadow-[var(--shadow-card)] " +
-  "hover:bg-[color:color-mix(in_srgb,var(--brand-primary)_24%,transparent)] hover:text-primary hover:border-[color:var(--border-emphasis)] hover:shadow-none " +
+  "[--button-glow-color:var(--brand-primary)] bg-primary/10 text-primary border-transparent shadow-[var(--shadow-card)] " +
+  `hover:bg-[color:color-mix(in_srgb,var(--brand-primary)_24%,transparent)] hover:text-primary hover:border-[color:var(--border-emphasis)] ${BUTTON_HOVER_GLOW_STYLES} ` +
   "active:bg-[color:color-mix(in_srgb,var(--brand-primary)_32%,transparent)] " +
   "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out"
 
 const SEND_BUTTON_VARIANT_STYLES =
-  "bg-[color:var(--accent-brand)] text-primary-foreground border border-[color:var(--accent-brand)] shadow-[var(--shadow-card)] " +
-  "hover:bg-[color:var(--brand-primary)] hover:border-[color:var(--brand-primary)] hover:shadow-[var(--shadow-card-hover)] " +
+  "[--button-glow-color:var(--accent-brand)] bg-[color:var(--accent-brand)] text-primary-foreground border border-[color:var(--accent-brand)] shadow-[var(--shadow-card)] " +
+  `hover:bg-[color:var(--brand-primary)] hover:border-[color:var(--brand-primary)] ${BUTTON_HOVER_GLOW_STYLES} ` +
   "active:opacity-95 " +
   "transition-[background-color,border-color,color,box-shadow,opacity] motion-duration-normal motion-ease-out"
 
@@ -62,14 +65,14 @@ const buttonVariants = cva(
         
         // 危险/删除按钮：使用柔和红色，降低侵略性
         destructive:
-          "bg-destructive text-destructive-foreground shadow-[var(--shadow-card)] " +
-          "hover:bg-destructive/90 hover:shadow-[var(--shadow-card-hover)] " +
+          "[--button-glow-color:hsl(var(--destructive))] bg-destructive text-destructive-foreground shadow-[var(--shadow-card)] " +
+          `hover:bg-destructive/90 ${BUTTON_HOVER_GLOW_STYLES} ` +
           "active:bg-destructive/85",
         
         // 轮廓按钮：适度对比度，确保边框可见
         outline:
-          "border border-input/80 bg-background/40 " +
-          "hover:bg-accent/55 hover:border-border " +
+          "[--button-glow-color:var(--border-emphasis)] border border-input/80 bg-background/40 " +
+          `hover:bg-accent/55 hover:border-border ${BUTTON_HOVER_GLOW_STYLES} ` +
           "active:bg-accent/70",
         
         // Secondary：浅底次级操作
@@ -78,43 +81,43 @@ const buttonVariants = cva(
         
         // 幽灵按钮：极轻的hover反馈
         ghost: 
-          "hover:bg-accent/55 hover:text-accent-foreground " +
+          `[--button-glow-color:var(--brand-primary)] hover:bg-accent/55 hover:text-accent-foreground ${BUTTON_HOVER_GLOW_STYLES} ` +
           "active:bg-accent/70",
 
         // 图标幽灵按钮：用于列表行内轻操作（编辑/复制/置顶）
         iconGhost:
-          "text-muted-foreground shadow-none " +
-          "hover:bg-accent/65 hover:text-foreground " +
+          "[--button-glow-color:var(--brand-primary)] text-muted-foreground shadow-none " +
+          `hover:bg-accent/65 hover:text-foreground ${BUTTON_HOVER_GLOW_STYLES} ` +
           "active:bg-accent/75",
 
         // 图标危险按钮：用于删除等高风险轻操作
         iconDanger:
-          "text-muted-foreground shadow-none " +
-          "hover:bg-destructive/15 hover:text-destructive " +
+          "[--button-glow-color:hsl(var(--destructive))] text-muted-foreground shadow-none " +
+          `hover:bg-destructive/15 hover:text-destructive ${BUTTON_HOVER_GLOW_STYLES} ` +
           "active:bg-destructive/20 focus-visible:ring-destructive/40 focus-visible:border-destructive/45",
 
         // 玻璃图标按钮：用于消息/会话等轻功能操作，复用全局毛玻璃定义
         iconGlass:
-          "bg-transparent text-muted-foreground shadow-none " +
-          "hover:bg-transparent hover:text-primary hover:shadow-[var(--shadow-card-hover)] " +
+          "[--button-glow-color:var(--brand-primary)] bg-transparent text-muted-foreground shadow-none " +
+          `hover:bg-transparent hover:text-primary ${BUTTON_HOVER_GLOW_STYLES} ` +
           "active:bg-transparent focus:bg-transparent focus:border-primary/35 focus-visible:ring-2 focus-visible:ring-ring/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 
         // 玻璃危险图标按钮：删除等高风险操作，保留危险 focus 提示
         iconGlassDanger:
-          "bg-transparent text-muted-foreground shadow-none " +
-          "hover:bg-transparent hover:text-destructive hover:shadow-[var(--shadow-card-hover)] " +
+          "[--button-glow-color:hsl(var(--destructive))] bg-transparent text-muted-foreground shadow-none " +
+          `hover:bg-transparent hover:text-destructive ${BUTTON_HOVER_GLOW_STYLES} ` +
           "active:bg-transparent focus:bg-transparent focus:border-destructive/45 focus-visible:ring-2 focus-visible:ring-destructive/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 
         // 玻璃成功图标按钮：保存等确认操作
         iconGlassSuccess:
-          "bg-transparent text-[color:var(--severity-low)] shadow-none " +
-          "hover:bg-transparent hover:text-[color:var(--severity-low)] hover:shadow-[var(--shadow-card-hover)] " +
+          "[--button-glow-color:var(--severity-low)] bg-transparent text-[color:var(--severity-low)] shadow-none " +
+          `hover:bg-transparent hover:text-[color:var(--severity-low)] ${BUTTON_HOVER_GLOW_STYLES} ` +
           "active:bg-transparent focus:bg-transparent focus:border-[color:var(--severity-low)]/45 focus-visible:ring-2 focus-visible:ring-[color:var(--severity-low)]/35 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
 
         // 图标成功按钮：用于保存等低风险确认操作
         iconSuccess:
-          "text-[color:var(--severity-low)] shadow-none " +
-          "hover:bg-[color:color-mix(in_oklab,var(--severity-low)_14%,transparent)] hover:text-[color:var(--severity-low)] " +
+          "[--button-glow-color:var(--severity-low)] text-[color:var(--severity-low)] shadow-none " +
+          `hover:bg-[color:color-mix(in_oklab,var(--severity-low)_14%,transparent)] hover:text-[color:var(--severity-low)] ${BUTTON_HOVER_GLOW_STYLES} ` +
           "active:bg-[color:color-mix(in_oklab,var(--severity-low)_20%,transparent)]",
         
         // 链接按钮

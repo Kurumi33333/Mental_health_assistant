@@ -165,6 +165,8 @@ async def external_service_error_handler(request: Request, exc: ExternalServiceE
 - 若输入框需要键盘可访问反馈，必须采用不改变玻璃形态的轻量反馈（例如按钮或控件级 `focus-visible`）；禁止在输入胶囊容器层引入导致“键入即浮起/阴影突变”的 focus 强化。
 - 使用 `GlassCard` 时，`edgeHighlight` 默认视为开启；仅在确实需要无边拼接（如侧栏贴边拼接）时才显式关闭并配合 `.glass-no-border`。排查“棕色边框/描边”时，优先检查 `.glass-card::before` / `.glass-card::after` 与 `edgeHighlight` 开关，不要先把问题归因到容器布局或页面缝隙。
 - 聊天主布局的左侧竖向导航栏与会话历史侧栏之间采用无边框拼接风格：`VerticalNav` 等相邻布局容器如使用 `.glass-surface`，必须同时复用 `.glass-no-border` 关闭真实边框和伪元素高光边框；禁止只写 `border-r-0`，因为 `.glass-surface::before` 仍会绘制白色边缘线。
+- 排查聊天历史侧栏“右侧显示不全 / 快捷操作被裁切”时，禁止只盯单个会话项组件；必须同时核对会话项内部布局、侧栏固定宽度 token、滚动条占位、列表内边距这四层宽度预算。若会话项已改为 overlay 操作栏仍被裁切，优先复查 `frontend/tokens/tokens.json` 中 `chat.sidebar-width` 是否仍不足，而不是继续在局部组件里叠加补丁。
+- 对固定宽度侧栏中的“标题 + 时间 + 快捷操作”组合，必须先做横向预算：操作栏若为隐藏态但仍在正常文档流中（例如仅 `opacity: 0` / `pointer-events: none`），仍视为占位元素；只有脱离文档流（如 overlay/absolute）或提升容器宽度 token，才能真正消除挤压与裁切。
 - 除 `frontend/tokens/tokens.json`（以及必要的 data URI 内容）外，禁止在前端源码新增颜色字面量；需要新颜色时必须先加 token 再消费。
 - 动效参数必须单一真相源：优先复用 `frontend/src/lib/design-system.ts`（`TRANSITIONS`/`MOTION`）与 `frontend/src/lib/motion-config.ts`、`frontend/src/lib/chat-ux-config.ts`，禁止在业务组件重复定义近似动画参数。
 - Framer Motion 的 `transition.duration` / `transition.ease` 在业务消费层禁止字面量；统一从中心配置读取（中心配置文件本身除外）。
@@ -226,3 +228,7 @@ transition: var(--motion-normal) var(--easing-out);
 3. 再在组件中用 `var(--xxx)` 消费
 
 跳过任何一步视为违规，提交前通过 `npm run token:check` 验证。
+
+**侧栏裁切复盘规则：**
+- 修复固定宽度侧栏/抽屉/胶囊容器中的显示不全问题时，必须同时验证“局部布局修复”和“父级宽度 token 预算”两层，不能只修改其中一层。
+- 若 `token:check` 提示 generated token 文件变更，在 token 真相源已更新的前提下，这属于预期结果；应将生成产物一并纳入提交，而不是误判为校验失败。
