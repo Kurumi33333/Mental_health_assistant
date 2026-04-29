@@ -4,7 +4,6 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useForm, validators } from '@/hooks/useForm';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Loader2 } from 'lucide-react';
@@ -13,6 +12,21 @@ interface AuthFormValues {
   email: string;
   password: string;
   name: string;
+}
+
+type AuthGlassInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'className'>;
+
+function AuthGlassInput(props: AuthGlassInputProps) {
+  return (
+    <div className="input-capsule-shell rounded-[var(--radius-pill)] transition-[box-shadow,transform] motion-duration-normal motion-ease-out focus-within:shadow-[var(--shadow-input-capsule-hover)] focus-within:-translate-y-[calc(var(--space-1)/2)]">
+      <div className="glass-card glass-no-border rounded-[var(--radius-pill)] glass-pill-clip input-capsule">
+        <input
+          {...props}
+          className="input-capsule-field text-token-body-sm"
+        />
+      </div>
+    </div>
+  );
 }
 
 export default function AuthPage() {
@@ -88,7 +102,7 @@ export default function AuthPage() {
             {!isLogin && (
               <div className="space-y-2">
                 <Label htmlFor="name" className="text-token-body-sm">姓名</Label>
-                <Input
+                <AuthGlassInput
                   id="name"
                   name="name"
                   type="text"
@@ -102,7 +116,7 @@ export default function AuthPage() {
 
             <div className="space-y-2">
               <Label htmlFor="email" className="text-token-body-sm">邮箱</Label>
-              <Input
+              <AuthGlassInput
                 id="email"
                 name="email"
                 type="email"
@@ -115,7 +129,7 @@ export default function AuthPage() {
 
             <div className="space-y-2">
               <Label htmlFor="password" className="text-token-body-sm">密码</Label>
-              <Input
+              <AuthGlassInput
                 id="password"
                 name="password"
                 type="password"

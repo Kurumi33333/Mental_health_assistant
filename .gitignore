@@ -59,7 +59,8 @@ test-results/
 frontend/playwright-report/
 frontend/test-results/
 .roo/
-
+.cursor/
+.github/
 # ===== OS =====
 .DS_Store
 Thumbs.db
