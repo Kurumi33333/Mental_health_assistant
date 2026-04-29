@@ -18,6 +18,8 @@
 - SSE 流式聊天输出
 - 心理测评相关数据能力
 - 情绪记录（Mood Check-in）能力
+- 用户个人中心与密码修改
+- 学生 / 教师 / 管理员多角色页面访问控制
 - 教师 / 管理员分析接口
 - 校园隐私合规与 RBAC 数据分级
 
@@ -38,6 +40,7 @@
 - python-jose + passlib + bcrypt
 - httpx
 - slowapi
+- sqladmin
 - Typer
 
 ### 前端
@@ -51,6 +54,9 @@
 - Radix UI / shadcn 风格组件
 - assistant-ui
 - framer-motion
+- sonner
+- Style Dictionary（设计 token 生成）
+- react-calendar
 - recharts
 
 ## 仓库结构
@@ -75,6 +81,8 @@ Mental_health_assistant/
 ├─ frontend/
 │  ├─ src/
 │  │  ├─ components/
+│  │  ├─ contexts/
+│  │  ├─ generated/        # token 生成产物
 │  │  ├─ hooks/
 │  │  ├─ pages/
 │  │  ├─ services/
@@ -83,7 +91,7 @@ Mental_health_assistant/
 │  │  └─ types/
 │  ├─ public/
 │  ├─ scripts/
-│  ├─ tokens/
+│  ├─ tokens/             # 设计 token 真相源
 │  └─ package.json
 ├─ docker-compose.yml
 ├─ docker-start.bat
@@ -165,6 +173,7 @@ python -m app.main
 ```bash
 cd frontend
 npm install
+cp .env.example .env
 npm run dev
 ```
 
@@ -181,6 +190,12 @@ npm run dev
 - PostgreSQL 账号与密码
 - 后端 JWT / Dify / CORS 配置
 - 前端 `VITE_API_BASE_URL`
+
+### `frontend/.env.example`
+
+用于本地开发前端，当前最关键配置为：
+
+- `VITE_API_BASE_URL`：必须指向带有 `/api/v1` 前缀的后端 API 根地址，例如 `http://localhost:8000/api/v1`
 
 ### `backend/.env.example`
 
@@ -221,15 +236,36 @@ cd frontend
 # 开发模式
 npm run dev
 
+# 生成 token 产物
+npm run token:build
+
 # 样式 token 一致性检查
 npm run token:check
+
+# Lint
+npm run lint
 
 # 生产构建
 npm run build
 
+# 严格构建（含 token 生成与回查）
+npm run build:strict
+
 # 综合质量检查
 npm run quality
 ```
+
+### 前端 Token 与聊天侧栏宽度约定
+
+- 前端视觉 token 的单一真相源是 `frontend/tokens/tokens.json`。
+- 聊天历史侧栏固定宽度由 `shared.chat.sidebar-width` 控制，当前值为 `288px`，用于保证“标题 + 时间 + 快捷操作”在固定宽度侧栏中具备足够横向预算。
+- 修改 token 后，应执行 `npm run token:check`；如果检查提示 `frontend/src/generated/tokens.css` 与 `frontend/src/generated/tokens.ts` 发生变化，在 token 真相源已更新的前提下，这属于预期结果，需要将生成产物一并提交。
+- 若聊天历史侧栏出现“右侧显示不全 / 快捷操作被裁切”，不要只检查单个会话项；应同时核对：
+  - 会话项内部是否仍让隐藏态操作栏占据正常文档流；
+  - 侧栏宽度 token 是否足够；
+  - 滚动容器是否引入了额外 gutter；
+  - 列表项左右 padding 是否进一步压缩正文区。
+- 修复此类问题时，优先采用“正文区预留 padding + 操作栏 overlay”的策略；若 overlay 后仍裁切，再回到 token 层调整侧栏宽度，而不是继续在局部组件叠加魔法值补丁。
 
 ## 测试与回归
 
@@ -247,6 +283,7 @@ pytest tests/test_chat_service_stream.py -q
 ```bash
 cd frontend
 npm run token:check
+npm run lint
 npm run build
 ```
 
@@ -306,7 +343,9 @@ npm run build
 
 - `README.md`：项目总览与启动说明
 - `backend/.env.example`：后端本地开发环境变量模板
+- `frontend/.env.example`：前端本地开发环境变量模板
 - `.env.example`：Docker Compose 环境变量模板
+- `frontend/tokens/tokens.json`：前端设计 token 真相源
 - `docker-compose.yml`：容器编排配置
 - `docker-start.bat`：Windows 一键启动脚本
 - `docker-start.sh`：Linux / macOS 一键启动脚本
