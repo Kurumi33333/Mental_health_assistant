@@ -61,6 +61,8 @@ frontend/test-results/
 .roo/
 .cursor/
 .github/
+.claude/
+
 # ===== OS =====
 .DS_Store
 Thumbs.db
