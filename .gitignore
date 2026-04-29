@@ -59,6 +59,7 @@ test-results/
 frontend/playwright-report/
 frontend/test-results/
 .roo/
+.claude/
 
 # ===== OS =====
 .DS_Store
