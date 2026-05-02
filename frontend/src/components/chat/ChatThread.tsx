@@ -144,10 +144,11 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
             initial={CHAT_UX.threadMotion.messages.initial}
             animate={CHAT_UX.threadMotion.messages.animate}
             transition={CHAT_UX.threadMotion.messages.transition}
-            className="mx-auto w-full max-w-[1040px] px-4 py-8 md:px-8"
+            className="mx-auto w-full max-w-[1040px] px-4 pb-8 md:px-8"
           >
             <div>
               <div className="mx-auto w-full max-w-[var(--chat-input-max-width)]">
+                <div className="h-28 md:h-32" aria-hidden="true" />
                 <ThreadPrimitive.Messages
                   components={{
                     UserMessage: AnimatedUserMessageBubble,
