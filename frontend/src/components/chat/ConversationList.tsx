@@ -119,7 +119,7 @@ export default function ConversationList({
       </div>
 
       <ScrollArea className="flex-1 px-2">
-        <div className="space-y-0.5 pb-2">
+        <div className="space-y-0.5 pb-2 overflow-hidden">
           {isLoading ? (
             <LoadingState className="py-4" />
           ) : !hasConversation ? (
