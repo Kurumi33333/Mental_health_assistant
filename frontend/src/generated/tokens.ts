@@ -57,7 +57,7 @@ export const TOKENS = {
     "chat-input-max-width": "820px",
     "chat-user-bubble-max-width": "80%",
     "chat-assistant-bubble-max-width": "100%",
-    "font-ui": "Inter, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif",
+    "font-ui": "Georgia, 'Times New Roman', 'Noto Serif SC', serif",
     "font-content": "Georgia, 'Times New Roman', 'Noto Serif SC', serif",
     "font-chat": "Georgia, 'Times New Roman', 'Noto Serif SC', serif",
     "typography-size-body": "16px",
