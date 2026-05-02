@@ -34,7 +34,6 @@
     --glass-field-border: var(--glass-border);/* 输入控件沿用液态玻璃描边 */
     --glass-border-width: calc(var(--space-1) / 40);/* 统一细边框宽度（通常约 0.33px） */
     --glass-blur: blur(var(--space-2)) saturate(118%);
-    --glass-blur-subtle: blur(var(--space-2)) saturate(118%);
     --glass-contrast-strength: 3;
     --glass-contrast-bg: color-mix(in srgb, var(--bg-surface) 94%, var(--palette-neutral-white) 6%);
     --glass-contrast-grid: color-mix(in srgb, var(--border-subtle) 78%, var(--palette-neutral-white) 22%);
@@ -79,7 +78,7 @@
     --glass-liquid-diagonal-shadow: color-mix(in srgb, var(--text-primary) 10%, transparent);
     --glass-liquid-diagonal-shadow-hover: color-mix(in srgb, var(--text-primary) 14%, transparent);
     --glass-liquid-trim-stop: 25%;
-    --glass-liquid-blur: var(--glass-blur-subtle);
+    --glass-liquid-blur: var(--glass-blur);
     --glass-liquid-shell-shadow:
       inset calc(var(--space-2) / 2) calc(var(--space-2) / -2) calc(var(--space-1) / 2) calc(var(--space-1) / -2) var(--glass-liquid-specular-strong),
       inset calc(var(--space-2) / -2) calc(var(--space-2) / 2) calc(var(--space-1) / 2) calc(var(--space-1) / -2) var(--glass-liquid-specular-strong),

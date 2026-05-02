@@ -61,8 +61,8 @@
     border-width: var(--glass-border-width);
     border-color: var(--glass-contrast-border);
     background: var(--glass-contrast-surface);
-    backdrop-filter: blur(calc(var(--space-1) / 2));
-    -webkit-backdrop-filter: blur(calc(var(--space-1) / 2));
+    backdrop-filter: var(--glass-blur);
+    -webkit-backdrop-filter: var(--glass-blur);
     box-shadow:
       inset calc(var(--space-1) / 2) calc(var(--space-1) / -2) calc(var(--space-1) / 4) calc(var(--space-1) / -4) var(--glass-contrast-specular-strong),
       inset calc(var(--space-1) / -2) calc(var(--space-1) / 2) calc(var(--space-1) / 4) calc(var(--space-1) / -4) var(--glass-contrast-specular-strong),
@@ -187,6 +187,17 @@
     transform: translateY(0) scale(0.992);
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .glass-card-interactive {
+      transition: none;
+    }
+
+    .glass-card-interactive:hover,
+    .glass-card-interactive:active {
+      transform: none;
+    }
+  }
+
   .glass-no-border,
   .glass-no-border:hover,
   .glass-no-border:focus-within {
@@ -262,6 +273,18 @@
     transform: perspective(var(--glass-card-tilt-perspective)) rotateX(var(--glass-tilt-rotate-x, 0deg)) rotateY(var(--glass-tilt-rotate-y, 0deg)) translateY(calc(var(--space-1) / -2));
   }
 
+  @media (prefers-reduced-motion: reduce) {
+    .glass-card-spotlight {
+      transition: none;
+      will-change: auto;
+    }
+
+    .glass-card-spotlight:hover,
+    .glass-card-spotlight:focus-within {
+      transform: none;
+    }
+  }
+
   /* 边界裁剪容器：约束玻璃采样与绘制范围，避免跨容器渗出 */
   .glass-boundary-clip {
     isolation: isolate;
@@ -304,6 +327,16 @@
   .input-capsule-shell-interactive:hover {
     box-shadow: var(--shadow-input-capsule-hover);
     transform: translateY(calc(var(--space-1) / -2));
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .input-capsule-shell-interactive {
+      transition: none;
+    }
+
+    .input-capsule-shell-interactive:hover {
+      transform: none;
+    }
   }
 
   /* 输入框液态玻璃：基础层（不含 hover/浮起） */

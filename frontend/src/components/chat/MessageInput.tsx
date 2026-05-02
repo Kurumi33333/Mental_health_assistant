@@ -24,7 +24,13 @@ export const MessageInput: FC = () => {
     resizeInput();
   }, [text, resizeInput]);
 
-  const over200 = text.length > 200;
+  const CHAR_SHOW = 200;
+  const CHAR_WARN = 240;
+
+  const counterPhase: 'hidden' | 'normal' | 'warn' =
+    text.length <= CHAR_SHOW ? 'hidden'
+    : text.length < CHAR_WARN ? 'normal'
+    : 'warn';
 
   return (
     <div className={`input-capsule-shell input-capsule-shell-interactive ${styles.shadowShell}`}>
@@ -41,7 +47,9 @@ export const MessageInput: FC = () => {
         </div>
 
         <div className={styles.toolbar}>
-          <div className={styles.counter}>{over200 ? `${text.length} 字` : ''}</div>
+          <div className={styles.counter} data-phase={counterPhase}>
+            {counterPhase !== 'hidden' ? `${text.length} 字` : ''}
+          </div>
 
           <div className={styles.actions}>
             <AuiIf condition={(s) => s.thread.isRunning}>

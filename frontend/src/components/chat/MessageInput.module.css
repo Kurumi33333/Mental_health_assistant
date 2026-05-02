@@ -36,14 +36,22 @@
 }
 
 .counter {
-  display: none;
   font-size: var(--font-size-meta);
   color: var(--text-tertiary);
   white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-out),
+              color var(--motion-duration-fast) var(--motion-easing-out);
 }
 
-.counter:not(:empty) {
-  display: block;
+.counter[data-phase="normal"] {
+  opacity: 1;
+  color: var(--text-tertiary);
+}
+
+.counter[data-phase="warn"] {
+  opacity: 1;
+  color: var(--severity-mid);
 }
 
 .actions {

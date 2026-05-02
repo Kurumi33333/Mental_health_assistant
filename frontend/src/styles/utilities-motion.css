@@ -28,4 +28,20 @@
   .cta-hover-glow:focus-visible {
     box-shadow: var(--shadow-cta-hover-glow);
   }
+
+  @media (prefers-reduced-motion: reduce) {
+    .pressable-card:active,
+    .pressable-card:focus-within:active {
+      transform: none;
+    }
+
+    .pressable-card-content {
+      transition: none;
+    }
+
+    .pressable-card:active .pressable-card-content,
+    .pressable-card:focus-within:active .pressable-card-content {
+      transform: none;
+    }
+  }
 }

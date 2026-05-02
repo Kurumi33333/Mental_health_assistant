@@ -51,10 +51,3 @@
   text-transform: uppercase;
   letter-spacing: 0.08em;
 }
-
-.empty {
-  text-align: center;
-  color: var(--text-tertiary);
-  padding: var(--space-8) 0;
-  font-size: var(--font-size-body-sm);
-}

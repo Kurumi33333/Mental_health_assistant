@@ -4,7 +4,8 @@ import { Button } from '@/components/ui/button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import Header from '@/components/layout/Header';
 import ChatItem from '@/components/chat/ChatItem';
-import { LoadingState } from '@/components/common';
+import { EmptyState, LoadingState } from '@/components/common';
+import { MessageSquare } from 'lucide-react';
 import type { Conversation } from '@/services/api';
 import { CHAT_UX } from '@/lib/chat-ux-config';
 import styles from './ConversationList.module.css';
@@ -122,7 +123,7 @@ export default function ConversationList({
           {isLoading ? (
             <LoadingState className="py-4" />
           ) : !hasConversation ? (
-            <div className={styles.empty}>暂无会话</div>
+            <EmptyState icon={MessageSquare} title="暂无会话" description="点击上方按钮开始新对话" />
           ) : (
             (['今天', '昨天', '更早'] as const).map((group) => {
               const items = groupedConversations[group];
