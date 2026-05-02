@@ -139,7 +139,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
             variant="ghost"
             size="icon"
             onClick={onToggleSidebar}
-            className="glass-boundary-safe z-20 h-7 w-7 rounded-full transition-[left,background-color,border-color] motion-duration-normal ease-out hover:bg-[var(--glass-bg-hover)]"
+            className="z-20 h-7 w-7 rounded-full border border-border/50 bg-background/80 shadow-sm backdrop-blur-none transition-[left,background-color,border-color,box-shadow] motion-duration-normal ease-out hover:bg-[var(--glass-bg-hover)] hover:border-border/70 hover:shadow-md"
             style={{
               position: 'absolute',
               top: SIDEBAR_TOGGLE_TOP,
