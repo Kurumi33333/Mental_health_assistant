@@ -17,8 +17,8 @@ export default function TeacherPage() {
 
   return (
     <MainLayout>
-      <div className="h-full overflow-y-auto overflow-x-hidden px-4 py-6">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+      <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6">
           <PageHeader title="教师看板" description="查看已授权班级的学生心理状态概览" />
           <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
             教师看板默认仅展示聚合统计；明细需手动切换且仅提供脱敏信息。当前保留期 {data?.retention_days ?? 365} 天，最小样本阈值 {data?.minimum_group_size ?? 5} 人。

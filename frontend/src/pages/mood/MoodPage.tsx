@@ -159,8 +159,9 @@ export default function MoodPage() {
 
   return (
     <MainLayout>
-      <div className="mx-auto h-full w-full max-w-6xl overflow-x-hidden overflow-y-auto px-4 py-6">
-        <PageEntrance>
+      <div className="h-full w-full overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
+        <div className="mx-auto w-full max-w-6xl px-4 py-6">
+          <PageEntrance>
           <PageHeader
             title="情绪打卡"
             description="选一个最贴近此刻心情的表情，轻轻记录今天。"
@@ -347,7 +348,8 @@ export default function MoodPage() {
               </div>
             </EntrancePart>
           </div>
-        </PageEntrance>
+          </PageEntrance>
+        </div>
       </div>
     </MainLayout>
   );

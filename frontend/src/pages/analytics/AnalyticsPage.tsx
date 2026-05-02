@@ -44,13 +44,14 @@ export default function AnalyticsPage() {
 
   return (
     <MainLayout>
-      <div className="mx-auto h-full w-full max-w-6xl overflow-y-auto overflow-x-hidden px-4 py-6">
-        <PageEntrance>
-          <PageHeader title="数据分析" description="查看您的心理健康评估数据分析" />
-          <div className="mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
-            {analyticsData?.privacy_notice ??
-              `统计结果默认仅展示近 ${analyticsData?.retention_days ?? 365} 天数据，用于校园心理支持，不用于公开排名。`}
-          </div>
+      <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+        <div className="mx-auto w-full max-w-6xl px-4 py-6">
+          <PageEntrance>
+            <PageHeader title="数据分析" description="查看您的心理健康评估数据分析" />
+            <div className="mt-4 rounded-[var(--radius-lg)] border border-transparent bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
+              {analyticsData?.privacy_notice ??
+                `统计结果默认仅展示近 ${analyticsData?.retention_days ?? 365} 天数据，用于校园心理支持，不用于公开排名。`}
+            </div>
 
           <div className="mt-8 pb-20">
             <EntrancePart delay={100}>
@@ -92,7 +93,8 @@ export default function AnalyticsPage() {
               )}
             </div>
           </div>
-        </PageEntrance>
+          </PageEntrance>
+        </div>
       </div>
     </MainLayout>
   );

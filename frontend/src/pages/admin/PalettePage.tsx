@@ -37,8 +37,8 @@ export default function PalettePage() {
 
   return (
     <MainLayout>
-      <div className="h-full overflow-y-auto overflow-x-hidden px-4 py-6">
-      <div className="mx-auto w-full max-w-6xl">
+      <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+      <div className="mx-auto w-full max-w-6xl px-4 py-6">
         <div className="mb-4">
           <Button asChild variant="ghost">
             <Link to="/chat">

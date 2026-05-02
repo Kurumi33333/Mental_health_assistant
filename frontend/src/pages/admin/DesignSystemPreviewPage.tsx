@@ -740,8 +740,8 @@ export default function DesignSystemPreviewPage() {
 
   return (
     <MainLayout>
-      <div className="h-full overflow-y-auto overflow-x-hidden px-4 py-6">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
+      <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+        <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6">
           <PageHeader
             title="Design System Preview"
             description="基于 Style Dictionary Token 的全组件加载、分页面分类预览与样式调试台（Admin）"

@@ -81,8 +81,8 @@ export default function AdminPage() {
 
   return (
     <MainLayout>
-      <div className="h-full overflow-y-auto overflow-x-hidden px-4 py-6">
-        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6">
+      <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+        <div className="mx-auto flex w-full max-w-6xl flex-col gap-6 px-4 py-6">
           <PageHeader title="管理员中心" description="管理账号权限与查看全局心理数据概览" />
           <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
             依据校园隐私合规要求，管理员总览默认展示聚合统计；学生明细需按最小必要原则单独申请与记录。测评数据默认保留 {overview?.retention_days ?? 365} 天。

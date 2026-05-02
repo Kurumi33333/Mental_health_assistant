@@ -52,8 +52,8 @@ export default function AssessmentListPage() {
 
   return (
     <MainLayout>
-      <div className="h-full overflow-y-auto overflow-x-hidden px-4 py-6" style={{ scrollbarGutter: 'stable' }}>
-        <div className="mx-auto w-full max-w-6xl">
+      <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+        <div className="mx-auto w-full max-w-6xl px-4 py-6">
           <PageEntrance>
             <PageHeader title="心理自测量表" description="通过标准化的心理量表，了解您的心理健康状态" />
 

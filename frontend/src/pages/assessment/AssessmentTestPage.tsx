@@ -45,8 +45,8 @@ export default function AssessmentTestPage() {
 
   return (
     <MainLayout>
-      <div className="h-full overflow-auto overflow-x-hidden px-4 py-6" style={{ scrollbarGutter: 'stable' }}>
-        <div className="mx-auto w-full max-w-3xl">
+      <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+        <div className="mx-auto w-full max-w-3xl px-4 py-6">
           <div className="mb-6 flex items-center justify-between">
             <Button variant="ghost" onClick={assessment.handleNavigateBack} size="sm">
               <ChevronLeft className="w-4 h-4 mr-2" />
