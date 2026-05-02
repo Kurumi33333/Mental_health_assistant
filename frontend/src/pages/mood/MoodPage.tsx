@@ -1,9 +1,11 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, ChevronLeft, ChevronUp, Info } from 'lucide-react';
+import { motion, AnimatePresence } from 'framer-motion';
 
 import MainLayout from '@/components/layout/MainLayout';
-import { EmptyState, ErrorFallback, PageEntrance, EntrancePart, PageHeader, QuestionFlowCard, RevealList, RevealListItem } from '@/components/common';
+import { EmptyState, ErrorFallback, PageHeader, RevealList, RevealListItem } from '@/components/common';
+import { QuestionFlowCard } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
 import { AppTooltip } from '@/components/ui/tooltip';
@@ -147,9 +149,10 @@ export default function MoodPage() {
   if (hasTrendError) {
     return (
       <MainLayout>
-        <div className="mx-auto w-full max-w-6xl px-4 py-6">
-          <PageHeader title="情绪打卡" description="记录今日情绪，并查看趋势与最近打卡" />
-          <ErrorFallback error={trendQuery.error as Error} />
+        <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+          <div className="mx-auto w-full max-w-3xl px-4 py-6">
+            <ErrorFallback error={trendQuery.error as Error} />
+          </div>
         </div>
       </MainLayout>
     );
@@ -160,128 +163,85 @@ export default function MoodPage() {
   return (
     <MainLayout>
       <div className="h-full w-full overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
-        <div className="mx-auto w-full max-w-6xl px-4 py-6">
-          <PageEntrance>
+        <div className="mx-auto w-full max-w-3xl px-4 py-6">
+
           <PageHeader
             title="情绪打卡"
-            description="选一个最贴近此刻心情的表情，轻轻记录今天。"
+            description="轻轻记录此刻的心情，慢慢看见自己的轨迹。"
             action={
-              <div className="text-token-body-sm text-[color:var(--text-secondary)]">
-                累计打卡 {overview?.total_count ?? 0} 天
-              </div>
+              overview ? (
+                <span className="text-token-body-sm text-muted-foreground">
+                  已坚持 {overview.total_count} 天
+                </span>
+              ) : undefined
             }
           />
 
-          <div className="mx-auto mt-8 max-w-4xl">
-            <EntrancePart delay={100}>
-              <div className="space-y-5">
-                <div className="space-y-5 rounded-[var(--radius-xl)] border border-border/60 bg-background/30 p-5">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h2 className="text-xl font-semibold text-foreground">情绪打卡</h2>
-                      <p className="mt-1 text-token-body-sm text-muted-foreground">沿着提示一步步完成记录。</p>
-                    </div>
-                    <AppTooltip
-                      content={
-                        <div className="space-y-1">
-                          <p>同一天再次提交会自动覆盖旧记录。</p>
-                          <p>保存后会刷新趋势图与最近记录。</p>
-                          <p>流程会依次询问心情、精力、压力，最后可选备注。</p>
-                        </div>
-                      }
-                      side="left"
-                    >
-                      <button
-                        type="button"
-                        aria-label="查看提交说明"
-                        className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-[var(--radius-pill)] border border-border/60 bg-background/45 text-[color:var(--text-secondary)] transition-colors motion-duration-normal motion-ease-out hover:border-primary/35 hover:bg-accent/55 hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-                      >
-                        <Info className="h-4 w-4" />
-                      </button>
-                    </AppTooltip>
+          <div>
+            {/* 评分步骤 */}
+            {currentStep && 'options' in currentStep ? (
+                <QuestionFlowCard
+                  title=""
+                  stepLabel={`步骤 ${stepFlow.currentStepIndex + 1} / ${MOOD_STEPS.length}`}
+                  progress={stepFlow.progress}
+                  prompt={currentStep.title}
+                  description={currentStep.description}
+                  options={currentStep.options.map((option) => ({
+                    value: option.value,
+                    label: option.label,
+                    emoji: option.emoji,
+                  }))}
+                  currentValue={typeof stepFlow.currentAnswer === 'number' ? stepFlow.currentAnswer : undefined}
+                  onSelect={(value) => stepFlow.handleAnswerSelect(currentStep.id, value)}
+                  onPrevious={stepFlow.handlePrevious}
+                  previousDisabled={stepFlow.currentStepIndex === 0 || submitDisabled}
+                  footerHint={submitHint || undefined}
+                />
+              ) : null}
+
+              {/* 备注步骤 */}
+              {currentStep && currentStep.id === 'note' ? (
+                <div className="space-y-4 rounded-[var(--radius-xl)] border border-border/55 bg-card/60 p-6">
+                  <div className="space-y-1.5">
+                    <p className="text-lg font-semibold text-foreground">{currentStep.title}</p>
+                    <p className="text-token-body-sm text-muted-foreground">{currentStep.description}</p>
                   </div>
+                  <Textarea
+                    value={noteValue}
+                    onChange={(e) => stepFlow.handleAnswerSelect('note', e.target.value, { autoAdvance: false })}
+                    placeholder="例如：今天完成了拖延很久的事情，虽然累但很踏实。"
+                    maxLength={1000}
+                    className="min-h-[150px]"
+                  />
+                  <p className="text-right text-token-meta text-muted-foreground">
+                    {noteValue.length} / 1000
+                  </p>
 
-                  {currentStep?.id !== 'note' && currentStep && 'options' in currentStep ? (
-                    <QuestionFlowCard
-                      title=""
-                      stepLabel={`步骤 ${stepFlow.currentStepIndex + 1} / ${MOOD_STEPS.length}`}
-                      progress={stepFlow.progress}
-                      prompt={currentStep.title}
-                      description={currentStep.description}
-                      options={currentStep.options.map((option) => ({
-                        value: option.value,
-                        label: option.label,
-                        emoji: option.emoji,
-                      }))}
-                      currentValue={typeof stepFlow.currentAnswer === 'number' ? stepFlow.currentAnswer : undefined}
-                      onSelect={(value) => stepFlow.handleAnswerSelect(currentStep.id, value)}
-                      onPrevious={stepFlow.handlePrevious}
-                      previousDisabled={stepFlow.currentStepIndex === 0 || submitDisabled}
-                      footerHint={submitHint || undefined}
-                    />
-                  ) : currentStep ? (
-                    <div className="space-y-4 rounded-[var(--radius-xl)] border border-border/55 bg-background/28 p-4">
-                      <div className="space-y-2">
-                        <p className="text-xl font-semibold text-foreground/95">{currentStep.title}</p>
-                        <p className="text-token-body-sm text-[color:var(--text-secondary)]">{currentStep.description}</p>
-                      </div>
-                      <Textarea
-                        value={noteValue}
-                        onChange={(e) => stepFlow.handleAnswerSelect('note', e.target.value, { autoAdvance: false })}
-                        placeholder="例如：今天有点累，但也完成了重要的事。"
-                        maxLength={1000}
-                        className="min-h-[180px]"
-                      />
-                    </div>
-                  ) : null}
-
-                  {currentStep?.id === 'note' && (
-                    <div className="flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <div className="flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                    <div className="flex items-center gap-3">
                       <Button
                         type="button"
                         variant="outline"
+                        size="sm"
                         onClick={stepFlow.handlePrevious}
-                        disabled={stepFlow.currentStepIndex === 0 || submitDisabled}
+                        disabled={submitDisabled}
                       >
-                        <ChevronLeft className="mr-2 h-4 w-4" />
+                        <ChevronLeft className="mr-1 h-4 w-4" />
                         上一步
                       </Button>
-                      {currentStep?.id === 'note' && (
-                        <Button type="button" variant="ghost" onClick={handleSubmit} disabled={!canSubmit}>
-                          跳过备注
-                        </Button>
-                      )}
+                      <Button type="button" variant="ghost" size="sm" onClick={handleSubmit} disabled={!canSubmit}>
+                        跳过备注
+                      </Button>
                     </div>
-                    <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-                      <p className="text-token-meta text-[color:var(--text-secondary)]">
+                    <div className="flex items-center gap-3">
+                      <span className="text-token-meta text-muted-foreground">
                         {submitHint || privacyNotice}
-                      </p>
-                      {currentStep?.id === 'note' ? (
-                        <Button type="button" onClick={handleSubmit} disabled={!canSubmit} className="sm:min-w-[140px]">
-                          {submitDisabled ? '保存中...' : '提交打卡'}
-                        </Button>
-                      ) : (
-                        <div className="text-token-meta text-[color:var(--text-secondary)]">
-                          选择后会自动进入下一步
-                        </div>
-                      )}
+                      </span>
+                      <Button type="button" variant="cta" onClick={handleSubmit} disabled={!canSubmit}>
+                        {submitDisabled ? '保存中...' : '提交打卡'}
+                      </Button>
                     </div>
-                    </div>
-                  )}
-
-                  {noteValue && currentStep?.id !== 'note' && (
-                    <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/25 px-4 py-3 text-token-body-sm text-[color:var(--text-secondary)]">
-                      已填写备注，将在最后一步一起提交。
-                    </div>
-                  )}
-
-                  {stepFlow.currentStepIndex === MOOD_STEPS.length - 1 && noteValue && (
-                    <div className="rounded-[var(--radius-lg)] border border-border/50 bg-background/35 p-4">
-                      <p className="text-token-meta text-[color:var(--text-secondary)]">备注预览</p>
-                      <p className="mt-2 text-token-body-sm leading-relaxed text-foreground/85">{noteValue}</p>
-                    </div>
-                  )}
+                  </div>
 
                   {upsertMutation.error && (
                     <div className="rounded-[var(--radius-lg)] border border-destructive/30 bg-destructive/8 px-3 py-2 text-token-body-sm text-destructive">
@@ -289,66 +249,103 @@ export default function MoodPage() {
                     </div>
                   )}
                 </div>
-
-                <div className="rounded-[var(--radius-xl)] border border-border/60 bg-background/30 p-5">
-                  <button
-                    type="button"
-                    onClick={() => setShowRecentCheckins((value) => !value)}
-                    className="flex w-full items-center justify-between gap-4 text-left"
-                    aria-expanded={showRecentCheckins}
-                  >
-                    <div>
-                      <h3 className="text-lg font-semibold text-foreground">最近打卡记录</h3>
-                      <p className="mt-1 text-token-body-sm text-[color:var(--text-secondary)]">默认折叠，可查看最近 7 条记录</p>
-                    </div>
-                    <span className="inline-flex items-center gap-2 text-token-body-sm text-[color:var(--text-secondary)]">
-                      {showRecentCheckins ? '收起' : '展开'}
-                      {showRecentCheckins ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
-                    </span>
-                  </button>
-
-                  {showRecentCheckins && (
-                    <div className="mt-4 space-y-4 border-t border-border/50 pt-4">
-                      {checkinQuery.isLoading ? (
-                        <EmptyState title="正在加载记录" description="请稍候" />
-                      ) : recentCheckins.length === 0 ? (
-                        <EmptyState
-                          title="还没有打卡记录"
-                          description="完成一次提交后，这里会显示最近几条打卡内容。"
-                        />
-                      ) : (
-                        <RevealList className="space-y-3" isFetching={shouldDimRecentCheckins}>
-                          {recentCheckins.map((item) => (
-                            <RevealListItem key={item.id}>
-                              <div className="rounded-[var(--radius-lg)] border border-border/60 bg-background/35 p-4">
-                                <div className="flex items-start justify-between gap-3">
-                                  <div>
-                                    <p className="font-medium text-foreground/90">{item.checkin_date}</p>
-                                    <p className="mt-1 text-token-meta text-muted-foreground">
-                                      心情 {formatScore(item.mood_score)} · 精力 {formatScore(item.energy_score)} · 压力 {formatScore(item.stress_score)}
-                                    </p>
-                                  </div>
-                                  <span className="rounded-full border border-border/55 bg-primary/10 px-3 py-1 text-token-meta text-primary">
-                                    #{item.id}
-                                  </span>
-                                </div>
-                                {item.note && (
-                                  <p className="mt-3 line-clamp-3 text-token-body-sm leading-relaxed text-muted-foreground">
-                                    {item.note}
-                                  </p>
-                                )}
-                              </div>
-                            </RevealListItem>
-                          ))}
-                        </RevealList>
-                      )}
-                    </div>
-                  )}
-                </div>
-              </div>
-            </EntrancePart>
+              ) : null}
           </div>
-          </PageEntrance>
+
+          {/* 备注已填写提示 */}
+          {noteValue && currentStep && currentStep.id !== 'note' && (
+            <p className="mt-4 text-center text-token-meta text-muted-foreground">
+              备注已填写，将在最后一步一起提交。
+            </p>
+          )}
+
+          {/* 最近打卡记录 */}
+          <section className="mt-10">
+            <button
+              type="button"
+              onClick={() => setShowRecentCheckins((v) => !v)}
+              className="flex w-full items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-border/50 bg-card/40 px-5 py-4 text-left transition-colors hover:bg-card/70"
+              aria-expanded={showRecentCheckins}
+            >
+              <div>
+                <h3 className="text-base font-semibold text-foreground">最近打卡</h3>
+                <p className="mt-0.5 text-token-meta text-muted-foreground">
+                  {recentCheckins.length > 0 ? `共 ${recentCheckins.length} 条记录` : '暂无记录'}
+                </p>
+              </div>
+              <span className="inline-flex items-center gap-1.5 text-token-body-sm text-muted-foreground">
+                {showRecentCheckins ? '收起' : '展开'}
+                {showRecentCheckins ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+              </span>
+            </button>
+
+            <AnimatePresence>
+              {showRecentCheckins && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: 'auto', opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.2 }}
+                  className="overflow-hidden"
+                >
+                  <div className="mt-3 space-y-3">
+                    {checkinQuery.isLoading ? (
+                      <EmptyState title="正在加载记录" description="请稍候" />
+                    ) : recentCheckins.length === 0 ? (
+                      <EmptyState
+                        title="还没有打卡记录"
+                        description="完成一次提交后，这里会显示最近几条打卡内容。"
+                      />
+                    ) : (
+                      <RevealList className="space-y-3" isFetching={shouldDimRecentCheckins}>
+                        {recentCheckins.map((item) => (
+                          <RevealListItem key={item.id}>
+                            <div className="rounded-[var(--radius-lg)] border border-border/40 bg-card/40 p-4">
+                              <div className="flex items-start justify-between gap-3">
+                                <div>
+                                  <p className="font-medium text-foreground/90">{item.checkin_date}</p>
+                                  <p className="mt-1 text-token-meta text-muted-foreground">
+                                    心情 {formatScore(item.mood_score)} · 精力 {formatScore(item.energy_score)} · 压力 {formatScore(item.stress_score)}
+                                  </p>
+                                </div>
+                                <span className="shrink-0 rounded-[var(--radius-pill)] border border-border/40 bg-background/60 px-3 py-1 text-token-meta text-muted-foreground">
+                                  #{item.id}
+                                </span>
+                              </div>
+                              {item.note && (
+                                <p className="mt-3 line-clamp-3 text-token-body-sm leading-relaxed text-muted-foreground">
+                                  {item.note}
+                                </p>
+                              )}
+                            </div>
+                          </RevealListItem>
+                        ))}
+                      </RevealList>
+                    )}
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </section>
+
+          {/* 帮助提示 */}
+          <AppTooltip
+            content={
+              <div className="space-y-1">
+                <p>同一天再次提交会自动覆盖旧记录。</p>
+                <p>保存后会刷新趋势图与最近记录。</p>
+              </div>
+            }
+            side="left"
+          >
+            <button
+              type="button"
+              aria-label="打卡说明"
+              className="fixed right-6 bottom-6 z-30 inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-pill)] border border-border/50 bg-background/70 shadow-sm backdrop-blur-sm transition-all motion-duration-normal hover:border-primary/35 hover:bg-accent/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            >
+              <Info className="h-4 w-4 text-muted-foreground" />
+            </button>
+          </AppTooltip>
         </div>
       </div>
     </MainLayout>
