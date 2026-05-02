@@ -47,6 +47,7 @@ export type StreamEventType =
   | 'error'
   | 'db_error'
   | 'conversation_id'
+  | 'conversation_title'
   | 'title'
   | 'workflow_started'
   | 'node_started'

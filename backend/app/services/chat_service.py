@@ -350,6 +350,36 @@ class ChatService:
             title = title[:max_length] + "..."
         
         return title if title else "新对话"
+
+    @staticmethod
+    def _try_generate_provider_conversation_title(
+        *,
+        provider_conversation_id: str | None,
+        user_id: str,
+    ) -> str | None:
+        """尝试使用 LLM Provider 的平台侧能力生成会话标题，失败时返回 None。"""
+        if not provider_conversation_id:
+            return None
+
+        try:
+            result = _get_llm().rename_conversation(
+                conversation_id=provider_conversation_id,
+                user_id=user_id,
+                auto_generate=True,
+            )
+        except LLMProviderError as e:
+            logger.warning(
+                "provider conversation auto-name failed: provider_conversation_id=%s detail=%s",
+                provider_conversation_id,
+                e.detail,
+            )
+            return None
+
+        name = result.get("name") if isinstance(result, dict) else None
+        if not isinstance(name, str):
+            return None
+        normalized = re.sub(r'\s+', ' ', name.strip())
+        return normalized or None
     
     @staticmethod
     async def send_message_stream(
@@ -561,8 +591,19 @@ class ChatService:
                     )
                     db.add(assistant_message)
 
+                provider_conversation_id = dify_conversation_id or conversation.dify_conversation_id
                 if dify_conversation_id and not conversation.dify_conversation_id:
                     conversation.dify_conversation_id = dify_conversation_id
+
+                provider_title = None
+                if is_new_conversation and provider_conversation_id:
+                    provider_title = ChatService._try_generate_provider_conversation_title(
+                        provider_conversation_id=provider_conversation_id,
+                        user_id=str(user.id),
+                    )
+                    if provider_title:
+                        conversation.title = provider_title
+                        yield f"data: {json.dumps({'event': 'conversation_title', 'conversation_id': conversation.id, 'title': provider_title})}\n\n"
 
                 db.commit()
                 logger.info(

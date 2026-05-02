@@ -319,7 +319,7 @@ export function ChatRuntimeProvider({
               return;
             }
 
-            if (event.event === 'conversation_id') {
+            if (event.event === 'conversation_id' || event.event === 'conversation_title') {
               // ★ 使用 ref 读取最新值，避免闭包过期
               if (event.title) {
                 const conv = currentConvRef.current;

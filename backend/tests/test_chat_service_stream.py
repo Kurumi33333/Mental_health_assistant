@@ -46,6 +46,9 @@ class _FakeLLM:
         }
         raise LLMProviderError(499, "stopped by user")
 
+    def rename_conversation(self, **kwargs):
+        return {"name": "Dify 自动标题"}
+
 
 def test_stream_stop_persists_interrupted_without_error_event(monkeypatch):
     # 清理停止标记全局状态，避免测试间互相污染
@@ -91,3 +94,56 @@ def test_stream_stop_persists_interrupted_without_error_event(monkeypatch):
     # 中断后应补发 message_end，避免前端运行态卡住
     payloads = [json.loads(chunk.removeprefix("data: ").strip()) for chunk in chunks]
     assert any(p.get("event") == "message_end" for p in payloads)
+
+
+class _FakeNamingLLM:
+    async def stream_chat(self, **kwargs):
+        yield {
+            "event": "message",
+            "task_id": "task-title",
+            "answer": "answer",
+            "message_id": "msg-title",
+        }
+        yield {
+            "event": "message_end",
+            "task_id": "task-title",
+            "message_id": "msg-title",
+            "conversation_id": "dify-conv-title",
+        }
+
+    def rename_conversation(self, **kwargs):
+        assert kwargs == {
+            "conversation_id": "dify-conv-title",
+            "user_id": "1",
+            "auto_generate": True,
+        }
+        return {"name": "Dify 自动标题"}
+
+
+def test_stream_auto_generates_title_from_dify(monkeypatch):
+    fake_db = _FakeDB()
+    fake_conversation = SimpleNamespace(id=11, title=None, dify_conversation_id=None)
+
+    monkeypatch.setattr("app.db.session.SessionLocal", lambda: fake_db)
+    monkeypatch.setattr(
+        "app.services.chat_service.conversation_crud.create_with_user",
+        lambda db, obj_in, user_id: fake_conversation,
+    )
+    monkeypatch.setattr("app.services.chat_service._get_llm", lambda: _FakeNamingLLM())
+
+    user = SimpleNamespace(id=1)
+    request = ChatMessageRequest(conversation_id=None, message="hello world")
+
+    async def _collect_chunks():
+        return [chunk async for chunk in ChatService.send_message_stream(user, request)]
+
+    chunks = asyncio.run(_collect_chunks())
+    payloads = [json.loads(chunk.removeprefix("data: ").strip()) for chunk in chunks]
+
+    assert fake_db.committed is True
+    assert fake_conversation.dify_conversation_id == "dify-conv-title"
+    assert fake_conversation.title == "Dify 自动标题"
+    assert any(
+        p.get("event") == "conversation_title" and p.get("title") == "Dify 自动标题"
+        for p in payloads
+    )

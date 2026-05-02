@@ -144,6 +144,39 @@ class DifyClient:
         except httpx.RequestError as e:
             raise DifyAPIException(500, f"Dify 获取建议问题请求失败: {str(e)}")
 
+    def rename_conversation(
+        self,
+        *,
+        conversation_id: str,
+        user_id: str,
+        name: Optional[str] = None,
+        auto_generate: bool = True,
+    ) -> Dict[str, Any]:
+        """重命名 Dify 会话，支持由 Dify 自动生成会话名。"""
+        url = f"{self.base_url}/v1/conversations/{conversation_id}/name"
+        payload: Dict[str, Any] = {
+            "auto_generate": auto_generate,
+            "user": str(user_id),
+        }
+        if name is not None:
+            payload["name"] = name
+
+        try:
+            with httpx.Client(timeout=self.timeout) as client:
+                response = client.post(url, json=payload, headers=self.headers)
+                if response.status_code != 200:
+                    error_detail = response.text
+                    try:
+                        error_detail = response.json().get("message", error_detail)
+                    except (json.JSONDecodeError, ValueError):
+                        pass
+                    raise DifyAPIException(response.status_code, error_detail)
+                return response.json()
+        except httpx.TimeoutException:
+            raise DifyAPIException(408, "Dify 会话命名请求超时")
+        except httpx.RequestError as e:
+            raise DifyAPIException(500, f"Dify 会话命名请求失败: {str(e)}")
+
     # ---- 流式 ----
 
     async def stream_chat_message(
@@ -308,6 +341,21 @@ class DifyProvider(LLMProvider):
         user_id: str,
     ) -> list[str]:
         return self._client.get_next_suggested_questions(message_id=message_id, user_id=user_id)
+
+    def rename_conversation(
+        self,
+        *,
+        conversation_id: str,
+        user_id: str,
+        name: Optional[str] = None,
+        auto_generate: bool = True,
+    ) -> Dict[str, Any]:
+        return self._client.rename_conversation(
+            conversation_id=conversation_id,
+            user_id=user_id,
+            name=name,
+            auto_generate=auto_generate,
+        )
 
 
 # ============================================================

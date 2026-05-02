@@ -146,3 +146,18 @@ class LLMProvider(ABC):
             LLMProviderError: 调用失败时
         """
         ...
+
+    def rename_conversation(
+        self,
+        *,
+        conversation_id: str,
+        user_id: str,
+        name: Optional[str] = None,
+        auto_generate: bool = True,
+    ) -> Dict[str, Any]:
+        """
+        重命名平台侧会话，或让平台根据上下文自动生成会话名。
+
+        默认实现表示当前 Provider 不支持该能力，业务层可捕获后降级。
+        """
+        raise LLMProviderError(501, "当前 LLM Provider 不支持会话命名")
