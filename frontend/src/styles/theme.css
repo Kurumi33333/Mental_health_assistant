@@ -106,6 +106,10 @@
     --glass-card-glint: var(--glass-liquid-specular-strong);
   }
 
+  html {
+    scrollbar-gutter: stable;
+  }
+
   * {
     /* stylelint-disable-next-line at-rule-no-unknown */
     @apply border-border;
