@@ -52,6 +52,8 @@ export {
 
 export { useGlassCardSpotlight } from './useGlassCardSpotlight';
 
+export { useMotionPreferences } from './useMotionPreferences';
+
 /**
  * 使用示例集合
  */

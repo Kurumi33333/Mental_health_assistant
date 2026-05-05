@@ -4,13 +4,15 @@ import { Check, ChevronDown, ChevronLeft, ChevronUp, Info, RotateCcw } from 'luc
 import { motion, AnimatePresence } from 'framer-motion';
 
 import MainLayout from '@/components/layout/MainLayout';
-import { EmptyState, ErrorFallback, GlassCard, LoadingState, PageHeader, RevealList, RevealListItem } from '@/components/common';
+import { EmptyState, EntrancePart, ErrorFallback, GlassCard, LoadingState, PageEntrance, PageHeader, RevealList, RevealListItem } from '@/components/common';
 import { QuestionFlowCard } from '@/components/common';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { Textarea } from '@/components/ui/textarea';
 import { AppTooltip } from '@/components/ui/tooltip';
-import { useStepQuestionFlow } from '@/hooks';
+import { useMotionPreferences, useStepQuestionFlow } from '@/hooks';
+import { FRAMER_MOTION } from '@/lib/motion-config';
 import { api } from '@/services/api';
 import type { MoodCheckinCreate, MoodCheckin } from '@/types/mood';
 
@@ -97,6 +99,8 @@ export default function MoodPage() {
   const [showRecentCheckins, setShowRecentCheckins] = useState(false);
   const [isRestartConfirmOpen, setIsRestartConfirmOpen] = useState(false);
   const [isRecheckMode, setIsRecheckMode] = useState(false);
+
+  const { allowStaggerMotion } = useMotionPreferences();
 
   const stepFlow = useStepQuestionFlow<(typeof MOOD_STEPS)[number], MoodFlowValue, MoodStepId>({
     items: MOOD_STEPS,
@@ -210,44 +214,70 @@ export default function MoodPage() {
       <div className="h-full w-full overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
         <div className="mx-auto w-full max-w-3xl px-4 py-6">
 
-          <PageHeader
-            title="情绪打卡"
-            description="轻轻记录此刻的心情，慢慢看见自己的轨迹。"
-            action={
-              showCheckinCompleteState && overview ? (
-                <span className="text-token-body-sm text-muted-foreground">
-                  已连续 {currentStreakDays} 天
-                </span>
-              ) : undefined
-            }
-          />
+          <PageEntrance>
+            <EntrancePart delay={0}>
+              <PageHeader
+                title="情绪打卡"
+                description="轻轻记录此刻的心情，慢慢看见自己的轨迹。"
+                action={
+                  showCheckinCompleteState && overview ? (
+                    <span className="text-token-body-sm text-muted-foreground">
+                      已连续 {currentStreakDays} 天
+                    </span>
+                  ) : undefined
+                }
+              />
+            </EntrancePart>
 
-          <div>
-            <AnimatePresence mode="wait" initial={false}>
+            <EntrancePart delay={0}>
+              <div>
+                <AnimatePresence mode="wait" initial={false}>
               {showCheckinCompleteState ? (
                 <motion.div
                   key="checkin-complete"
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.2 }}
+                  {...FRAMER_MOTION.entrance.fadeUp}
                 >
                   <GlassCard
                     hover={false}
                     className="overflow-hidden"
                     contentClassName="p-6"
                   >
-                    <div className="flex flex-col gap-5">
-                      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                    <motion.div
+                      className="flex flex-col gap-5"
+                      variants={{
+                        hidden: { opacity: 0 },
+                        visible: {
+                          opacity: 1,
+                          transition: {
+                            when: 'beforeChildren',
+                            staggerChildren: 0.12,
+                            delayChildren: 0.06,
+                          },
+                        },
+                      }}
+                      initial="hidden"
+                      animate="visible"
+                    >
+                      <motion.div
+                        className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between"
+                        variants={{
+                          hidden: { opacity: 0, y: 8 },
+                          visible: { opacity: 1, y: 0, transition: { duration: FRAMER_MOTION.duration.slow, ease: FRAMER_MOTION.easing.gentle } },
+                        }}
+                      >
                         <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                          <div className="relative mx-auto shrink-0 sm:mx-0">
+                          <motion.div
+                            className="relative mx-auto shrink-0 sm:mx-0"
+                            animate={allowStaggerMotion ? { scale: [1, 1.08, 1] } : {}}
+                            transition={allowStaggerMotion ? { duration: 0.6, ease: 'easeOut', times: [0, 0.6, 1] } : {}}
+                          >
                             <div className="flex h-20 w-20 items-center justify-center rounded-[var(--radius-xl)] border border-primary/20 bg-primary/10 text-4xl shadow-[var(--shadow-card)]">
                               <span aria-hidden="true">{completionEmoji}</span>
                             </div>
                             <span className="absolute -top-2 -right-2 inline-flex h-8 w-8 items-center justify-center rounded-full border border-primary/25 bg-background/95 shadow-sm backdrop-blur-sm">
                               <Check className="h-4 w-4 text-primary" />
                             </span>
-                          </div>
+                          </motion.div>
 
                           <div className="space-y-3 text-center sm:text-left">
                             <span className="inline-flex items-center justify-center rounded-[var(--radius-pill)] border border-primary/20 bg-primary/10 px-3 py-1 text-token-body-sm font-medium text-primary sm:justify-start">
@@ -267,9 +297,15 @@ export default function MoodPage() {
                           <p className="mt-1 text-2xl font-semibold text-primary">{currentStreakDays}</p>
                           <p className="text-token-meta text-muted-foreground">天</p>
                         </div>
-                      </div>
+                      </motion.div>
 
-                      <div className="flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                      <motion.div
+                        className="flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between"
+                        variants={{
+                          hidden: { opacity: 0, y: 8 },
+                          visible: { opacity: 1, y: 0, transition: { duration: FRAMER_MOTION.duration.slow, ease: FRAMER_MOTION.easing.gentle } },
+                        }}
+                      >
                         <span className="text-token-body-sm leading-relaxed text-muted-foreground">
                           {submitHint || '如需更新今天的记录，可重新打卡覆盖。'}
                         </span>
@@ -283,17 +319,14 @@ export default function MoodPage() {
                           <RotateCcw className="mr-2 h-4 w-4" />
                           重新打卡
                         </Button>
-                      </div>
-                    </div>
+                      </motion.div>
+                    </motion.div>
                   </GlassCard>
                 </motion.div>
               ) : (
                 <motion.div
                   key="checkin-form"
-                  initial={{ opacity: 0, y: 12 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -12 }}
-                  transition={{ duration: 0.2 }}
+                  {...FRAMER_MOTION.entrance.fadeUp}
                 >
                   {/* 评分步骤 */}
                   {currentStep && 'options' in currentStep ? (
@@ -318,54 +351,56 @@ export default function MoodPage() {
 
                   {/* 备注步骤 */}
                   {currentStep && currentStep.id === 'note' ? (
-                    <div className="space-y-4 rounded-[var(--radius-xl)] border border-border/55 bg-card/60 p-6">
-                      <div className="space-y-1.5">
-                        <p className="text-lg font-semibold text-foreground">{currentStep.title}</p>
-                        <p className="text-token-body-sm text-muted-foreground">{currentStep.description}</p>
-                      </div>
-                      <Textarea
-                        value={noteValue}
-                        onChange={(e) => stepFlow.handleAnswerSelect('note', e.target.value, { autoAdvance: false })}
-                        placeholder="例如：今天完成了拖延很久的事情，虽然累但很踏实。"
-                        maxLength={1000}
-                        className="min-h-[150px]"
-                      />
-                      <p className="text-right text-token-meta text-muted-foreground">
-                        {noteValue.length} / 1000
-                      </p>
+                    <Card className="mb-8 border-border">
+                      <CardContent className="pt-6 pb-6 space-y-4">
+                        <div className="space-y-1.5">
+                          <p className="text-lg font-semibold text-foreground">{currentStep.title}</p>
+                          <p className="text-token-body-sm text-muted-foreground">{currentStep.description}</p>
+                        </div>
+                        <Textarea
+                          value={noteValue}
+                          onChange={(e) => stepFlow.handleAnswerSelect('note', e.target.value, { autoAdvance: false })}
+                          placeholder="例如：今天完成了拖延很久的事情，虽然累但很踏实。"
+                          maxLength={1000}
+                          className="min-h-[150px]"
+                        />
+                        <p className="text-right text-token-meta text-muted-foreground">
+                          {noteValue.length} / 1000
+                        </p>
 
-                      <div className="flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                        <div className="flex items-center gap-3">
-                          <Button
-                            type="button"
-                            variant="outline"
-                            size="sm"
-                            onClick={stepFlow.handlePrevious}
-                            disabled={submitDisabled}
-                          >
-                            <ChevronLeft className="mr-1 h-4 w-4" />
-                            上一步
-                          </Button>
-                          <Button type="button" variant="ghost" size="sm" onClick={handleSubmit} disabled={!canSubmit}>
-                            跳过备注
-                          </Button>
+                        <div className="flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                          <div className="flex items-center gap-3">
+                            <Button
+                              type="button"
+                              variant="outline"
+                              size="sm"
+                              onClick={stepFlow.handlePrevious}
+                              disabled={submitDisabled}
+                            >
+                              <ChevronLeft className="mr-1 h-4 w-4" />
+                              上一步
+                            </Button>
+                            <Button type="button" variant="ghost" size="sm" onClick={handleSubmit} disabled={!canSubmit}>
+                              跳过备注
+                            </Button>
+                          </div>
+                          <div className="flex items-center gap-3">
+                            <span className="text-token-meta text-muted-foreground">
+                              {submitHint || privacyNotice}
+                            </span>
+                            <Button type="button" variant="cta" onClick={handleSubmit} disabled={!canSubmit}>
+                              {submitDisabled ? '保存中...' : '提交打卡'}
+                            </Button>
+                          </div>
                         </div>
-                        <div className="flex items-center gap-3">
-                          <span className="text-token-meta text-muted-foreground">
-                            {submitHint || privacyNotice}
-                          </span>
-                          <Button type="button" variant="cta" onClick={handleSubmit} disabled={!canSubmit}>
-                            {submitDisabled ? '保存中...' : '提交打卡'}
-                          </Button>
-                        </div>
-                      </div>
 
-                      {upsertMutation.error && (
-                        <div className="rounded-[var(--radius-lg)] border border-destructive/30 bg-destructive/8 px-3 py-2 text-token-body-sm text-destructive">
-                          {upsertMutation.error.message || '提交情绪打卡失败'}
-                        </div>
-                      )}
-                    </div>
+                        {upsertMutation.error && (
+                          <div className="rounded-[var(--radius-lg)] border border-destructive/30 bg-destructive/8 px-3 py-2 text-token-body-sm text-destructive">
+                            {upsertMutation.error.message || '提交情绪打卡失败'}
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
                   ) : null}
                 </motion.div>
               )}
@@ -378,13 +413,15 @@ export default function MoodPage() {
               备注已填写，将在最后一步一起提交。
             </p>
           )}
+            </EntrancePart>
 
-          {/* 最近打卡记录 */}
-          <section className="mt-10">
+            <EntrancePart delay={0}>
+              {/* 最近打卡记录 */}
+              <section className="mt-10">
             <button
               type="button"
               onClick={() => setShowRecentCheckins((v) => !v)}
-              className="flex w-full items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-border/50 bg-card/40 px-5 py-4 text-left transition-colors hover:bg-card/70"
+              className="flex w-full items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-border/50 bg-card/40 px-5 py-4 text-left transition-[border-color,background-color,transform,box-shadow] motion-duration-normal motion-ease-out hover:-translate-y-0.5 hover:border-primary/25 hover:bg-card/70 hover:shadow-[var(--shadow-card-hover)] active:translate-y-0 active:scale-[0.995]"
               aria-expanded={showRecentCheckins}
             >
               <div>
@@ -420,7 +457,7 @@ export default function MoodPage() {
                       <RevealList className="space-y-3" isFetching={shouldDimRecentCheckins}>
                         {recentCheckins.map((item) => (
                           <RevealListItem key={item.id}>
-                            <div className="rounded-[var(--radius-lg)] border border-border/40 bg-card/40 p-4">
+                            <div className="rounded-[var(--radius-lg)] border border-border/40 bg-card/40 p-4 transition-[border-color,transform,box-shadow] motion-duration-normal motion-ease-out hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-[var(--shadow-card-hover)]">
                               <div className="flex items-start justify-between gap-3">
                                 <div>
                                   <p className="font-medium text-foreground/90">{item.checkin_date}</p>
@@ -447,25 +484,34 @@ export default function MoodPage() {
               )}
             </AnimatePresence>
           </section>
+            </EntrancePart>
+          </PageEntrance>
 
           {/* 帮助提示 */}
-          <AppTooltip
-            content={
-              <div className="space-y-1">
-                <p>同一天再次提交会自动覆盖旧记录。</p>
-                <p>保存后会刷新趋势图与最近记录。</p>
-              </div>
-            }
-            side="left"
+          <motion.div
+            initial={{ opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.3, delay: 0.6, ease: FRAMER_MOTION.easing.gentle }}
+            className="fixed right-6 bottom-6 z-30"
           >
-            <button
-              type="button"
-              aria-label="打卡说明"
-              className="fixed right-6 bottom-6 z-30 inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-pill)] border border-border/50 bg-background/70 shadow-sm backdrop-blur-sm transition-all motion-duration-normal hover:border-primary/35 hover:bg-accent/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+            <AppTooltip
+              content={
+                <div className="space-y-1">
+                  <p>同一天再次提交会自动覆盖旧记录。</p>
+                  <p>保存后会刷新趋势图与最近记录。</p>
+                </div>
+              }
+              side="left"
             >
-              <Info className="h-4 w-4 text-muted-foreground" />
-            </button>
-          </AppTooltip>
+              <button
+                type="button"
+                aria-label="打卡说明"
+                className="inline-flex h-10 w-10 items-center justify-center rounded-[var(--radius-pill)] border border-border/50 bg-background/70 shadow-sm backdrop-blur-sm transition-all motion-duration-normal hover:border-primary/35 hover:bg-accent/40 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              >
+                <Info className="h-4 w-4 text-muted-foreground" />
+              </button>
+            </AppTooltip>
+          </motion.div>
 
           <ConfirmDialog
             open={isRestartConfirmOpen}
