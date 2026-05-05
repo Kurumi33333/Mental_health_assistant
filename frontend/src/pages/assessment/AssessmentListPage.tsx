@@ -98,7 +98,11 @@ export default function AssessmentListPage() {
 
             <div>
               <AnimatePresence mode="wait">
-                {!isLoading && error ? (
+                {isLoading ? (
+                  <motion.div key="assessment-initial-loading" {...FRAMER_MOTION.entrance.fade}>
+                    <LoadingState text="正在加载量表..." className="min-h-[calc(var(--space-10)*6)]" size="md" />
+                  </motion.div>
+                ) : error ? (
                   <motion.div key="assessment-error" {...FRAMER_MOTION.entrance.fade}>
                     <EmptyState
                       icon={AlertCircle}
@@ -114,11 +118,11 @@ export default function AssessmentListPage() {
                   >
                     <LoadingState text="正在切换量表..." className="min-h-[calc(var(--space-10)*6)]" size="md" />
                   </motion.div>
-                ) : !isLoading && visibleTemplates.length === 0 ? (
+                ) : visibleTemplates.length === 0 ? (
                   <motion.div key={`assessment-empty-${filterKey}`} {...FRAMER_MOTION.entrance.fade}>
                     <EmptyState icon={ClipboardList} title="暂无量表" description="该分类下暂时没有可用的心理量表" />
                   </motion.div>
-                ) : !isLoading ? (
+                ) : (
                   <RevealList
                     key={`assessment-list-${filterKey}`}
                     className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,calc(var(--space-10)*8)),1fr))] gap-6 pb-12"
@@ -139,7 +143,7 @@ export default function AssessmentListPage() {
                       </RevealListItem>
                     ))}
                   </RevealList>
-                ) : null}
+                )}
               </AnimatePresence>
             </div>
           </PageEntrance>

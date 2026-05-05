@@ -43,7 +43,7 @@ export interface UseChatStateResult {
 }
 
 export function useChatState(): UseChatStateResult {
-  const [currentConversation, setCurrentConversation] = useState<Conversation | null>(null);
+  const [currentConversation, setCurrentConversationState] = useState<Conversation | null>(null);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [isLoadingConversations, setIsLoadingConversations] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
@@ -74,17 +74,29 @@ export function useChatState(): UseChatStateResult {
     loadConversations().then((data) => {
       // 首次加载完毕后，如果当前没有选中会话，自动选中第一个
       if (!hasInitializedRef.current && data.length > 0) {
-        setCurrentConversation((cur) => cur ?? data[0]);
+        setCurrentConversationState((cur) => cur ?? data[0]);
         hasInitializedRef.current = true;
       }
     });
   }, [loadConversations]);
 
+  /**
+   * 对外暴露的会话切换入口。
+   *
+   * 关键约束：外部传入 null 必须被视为「用户主动进入新建空白会话」，
+   * 否则下面的“当前为空时自动选择第一条旧会话”逻辑会在同一轮渲染后
+   * 把用户刚打开的新建页又切回旧会话，导致新消息串到旧对话。
+   */
+  const setCurrentConversation = useCallback((conversation: Conversation | null) => {
+    intentNewConversationRef.current = conversation === null;
+    setCurrentConversationState(conversation);
+  }, []);
+
   /* ---- 新建聊天：仅清空当前选中（懒创建，发消息时才真正创建） ---- */
   const handleCreateConversation = useCallback(() => {
     // 标记为主动新建，阻止「删除后自动选中」逻辑介入
     intentNewConversationRef.current = true;
-    setCurrentConversation(null);
+    setCurrentConversationState(null);
   }, []);
 
   /* ---- 删除会话 ---- */
@@ -107,7 +119,7 @@ export function useChatState(): UseChatStateResult {
 
     const previousCurrent = currentConversation;
     if (currentConversation?.id === conversationId) {
-      setCurrentConversation(null);
+      setCurrentConversationState(null);
     }
 
     try {
@@ -117,7 +129,7 @@ export function useChatState(): UseChatStateResult {
       // API 失败 → 恢复本地列表和选中的会话
       setConversations(previousList);
       if (previousCurrent?.id === conversationId) {
-        setCurrentConversation(previousCurrent);
+        setCurrentConversationState(previousCurrent);
       }
     } finally {
       deletingIdsRef.current.delete(conversationId);
@@ -132,7 +144,7 @@ export function useChatState(): UseChatStateResult {
       return;
     }
     if (hasInitializedRef.current && currentConversation === null && conversations.length > 0) {
-      setCurrentConversation(conversations[0]);
+      setCurrentConversationState(conversations[0]);
     }
   }, [currentConversation, conversations]);
 
@@ -142,7 +154,7 @@ export function useChatState(): UseChatStateResult {
     setConversations((prev) =>
       prev.map((c) => (c.id === conversationId ? { ...c, title: newTitle } : c)),
     );
-    setCurrentConversation((cur) =>
+    setCurrentConversationState((cur) =>
       cur?.id === conversationId ? { ...cur, title: newTitle } : cur,
     );
     try {
@@ -170,7 +182,7 @@ export function useChatState(): UseChatStateResult {
     setConversations((prev) =>
       prev.map((c) => (c.id === conversationId ? { ...c, title } : c)),
     );
-    setCurrentConversation((cur) =>
+    setCurrentConversationState((cur) =>
       cur?.id === conversationId ? { ...cur, title } : cur,
     );
   }, []);

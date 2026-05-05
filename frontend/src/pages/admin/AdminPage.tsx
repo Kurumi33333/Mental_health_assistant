@@ -111,75 +111,99 @@ export default function AdminPage() {
             </GlassCard>
           </div>
 
-          <div className="grid gap-6 lg:grid-cols-2">
-            <GlassCard title="账号权限管理" description="选择用户后修改角色与可见范围" hover={false}>
-              {users.length === 0 ? (
-                <EmptyState icon={Users} title="暂无用户" description="当前没有可管理的用户账号" />
-              ) : (
-                <div className="space-y-3">
-                  <div className="max-h-64 space-y-2 overflow-y-auto pr-1">
-                    {users.map((item) => (
-                      <button
-                        key={item.id}
-                        type="button"
-                        className="glass-surface flex w-full items-center justify-between rounded-[var(--radius-lg)] border border-border/70 px-3 py-2 text-left transition-[border-color,background-color] motion-duration-fast hover:border-[hsl(var(--primary)/0.45)] hover:bg-[var(--glass-bg-hover)]"
-                        onClick={() => handleSelectUser(item)}
-                      >
-                        <span className="text-token-body-sm text-[color:var(--text-primary)]">{item.name || item.email}</span>
-                        <span className="text-token-meta text-[color:var(--text-tertiary)]">{item.role}</span>
-                      </button>
-                    ))}
+          <div className="grid gap-6 overflow-visible lg:grid-cols-2">
+            <div className="space-y-6 overflow-visible">
+              <GlassCard title="选择用户" description="选择需要调整权限的账号" hover={false}>
+                {users.length === 0 ? (
+                  <EmptyState icon={Users} title="暂无用户" description="当前没有可管理的用户账号" />
+                ) : (
+                  <div className="-m-4 max-h-[26rem] space-y-2 overflow-y-auto p-4 pr-5 [scrollbar-gutter:stable]">
+                      {users.map((item) => {
+                        const isSelected = selectedUser?.id === item.id;
+                        return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          aria-pressed={isSelected}
+                          className={`glass-surface flex w-full items-center justify-between rounded-[var(--radius-lg)] border px-3 py-2 text-left transition-[border-color,background-color,box-shadow,transform] motion-duration-fast hover:border-[hsl(var(--primary)/0.45)] hover:bg-[var(--glass-bg-hover)] ${
+                            isSelected
+                              ? 'border-[hsl(var(--primary)/0.72)] bg-primary/10 shadow-[0_0_0_1px_hsl(var(--primary)/0.35),0_var(--space-2)_var(--space-4)_hsl(var(--primary)/0.14)] translate-x-1'
+                              : 'border-border/70'
+                          }`}
+                          onClick={() => handleSelectUser(item)}
+                        >
+                          <span className="flex min-w-0 items-center gap-2">
+                            <span
+                              aria-hidden="true"
+                              className={`h-2 w-2 shrink-0 rounded-full transition-[background-color,box-shadow] motion-duration-fast ${
+                                isSelected
+                                  ? 'bg-primary shadow-[0_0_0_4px_hsl(var(--primary)/0.14)]'
+                                  : 'bg-border/70'
+                              }`}
+                            />
+                            <span className={`truncate text-token-body-sm ${isSelected ? 'font-semibold text-primary' : 'text-[color:var(--text-primary)]'}`}>
+                              {item.name || item.email}
+                            </span>
+                          </span>
+                          <span className={`text-token-meta ${isSelected ? 'font-semibold text-primary' : 'text-[color:var(--text-tertiary)]'}`}>{item.role}</span>
+                        </button>
+                        );
+                      })}
                   </div>
+                )}
+              </GlassCard>
 
-                  {selectedUser && (
-                    <div className="space-y-3 rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/35 p-3">
-                      <div className="space-y-1">
-                        <Label htmlFor="admin-role">角色</Label>
-                        <div className="flex flex-wrap gap-2">
-                          {(['student', 'teacher', 'admin'] as const).map((itemRole) => (
-                            <Button
-                              key={itemRole}
-                              type="button"
-                              variant={role === itemRole ? 'default' : 'outline'}
-                              className="rounded-[var(--radius-pill)]"
-                              onClick={() => setRole(itemRole)}
-                            >
-                              {itemRole}
-                            </Button>
-                          ))}
-                        </div>
+              <GlassCard title="权限操作" description="修改选中用户的角色与可见范围" hover={false}>
+                {!selectedUser ? (
+                  <p className="text-token-body-sm text-[color:var(--text-tertiary)]">未选择用户</p>
+                ) : (
+                  <div className="space-y-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="admin-role">角色</Label>
+                      <div className="flex flex-wrap gap-2">
+                        {(['student', 'teacher', 'admin'] as const).map((itemRole) => (
+                          <Button
+                            key={itemRole}
+                            type="button"
+                            variant={role === itemRole ? 'default' : 'outline'}
+                            className="rounded-[var(--radius-pill)]"
+                            onClick={() => setRole(itemRole)}
+                          >
+                            {itemRole}
+                          </Button>
+                        ))}
                       </div>
-
-                      <div className="grid gap-2 sm:grid-cols-3">
-                        <div className="space-y-1">
-                          <Label htmlFor="admin-department">系别</Label>
-                          <Input id="admin-department" value={department} onChange={(e) => setDepartment(e.target.value)} />
-                        </div>
-                        <div className="space-y-1">
-                          <Label htmlFor="admin-grade">年级</Label>
-                          <Input id="admin-grade" value={grade} onChange={(e) => setGrade(e.target.value)} />
-                        </div>
-                        <div className="space-y-1">
-                          <Label htmlFor="admin-class">班级</Label>
-                          <Input id="admin-class" value={className} onChange={(e) => setClassName(e.target.value)} />
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <Label htmlFor="admin-reason">操作原因（审计）</Label>
-                        <Input id="admin-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
-                        <p className="text-token-meta text-[color:var(--text-tertiary)]">当前范围：{selectedScopesText}</p>
-                        <p className="text-token-meta text-[color:var(--text-tertiary)]">保存前会进行二次确认，变更会写入审计日志。</p>
-                      </div>
-
-                      <Button type="button" className="w-full rounded-[var(--radius-md)]" onClick={handleSave}>
-                        保存权限变更
-                      </Button>
                     </div>
-                  )}
-                </div>
-              )}
-            </GlassCard>
+
+                    <div className="grid gap-2 sm:grid-cols-3">
+                      <div className="space-y-1">
+                        <Label htmlFor="admin-department">系别</Label>
+                        <Input id="admin-department" value={department} onChange={(e) => setDepartment(e.target.value)} />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="admin-grade">年级</Label>
+                        <Input id="admin-grade" value={grade} onChange={(e) => setGrade(e.target.value)} />
+                      </div>
+                      <div className="space-y-1">
+                        <Label htmlFor="admin-class">班级</Label>
+                        <Input id="admin-class" value={className} onChange={(e) => setClassName(e.target.value)} />
+                      </div>
+                    </div>
+
+                    <div className="space-y-1">
+                      <Label htmlFor="admin-reason">操作原因（审计）</Label>
+                      <Input id="admin-reason" value={reason} onChange={(e) => setReason(e.target.value)} />
+                      <p className="text-token-meta text-[color:var(--text-tertiary)]">当前范围：{selectedScopesText}</p>
+                      <p className="text-token-meta text-[color:var(--text-tertiary)]">保存前会进行二次确认，变更会写入审计日志。</p>
+                    </div>
+
+                    <Button type="button" className="w-full rounded-[var(--radius-md)]" onClick={handleSave}>
+                      保存权限变更
+                    </Button>
+                  </div>
+                )}
+              </GlassCard>
+            </div>
 
             <GlassCard title="审计日志（最近20条）" description="记录授权和敏感操作，支持追溯" hover={false}>
               {logs.length === 0 ? (

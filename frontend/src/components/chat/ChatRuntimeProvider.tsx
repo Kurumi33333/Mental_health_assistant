@@ -114,14 +114,13 @@ export function ChatRuntimeProvider({
 
   // ★ 用 ref 持有最新值，避免回调中的闭包过期问题
   const currentConvRef = useRef(currentConversation);
-  useEffect(() => {
-    currentConvRef.current = currentConversation;
-  }, [currentConversation]);
+  // 必须在 render 阶段同步写入，而不是等 useEffect。
+  // 用户点击「新建聊天」后如果立刻发送消息，effect 可能尚未执行，
+  // onNew 会读到旧会话 ID，导致新消息被发送进旧会话。
+  currentConvRef.current = currentConversation;
 
   const conversationsRef = useRef(conversations);
-  useEffect(() => {
-    conversationsRef.current = conversations;
-  }, [conversations]);
+  conversationsRef.current = conversations;
 
   useEffect(() => {
     if (!clearSuggestionsOnConversationSwitch) return;
@@ -726,12 +725,16 @@ export function ChatRuntimeProvider({
     })),
     onSwitchToNewThread: () => {
       void onCancel();
+      currentConvRef.current = null;
       onConversationChange(null);
     },
     onSwitchToThread: (threadId) => {
       void onCancel();
       const conv = conversationsRef.current.find((c) => String(c.id) === threadId);
-      if (conv) onConversationChange(conv);
+      if (conv) {
+        currentConvRef.current = conv;
+        onConversationChange(conv);
+      }
     },
     onDelete: (threadId) => cleanupDeletedConversation(Number(threadId)),
   };

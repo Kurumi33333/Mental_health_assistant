@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import MainLayout from '@/components/layout/MainLayout';
-import { PageHeader, EmptyState, ErrorFallback, PageEntrance, EntrancePart, RevealList, RevealListItem } from '@/components/common';
+import { PageHeader, EmptyState, ErrorFallback, LoadingState, PageEntrance, EntrancePart, RevealList, RevealListItem } from '@/components/common';
 import { api } from '@/services/api';
 
 import { AlertCircle, TrendingUp } from 'lucide-react';
@@ -30,9 +30,13 @@ export default function AnalyticsPage() {
   if (error && !analyticsData) {
     return (
       <MainLayout>
-        <div className="mx-auto w-full max-w-6xl px-4 py-6">
-          <PageHeader title="数据分析" description="查看您的心理健康评估数据分析" />
-          <ErrorFallback error={error} />
+        <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+          <div className="mx-auto w-full max-w-6xl px-4 py-6">
+            <PageEntrance>
+              <PageHeader title="数据分析" description="查看您的心理健康评估数据分析" />
+              <ErrorFallback error={error} />
+            </PageEntrance>
+          </div>
         </div>
       </MainLayout>
     );
@@ -64,8 +68,10 @@ export default function AnalyticsPage() {
             </EntrancePart>
 
             <div className="mt-8">
-              {!analyticsData || totalCount === 0 ? (
-                !isLoading && <EmptyState icon={TrendingUp} title="暂无测评数据" description="完成一次心理评估测试后，这里将为您展示深度的数据洞察" />
+              {isLoading ? (
+                <LoadingState text="正在加载分析数据..." className="min-h-[calc(var(--space-10)*6)]" size="md" />
+              ) : !analyticsData || totalCount === 0 ? (
+                <EmptyState icon={TrendingUp} title="暂无测评数据" description="完成一次心理评估测试后，这里将为您展示深度的数据洞察" />
               ) : (
                 <RevealList className="space-y-8">
                   <RevealListItem>

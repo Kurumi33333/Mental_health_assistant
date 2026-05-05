@@ -244,7 +244,25 @@
     line-height: inherit;
   }
 
+  @keyframes page-fade-in {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   .fade-in-page {
-    animation: page-fade-in 0.28s cubic-bezier(0.4,0,0.2,1);
+    animation: page-fade-in var(--motion-duration-normal) var(--motion-easing-out);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade-in-page {
+      animation: none;
+    }
   }
 }

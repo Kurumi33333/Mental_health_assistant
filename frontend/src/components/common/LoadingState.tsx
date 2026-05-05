@@ -28,14 +28,15 @@ export function LoadingState({
   };
 
   return (
-    <div className={`flex flex-col items-center justify-center py-12 ${className}`}>
+    <div
+      className={`flex flex-col items-center justify-center py-12 ${className}`}
+      role="status"
+      aria-live="polite"
+    >
       {/* 加载图标：使用主色调，适度旋转速度 */}
       <Loader2 
-        className={`${sizeClasses[size]} text-primary/80 mb-3`}
+        className={`${sizeClasses[size]} mb-3 animate-spin text-primary/80 motion-reduce:animate-none`}
         strokeWidth={2}
-        style={{
-          animation: 'spin 1s linear infinite' // 标准速度，不过快
-        }}
       />
       
       {/* 加载文案：温和引导 */}
