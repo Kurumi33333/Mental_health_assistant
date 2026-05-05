@@ -146,6 +146,27 @@ class TrendDataPoint(BaseModel):
     category: str | None = Field(None, description="分类")
 
 
+class UnifiedTrendDataPoint(BaseModel):
+    """统一健康指数趋势数据点（0-100，越高越好）"""
+    date: str = Field(..., description="日期 (YYYY-MM-DD)")
+    score: float = Field(..., description="统一健康指数（0-100，越高越好）")
+    raw_count: int = Field(..., description="当日参与聚合的原始测评条数")
+    template_count: int = Field(..., description="当日参与聚合的量表数量")
+
+
+class UnifiedTrendMeta(BaseModel):
+    """统一健康指数的计算元数据"""
+    index_name: str = Field("统一健康指数", description="指数名称")
+    index_range: str = Field("0-100", description="指数范围")
+    direction: str = Field("higher_better", description="方向语义")
+    default_weight_standard: float = Field(1.0, description="standard 轨道权重")
+    default_weight_quick: float = Field(0.6, description="quick 轨道权重")
+    score_formula: str = Field(
+        "normalized = raw/maxScore; health = normalized(if higher_better) else (1-normalized); daily = weighted_mean(health)*100",
+        description="计算公式说明",
+    )
+
+
 class LevelDistribution(BaseModel):
     """等级分布"""
     level: str = Field(..., description="等级")
@@ -166,6 +187,8 @@ class AnalyticsResponse(BaseModel):
     """分析数据响应"""
     overview: StatisticsOverview = Field(..., description="统计概览")
     trend_data: list[TrendDataPoint] = Field(default_factory=list, description="趋势数据")
+    unified_trend_data: list[UnifiedTrendDataPoint] = Field(default_factory=list, description="统一健康指数趋势")
+    unified_trend_meta: UnifiedTrendMeta = Field(default_factory=UnifiedTrendMeta, description="统一健康指数元数据")
     level_distribution: list[LevelDistribution] = Field(default_factory=list, description="等级分布")
     category_comparison: list[CategoryComparison] = Field(default_factory=list, description="类别对比")
     retention_days: int = Field(365, description="数据保留天数")

@@ -18,6 +18,22 @@ export interface TrendDataPoint {
   category: string | null;
 }
 
+export interface UnifiedTrendDataPoint {
+  date: string;
+  score: number;
+  raw_count: number;
+  template_count: number;
+}
+
+export interface UnifiedTrendMeta {
+  index_name: string;
+  index_range: string;
+  direction: 'higher_better' | 'higher_worse';
+  default_weight_standard: number;
+  default_weight_quick: number;
+  score_formula: string;
+}
+
 export interface LevelDistribution {
   level: string;
   count: number;
@@ -35,6 +51,8 @@ export interface CategoryComparison {
 export interface AnalyticsData {
   overview: StatisticsOverview;
   trend_data: TrendDataPoint[];
+  unified_trend_data: UnifiedTrendDataPoint[];
+  unified_trend_meta: UnifiedTrendMeta;
   level_distribution: LevelDistribution[];
   category_comparison: CategoryComparison[];
   retention_days: number;

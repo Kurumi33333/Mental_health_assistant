@@ -1,6 +1,6 @@
 /**
  * 趋势折线图组件
- * 以统一、克制的视觉风格展示分数变化趋势
+ * 展示统一健康指数（0-100，越高越好）趋势
  */
 import {
   LineChart,
@@ -9,24 +9,23 @@ import {
   YAxis,
   CartesianGrid,
   Tooltip,
-  Legend,
-  ResponsiveContainer
+  ResponsiveContainer,
 } from 'recharts';
 import { useMemo } from 'react';
-import type { TrendDataPoint } from '@/services/api';
-import { CHART_CONFIG, ASSESSMENT_CATEGORIES, formatChartDate } from '@/lib/analytics-config';
+import type { TrendDataPoint, UnifiedTrendDataPoint } from '@/services/api';
+import { CHART_CONFIG, formatChartDate } from '@/lib/analytics-config';
 import { BaseChart } from './BaseChart';
 import { TooltipBox, TooltipTitle, TooltipDataRow } from '@/components/common/TooltipBox';
 import { ArrowDownRight, ArrowUpRight, Minus, TrendingUp } from 'lucide-react';
 
-interface AggregatedTemplatePoint {
+interface AggregatedUnifiedPoint {
   date: string;
   score: number;
 }
 
 type TrendDirection = 'improving' | 'worsening' | 'stable' | 'insufficient';
 
-function calculateSlope(points: AggregatedTemplatePoint[]): number {
+function calculateSlope(points: AggregatedUnifiedPoint[]): number {
   if (points.length < 2) {
     return 0;
   }
@@ -47,6 +46,7 @@ function calculateSlope(points: AggregatedTemplatePoint[]): number {
 
 interface TrendLineChartProps {
   data: TrendDataPoint[];
+  unifiedData?: UnifiedTrendDataPoint[];
   isLoading?: boolean;
   className?: string;
 }
@@ -54,125 +54,108 @@ interface TrendLineChartProps {
 interface ChartDataPoint {
   date: string;
   formattedDate: string;
-  [key: string]: string | number | undefined;
+  healthIndex: number;
+  rawCount: number;
+  templateCount: number;
 }
 
 interface TooltipPayloadEntry {
-  dataKey: string;
-  name: string;
   value: number;
-  color: string;
   payload: ChartDataPoint;
 }
 
-// 自定义 Tooltip - 使用统一的TooltipBox组件
-function CustomTooltip({ active, payload }: { active?: boolean; payload?: TooltipPayloadEntry[] }) {
+interface UnifiedTooltipProps {
+  active?: boolean;
+  payload?: TooltipPayloadEntry[];
+  detailByDateMap: Map<string, Array<{ label: string; value: number }>>;
+}
+
+function UnifiedTooltip({ active, payload, detailByDateMap }: UnifiedTooltipProps) {
   if (!active || !payload || payload.length === 0) {
     return null;
   }
 
-  const dedupedPayload = payload.filter((entry, index, arr) => {
-    if (!Number.isFinite(entry.value)) return false;
-    return arr.findIndex((item) => item.dataKey === entry.dataKey) === index;
-  });
+  const first = payload[0];
+  const date = first?.payload?.date;
+  if (!date) return null;
 
-  if (dedupedPayload.length === 0) return null;
+  const detailRows = detailByDateMap.get(date) ?? [];
 
   return (
     <TooltipBox className="min-w-[calc(var(--space-10)*3+var(--space-5))]">
-      <TooltipTitle title={dedupedPayload[0].payload.date} />
+      <TooltipTitle title={date} />
       <div className="space-y-1.5">
-        {dedupedPayload.map((entry) => (
-          <TooltipDataRow
-            key={entry.dataKey}
-            label={entry.name}
-            value={entry.value}
-            color={entry.color}
-          />
+        <TooltipDataRow label="统一健康指数" value={Number(first.value).toFixed(1)} color="hsl(var(--primary))" />
+        <TooltipDataRow label="当日记录数" value={first.payload.rawCount} />
+        <TooltipDataRow label="当日量表数" value={first.payload.templateCount} />
+        {detailRows.map((entry) => (
+          <TooltipDataRow key={`${date}-${entry.label}`} label={entry.label} value={entry.value} />
         ))}
       </div>
     </TooltipBox>
   );
 }
 
-export function TrendLineChart({ data, isLoading = false, className }: TrendLineChartProps) {
-  const normalizedData = useMemo(
+export function TrendLineChart({ data, unifiedData = [], isLoading = false, className }: TrendLineChartProps) {
+  const chartData = useMemo<ChartDataPoint[]>(
     () =>
-      data
+      unifiedData
         .filter((item) => Number.isFinite(item.score))
         .map((item) => ({
-          ...item,
           date: item.date.length >= 10 ? item.date.slice(0, 10) : item.date,
+          formattedDate: formatChartDate(item.date),
+          healthIndex: item.score,
+          rawCount: item.raw_count,
+          templateCount: item.template_count,
         }))
         .sort((a, b) => a.date.localeCompare(b.date)),
-    [data]
+    [unifiedData]
   );
 
-  const templateNames = useMemo(
-    () => Array.from(new Set(normalizedData.map((d) => d.template_name))),
-    [normalizedData]
-  );
-
-  // 转换数据格式以支持多条线（O(n)），避免 reduce + find 的 O(n^2)
-  const chartData = useMemo(() => {
-    const groupedByDate = new Map<string, ChartDataPoint>();
-    const scoreAccumulator = new Map<string, { sum: number; count: number }>();
-
-    for (const item of normalizedData) {
-      const existing = groupedByDate.get(item.date) ?? {
-        date: item.date,
-        formattedDate: formatChartDate(item.date),
-      };
-
-      const aggKey = `${item.date}__${item.template_name}`;
-      const agg = scoreAccumulator.get(aggKey) ?? { sum: 0, count: 0 };
-      agg.sum += item.score;
-      agg.count += 1;
-      scoreAccumulator.set(aggKey, agg);
-
-      existing[item.template_name] = Math.round(agg.sum / agg.count);
-      groupedByDate.set(item.date, existing);
+  const detailByDateMap = useMemo(() => {
+    const map = new Map<string, Array<{ label: string; value: number }>>();
+    for (const item of data) {
+      if (!Number.isFinite(item.score)) continue;
+      const dateKey = item.date.length >= 10 ? item.date.slice(0, 10) : item.date;
+      const existing = map.get(dateKey) ?? [];
+      existing.push({ label: item.template_name, value: item.score });
+      map.set(dateKey, existing);
     }
 
-    return Array.from(groupedByDate.values()).sort((a, b) => a.date.localeCompare(b.date));
-  }, [normalizedData]);
-
-  const latest = normalizedData.length > 0 ? normalizedData[normalizedData.length - 1] : null;
-  const uniqueTemplates = templateNames.length;
-
-  const templateSeriesMap = useMemo(() => {
-    const map = new Map<string, AggregatedTemplatePoint[]>();
-
-    for (const point of chartData) {
-      for (const templateName of templateNames) {
-        const value = point[templateName];
-        if (typeof value !== 'number' || !Number.isFinite(value)) {
-          continue;
-        }
-
-        const existing = map.get(templateName) ?? [];
-        existing.push({ date: point.date, score: value });
-        map.set(templateName, existing);
+    for (const [date, items] of map) {
+      const grouped = new Map<string, { sum: number; count: number }>();
+      for (const entry of items) {
+        const acc = grouped.get(entry.label) ?? { sum: 0, count: 0 };
+        acc.sum += entry.value;
+        acc.count += 1;
+        grouped.set(entry.label, acc);
       }
+      const merged = Array.from(grouped.entries()).map(([label, acc]) => ({
+        label,
+        value: Math.round(acc.sum / acc.count),
+      }));
+      map.set(date, merged);
     }
-
     return map;
-  }, [chartData, templateNames]);
+  }, [data]);
 
-  const latestTemplateSeries = latest ? (templateSeriesMap.get(latest.template_name) ?? []) : [];
+  const latest = chartData.length > 0 ? chartData[chartData.length - 1] : null;
 
   const trendSummary = useMemo(() => {
     if (!latest) {
       return null;
     }
 
-    const windowPoints = latestTemplateSeries.slice(-5);
+    const windowPoints: AggregatedUnifiedPoint[] = chartData.slice(-5).map((item) => ({
+      date: item.date,
+      score: item.healthIndex,
+    }));
+
     if (windowPoints.length < 3) {
       return {
         direction: 'insufficient' as TrendDirection,
         sampleCount: windowPoints.length,
-        templateName: latest.template_name,
-        text: '最近一次同量表对比：样本不足 3 次，暂不判断趋势。',
+        text: '统一健康指数样本不足 3 天，暂不判断趋势。',
         toneClassName: 'text-muted-foreground',
         icon: Minus,
       };
@@ -182,58 +165,38 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
     const lastPoint = windowPoints[windowPoints.length - 1];
     const delta = lastPoint.score - firstPoint.score;
     const slope = calculateSlope(windowPoints);
-    const categoryKey = latest.category;
-    const maxScore = categoryKey && categoryKey in ASSESSMENT_CATEGORIES
-      ? ASSESSMENT_CATEGORIES[categoryKey as keyof typeof ASSESSMENT_CATEGORIES].maxScore
-      : 100;
-    const scoreDirection = categoryKey && categoryKey in ASSESSMENT_CATEGORIES
-      ? ASSESSMENT_CATEGORIES[categoryKey as keyof typeof ASSESSMENT_CATEGORIES].scoreDirection
-      : 'higher_worse';
-    const isStable = Math.abs(delta) < 1 || Math.abs(slope) < Math.max(maxScore * 0.015, 0.35);
+    const isStable = Math.abs(delta) < 1 || Math.abs(slope) < 0.35;
 
     if (isStable) {
       return {
         direction: 'stable' as TrendDirection,
         sampleCount: windowPoints.length,
-        templateName: latest.template_name,
-        text: `最近一次同量表对比（近 ${windowPoints.length} 次）：分数基本持平。`,
+        text: `统一健康指数（近 ${windowPoints.length} 天）基本持平。`,
         toneClassName: 'text-muted-foreground',
         icon: Minus,
       };
     }
 
     const scoreMovedUp = delta > 0;
-    const isImproving = scoreDirection === 'higher_better' ? scoreMovedUp : !scoreMovedUp;
+    const isImproving = scoreMovedUp;
 
     return {
       direction: (isImproving ? 'improving' : 'worsening') as TrendDirection,
       sampleCount: windowPoints.length,
-      templateName: latest.template_name,
-      text: `最近一次同量表对比（近 ${windowPoints.length} 次）：分数${scoreMovedUp ? '上升' : '下降'} ${Math.abs(delta)} 分，呈${isImproving ? '改善' : '走弱'}趋势。`,
+      text: `统一健康指数（近 ${windowPoints.length} 天）${scoreMovedUp ? '上升' : '下降'} ${Math.abs(delta).toFixed(1)} 分，呈${isImproving ? '改善' : '走弱'}趋势。`,
       toneClassName: isImproving ? 'text-[color:var(--severity-low)]' : 'text-[color:var(--severity-high)]',
       icon: scoreMovedUp ? ArrowUpRight : ArrowDownRight,
     };
-  }, [latest, latestTemplateSeries]);
+  }, [chartData, latest]);
 
-  const categoryColorMap = useMemo(() => {
-    const map = new Map<string, string>();
-    for (const item of normalizedData) {
-      if (map.has(item.template_name)) continue;
-      const category = item.category;
-      const color = category && category in ASSESSMENT_CATEGORIES
-        ? ASSESSMENT_CATEGORIES[category as keyof typeof ASSESSMENT_CATEGORIES].color
-        : CHART_CONFIG.colors.primary;
-      map.set(item.template_name, color);
-    }
-    return map;
-  }, [normalizedData]);
+  const uniqueTemplates = useMemo(() => new Set(data.map((item) => item.template_name)).size, [data]);
 
   return (
     <BaseChart
-      title="分数趋势"
-      description="关注分数变化节奏，优先观察长期走向"
+      title="情绪健康指数趋势"
+      description="按天聚合所有量表，标准化后形成 0-100 统一健康指数"
       isLoading={isLoading}
-      isEmpty={data.length === 0}
+      isEmpty={chartData.length === 0}
       emptyText="还没有测评记录"
       className={className}
     >
@@ -246,7 +209,7 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
           <div className="text-muted-foreground">量表数 {uniqueTemplates}</div>
           {latest && (
             <div className="text-muted-foreground">
-              最近一次 {latest.template_name}: <span className="font-medium text-foreground">{latest.score} 分</span>
+              最近一天健康指数: <span className="font-medium text-foreground">{latest.healthIndex.toFixed(1)}</span>
             </div>
           )}
           {trendSummary && (
@@ -269,42 +232,29 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
             axisLine={false}
           />
           <YAxis
+            domain={[0, 100]}
             {...CHART_CONFIG.axis}
             tickLine={false}
             axisLine={false}
-            width={36}
+            width={40}
           />
-          <Tooltip
-            content={<CustomTooltip />}
-            {...CHART_CONFIG.tooltip.defaultProps}
-          />
-          <Legend
-            verticalAlign="top"
-            align="left"
-            iconType="circle"
-            wrapperStyle={{ paddingBottom: 'var(--space-2)' }}
-          />
+          <Tooltip content={<UnifiedTooltip detailByDateMap={detailByDateMap} />} {...CHART_CONFIG.tooltip.defaultProps} />
 
-          {templateNames.map((name) => {
-            const color = categoryColorMap.get(name) ?? CHART_CONFIG.colors.primary;
-
-            return (
-              <Line
-                key={`${name}-line`}
-                type="monotone"
-                dataKey={name}
-                name={name}
-                stroke={color}
-                strokeWidth={2}
-                dot={{ r: 2.5, strokeWidth: 0, fill: color }}
-                activeDot={{ r: 4.5, strokeWidth: 0, fill: color }}
-                connectNulls
-                isAnimationActive={false}
-              />
-            );
-          })}
+          <Line
+            key="unified-health-index-line"
+            type="monotone"
+            dataKey="healthIndex"
+            name="统一健康指数"
+            stroke={CHART_CONFIG.colors.primary}
+            strokeWidth={2.6}
+            dot={{ r: 2.8, strokeWidth: 0, fill: CHART_CONFIG.colors.primary }}
+            activeDot={{ r: 4.8, strokeWidth: 0, fill: CHART_CONFIG.colors.primary }}
+            connectNulls
+            isAnimationActive={false}
+          />
         </LineChart>
       </ResponsiveContainer>
     </BaseChart>
   );
 }
+

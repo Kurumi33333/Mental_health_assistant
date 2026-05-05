@@ -93,7 +93,7 @@ export default function AnalyticsPage() {
                     </RevealListItem>
                   )}
                   <RevealListItem emphasis>
-                    <TrendLineChart data={analyticsData.trend_data} />
+                    <TrendLineChart data={analyticsData.trend_data} unifiedData={analyticsData.unified_trend_data} />
                   </RevealListItem>
                 </RevealList>
               )}

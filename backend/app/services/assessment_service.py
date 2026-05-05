@@ -27,6 +27,18 @@ from app.services.privacy_compliance_service import (
 
 class AssessmentService:
     """量表服务类"""
+
+    _UNIFIED_TRACK_WEIGHT: dict[str, float] = {
+        "standard": 1.0,
+        "quick": 0.6,
+    }
+    _UNIFIED_CATEGORY_MAX_SCORE: dict[str, int] = {
+        "depression": 27,
+        "anxiety": 21,
+        "stress": 40,
+        "sleep": 28,
+        "wellbeing": 25,
+    }
     
     @staticmethod
     def get_templates(
@@ -280,6 +292,73 @@ class AssessmentService:
             "description": "测评完成，请参考专业医生建议。",
             "recommendations": []
         })
+
+    @staticmethod
+    def _build_unified_trend_meta() -> dict[str, Any]:
+        return {
+            "index_name": "统一健康指数",
+            "index_range": "0-100",
+            "direction": "higher_better",
+            "default_weight_standard": AssessmentService._UNIFIED_TRACK_WEIGHT["standard"],
+            "default_weight_quick": AssessmentService._UNIFIED_TRACK_WEIGHT["quick"],
+            "score_formula": "normalized = raw/maxScore; health = normalized(if higher_better) else (1-normalized); daily = weighted_mean(health)*100",
+        }
+
+    @staticmethod
+    def _build_unified_health_trend(
+        trend_rows: list[tuple[AssessmentResult, str | None, str | None, str | None, dict[str, Any] | None]],
+    ) -> list[dict[str, Any]]:
+        daily_agg: dict[str, dict[str, Any]] = {}
+
+        for result, tpl_name, tpl_category, tpl_track, tpl_scoring in trend_rows:
+            category = (tpl_category or "").strip().lower() or None
+            track = (tpl_track or "standard").strip().lower()
+            weight = AssessmentService._UNIFIED_TRACK_WEIGHT.get(track, AssessmentService._UNIFIED_TRACK_WEIGHT["standard"])
+
+            scoring_max = None
+            if isinstance(tpl_scoring, dict):
+                maybe_max = tpl_scoring.get("max_score")
+                if isinstance(maybe_max, (int, float)) and maybe_max > 0:
+                    scoring_max = float(maybe_max)
+
+            if scoring_max is None and category:
+                scoring_max = float(AssessmentService._UNIFIED_CATEGORY_MAX_SCORE.get(category, 100))
+            if scoring_max is None or scoring_max <= 0:
+                scoring_max = 100.0
+
+            raw_normalized = max(0.0, min(float(result.total_score) / scoring_max, 1.0))
+            score_direction = "higher_better" if category == "wellbeing" else "higher_worse"
+            health_score = raw_normalized if score_direction == "higher_better" else (1.0 - raw_normalized)
+
+            date_key = result.completed_at.strftime("%Y-%m-%d")
+            current = daily_agg.get(date_key)
+            if current is None:
+                current = {
+                    "weighted_sum": 0.0,
+                    "weight_sum": 0.0,
+                    "raw_count": 0,
+                    "template_names": set(),
+                }
+                daily_agg[date_key] = current
+
+            current["weighted_sum"] += health_score * weight
+            current["weight_sum"] += weight
+            current["raw_count"] += 1
+            current["template_names"].add(tpl_name or "未知")
+
+        series: list[dict[str, Any]] = []
+        for date_key in sorted(daily_agg.keys()):
+            item = daily_agg[date_key]
+            weight_sum = float(item["weight_sum"] or 0.0)
+            score = round((item["weighted_sum"] / weight_sum) * 100, 1) if weight_sum > 0 else 0.0
+            series.append({
+                "date": date_key,
+                "score": score,
+                "raw_count": int(item["raw_count"]),
+                "template_count": len(item["template_names"]),
+            })
+
+        return series
     
     
     @staticmethod
@@ -509,6 +588,8 @@ class AssessmentService:
                         "frequency_per_week": 0,
                     },
                     "trend_data": [],
+                    "unified_trend_data": [],
+                    "unified_trend_meta": AssessmentService._build_unified_trend_meta(),
                     "level_distribution": [],
                     "category_comparison": [],
                     "retention_days": retention_days,
@@ -537,6 +618,8 @@ class AssessmentService:
                     "frequency_per_week": 0,
                 },
                 "trend_data": [],
+                "unified_trend_data": [],
+                "unified_trend_meta": AssessmentService._build_unified_trend_meta(),
                 "level_distribution": [],
                 "category_comparison": [],
                 "retention_days": retention_days,
@@ -657,7 +740,13 @@ class AssessmentService:
 
         # ============ 4. 趋势数据（仍需明细行，JOIN 模板名） ============
         trend_rows = (
-            db.query(AssessmentResult, AssessmentTemplate.name, AssessmentTemplate.category)
+            db.query(
+                AssessmentResult,
+                AssessmentTemplate.name,
+                AssessmentTemplate.category,
+                AssessmentTemplate.track,
+                AssessmentTemplate.scoring_rules,
+            )
             .outerjoin(AssessmentTemplate, AssessmentResult.template_id == AssessmentTemplate.id)
             .filter(*base_filters)
             .order_by(AssessmentResult.completed_at.asc())
@@ -672,12 +761,16 @@ class AssessmentService:
                 "template_name": tpl_name or "未知",
                 "category": tpl_cat,
             }
-            for result, tpl_name, tpl_cat in trend_rows
+            for result, tpl_name, tpl_cat, _, _ in trend_rows
         ]
+
+        unified_trend_data = AssessmentService._build_unified_health_trend(trend_rows)
 
         return {
             "overview": overview,
             "trend_data": trend_data,
+            "unified_trend_data": unified_trend_data,
+            "unified_trend_meta": AssessmentService._build_unified_trend_meta(),
             "level_distribution": level_distribution,
             "category_comparison": category_comparison,
             "retention_days": retention_days,

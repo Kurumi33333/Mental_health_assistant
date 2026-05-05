@@ -50,6 +50,8 @@ export type {
 export type {
   StatisticsOverview,
   TrendDataPoint,
+  UnifiedTrendDataPoint,
+  UnifiedTrendMeta,
   LevelDistribution,
   CategoryComparison,
   AnalyticsData,
