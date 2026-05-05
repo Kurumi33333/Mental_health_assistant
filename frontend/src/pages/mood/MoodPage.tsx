@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, ChevronLeft, ChevronUp, Info } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, ChevronUp, Info, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import MainLayout from '@/components/layout/MainLayout';
-import { EmptyState, ErrorFallback, PageHeader, RevealList, RevealListItem } from '@/components/common';
+import { EmptyState, ErrorFallback, GlassCard, LoadingState, PageHeader, RevealList, RevealListItem } from '@/components/common';
 import { QuestionFlowCard } from '@/components/common';
 import { Button } from '@/components/ui/button';
+import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { Textarea } from '@/components/ui/textarea';
 import { AppTooltip } from '@/components/ui/tooltip';
 import { useStepQuestionFlow } from '@/hooks';
@@ -76,6 +77,14 @@ const scoreLabelMap: Record<number, string> = {
   5: '很高',
 };
 
+const moodEmojiMap: Record<number, string> = {
+  1: '😞',
+  2: '😕',
+  3: '😌',
+  4: '🙂',
+  5: '😄',
+};
+
 function formatScore(score: number | null | undefined): string {
   if (score == null || !Number.isFinite(score)) return '未填写';
   return `${score} · ${scoreLabelMap[score] ?? ''}`;
@@ -86,6 +95,8 @@ export default function MoodPage() {
   const [checkinDate] = useState(toDateKey());
   const [submitHint, setSubmitHint] = useState<string>('');
   const [showRecentCheckins, setShowRecentCheckins] = useState(false);
+  const [isRestartConfirmOpen, setIsRestartConfirmOpen] = useState(false);
+  const [isRecheckMode, setIsRecheckMode] = useState(false);
 
   const stepFlow = useStepQuestionFlow<(typeof MOOD_STEPS)[number], MoodFlowValue, MoodStepId>({
     items: MOOD_STEPS,
@@ -108,6 +119,7 @@ export default function MoodPage() {
     onSuccess: async (saved: MoodCheckin) => {
       setSubmitHint(`已保存 ${saved.checkin_date} 的情绪打卡`);
       stepFlow.resetFlow();
+      setIsRecheckMode(false);
       await Promise.all([
         queryClient.invalidateQueries({ queryKey: ['moodTrend'] }),
         queryClient.invalidateQueries({ queryKey: ['moodCheckins'] }),
@@ -119,8 +131,14 @@ export default function MoodPage() {
   const privacyNotice = trendQuery.data?.privacy_notice ?? '统计结果默认仅展示近 365 天数据。';
 
   const submitDisabled = upsertMutation.isPending;
-  const hasTrendError = Boolean(trendQuery.error && !trendQuery.data);
   const recentCheckins = checkinQuery.data ?? [];
+  const isPageLoading = (trendQuery.isLoading && !trendQuery.data) || (checkinQuery.isLoading && !checkinQuery.data);
+  const pageError = (!trendQuery.data ? (trendQuery.error as Error | null) : null) ?? (!checkinQuery.data ? (checkinQuery.error as Error | null) : null);
+  const todayCheckin = recentCheckins.find((item) => item.checkin_date === checkinDate) ?? null;
+  const hasCheckedInToday = Boolean(todayCheckin);
+  const showCheckinCompleteState = hasCheckedInToday && !isRecheckMode;
+  const currentStreakDays = overview?.current_streak_days ?? 0;
+  const completionEmoji = todayCheckin ? (moodEmojiMap[todayCheckin.mood_score] ?? '🙂') : '🙂';
   const currentStep = stepFlow.currentStep;
   const noteValue = typeof stepFlow.answers.get('note') === 'string' ? String(stepFlow.answers.get('note')) : '';
   const answeredRequiredCount = ['mood', 'energy', 'stress'].filter((key) => stepFlow.answers.has(key as MoodStepId)).length;
@@ -146,12 +164,39 @@ export default function MoodPage() {
     upsertMutation.mutate(payload);
   };
 
-  if (hasTrendError) {
+  const handleRequestRecheck = () => {
+    setIsRestartConfirmOpen(true);
+  };
+
+  const handleConfirmRecheck = () => {
+    setIsRestartConfirmOpen(false);
+    setIsRecheckMode(true);
+    setSubmitHint('');
+    stepFlow.resetFlow();
+  };
+
+  const handleCancelRecheck = () => {
+    setIsRestartConfirmOpen(false);
+  };
+
+  if (isPageLoading) {
     return (
       <MainLayout>
         <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
           <div className="mx-auto w-full max-w-3xl px-4 py-6">
-            <ErrorFallback error={trendQuery.error as Error} />
+            <LoadingState text="正在加载今日打卡状态..." />
+          </div>
+        </div>
+      </MainLayout>
+    );
+  }
+
+  if (pageError) {
+    return (
+      <MainLayout>
+        <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+          <div className="mx-auto w-full max-w-3xl px-4 py-6">
+            <ErrorFallback error={pageError} />
           </div>
         </div>
       </MainLayout>
@@ -169,87 +214,162 @@ export default function MoodPage() {
             title="情绪打卡"
             description="轻轻记录此刻的心情，慢慢看见自己的轨迹。"
             action={
-              overview ? (
+              showCheckinCompleteState && overview ? (
                 <span className="text-token-body-sm text-muted-foreground">
-                  已坚持 {overview.total_count} 天
+                  已连续 {currentStreakDays} 天
                 </span>
               ) : undefined
             }
           />
 
           <div>
-            {/* 评分步骤 */}
-            {currentStep && 'options' in currentStep ? (
-                <QuestionFlowCard
-                  title=""
-                  stepLabel={`步骤 ${stepFlow.currentStepIndex + 1} / ${MOOD_STEPS.length}`}
-                  progress={stepFlow.progress}
-                  prompt={currentStep.title}
-                  description={currentStep.description}
-                  options={currentStep.options.map((option) => ({
-                    value: option.value,
-                    label: option.label,
-                    emoji: option.emoji,
-                  }))}
-                  currentValue={typeof stepFlow.currentAnswer === 'number' ? stepFlow.currentAnswer : undefined}
-                  onSelect={(value) => stepFlow.handleAnswerSelect(currentStep.id, value)}
-                  onPrevious={stepFlow.handlePrevious}
-                  previousDisabled={stepFlow.currentStepIndex === 0 || submitDisabled}
-                  footerHint={submitHint || undefined}
-                />
-              ) : null}
+            <AnimatePresence mode="wait" initial={false}>
+              {showCheckinCompleteState ? (
+                <motion.div
+                  key="checkin-complete"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  <GlassCard
+                    hover={false}
+                    className="overflow-hidden"
+                    contentClassName="p-6"
+                  >
+                    <div className="flex flex-col gap-5">
+                      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                          <div className="relative mx-auto shrink-0 sm:mx-0">
+                            <div className="flex h-20 w-20 items-center justify-center rounded-[var(--radius-xl)] border border-primary/20 bg-primary/10 text-4xl shadow-[var(--shadow-card)]">
+                              <span aria-hidden="true">{completionEmoji}</span>
+                            </div>
+                            <span className="absolute -top-2 -right-2 inline-flex h-8 w-8 items-center justify-center rounded-full border border-primary/25 bg-background/95 shadow-sm backdrop-blur-sm">
+                              <Check className="h-4 w-4 text-primary" />
+                            </span>
+                          </div>
 
-              {/* 备注步骤 */}
-              {currentStep && currentStep.id === 'note' ? (
-                <div className="space-y-4 rounded-[var(--radius-xl)] border border-border/55 bg-card/60 p-6">
-                  <div className="space-y-1.5">
-                    <p className="text-lg font-semibold text-foreground">{currentStep.title}</p>
-                    <p className="text-token-body-sm text-muted-foreground">{currentStep.description}</p>
-                  </div>
-                  <Textarea
-                    value={noteValue}
-                    onChange={(e) => stepFlow.handleAnswerSelect('note', e.target.value, { autoAdvance: false })}
-                    placeholder="例如：今天完成了拖延很久的事情，虽然累但很踏实。"
-                    maxLength={1000}
-                    className="min-h-[150px]"
-                  />
-                  <p className="text-right text-token-meta text-muted-foreground">
-                    {noteValue.length} / 1000
-                  </p>
+                          <div className="space-y-3 text-center sm:text-left">
+                            <span className="inline-flex items-center justify-center rounded-[var(--radius-pill)] border border-primary/20 bg-primary/10 px-3 py-1 text-token-body-sm font-medium text-primary sm:justify-start">
+                              今日已打卡
+                            </span>
+                            <div className="space-y-1.5">
+                              <h2 className="text-xl font-semibold text-foreground">今天的情绪已经记录完成</h2>
+                              <p className="text-token-body-sm leading-relaxed text-muted-foreground">
+                                已连续打卡 {currentStreakDays} 天，继续保持这个温柔稳定的节奏。
+                              </p>
+                            </div>
+                          </div>
+                        </div>
 
-                  <div className="flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
-                    <div className="flex items-center gap-3">
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        onClick={stepFlow.handlePrevious}
-                        disabled={submitDisabled}
-                      >
-                        <ChevronLeft className="mr-1 h-4 w-4" />
-                        上一步
-                      </Button>
-                      <Button type="button" variant="ghost" size="sm" onClick={handleSubmit} disabled={!canSubmit}>
-                        跳过备注
-                      </Button>
-                    </div>
-                    <div className="flex items-center gap-3">
-                      <span className="text-token-meta text-muted-foreground">
-                        {submitHint || privacyNotice}
-                      </span>
-                      <Button type="button" variant="cta" onClick={handleSubmit} disabled={!canSubmit}>
-                        {submitDisabled ? '保存中...' : '提交打卡'}
-                      </Button>
-                    </div>
-                  </div>
+                        <div className="rounded-[var(--radius-xl)] border border-primary/15 bg-primary/8 px-4 py-3 text-center sm:min-w-[140px] sm:text-right">
+                          <p className="text-token-meta text-muted-foreground">连续打卡</p>
+                          <p className="mt-1 text-2xl font-semibold text-primary">{currentStreakDays}</p>
+                          <p className="text-token-meta text-muted-foreground">天</p>
+                        </div>
+                      </div>
 
-                  {upsertMutation.error && (
-                    <div className="rounded-[var(--radius-lg)] border border-destructive/30 bg-destructive/8 px-3 py-2 text-token-body-sm text-destructive">
-                      {upsertMutation.error.message || '提交情绪打卡失败'}
+                      <div className="flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                        <span className="text-token-body-sm leading-relaxed text-muted-foreground">
+                          {submitHint || '如需更新今天的记录，可重新打卡覆盖。'}
+                        </span>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={handleRequestRecheck}
+                          disabled={submitDisabled}
+                          className="w-full sm:w-auto"
+                        >
+                          <RotateCcw className="mr-2 h-4 w-4" />
+                          重新打卡
+                        </Button>
+                      </div>
                     </div>
-                  )}
-                </div>
-              ) : null}
+                  </GlassCard>
+                </motion.div>
+              ) : (
+                <motion.div
+                  key="checkin-form"
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -12 }}
+                  transition={{ duration: 0.2 }}
+                >
+                  {/* 评分步骤 */}
+                  {currentStep && 'options' in currentStep ? (
+                    <QuestionFlowCard
+                      title=""
+                      stepLabel={`步骤 ${stepFlow.currentStepIndex + 1} / ${MOOD_STEPS.length}`}
+                      progress={stepFlow.progress}
+                      prompt={currentStep.title}
+                      description={currentStep.description}
+                      options={currentStep.options.map((option) => ({
+                        value: option.value,
+                        label: option.label,
+                        emoji: option.emoji,
+                      }))}
+                      currentValue={typeof stepFlow.currentAnswer === 'number' ? stepFlow.currentAnswer : undefined}
+                      onSelect={(value) => stepFlow.handleAnswerSelect(currentStep.id, value)}
+                      onPrevious={stepFlow.handlePrevious}
+                      previousDisabled={stepFlow.currentStepIndex === 0 || submitDisabled}
+                      footerHint={submitHint || undefined}
+                    />
+                  ) : null}
+
+                  {/* 备注步骤 */}
+                  {currentStep && currentStep.id === 'note' ? (
+                    <div className="space-y-4 rounded-[var(--radius-xl)] border border-border/55 bg-card/60 p-6">
+                      <div className="space-y-1.5">
+                        <p className="text-lg font-semibold text-foreground">{currentStep.title}</p>
+                        <p className="text-token-body-sm text-muted-foreground">{currentStep.description}</p>
+                      </div>
+                      <Textarea
+                        value={noteValue}
+                        onChange={(e) => stepFlow.handleAnswerSelect('note', e.target.value, { autoAdvance: false })}
+                        placeholder="例如：今天完成了拖延很久的事情，虽然累但很踏实。"
+                        maxLength={1000}
+                        className="min-h-[150px]"
+                      />
+                      <p className="text-right text-token-meta text-muted-foreground">
+                        {noteValue.length} / 1000
+                      </p>
+
+                      <div className="flex flex-col gap-3 border-t border-border/50 pt-4 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="flex items-center gap-3">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={stepFlow.handlePrevious}
+                            disabled={submitDisabled}
+                          >
+                            <ChevronLeft className="mr-1 h-4 w-4" />
+                            上一步
+                          </Button>
+                          <Button type="button" variant="ghost" size="sm" onClick={handleSubmit} disabled={!canSubmit}>
+                            跳过备注
+                          </Button>
+                        </div>
+                        <div className="flex items-center gap-3">
+                          <span className="text-token-meta text-muted-foreground">
+                            {submitHint || privacyNotice}
+                          </span>
+                          <Button type="button" variant="cta" onClick={handleSubmit} disabled={!canSubmit}>
+                            {submitDisabled ? '保存中...' : '提交打卡'}
+                          </Button>
+                        </div>
+                      </div>
+
+                      {upsertMutation.error && (
+                        <div className="rounded-[var(--radius-lg)] border border-destructive/30 bg-destructive/8 px-3 py-2 text-token-body-sm text-destructive">
+                          {upsertMutation.error.message || '提交情绪打卡失败'}
+                        </div>
+                      )}
+                    </div>
+                  ) : null}
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* 备注已填写提示 */}
@@ -346,6 +466,14 @@ export default function MoodPage() {
               <Info className="h-4 w-4 text-muted-foreground" />
             </button>
           </AppTooltip>
+
+          <ConfirmDialog
+            open={isRestartConfirmOpen}
+            title="确认重新打卡"
+            description="重新打卡会覆盖今天已保存的记录。确认后将重新填写本次情绪打卡。"
+            onConfirm={handleConfirmRecheck}
+            onCancel={handleCancelRecheck}
+          />
         </div>
       </div>
     </MainLayout>

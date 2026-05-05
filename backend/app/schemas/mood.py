@@ -55,6 +55,7 @@ class MoodStatisticsOverview(BaseModel):
     average_score: float = Field(..., description="平均心情分数")
     latest_score: int | None = Field(None, description="最近一次心情分数")
     latest_date: str | None = Field(None, description="最近一次打卡日期")
+    current_streak_days: int = Field(..., description="当前连续打卡天数")
     frequency_per_week: float = Field(..., description="每周平均打卡频率")
 
 

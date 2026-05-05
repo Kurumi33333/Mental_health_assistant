@@ -34,6 +34,7 @@ export interface MoodStatisticsOverview {
   average_score: number;
   latest_score: number | null;
   latest_date: string | null;
+  current_streak_days: number;
   frequency_per_week: number;
 }
 

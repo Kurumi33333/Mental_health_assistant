@@ -63,7 +63,28 @@ def _build_trend_point(checkin: MoodCheckin) -> MoodTrendDataPoint:
     )
 
 
-def _build_overview(points: list[MoodTrendDataPoint], window_days: int) -> MoodStatisticsOverview:
+def _calculate_current_streak_days(checkin_dates: list[str]) -> int:
+    normalized_dates = sorted({date.fromisoformat(item[:10]) for item in checkin_dates if item})
+    if not normalized_dates:
+        return 0
+
+    streak_days = 1
+    previous_date = normalized_dates[-1]
+    for current_date in reversed(normalized_dates[:-1]):
+        if (previous_date - current_date).days != 1:
+            break
+        streak_days += 1
+        previous_date = current_date
+
+    return streak_days
+
+
+def _build_overview(
+    points: list[MoodTrendDataPoint],
+    window_days: int,
+    *,
+    current_streak_days: int = 0,
+) -> MoodStatisticsOverview:
     total_count = len(points)
     scores = [item.score for item in points]
     average_score = round(sum(scores) / total_count, 2) if total_count else 0.0
@@ -75,6 +96,7 @@ def _build_overview(points: list[MoodTrendDataPoint], window_days: int) -> MoodS
         average_score=average_score,
         latest_score=latest.score if latest else None,
         latest_date=latest.date if latest else None,
+        current_streak_days=current_streak_days,
         frequency_per_week=frequency_per_week,
     )
 
@@ -149,8 +171,15 @@ class MoodService:
 
         checkins = query.order_by(MoodCheckin.checkin_date.asc(), MoodCheckin.id.asc()).all()
         trend_data = [_build_trend_point(item) for item in checkins]
+        streak_rows = (
+            db.query(MoodCheckin.checkin_date)
+            .filter(MoodCheckin.user_id == user.id)
+            .order_by(MoodCheckin.checkin_date.asc(), MoodCheckin.id.asc())
+            .all()
+        )
+        current_streak_days = _calculate_current_streak_days([row.checkin_date for row in streak_rows])
         return MoodAnalyticsResponse(
-            overview=_build_overview(trend_data, days),
+            overview=_build_overview(trend_data, days, current_streak_days=current_streak_days),
             trend_data=trend_data,
             retention_days=get_settings().CN_ANALYTICS_RETENTION_DAYS,
             privacy_notice=f"统计结果默认仅展示近 {get_settings().CN_ANALYTICS_RETENTION_DAYS} 天数据，用于个人心理支持，不用于公开排名。",
