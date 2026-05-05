@@ -17,7 +17,33 @@ import type { TrendDataPoint } from '@/services/api';
 import { CHART_CONFIG, ASSESSMENT_CATEGORIES, formatChartDate } from '@/lib/analytics-config';
 import { BaseChart } from './BaseChart';
 import { TooltipBox, TooltipTitle, TooltipDataRow } from '@/components/common/TooltipBox';
-import { TrendingUp } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Minus, TrendingUp } from 'lucide-react';
+
+interface AggregatedTemplatePoint {
+  date: string;
+  score: number;
+}
+
+type TrendDirection = 'improving' | 'worsening' | 'stable' | 'insufficient';
+
+function calculateSlope(points: AggregatedTemplatePoint[]): number {
+  if (points.length < 2) {
+    return 0;
+  }
+
+  const n = points.length;
+  const sumX = points.reduce((total, _, index) => total + index, 0);
+  const sumY = points.reduce((total, point) => total + point.score, 0);
+  const sumXY = points.reduce((total, point, index) => total + index * point.score, 0);
+  const sumXX = points.reduce((total, _, index) => total + index * index, 0);
+  const denominator = n * sumXX - sumX * sumX;
+
+  if (denominator === 0) {
+    return 0;
+  }
+
+  return (n * sumXY - sumX * sumY) / denominator;
+}
 
 interface TrendLineChartProps {
   data: TrendDataPoint[];
@@ -112,14 +138,82 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
   }, [normalizedData]);
 
   const latest = normalizedData.length > 0 ? normalizedData[normalizedData.length - 1] : null;
-  const previousSameTemplate = latest
-    ? [...normalizedData]
-        .reverse()
-        .find((item) => item.template_name === latest.template_name && item.date < latest.date)
-    : null;
-  const delta = latest && previousSameTemplate ? latest.score - previousSameTemplate.score : null;
-
   const uniqueTemplates = templateNames.length;
+
+  const templateSeriesMap = useMemo(() => {
+    const map = new Map<string, AggregatedTemplatePoint[]>();
+
+    for (const point of chartData) {
+      for (const templateName of templateNames) {
+        const value = point[templateName];
+        if (typeof value !== 'number' || !Number.isFinite(value)) {
+          continue;
+        }
+
+        const existing = map.get(templateName) ?? [];
+        existing.push({ date: point.date, score: value });
+        map.set(templateName, existing);
+      }
+    }
+
+    return map;
+  }, [chartData, templateNames]);
+
+  const latestTemplateSeries = latest ? (templateSeriesMap.get(latest.template_name) ?? []) : [];
+
+  const trendSummary = useMemo(() => {
+    if (!latest) {
+      return null;
+    }
+
+    const windowPoints = latestTemplateSeries.slice(-5);
+    if (windowPoints.length < 3) {
+      return {
+        direction: 'insufficient' as TrendDirection,
+        sampleCount: windowPoints.length,
+        templateName: latest.template_name,
+        text: '最近一次同量表对比：样本不足 3 次，暂不判断趋势。',
+        toneClassName: 'text-muted-foreground',
+        icon: Minus,
+      };
+    }
+
+    const firstPoint = windowPoints[0];
+    const lastPoint = windowPoints[windowPoints.length - 1];
+    const delta = lastPoint.score - firstPoint.score;
+    const slope = calculateSlope(windowPoints);
+    const categoryKey = latest.category;
+    const maxScore = categoryKey && categoryKey in ASSESSMENT_CATEGORIES
+      ? ASSESSMENT_CATEGORIES[categoryKey as keyof typeof ASSESSMENT_CATEGORIES].maxScore
+      : 100;
+    const scoreDirection = categoryKey && categoryKey in ASSESSMENT_CATEGORIES
+      ? ASSESSMENT_CATEGORIES[categoryKey as keyof typeof ASSESSMENT_CATEGORIES].scoreDirection
+      : 'higher_worse';
+    const isStable = Math.abs(delta) < 1 || Math.abs(slope) < Math.max(maxScore * 0.015, 0.35);
+
+    if (isStable) {
+      return {
+        direction: 'stable' as TrendDirection,
+        sampleCount: windowPoints.length,
+        templateName: latest.template_name,
+        text: `最近一次同量表对比（近 ${windowPoints.length} 次）：分数基本持平。`,
+        toneClassName: 'text-muted-foreground',
+        icon: Minus,
+      };
+    }
+
+    const scoreMovedUp = delta > 0;
+    const isImproving = scoreDirection === 'higher_better' ? scoreMovedUp : !scoreMovedUp;
+
+    return {
+      direction: (isImproving ? 'improving' : 'worsening') as TrendDirection,
+      sampleCount: windowPoints.length,
+      templateName: latest.template_name,
+      text: `最近一次同量表对比（近 ${windowPoints.length} 次）：分数${scoreMovedUp ? '上升' : '下降'} ${Math.abs(delta)} 分，呈${isImproving ? '改善' : '走弱'}趋势。`,
+      toneClassName: isImproving ? 'text-[color:var(--severity-low)]' : 'text-[color:var(--severity-high)]',
+      icon: scoreMovedUp ? ArrowUpRight : ArrowDownRight,
+    };
+  }, [latest, latestTemplateSeries]);
 
   const categoryColorMap = useMemo(() => {
     const map = new Map<string, string>();
@@ -155,9 +249,10 @@ export function TrendLineChart({ data, isLoading = false, className }: TrendLine
               最近一次 {latest.template_name}: <span className="font-medium text-foreground">{latest.score} 分</span>
             </div>
           )}
-          {delta !== null && (
-            <div className={delta <= 0 ? 'text-[color:var(--severity-low)]' : 'text-[color:var(--severity-high)]'}>
-              较该量表上次 {delta <= 0 ? '下降' : '上升'} {Math.abs(delta)} 分
+          {trendSummary && (
+            <div className={`flex items-center gap-2 ${trendSummary.toneClassName}`}>
+              <trendSummary.icon className="h-4 w-4" />
+              <span>{trendSummary.text}</span>
             </div>
           )}
         </div>

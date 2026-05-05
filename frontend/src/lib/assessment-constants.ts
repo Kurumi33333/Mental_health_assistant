@@ -5,37 +5,44 @@
 
 import { COLORS } from './design-system';
 
+export type ScoreDirection = 'higher_better' | 'higher_worse';
+
 // ============ 量表分类配置 ============
 export const CATEGORY_CONFIG = {
   depression: {
     icon: '😔',
     label: '抑郁评估',
     color: COLORS.violet.main,      // 柔和紫 #8b78c9
-    maxScore: 27
+    maxScore: 27,
+    scoreDirection: 'higher_worse' as const,
   },
   anxiety: {
     icon: '😰',
     label: '焦虑评估',
     color: COLORS.cyan.main,        // 柔和青 #4bb8c9
-    maxScore: 21
+    maxScore: 21,
+    scoreDirection: 'higher_worse' as const,
   },
   stress: {
     icon: '😓',
     label: '压力量表',
     color: COLORS.pink.main,        // 柔和粉 #d678ab
-    maxScore: 40
+    maxScore: 40,
+    scoreDirection: 'higher_worse' as const,
   },
   sleep: {
     icon: '😴',
     label: '睡眠评估',
     color: COLORS.trust.main,
-    maxScore: 28
+    maxScore: 28,
+    scoreDirection: 'higher_worse' as const,
   },
   wellbeing: {
     icon: '🌱',
     label: '幸福感评估',
     color: COLORS.safe.main,
-    maxScore: 25
+    maxScore: 25,
+    scoreDirection: 'higher_better' as const,
   }
 } as const;
 
@@ -69,6 +76,13 @@ export function getCategoryColor(category: string): string {
  */
 export function getCategoryMaxScore(category: string): number {
   return CATEGORY_CONFIG[category as Category]?.maxScore || 100;
+}
+
+/**
+ * 获取分类分数方向（高分更好 / 高分更差）
+ */
+export function getCategoryScoreDirection(category: string): ScoreDirection {
+  return CATEGORY_CONFIG[category as Category]?.scoreDirection ?? 'higher_worse';
 }
 
 // ============ 结果等级工具函数 ============
