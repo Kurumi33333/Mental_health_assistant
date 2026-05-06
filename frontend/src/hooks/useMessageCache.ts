@@ -43,6 +43,9 @@ export function useMessageCache(
 ): UseMessageCacheResult {
   const [rawStates, setRawStates] = useState<Record<number, ConversationCacheState>>({});
   const loadingIdsRef = useRef<Set<number>>(new Set());
+  // ★ 同步持有最新 rawStates，供 useEffect 读取（避免闭包过期）
+  const rawStatesRef = useRef(rawStates);
+  useEffect(() => { rawStatesRef.current = rawStates; });
 
   const activeIds = useMemo(() => new Set(conversations.map((c) => c.id)), [conversations]);
 
@@ -105,12 +108,16 @@ export function useMessageCache(
     const id = currentConversationId;
     if (!id) return;
     if (!activeIds.has(id)) return;
+    // ★ 捕获 ref 到局部变量，避免 cleanup 中读取可能已变化的 ref
+    const loadingIds = loadingIdsRef.current;
+    if (loadingIds.has(id)) return;
 
-    const current = rawStates[id];
-    if (current?.loaded || loadingIdsRef.current.has(id)) return;
+    // ★ 读取最新状态（避免 rawStates 闭包过期导致 guard 误判）
+    const latestState = rawStatesRef.current[id];
+    if (latestState?.loaded) return;
 
     let cancelled = false;
-    loadingIdsRef.current.add(id);
+    loadingIds.add(id);
 
     api.getMessages(id)
       .then((data) => {
@@ -128,7 +135,6 @@ export function useMessageCache(
             };
           });
         }
-        loadingIdsRef.current.delete(id);
       })
       .catch((err) => {
         if (!cancelled) {
@@ -144,13 +150,18 @@ export function useMessageCache(
             },
           }));
         }
-        loadingIdsRef.current.delete(id);
+      })
+      .finally(() => {
+        // ★ 无论成功/失败/取消，都清除 loading 标记
+        loadingIds.delete(id);
       });
 
     return () => {
       cancelled = true;
+      // ★ cleanup 也必须移除标记，否则中断的加载会永久阻止该会话后续加载
+      loadingIds.delete(id);
     };
-  }, [activeIds, currentConversationId, rawStates]);
+  }, [activeIds, currentConversationId]);
 
   /* ---- 按需清理单条会话缓存（删除时调用） ---- */
   const clearConversation = useCallback((convId: number) => {
