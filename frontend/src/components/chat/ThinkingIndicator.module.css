@@ -1,0 +1,102 @@
+/**
+ * ThinkingIndicator —— iOS Messages 打字指示器风格(Apple 极简)
+ *
+ * 视觉协议:
+ *   - 三个小圆点在柔和胶囊内,顺序垂直弹跳(translateY + scale)
+ *   - 中性偏暖灰色调,无品牌色 halo,克制干净
+ *   - 1.4s 一周期,spring easing 给 iOS 标志性 overshoot
+ *   - prefers-reduced-motion 给静态降级
+ */
+
+.root {
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--space-1) * 1.5);
+  animation: thinkingEnter var(--motion-duration-slow) var(--motion-easing-out) both;
+}
+
+.pill {
+  padding: var(--space-2) calc(var(--space-3) + var(--space-1));
+  border-radius: var(--radius-pill);
+  background: hsl(var(--primary) / 0.07);
+  /* 模拟 iOS 系统材质的轻微饱和提升 */
+  backdrop-filter: saturate(160%);
+  -webkit-backdrop-filter: saturate(160%);
+}
+
+.inline {
+  /* 极简变体:无胶囊,纯三点 */
+}
+
+.dot {
+  width: calc(var(--space-2) * 0.875);
+  height: calc(var(--space-2) * 0.875);
+  border-radius: 50%;
+  background: hsl(var(--primary) / 0.45);
+  flex-shrink: 0;
+  will-change: transform, opacity;
+  animation: dotBounce 1.4s var(--motion-easing-spring) infinite;
+}
+
+.dot:nth-child(1) {
+  animation-delay: 0s;
+}
+
+.dot:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.dot:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+.label {
+  margin-left: calc(var(--space-1) * 1.5);
+  font-size: var(--font-size-body-sm);
+  color: var(--text-tertiary);
+  letter-spacing: 0.01em;
+}
+
+/* === Keyframes === */
+
+@keyframes thinkingEnter {
+  from {
+    opacity: 0;
+    transform: translateY(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dotBounce {
+  0%,
+  60%,
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(calc(var(--space-1) * -1)) scale(1.15);
+    opacity: 1;
+  }
+}
+
+/* === Reduced motion 降级:静态显示 === */
+
+@media (prefers-reduced-motion: reduce) {
+  .root,
+  .pill,
+  .label {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  .dot {
+    animation: none;
+    transform: none;
+    opacity: 0.7;
+  }
+}

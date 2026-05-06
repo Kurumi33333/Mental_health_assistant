@@ -98,7 +98,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
     };
 
     const handleTransitionEnd = (event: TransitionEvent) => {
-      if (event.target === sidebarEl && event.propertyName === 'width') {
+      if (event.target === sidebarEl && event.propertyName === 'transform') {
         stopMaintaining();
       }
     };
@@ -119,18 +119,24 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
         {/* 最左侧：竖向导航栏 */}
         <VerticalNav />
 
-        <div className="relative glass-boundary-clip flex h-full min-w-0 flex-1 gap-0 overflow-hidden bg-transparent pl-0">
-          {/* 侧边栏：与主内容同属 flex 行，避免 absolute + margin 与父级 padding 盒基准不一致产生缝隙 */}
+        <div
+          className="relative glass-boundary-clip grid h-full min-w-0 flex-1 gap-0 overflow-hidden bg-transparent pl-0 transition-[grid-template-columns] motion-duration-normal ease-out"
+          style={{ gridTemplateColumns: showSidebar ? `${SIDEBAR_WIDTH} 1fr` : '0px 1fr' }}
+        >
+          {/* 侧边栏外壳：占据 grid track，提供背景与裁切边界，自身不参与动画 */}
           <div
-            ref={sidebarRef}
-            className={cn(
-              'relative z-20 h-full shrink-0 overflow-hidden glass-boundary-clip bg-[color:var(--sidebar-bg)] transition-[width] motion-duration-normal ease-out',
-              showSidebar ? 'w-[var(--chat-sidebar-width)]' : 'w-0 min-w-0'
-            )}
+            className="relative z-20 h-full overflow-hidden glass-boundary-clip bg-[color:var(--sidebar-bg)]"
             aria-hidden={!showSidebar}
             inert={!showSidebar}
           >
-            {sidebar}
+            {/* 侧边栏内壳：固定宽度 + transform 平移，避免内部内容在收起过程中被回流挤压 */}
+            <div
+              ref={sidebarRef}
+              className="h-full w-[var(--chat-sidebar-width)] transition-transform motion-duration-normal ease-out"
+              style={{ transform: showSidebar ? 'translateX(0)' : 'translateX(-100%)' }}
+            >
+              {sidebar}
+            </div>
           </div>
 
           {/* 侧边栏切换按钮 */}

@@ -4,6 +4,7 @@ import { Copy, RefreshCw, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { toast } from 'sonner';
 import { MessageTime, Prose } from '@/components/ui/Typography';
 import { ActionBar } from '@/components/common/ActionBar';
+import ThinkingIndicator from '@/components/chat/ThinkingIndicator';
 import { MOTION_FOUNDATION } from '@/lib/motion-config';
 import { cn } from '@/lib/utils';
 import styles from './MessageBubble.module.css';
@@ -33,19 +34,8 @@ const resolveCrisisLevel = (input: unknown): CrisisLevel => {
   return null;
 };
 
-const AssistantThinkingInline: FC<{ status?: { type: string } }> = ({ status }) => {
-  if (status?.type !== 'running') return null;
-  return (
-    <div className={`${styles.thinking} chat-message-text text-muted-foreground/70`} aria-live="polite">
-      <span>思考中</span>
-      <span className={styles.thinkingDots} aria-hidden>
-        <span>.</span>
-        <span>.</span>
-        <span>.</span>
-      </span>
-    </div>
-  );
-};
+const AssistantThinkingInline: FC<{ status?: { type: string } }> = ({ status }) =>
+  status?.type === 'running' ? <ThinkingIndicator /> : null;
 
 const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
   const createdAt = useMessage((state) => state.createdAt);
