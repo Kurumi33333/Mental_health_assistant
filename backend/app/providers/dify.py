@@ -112,7 +112,10 @@ class DifyClient:
             raise DifyAPIException(500, f"Dify 停止生成请求失败: {str(e)}")
 
     def get_next_suggested_questions(self, *, message_id: str, user_id: str) -> list[str]:
-        """获取下一步建议问题列表。"""
+        """获取下一步建议问题列表。该功能为可选能力，任何失败均优雅降级为空列表。"""
+        import logging
+        logger = logging.getLogger(__name__)
+
         url = f"{self.base_url}/v1/messages/{message_id}/suggested"
         params = {"user": str(user_id)}
 
@@ -120,29 +123,22 @@ class DifyClient:
             with httpx.Client(timeout=self.timeout) as client:
                 response = client.get(url, params=params, headers=self.headers)
                 if response.status_code != 200:
-                    error_detail = response.text
-                    try:
-                        error_detail = response.json().get("message", error_detail)
-                    except (json.JSONDecodeError, ValueError):
-                        pass
-
-                    # Dify 关闭 Suggested Questions 功能时，返回空列表而非抛错，
-                    # 保证前端 UI 优雅降级且不产生 502 噪音。
-                    normalized = str(error_detail).lower()
-                    if "suggested questions is disabled" in normalized:
-                        return []
-
-                    raise DifyAPIException(response.status_code, error_detail)
+                    # 建议问题是可选功能（Chatflow 可能不支持），静默降级
+                    logger.debug(
+                        "Suggested questions unavailable (status=%s, message_id=%s)",
+                        response.status_code, message_id,
+                    )
+                    return []
 
                 data = response.json()
                 questions = data.get("data", [])
                 if not isinstance(questions, list):
                     return []
                 return [q for q in questions if isinstance(q, str)]
-        except httpx.TimeoutException:
-            raise DifyAPIException(408, "Dify 获取建议问题请求超时")
-        except httpx.RequestError as e:
-            raise DifyAPIException(500, f"Dify 获取建议问题请求失败: {str(e)}")
+        except (httpx.TimeoutException, httpx.RequestError) as e:
+            # 网络问题也静默降级，不影响核心聊天功能
+            logger.debug("Suggested questions request failed: %s", e)
+            return []
 
     def rename_conversation(
         self,
