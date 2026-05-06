@@ -58,7 +58,11 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
   const isAssistant = role === 'assistant';
   const isStreaming = isAssistant && messageStatus === 'running';
   const hasRenderedAssistantContent = isAssistant && messagePartCount > 0;
-  const timeValue = createdAt instanceof Date ? createdAt.toISOString() : new Date().toISOString();
+  const timeValue = createdAt instanceof Date
+    ? createdAt.toISOString()
+    : typeof createdAt === 'string' && createdAt
+      ? createdAt
+      : new Date().toISOString();
 
   const rowClassName = [
     styles.row,

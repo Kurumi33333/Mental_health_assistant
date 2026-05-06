@@ -220,7 +220,8 @@ class ChatService:
             conversation = conversation_crud.create_with_user(
                 db,
                 obj_in={'title': generated_title},
-                user_id=user.id
+                user_id=user.id,
+                commit=False,
             )
         
         # 2. 不先提交，将用户消息暂存在事务中
@@ -427,7 +428,8 @@ class ChatService:
                 conversation = conversation_crud.create_with_user(
                     db,
                     obj_in={"title": None},
-                    user_id=user.id
+                    user_id=user.id,
+                    commit=False,
                 )
                 is_new_conversation = True
 

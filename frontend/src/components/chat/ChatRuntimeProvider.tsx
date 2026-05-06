@@ -111,6 +111,8 @@ export function ChatRuntimeProvider({
   const activeStreamKeyRef = useRef<string | null>(null);
   const userCanceledRef = useRef(false);
   const cancelInFlightRef = useRef(false);
+  // ★ 并发创建会话保护：复用同一个 Promise 防止重复创建
+  const creatingConversationRef = useRef<Promise<Conversation> | null>(null);
 
   // ★ 用 ref 持有最新值，避免回调中的闭包过期问题
   const currentConvRef = useRef(currentConversation);
@@ -229,17 +231,27 @@ export function ChatRuntimeProvider({
       cancelInFlightRef.current = false;
       onSuggestedQuestionsChange([]);
 
-      // 如果没有当前会话，先创建
+      // 如果没有当前会话，先创建（带并发保护）
       let convId = currentConvRef.current?.id;
       let isNewConversation = false;
       let newConv: Conversation | null = null;
 
       if (!convId) {
         try {
-          newConv = await api.createConversation();
-          
-          // 检查在创建会话期间，用户是否已经切换到了其他会话或删除了当前会话
-          // 如果 currentConvRef.current 不再是 null，说明用户在此期间点击了其他会话或执行了其他操作
+          if (creatingConversationRef.current) {
+            // 另一次 onNew 正在创建会话，复用同一 Promise 避免重复创建
+            newConv = await creatingConversationRef.current;
+          } else {
+            const p = api.createConversation();
+            creatingConversationRef.current = p;
+            try {
+              newConv = await p;
+            } finally {
+              creatingConversationRef.current = null;
+            }
+          }
+
+          // 检查在创建会话期间，用户是否已经切换到了其他会话
           if (currentConvRef.current !== null) {
             if (enableDebugLogs) {
               console.log('检测到会话切换，停止新会话流初始化');

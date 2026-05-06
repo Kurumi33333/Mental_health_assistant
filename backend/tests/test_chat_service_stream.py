@@ -61,7 +61,7 @@ def test_stream_stop_persists_interrupted_without_error_event(monkeypatch):
     monkeypatch.setattr("app.db.session.SessionLocal", lambda: fake_db)
     monkeypatch.setattr(
         "app.services.chat_service.conversation_crud.create_with_user",
-        lambda db, obj_in, user_id: fake_conversation,
+        lambda db, obj_in, user_id, **_kw: fake_conversation,
     )
     monkeypatch.setattr("app.services.chat_service._get_llm", lambda: _FakeLLM())
 
@@ -127,7 +127,7 @@ def test_stream_auto_generates_title_from_dify(monkeypatch):
     monkeypatch.setattr("app.db.session.SessionLocal", lambda: fake_db)
     monkeypatch.setattr(
         "app.services.chat_service.conversation_crud.create_with_user",
-        lambda db, obj_in, user_id: fake_conversation,
+        lambda db, obj_in, user_id, **_kw: fake_conversation,
     )
     monkeypatch.setattr("app.services.chat_service._get_llm", lambda: _FakeNamingLLM())
 

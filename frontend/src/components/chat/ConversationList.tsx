@@ -61,7 +61,7 @@ export default function ConversationList({
         const title = (conv.title || `会话 ${conv.id}`).toLowerCase();
         return title.includes(keyword);
       })
-      .sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+      .sort((a, b) => new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime());
 
     const groups: Record<'今天' | '昨天' | '更早', Conversation[]> = {
       今天: [],
@@ -70,7 +70,7 @@ export default function ConversationList({
     };
 
     filtered.forEach((conv) => {
-      const date = new Date(conv.created_at);
+      const date = new Date(conv.updated_at);
       if (Number.isNaN(date.getTime())) {
         groups.更早.push(conv);
         return;
@@ -149,7 +149,7 @@ export default function ConversationList({
                           <ChatItem
                             id={conv.id}
                             title={conv.title || `会话 ${conv.id}`}
-                            timestamp={conv.created_at}
+                            timestamp={conv.updated_at}
                             isActive={currentConversation?.id === conv.id}
                             onClick={() => onSelectConversation(conv)}
                             onDelete={onDeleteConversation}
