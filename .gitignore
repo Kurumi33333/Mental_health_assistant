@@ -62,6 +62,8 @@ frontend/test-results/
 .cursor/
 .github/
 .claude/
+.kilo/
+CLAUDE.md
 
 # ===== OS =====
 .DS_Store
