@@ -64,6 +64,8 @@ frontend/test-results/
 .claude/
 .kilo/
 CLAUDE.md
+redmeplus.md
+.roomodes
 
 # ===== OS =====
 .DS_Store
