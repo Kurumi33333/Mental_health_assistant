@@ -83,6 +83,7 @@ docker compose up -d --build               # 启动全栈
 - **前端数据流**：Page → Hook → ApiClient → 后端；组件只负责展示，不直接发 fetch
 - **LLM 接入**：Service 层只通过 `LLMProvider` 接口调用，不直接依赖 Dify。在 `providers/__init__.py` 的 `get_llm_provider()` 中切换实现
 - **前端样式**：必须复用设计 token（`--glass-*`、`--color-*` 等 CSS 变量），禁止硬编码颜色/圆角/阴影/动效参数
+- **配色单一源**：所有颜色必须来自 `tokens.css` 生成的 CSS 变量（`--primary`、`--foreground`、`--brand-primary`、`--text-primary` 等），禁止硬编码 `#`/`rgb()`/`hsl()`、禁止 Tailwind 默认色板（`slate`/`gray`/`zinc`）、禁止语义错配（如 `bg-foreground` 当背景）。按钮必须复用 `button.tsx` 的 variant（`cta`/`glow`/`send`/`outline`），不得自创配色。详见 `.kilo/rules/color-token-compliance.md`
 - **液态玻璃 UI 协议**：`glass-card` / `input-capsule` / `spotlight` 三类容器已标准化，业务组件应复用现有 class 和 Hook，不要在组件中复制粘贴新的玻璃协议实现。详见 `.roo/skills/liquid-glass-patterns/`
 - **SSE 流式聊天**：`sendMessageStream` 使用跨 chunk 缓冲区防止拆包，停止生成通过 `AbortSignal` + 后端 stop API 双重保障
 
