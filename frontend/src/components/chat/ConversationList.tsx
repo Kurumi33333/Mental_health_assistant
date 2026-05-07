@@ -110,10 +110,6 @@ export default function ConversationList({
           value={searchTerm}
           onValueChange={setSearchTerm}
           placeholder="搜索会话"
-          collapsedWidth={40}// 搜索图标的宽度，收起时仅显示图标
-          expandedWidth={228}// 展开后的总宽度，右边界与上方新建聊天按钮对齐（288 - 8 - 44 = 228）
-          expandedOffset={44}// 展开时输入框的左偏移，为左侧分离的图标 bubble 让出空间，避免重叠
-          className="justify-start"
         />
       </div>
 

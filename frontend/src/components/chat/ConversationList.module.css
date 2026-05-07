@@ -23,6 +23,8 @@
 
 .searchWrap {
   margin: 0 var(--space-2) var(--space-4);
+  display: flex;
+  justify-content: center;
 }
 
 .groupHeader {

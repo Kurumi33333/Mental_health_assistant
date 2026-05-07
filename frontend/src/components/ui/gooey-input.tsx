@@ -185,7 +185,7 @@ export function GooeyInput({
   }, [searchText, setExpanded]);
 
   const surfaceClass =
-    "bg-primary text-primary-foreground shadow-sm ring-1 ring-border/60";
+    "bg-foreground text-background shadow-sm ring-1 ring-border/60";
 
   return (
     <div
@@ -202,7 +202,7 @@ export function GooeyInput({
           "relative flex h-10 items-center justify-center",
           classNames?.filterWrap,
         )}
-        style={{ filter: isExpanded ? "none" : `url(#${filterId})` }}
+        style={{ filter: `url(#${filterId})` }}
       >
         <motion.div
           className={cn("flex h-10 items-center justify-center", classNames?.buttonRow)}
@@ -216,8 +216,7 @@ export function GooeyInput({
             disabled={disabled}
             onClick={handleExpand}
             className={cn(
-              "flex h-10 w-full cursor-pointer items-center justify-center rounded-full text-sm font-medium outline-none transition-[color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
-              isExpanded ? "gap-2 px-4" : "gap-0 px-0",
+              "flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-medium outline-none transition-[color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
               surfaceClass,
               classNames?.trigger,
             )}
@@ -237,10 +236,10 @@ export function GooeyInput({
               disabled={disabled || !isExpanded}
               placeholder={placeholder}
               className={cn(
-                "h-full bg-transparent text-sm text-background outline-none",
+                "h-full min-w-0 flex-1 bg-transparent text-sm text-background outline-none",
                 isExpanded
-                  ? "min-w-0 flex-1 placeholder:text-background/50 dark:placeholder:text-background/45"
-                  : "w-0 overflow-hidden pointer-events-none placeholder:text-background/80 dark:placeholder:text-background/70",
+                  ? "placeholder:text-background/50 dark:placeholder:text-background/45"
+                  : "pointer-events-none placeholder:text-background/80 dark:placeholder:text-background/70",
                 classNames?.input,
               )}
             />
@@ -249,10 +248,9 @@ export function GooeyInput({
 
         <motion.div
           className={cn(
-            "absolute left-0 flex size-10 items-center justify-center",
+            "absolute top-1/2 left-0 -mt-5 flex size-10 items-center justify-center",
             classNames?.bubble,
           )}
-          style={{ top: "calc(50% - 20px)" }}// 20px 是 bubble 的半径，确保其垂直居中于输入框
           variants={iconBubbleVariants}
           initial="collapsed"
           animate={isExpanded ? "expanded" : "collapsed"}
