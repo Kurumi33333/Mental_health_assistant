@@ -248,9 +248,10 @@ export function GooeyInput({
 
         <motion.div
           className={cn(
-            "absolute top-1/2 left-0 flex size-10 -translate-y-1/2 items-center justify-center",
+            "absolute left-0 flex size-10 items-center justify-center",
             classNames?.bubble,
           )}
+          style={{ top: "calc(50% - 20px)" }}// 20px 是 bubble 的半径，确保其垂直居中于输入框
           variants={iconBubbleVariants}
           initial="collapsed"
           animate={isExpanded ? "expanded" : "collapsed"}
