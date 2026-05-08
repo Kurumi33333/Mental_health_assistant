@@ -1,9 +1,8 @@
 import { Button } from '@/components/ui/button';
-import { GlassCard } from '@/components/common/GlassCard';
+import { CometCard } from '@/components/ui/comet-card';
 import { AssessmentInfoBadges } from './AssessmentInfoBadges';
 import { cn } from '@/lib/utils';
 import { MOTION_FOUNDATION } from '@/lib/motion-config';
-import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 
 export interface AssessmentCardProps {
   /** 量表ID */
@@ -27,12 +26,13 @@ export interface AssessmentCardProps {
 }
 
 /**
- * 现代版量表卡片组件 (Refactored)
- * 
+ * 现代版量表卡片组件 (Comet Card)
+ *
  * 优化点：
- * 1. 样式复用: 收敛大量零散的 hardcode tailwind 到 <GlassCard> 中，保证统一微质感。
- * 2. 和谐动效: 入场 reveal 交由上层列表容器统一编排，组件内部只保留 hover 反馈。
- * 3. 视觉呼吸感: 合理调配内联间距与文本层级。
+ * 1. 3D 交互: 使用 Aceternity CometCard 提供 perspective tilt 浮起效果。
+ * 2. 样式复用: 内部保留 glass-card 质感，所有颜色走项目 token。
+ * 3. 和谐动效: 入场 reveal 交由上层列表容器统一编排，组件内部保留 hover 微反馈。
+ * 4. 视觉呼吸感: 合理调配内联间距与文本层级。
  */
 export function AssessmentCard({
   id,
@@ -44,16 +44,9 @@ export function AssessmentCard({
   className,
   onStart,
 }: AssessmentCardProps) {
-  const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight();
-
   return (
-    <GlassCard
-      className={cn("glass-card-spotlight pressable-card p-6 group h-full", className)}
-      contentClassName="p-0 pressable-card-content"
-      hover={false}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
-    >
+    <CometCard className={cn('h-full', className)}>
+      <div className="glass-card rounded-[var(--radius-xl)] p-6 flex flex-col h-full group">
         {/* 顶部：分类图标和标题 */}
         <header className="flex items-start gap-4 mb-4">
           {categoryIcon && (
@@ -97,6 +90,7 @@ export function AssessmentCard({
         >
           开始
         </Button>
-    </GlassCard>
+      </div>
+    </CometCard>
   );
 }
