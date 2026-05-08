@@ -15,31 +15,31 @@ const BAR_RADIUS = Number.parseInt(BORDER_RADIUS.md, 10);
 export const RESULT_LEVELS = {
   minimal: {
     label: '无/极轻微',
-    color: COLORS.safe.main,        // 柔和绿 #55b37b
+    color: COLORS.safe.main,        // 绿色语义 #7FBE9F
     bgColor: COLORS.safe.subtle,    // 极浅绿背景
     description: '状态良好'
   },
   mild: {
     label: '轻度',
-    color: COLORS.trust.main,       // 柔和蓝 #5b8dd6
+    color: COLORS.trust.main,       // 绿色品牌 #7FBE9F
     bgColor: COLORS.trust.subtle,   // 极浅蓝背景
     description: '需要关注'
   },
   moderate: {
     label: '中度',
-    color: COLORS.attention.main,   // 柔和橙黄 #d9a04f
+    color: COLORS.attention.main,   // 琥珀警示 #B8860B
     bgColor: COLORS.attention.subtle, // 极浅橙背景
     description: '建议干预'
   },
   moderately_severe: {
     label: '中重度',
-    color: 'var(--crisis-medium)',
-    bgColor: 'color-mix(in srgb, var(--crisis-medium) 16%, var(--background) 84%)',
+    color: 'var(--severity-mid)',
+    bgColor: 'color-mix(in srgb, var(--severity-mid) 16%, var(--background) 84%)',
     description: '需要干预'
   },
   severe: {
     label: '重度',
-    color: COLORS.alert.main,       // 柔和红 #d66b5f (降低侵略性)
+    color: COLORS.alert.main,       // 深红警示 #8B3A3A
     bgColor: COLORS.alert.subtle,   // 极浅红背景
     description: '需要专业帮助'
   }
@@ -149,8 +149,8 @@ export const HEATMAP_CONFIG = {
     { key: 'very_low', label: '轻微波动', min: 1, max: 20, color: 'color-mix(in srgb, var(--brand-primary) 18%, var(--bg-surface) 82%)' },
     { key: 'low', label: '轻度负担', min: 21, max: 40, color: 'color-mix(in srgb, var(--brand-primary) 36%, var(--bg-surface) 64%)' },
     { key: 'medium', label: '中等负担', min: 41, max: 60, color: 'color-mix(in srgb, var(--severity-mid) 52%, var(--bg-surface) 48%)' },
-    { key: 'high', label: '较高负担', min: 61, max: 80, color: 'color-mix(in srgb, var(--crisis-medium) 70%, var(--bg-surface) 30%)' },
-    { key: 'very_high', label: '高负担', min: 81, max: 100, color: 'color-mix(in srgb, var(--crisis-high) 76%, var(--bg-surface) 24%)' }
+    { key: 'high', label: '较高负担', min: 61, max: 80, color: 'color-mix(in srgb, var(--severity-mid) 70%, var(--bg-surface) 30%)' },
+    { key: 'very_high', label: '高负担', min: 81, max: 100, color: 'color-mix(in srgb, var(--severity-high) 76%, var(--bg-surface) 24%)' }
   ]
 } as const;
 

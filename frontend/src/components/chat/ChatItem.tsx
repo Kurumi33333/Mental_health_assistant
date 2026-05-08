@@ -67,7 +67,7 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
     saveEdit();
   }, [saveEdit]);
 
-  const itemBgClass = isActive ? "bg-[var(--sidebar-active)]" : "hover:bg-[var(--glass-bg-hover)]";
+  const itemBgClass = isActive ? "bg-[var(--sidebar-active)]" : "hover:bg-[var(--bg-hover)]";
   const titleColorClass = isActive ? "text-foreground" : "text-muted-foreground";
 
   // 编辑模式
@@ -138,11 +138,11 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
 
         <div className="min-w-0 overflow-hidden">
           <AppTooltip content={title}>
-            <div className={`text-token-body-sm truncate font-medium ${titleColorClass}`}>
+            <div className={`block w-full max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-token-body-sm font-medium ${titleColorClass}`}>
               {title}
             </div>
           </AppTooltip>
-          <MessageTime time={timestamp} className="text-token-meta mt-0.5 block text-muted-foreground" />
+          <MessageTime time={timestamp} className="text-token-meta mt-0.5 block w-full max-w-full overflow-hidden text-ellipsis whitespace-nowrap text-muted-foreground" />
         </div>
 
         <ActionBar.Root

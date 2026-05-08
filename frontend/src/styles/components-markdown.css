@@ -107,7 +107,7 @@
   /* 代码块 - 只有 pre 有外框 */
   .markdown-content pre {
     background: var(--bg-hover);
-    border: 1px solid var(--border-muted);
+    border: 1px solid var(--border-subtle);
     border-radius: var(--radius-lg);
     padding: 14px 16px;
     /* 修复：分别控制横向和纵向溢出，避免底部被截断 */

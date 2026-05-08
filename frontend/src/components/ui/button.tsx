@@ -21,8 +21,8 @@ const SECONDARY_CTA_VARIANT_STYLES =
   "transition-[background-color,color,border-color,box-shadow] motion-duration-slow motion-ease-out"
 
 const SEND_BUTTON_VARIANT_STYLES =
-  "[--button-glow-color:var(--accent-brand)] bg-[color:var(--accent-brand)] text-primary-foreground border border-[color:var(--accent-brand)] shadow-[var(--shadow-card)] " +
-  `hover:bg-[color:var(--brand-primary)] hover:border-[color:var(--brand-primary)] ${BUTTON_HOVER_GLOW_STYLES} ` +
+  "[--button-glow-color:var(--send-bg)] bg-[color:var(--send-bg)] text-primary-foreground border border-[color:var(--send-bg)] shadow-[var(--shadow-card)] " +
+  `hover:bg-[color:var(--send-bg)] hover:border-[color:var(--send-bg)] ${BUTTON_HOVER_GLOW_STYLES} ` +
   "active:opacity-95 " +
   "transition-[background-color,border-color,color,box-shadow,opacity] motion-duration-normal motion-ease-out"
 

@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { Button } from '@/components/ui/button';
+import { ShinyButton } from '@/components/ui/shiny-button';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { GooeyInput } from '@/components/ui/gooey-input';
 import Header from '@/components/layout/Header';
@@ -96,21 +96,18 @@ export default function ConversationList({
       <Header />
 
       <div className={styles.headerBlock}>
-        <Button
-          variant="cta"
-          onClick={onCreateConversation}
-          className={styles.newButton}
-        >
-          新建聊天
-        </Button>
-      </div>
-
-      <div className={styles.searchWrap}>
         <GooeyInput
           value={searchTerm}
           onValueChange={setSearchTerm}
           placeholder="搜索会话"
+          className="flex-1 min-w-0"
         />
+        <ShinyButton
+          onClick={onCreateConversation}
+          className={`${styles.newButton} h-10 rounded-full`}
+        >
+          新建聊天
+        </ShinyButton>
       </div>
 
       <ScrollArea className="flex-1 px-2">

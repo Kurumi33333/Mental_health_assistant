@@ -69,11 +69,11 @@
 }
 
 .crisisHigh {
-  border-left: var(--space-1) solid var(--crisis-high);
+  border-left: var(--space-1) solid var(--severity-high);
 }
 
 .crisisMedium {
-  border-left: var(--space-1) solid var(--crisis-medium);
+  border-left: var(--space-1) solid var(--severity-mid);
 }
 
 .userText {

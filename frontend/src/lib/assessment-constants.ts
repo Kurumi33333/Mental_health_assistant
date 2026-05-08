@@ -12,21 +12,21 @@ export const CATEGORY_CONFIG = {
   depression: {
     icon: '😔',
     label: '抑郁评估',
-    color: COLORS.violet.main,      // 柔和紫 #8b78c9
+    color: COLORS.violet.main,      // 绿色品牌 #7FBE9F
     maxScore: 27,
     scoreDirection: 'higher_worse' as const,
   },
   anxiety: {
     icon: '😰',
     label: '焦虑评估',
-    color: COLORS.cyan.main,        // 柔和青 #4bb8c9
+    color: COLORS.cyan.main,        // 绿色品牌 #7FBE9F
     maxScore: 21,
     scoreDirection: 'higher_worse' as const,
   },
   stress: {
     icon: '😓',
     label: '压力量表',
-    color: COLORS.pink.main,        // 柔和粉 #d678ab
+    color: COLORS.pink.main,        // 琥珀警示 #B8860B
     maxScore: 40,
     scoreDirection: 'higher_worse' as const,
   },
@@ -92,7 +92,7 @@ const LEVEL_CONFIG: Record<string, { text: string; color: string; bg: string }> 
   minimal:             { text: '最小', color: 'text-[color:var(--severity-low)]', bg: 'bg-[color:var(--severity-low)]' },
   mild:                { text: '轻度', color: 'text-[color:var(--primary)]', bg: 'bg-[color:var(--primary)]' },
   moderate:            { text: '中度', color: 'text-[color:var(--severity-mid)]', bg: 'bg-[color:var(--severity-mid)]' },
-  'moderately-severe': { text: '中重度', color: 'text-[color:var(--crisis-medium)]', bg: 'bg-[color:var(--crisis-medium)]' },
+  'moderately-severe': { text: '中重度', color: 'text-[color:var(--severity-mid)]', bg: 'bg-[color:var(--severity-mid)]' },
   severe:              { text: '重度', color: 'text-[color:var(--severity-high)]', bg: 'bg-[color:var(--severity-high)]' },
 };
 

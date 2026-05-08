@@ -263,7 +263,7 @@ export function hslTripletToHex(value: string): string | null {
 
 export function parseColorForPicker(field: PaletteFieldDefinition, value: string): string {
   if (field.kind === 'hsl') {
-    return hslTripletToHex(value) ?? '#7a5c3a';
+    return hslTripletToHex(value) ?? hslTripletToHex(DEFAULT_PALETTE_CONFIG[field.key]) ?? '#7FBE9F';
   }
 
   const rgbaMatch = value.trim().match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/i);
@@ -271,7 +271,7 @@ export function parseColorForPicker(field: PaletteFieldDefinition, value: string
     return rgbToHex(Number(rgbaMatch[1]), Number(rgbaMatch[2]), Number(rgbaMatch[3]));
   }
 
-  return hexToRgb(value) ? value : '#7a5c3a';
+  return hexToRgb(value) ? value : DEFAULT_PALETTE_CONFIG[field.key];
 }
 
 export function formatPickerValue(field: PaletteFieldDefinition, hex: string): string {

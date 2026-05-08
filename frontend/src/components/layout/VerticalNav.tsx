@@ -33,12 +33,12 @@ export default function VerticalNav() {
   };
 
   return (
-    <div className="glass-surface glass-no-border glass-boundary-clip flex w-16 flex-col items-center gap-1 py-4">
+    <div className="glass-surface glass-no-border glass-boundary-clip flex w-16 flex-col items-center gap-1 py-4" style={{ '--nav-hover': '#ede1d3' } as React.CSSProperties}>
       {/* Logo/Home */}
       <Button
         variant="ghost"
         size="icon"
-          className="mb-2 hover:bg-accent"
+          className="mb-2 hover:bg-[color:var(--nav-hover)]"
         onClick={() => navigate('/chat')}
         tooltip="首页"
         tooltipSide="right"
@@ -63,7 +63,7 @@ export default function VerticalNav() {
           tooltipSideOffset={10}
           tooltipDelayDuration={280}
           aria-label={item.label}
-          className="w-11 h-11 mb-1"
+          className="w-11 h-11 mb-1 hover:bg-[color:var(--nav-hover)]"
         >
           <item.icon className="w-5 h-5" />
         </Button>
@@ -82,7 +82,7 @@ export default function VerticalNav() {
         tooltipSideOffset={10}
         tooltipDelayDuration={280}
         aria-label="个人中心"
-        className="w-11 h-11 mb-1"
+        className="w-11 h-11 mb-1 hover:bg-[color:var(--nav-hover)]"
       >
         <User className="w-5 h-5" />
       </Button>
