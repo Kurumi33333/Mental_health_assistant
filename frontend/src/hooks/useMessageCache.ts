@@ -12,6 +12,8 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { api } from '@/services/api';
 import type { Message, Conversation } from '@/services/api';
 
+const MESSAGE_CACHE_DEBUG = import.meta.env.DEV;
+
 type ConversationCacheState = {
   messages: Message[];
   loaded: boolean;
@@ -119,8 +121,22 @@ export function useMessageCache(
     let cancelled = false;
     loadingIds.add(id);
 
+    if (MESSAGE_CACHE_DEBUG) {
+      console.debug('[useMessageCache] load start', {
+        conversationId: id,
+        cachedLoaded: Boolean(latestState?.loaded),
+        activeConversationIds: Array.from(activeIds),
+      });
+    }
+
     api.getMessages(id)
       .then((data) => {
+        if (MESSAGE_CACHE_DEBUG) {
+          console.debug('[useMessageCache] load success', {
+            conversationId: id,
+            messageCount: data.length,
+          });
+        }
         if (!cancelled) {
           setRawStates((prev) => {
             const existing = prev[id]?.messages ?? [];
@@ -137,6 +153,12 @@ export function useMessageCache(
         }
       })
       .catch((err) => {
+        if (MESSAGE_CACHE_DEBUG) {
+          console.debug('[useMessageCache] load failed', {
+            conversationId: id,
+            error: err instanceof Error ? err.message : String(err),
+          });
+        }
         if (!cancelled) {
           const message = err instanceof Error ? err.message : String(err);
           console.error('加载消息失败:', err);
@@ -152,12 +174,22 @@ export function useMessageCache(
         }
       })
       .finally(() => {
+        if (MESSAGE_CACHE_DEBUG) {
+          console.debug('[useMessageCache] load finalize', {
+            conversationId: id,
+          });
+        }
         // ★ 无论成功/失败/取消，都清除 loading 标记
         loadingIds.delete(id);
       });
 
     return () => {
       cancelled = true;
+      if (MESSAGE_CACHE_DEBUG) {
+        console.debug('[useMessageCache] cleanup', {
+          conversationId: id,
+        });
+      }
       // ★ cleanup 也必须移除标记，否则中断的加载会永久阻止该会话后续加载
       loadingIds.delete(id);
     };

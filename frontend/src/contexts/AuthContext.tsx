@@ -2,15 +2,38 @@ import { createContext, useContext, useState, useEffect, type ReactNode } from '
 import { api } from '@/services/api';
 import type { User } from '@/services/api';
 
+const AUTH_DEBUG = import.meta.env.DEV;
+
 let bootstrapUserRequest: Promise<User | null> | null = null;
 
 function getBootstrapUser(): Promise<User | null> {
   if (!bootstrapUserRequest) {
+    if (AUTH_DEBUG) {
+      console.debug('[Auth] bootstrap start');
+    }
     bootstrapUserRequest = api
       .getCurrentUser()
-      .then((currentUser) => currentUser)
-      .catch(() => null)
+      .then((currentUser) => {
+        if (AUTH_DEBUG) {
+          console.debug('[Auth] bootstrap success', {
+            userId: currentUser.id,
+            role: currentUser.role,
+          });
+        }
+        return currentUser;
+      })
+      .catch((error) => {
+        if (AUTH_DEBUG) {
+          console.debug('[Auth] bootstrap failed', {
+            error: error instanceof Error ? error.message : String(error),
+          });
+        }
+        return null;
+      })
       .finally(() => {
+        if (AUTH_DEBUG) {
+          console.debug('[Auth] bootstrap finalize');
+        }
         bootstrapUserRequest = null;
       });
   }
@@ -37,8 +60,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   );
 
   useEffect(() => {
+    if (!AUTH_DEBUG) return;
+    console.debug('[Auth] state', {
+      hasUser: Boolean(user),
+      isLoading,
+      isAuthenticated: Boolean(user),
+    });
+  }, [isLoading, user]);
+
+  useEffect(() => {
     let isMounted = true;
     const token = localStorage.getItem('token');
+    if (AUTH_DEBUG) {
+      console.debug('[Auth] effect init', {
+        hasToken: Boolean(token),
+      });
+    }
     if (token) {
       getBootstrapUser()
         .then((currentUser) => {
@@ -49,10 +86,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
             return;
           }
 
+          if (AUTH_DEBUG) {
+            console.debug('[Auth] clearing token after bootstrap miss');
+          }
           localStorage.removeItem('token');
         })
         .finally(() => {
           if (isMounted) {
+            if (AUTH_DEBUG) {
+              console.debug('[Auth] set loading false');
+            }
             setIsLoading(false);
           }
         });
@@ -61,6 +104,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     // 监听 API 层派发的 401 事件，token 过期时自动清除会话并跳转登录
     const handleUnauthorized = () => {
       if (isMounted) {
+        if (AUTH_DEBUG) {
+          console.debug('[Auth] unauthorized event received');
+        }
         localStorage.removeItem('token');
         setUser(null);
       }

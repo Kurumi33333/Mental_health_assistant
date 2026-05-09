@@ -7,9 +7,11 @@
 
 import MainLayout from '@/components/layout/MainLayout';
 import { useChatState } from '@/hooks';
-import { Component, lazy, Suspense, useCallback, useState, type ReactNode } from 'react';
+import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
 import type { Conversation } from '@/services/api';
 import { ChatRuntimeProvider } from '@/components/chat/ChatRuntimeProvider';
+
+const CHAT_PAGE_DEBUG = import.meta.env.DEV;
 
 class ChatThreadErrorBoundary extends Component<
   { children: ReactNode; resetKey: string },
@@ -60,6 +62,17 @@ export default function ChatPage() {
   const chat = useChatState();
   const [suggestedQuestions, setSuggestedQuestions] = useState<string[]>([]);
   const [threadKey, setThreadKey] = useState<string>('new');
+
+  useEffect(() => {
+    if (!CHAT_PAGE_DEBUG) return;
+    console.debug('[ChatPage] state', {
+      threadKey,
+      currentConversationId: chat.currentConversation?.id ?? null,
+      conversationCount: chat.conversations.length,
+      isLoadingConversations: chat.isLoadingConversations,
+      suggestedQuestionsCount: suggestedQuestions.length,
+    });
+  }, [chat.conversations.length, chat.currentConversation?.id, chat.isLoadingConversations, suggestedQuestions.length, threadKey]);
 
   const sidebarFallback = (
     <div className="h-full w-full bg-muted/35 transition-opacity motion-duration-normal motion-ease-out opacity-100" />

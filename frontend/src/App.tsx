@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { AuthProvider, useAuth } from './contexts/AuthContext';
@@ -33,6 +33,8 @@ const DesignSystemPreviewPage = lazy(() => import('./pages/admin/DesignSystemPre
 const PalettePage = lazy(() => import('./pages/admin/PalettePage'));
 const TeacherPage = lazy(() => import('./pages/teacher/TeacherPage'));
 
+const ROUTE_DEBUG = import.meta.env.DEV;
+
 function LazyFallback() {
   return (
     <div className="min-h-screen flex items-center justify-center">
@@ -43,6 +45,16 @@ function LazyFallback() {
 
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, isLoading } = useAuth();
+  const location = useLocation();
+
+  useEffect(() => {
+    if (!ROUTE_DEBUG) return;
+    console.debug('[ProtectedRoute]', {
+      pathname: location.pathname,
+      isLoading,
+      isAuthenticated,
+    });
+  }, [isAuthenticated, isLoading, location.pathname]);
 
   if (isLoading) {
     return (

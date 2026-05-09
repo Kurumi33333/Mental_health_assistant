@@ -27,6 +27,8 @@ import type { Message, Conversation } from '@/services/api';
 import { useMessageCache } from '@/hooks/useMessageCache';
 import { CHAT_UX } from '@/lib/chat-ux-config';
 
+const CHAT_RUNTIME_DEBUG = import.meta.env.DEV;
+
 /* ------------------------------------------------------------------ */
 /*  工具函数                                                            */
 /* ------------------------------------------------------------------ */
@@ -792,6 +794,17 @@ export function ChatRuntimeProvider({
   }), [threadMessages, isRunning, identityConverter, onNew, onCancel, threadListAdapter, feedbackAdapter]);
 
   const runtime = useExternalStoreRuntime(store);
+
+  useEffect(() => {
+    if (!CHAT_RUNTIME_DEBUG) return;
+    console.debug('[ChatRuntimeProvider] state', {
+      currentConversationId: currentConversation?.id ?? null,
+      conversationCount: conversations.length,
+      threadConvId: threadConvId ?? null,
+      messageCount: threadMessages.length,
+      isRunning,
+    });
+  }, [currentConversation?.id, conversations.length, threadConvId, threadMessages.length, isRunning]);
 
   /* ---------- 卸载清理 ---------- */
   useEffect(() => {

@@ -13,6 +13,8 @@ import { useState, useCallback, useEffect, useRef } from 'react';
 import { api } from '@/services/api';
 import type { Conversation } from '@/services/api';
 
+const CHAT_STATE_DEBUG = import.meta.env.DEV;
+
 export interface UseChatStateResult {
   // ---- 状态 ----
   currentConversation: Conversation | null;
@@ -55,16 +57,33 @@ export function useChatState(): UseChatStateResult {
 
   /* ---- 加载会话列表 ---- */
   const loadConversations = useCallback(async () => {
+    if (CHAT_STATE_DEBUG) {
+      console.debug('[useChatState] loadConversations start');
+    }
     setIsLoadingConversations(true);
     try {
       const data = await api.getConversations();
+      if (CHAT_STATE_DEBUG) {
+        console.debug('[useChatState] loadConversations success', {
+          count: data.length,
+          ids: data.map((item) => item.id),
+        });
+      }
       setConversations(data);
       return data;
     } catch (error) {
       console.error('加载会话列表失败:', error);
+      if (CHAT_STATE_DEBUG) {
+        console.debug('[useChatState] loadConversations failed', {
+          error: error instanceof Error ? error.message : String(error),
+        });
+      }
       setConversations([]);
       return [] as Conversation[];
     } finally {
+      if (CHAT_STATE_DEBUG) {
+        console.debug('[useChatState] loadConversations finalize');
+      }
       setIsLoadingConversations(false);
     }
   }, []);
@@ -88,16 +107,35 @@ export function useChatState(): UseChatStateResult {
    * 把用户刚打开的新建页又切回旧会话，导致新消息串到旧对话。
    */
   const setCurrentConversation = useCallback((conversation: Conversation | null) => {
+    if (CHAT_STATE_DEBUG) {
+      console.debug('[useChatState] setCurrentConversation', {
+        nextId: conversation?.id ?? null,
+        nextTitle: conversation?.title ?? null,
+      });
+    }
     intentNewConversationRef.current = conversation === null;
     setCurrentConversationState(conversation);
   }, []);
 
   /* ---- 新建聊天：仅清空当前选中（懒创建，发消息时才真正创建） ---- */
   const handleCreateConversation = useCallback(() => {
+    if (CHAT_STATE_DEBUG) {
+      console.debug('[useChatState] handleCreateConversation');
+    }
     // 标记为主动新建，阻止「删除后自动选中」逻辑介入
     intentNewConversationRef.current = true;
     setCurrentConversationState(null);
   }, []);
+
+  useEffect(() => {
+    if (!CHAT_STATE_DEBUG) return;
+    console.debug('[useChatState] state', {
+      currentConversationId: currentConversation?.id ?? null,
+      conversationCount: conversations.length,
+      isLoadingConversations,
+      hasInitialized: hasInitializedRef.current,
+    });
+  }, [currentConversation?.id, conversations.length, isLoadingConversations]);
 
   /* ---- 删除会话 ---- */
   // 使用 Set 做幂等保护：防止同一 ID 的删除请求在 StrictMode 或并发场景下被重复提交
