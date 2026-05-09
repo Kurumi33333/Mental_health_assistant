@@ -4,17 +4,11 @@ import styles from './ActionBar.module.css';
 
 /**
  * ActionBar.Root - 操作按键容器
- *
- * 提供统一的玻璃样式按键栏。支持两种玻璃样式：
- * - glass-pill: 启用 backdrop-filter，用于内容区域
- * - glass-boundary-safe: 禁用 backdrop-filter，用于边界附近
  */
 
 interface ActionBarRootProps {
   children: ReactNode;
   className?: string;
-  /** 玻璃样式类型 */
-  variant?: 'glass-pill' | 'glass-boundary-safe';
   /** 布局位置 */
   placement?: 'overlay' | 'inline';
   /** 显隐模式 */
@@ -24,18 +18,12 @@ interface ActionBarRootProps {
 }
 
 type ActionBarMode = NonNullable<ActionBarRootProps['mode']>;
-type ActionBarRootVariant = NonNullable<ActionBarRootProps['variant']>;
 type ActionBarPlacement = NonNullable<ActionBarRootProps['placement']>;
 
 const ACTION_BAR_MODE_CLASS_NAMES: Record<ActionBarMode, string> = {
   hover: styles.showOnHover,
   always: styles.always,
   group: styles['group-aware'],
-};
-
-const ACTION_BAR_ROOT_VARIANT_CLASS_NAMES: Record<ActionBarRootVariant, string | null> = {
-  'glass-pill': null,
-  'glass-boundary-safe': styles['glass-boundary-safe'],
 };
 
 const ACTION_BAR_PLACEMENT_CLASS_NAMES: Record<ActionBarPlacement, string | null> = {
@@ -46,18 +34,15 @@ const ACTION_BAR_PLACEMENT_CLASS_NAMES: Record<ActionBarPlacement, string | null
 const ActionBarRoot: FC<ActionBarRootProps> = ({
   children,
   className,
-  variant = 'glass-pill',
   placement = 'overlay',
   mode = 'hover',
   disabled,
 }) => {
   const modeClass = ACTION_BAR_MODE_CLASS_NAMES[mode];
-  const variantClassName = ACTION_BAR_ROOT_VARIANT_CLASS_NAMES[variant];
   const placementClassName = ACTION_BAR_PLACEMENT_CLASS_NAMES[placement];
 
   const rootClassName = [
     styles.root,
-    variantClassName,
     placementClassName,
     modeClass,
     disabled && styles.disabled,

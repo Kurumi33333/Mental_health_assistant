@@ -33,7 +33,7 @@ export default function VerticalNav() {
   };
 
   return (
-    <div className="glass-surface glass-no-border glass-boundary-clip flex w-16 flex-col items-center gap-1 py-4" style={{ '--nav-hover': '#ede1d3' } as React.CSSProperties}>
+    <div className="flex w-16 flex-col items-center gap-1 py-4 border-r bg-sidebar">
       {/* Logo/Home */}
       <Button
         variant="ghost"

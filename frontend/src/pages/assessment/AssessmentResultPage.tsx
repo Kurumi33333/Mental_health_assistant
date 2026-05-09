@@ -66,7 +66,7 @@ export default function AssessmentResultPage() {
 
           {/* 分数卡片 */}
           <FadeIn delay={75}>
-            <GlassCard hover={false} className="glass-card-spotlight" contentClassName="py-8">
+            <GlassCard hover={false} contentClassName="py-8">
                 <div className="text-center">
                   <div className="text-token-body-sm text-muted-foreground mb-3">{result.template_name}</div>
                   <div className="mb-6 text-[length:calc(var(--font-size-chat-message)*2)] font-semibold tracking-tight text-[color:var(--text-primary)]">
@@ -165,7 +165,7 @@ export default function AssessmentResultPage() {
 
           {/* 免责声明 */}
           <FadeIn delay={400}>
-            <GlassCard hover={false} className="glass-no-border" edgeHighlight={false}>
+            <GlassCard hover={false}>
                 <div className="text-token-body-sm text-muted-foreground space-y-2">
                   <p className="font-semibold text-foreground flex items-start gap-2">
                     <span className="text-lg">⚠️</span>

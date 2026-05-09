@@ -23,8 +23,7 @@ export function TooltipBox({ children, className, style }: TooltipBoxProps) {
   return (
     <div
       className={cn(
-        "rounded-[var(--radius-md)]",
-        "glass-elevated",
+        "rounded-[var(--radius-md)] border bg-popover shadow-md",
         "text-[color:var(--text-primary)]",
         "p-3",
         className

@@ -3,7 +3,6 @@
  * 提供时间范围和类别筛选功能
  */
 import { GlassCard } from '@/components/common';
-import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 import { TIME_RANGES } from '@/lib/analytics-config';
 import { CATEGORY_CONFIG } from '@/lib/assessment-constants';
 import {
@@ -27,15 +26,11 @@ export function AnalyticsFilters({
   onDaysChange,
   onCategoryChange
 }: AnalyticsFiltersProps) {
-  const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight();
-
   return (
     <GlassCard
-      className="glass-card-spotlight p-6"
+      className="p-6"
       contentClassName="p-0"
       hover={false}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
     >
       <div className="flex flex-col sm:flex-row gap-4">
         <div className="flex-1">

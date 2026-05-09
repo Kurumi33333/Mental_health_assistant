@@ -11,7 +11,6 @@ import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoadingState, EmptyState, GlassCard } from '@/components/common';
-import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 import { CHART_CONFIG } from '@/lib/analytics-config';
 
 interface BaseChartProps {
@@ -33,14 +32,10 @@ export function BaseChart({
   children,
   className = ''
 }: BaseChartProps) {
-  const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight();
-
   return (
     <GlassCard
-      className={cn("glass-card-spotlight overflow-hidden", className)}
+      className={cn("overflow-hidden", className)}
       hover={false}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
     >
       <CardHeader className="pb-3">
         <CardTitle className="text-lg font-semibold text-foreground">

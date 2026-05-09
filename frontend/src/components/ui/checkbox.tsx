@@ -11,8 +11,7 @@ const Checkbox = React.forwardRef<
   <CheckboxPrimitive.Root
     ref={ref}
     className={cn(
-      'peer h-[var(--interaction-min-touch-target)] w-[var(--interaction-min-touch-target)] shrink-0 rounded-[var(--radius-sm)]',
-      'glass glass-field',
+      'peer h-[var(--interaction-min-touch-target)] w-[var(--interaction-min-touch-target)] shrink-0 rounded-[var(--radius-sm)] border border-input/80 bg-background',
       'transition-[border-color,background-color,box-shadow] motion-duration-fast motion-ease-out',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35',
       'disabled:cursor-not-allowed disabled:opacity-45',

@@ -7,7 +7,6 @@ import { cn } from '@/lib/utils';
 import { getHeatmapLevelByScore } from '@/lib/analytics-config';
 import { MOTION_FOUNDATION } from '@/lib/motion-config';
 import { GlassCard } from '@/components/common';
-import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 
 interface EmotionHeatmapMiniCardProps {
   data: TrendDataPoint[];
@@ -45,7 +44,6 @@ function buildDailyScoreMap(data: TrendDataPoint[]): Map<string, number> {
 
 export function EmotionHeatmapMiniCard({ data, days, className }: EmotionHeatmapMiniCardProps) {
   const [monthOffsetFromLatest, setMonthOffsetFromLatest] = useState(0);
-  const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight();
 
   const { months, scoreMap, rangeStart, rangeEnd } = useMemo(() => {
     const map = buildDailyScoreMap(data);
@@ -117,10 +115,8 @@ export function EmotionHeatmapMiniCard({ data, days, className }: EmotionHeatmap
 
   return (
     <GlassCard
-      className={cn('glass-card-spotlight overflow-hidden group', className)}
+      className={cn('overflow-hidden group', className)}
       hover={false}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
     >
       <CardContent className="p-5">
         <div className="mb-3 flex items-start justify-between gap-3">

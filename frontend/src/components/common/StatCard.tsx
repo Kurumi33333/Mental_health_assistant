@@ -2,7 +2,6 @@ import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { GlassCard } from '@/components/common/GlassCard';
 import { MOTION_FOUNDATION } from '@/lib/motion-config';
-import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 
 interface StatCardProps {
   icon: LucideIcon;
@@ -29,15 +28,11 @@ export function StatCard({
   subtitle,
   className,
 }: StatCardProps) {
-  const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight();
-
   return (
-    <GlassCard 
-      className={cn("glass-card-spotlight p-6 group h-full justify-between", className)}
+    <GlassCard
+      className={cn("p-6 group h-full justify-between", className)}
       contentClassName="p-0 flex flex-col h-full"
       hover={false}
-      onPointerMove={handlePointerMove}
-      onPointerLeave={handlePointerLeave}
     >
         {/* 顶部：图标与标题区域 */}
         <header className="flex items-start gap-4 mb-4">

@@ -60,14 +60,10 @@ export function AppTooltip({
           align={align}
           sideOffset={sideOffset}
           className={cn(
-            "z-[9999] w-max max-w-[min(260px,76vw)] select-none rounded-[var(--radius-sm)] border border-[color:var(--tooltip-glass-border)] bg-[color:var(--tooltip-glass-bg)] px-[var(--space-3)] py-[var(--space-2)] text-token-meta font-medium leading-[1.4] text-[color:var(--text-primary)] shadow-none",
+            "z-[9999] w-max max-w-[min(260px,76vw)] select-none rounded-[var(--radius-sm)] border bg-popover px-[var(--space-3)] py-[var(--space-2)] text-token-meta font-medium leading-[1.4] text-[color:var(--text-primary)] shadow-md",
             "data-[state=delayed-open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=delayed-open]:fade-in-0",
             className
           )}
-          style={{
-            backdropFilter: "var(--tooltip-glass-blur)",
-            WebkitBackdropFilter: "var(--tooltip-glass-blur)",
-          }}
         >
           {content}
         </TooltipPrimitive.Content>

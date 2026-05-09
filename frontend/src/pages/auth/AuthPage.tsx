@@ -18,8 +18,8 @@ type AuthGlassInputProps = Omit<React.InputHTMLAttributes<HTMLInputElement>, 'cl
 
 function AuthGlassInput(props: AuthGlassInputProps) {
   return (
-    <div className="input-capsule-shell rounded-[var(--radius-pill)] transition-[box-shadow,transform] motion-duration-normal motion-ease-out focus-within:shadow-[var(--shadow-input-capsule-hover)] focus-within:-translate-y-[calc(var(--space-1)/2)]">
-      <div className="glass-card glass-no-border rounded-[var(--radius-pill)] glass-pill-clip input-capsule">
+    <div className="rounded-[var(--radius-pill)] transition-[box-shadow,transform] motion-duration-normal motion-ease-out focus-within:shadow-md focus-within:-translate-y-[calc(var(--space-1)/2)]">
+      <div className="rounded-[var(--radius-pill)] border bg-background px-4 py-2 flex items-center gap-2">
         <input
           {...props}
           className="input-capsule-field text-token-body-sm"
@@ -88,7 +88,7 @@ export default function AuthPage() {
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 relative bg-background">
-      <Card className="w-full max-w-md glass-elevated relative z-10">
+      <Card className="w-full max-w-md relative z-10 shadow-lg">
         <CardHeader className="space-y-1">
           <CardTitle className="text-2xl font-semibold">
             {isLogin ? '欢迎回来' : '创建账号'}

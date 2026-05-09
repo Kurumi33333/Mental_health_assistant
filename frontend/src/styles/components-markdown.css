@@ -209,7 +209,7 @@
   }
 
   .markdown-content th {
-    background: var(--glass-panel);
+    background: var(--bg-elevated);
     font-weight: 600;
     color: var(--text-primary);
   }

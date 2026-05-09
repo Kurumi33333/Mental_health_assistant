@@ -113,7 +113,7 @@ export default function ChatPage() {
         <div className="relative flex min-h-0 flex-1 overflow-hidden">
           <div
             aria-hidden="true"
-            className="glass-surface glass-surface-subtle pointer-events-none absolute inset-x-0 top-0 z-10 h-28 rounded-none border-x-0 border-t-0 border-b-0 md:h-32"
+            className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 rounded-none border-b md:h-32 bg-gradient-to-b from-background to-transparent"
             style={{
               maskImage: 'linear-gradient(to bottom, black 0%, black 42%, transparent 100%)',
               WebkitMaskImage: 'linear-gradient(to bottom, black 0%, black 42%, transparent 100%)',

@@ -13,10 +13,6 @@ interface GlassCardProps extends Omit<HTMLAttributes<HTMLDivElement>, 'title' | 
     edgeHighlight?: boolean;
 }
 
-/**
- * 统一的玻璃拟态卡片组件
- * 强制 flex flex-col 以支持内部元素(如按钮)对齐至底部
- */
 export function GlassCard({
     children,
     title,
@@ -25,14 +21,12 @@ export function GlassCard({
     headerClassName,
     contentClassName,
     hover = true,
-    edgeHighlight = true,
     ...props
 }: GlassCardProps) {
     return (
         <Card className={cn(
-            "glass-card rounded-[var(--radius-xl)] overflow-hidden flex flex-col",
-            !edgeHighlight && 'glass-no-border',
-            hover && ['group', 'glass-card-interactive'],
+            "rounded-[var(--radius-xl)] overflow-hidden flex flex-col",
+            hover && "transition-shadow hover:shadow-md",
             className
         )} {...props}>
             {(title || description) && (

@@ -9,8 +9,7 @@ const Switch = React.forwardRef<
 >(({ className, ...props }, ref) => (
   <SwitchPrimitive.Root
     className={cn(
-      'peer inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-[var(--radius-pill)]',
-      'glass glass-field',
+      'peer inline-flex h-6 w-10 shrink-0 cursor-pointer items-center rounded-[var(--radius-pill)] border border-input/80 bg-background',
       'transition-[border-color,background-color,box-shadow] motion-duration-fast motion-ease-out',
       'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/35',
       'disabled:cursor-not-allowed disabled:opacity-45',

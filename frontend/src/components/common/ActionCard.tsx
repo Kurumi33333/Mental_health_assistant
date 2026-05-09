@@ -40,12 +40,12 @@ export function ActionCard({
         'group relative flex flex-col items-center justify-center gap-2 px-3 py-3 h-auto aspect-[2/3] text-center overflow-hidden',
         // 圆角：统一项目规范
         'rounded-[var(--radius-lg)]',
-        // 玻璃态背景（统一协议）
-        'glass-surface border-border/65',
+        // 标准卡片背景
+        'border-border/65 bg-card',
         // 过渡效果
         MOTION_FOUNDATION.css.hover.cardSubtle.className,
         // 悬浮效果：背景升亮、边框主色高亮、阴影加深、轻微上浮
-        'hover:bg-[var(--glass-bg-hover)] hover:border-[color:var(--border-emphasis)]',
+        'hover:bg-accent/30 hover:border-[color:var(--border-emphasis)]',
         'hover:shadow-none',
         MOTION_FOUNDATION.css.hover.cardSubtle.hover,
         MOTION_FOUNDATION.css.hover.cardSubtle.active,

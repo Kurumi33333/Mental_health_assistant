@@ -120,12 +120,12 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
         <VerticalNav />
 
         <div
-          className="relative glass-boundary-clip grid h-full min-w-0 flex-1 gap-0 overflow-hidden bg-transparent pl-0 transition-[grid-template-columns] motion-duration-normal ease-out"
+          className="relative grid h-full min-w-0 flex-1 gap-0 overflow-hidden bg-transparent pl-0 transition-[grid-template-columns] motion-duration-normal ease-out"
           style={{ gridTemplateColumns: showSidebar ? `${SIDEBAR_WIDTH} 1fr` : '0px 1fr' }}
         >
           {/* 侧边栏外壳：占据 grid track，提供背景与裁切边界，自身不参与动画 */}
           <div
-            className="relative z-20 h-full overflow-hidden glass-boundary-clip bg-[color:var(--sidebar-bg)]"
+            className="relative z-20 h-full overflow-hidden bg-[color:var(--sidebar-bg)]"
             aria-hidden={!showSidebar}
             inert={!showSidebar}
           >
@@ -145,7 +145,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
             variant="ghost"
             size="icon"
             onClick={onToggleSidebar}
-            className="z-20 h-7 w-7 rounded-full border border-border/50 bg-background/80 shadow-sm backdrop-blur-none transition-[left,background-color,border-color,box-shadow] motion-duration-normal ease-out hover:bg-[var(--glass-bg-hover)] hover:border-border/70 hover:shadow-md"
+            className="z-20 h-7 w-7 rounded-full border border-border/50 bg-background/80 shadow-sm backdrop-blur-none transition-[left,background-color,border-color,box-shadow] motion-duration-normal ease-out hover:bg-accent/30 hover:border-border/70 hover:shadow-md"
             style={{
               position: 'absolute',
               top: SIDEBAR_TOGGLE_TOP,

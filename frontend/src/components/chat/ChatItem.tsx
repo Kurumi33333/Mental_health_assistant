@@ -146,7 +146,6 @@ const ChatItem: React.FC<ChatItemProps> = ({ id, title, timestamp, isActive, onC
         </div>
 
         <ActionBar.Root
-          variant="glass-boundary-safe"
           mode="group"
           placement="overlay"
           className="right-[var(--space-3)] top-1/2 -translate-y-1/2"

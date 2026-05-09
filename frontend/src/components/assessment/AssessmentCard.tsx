@@ -30,7 +30,7 @@ export interface AssessmentCardProps {
  *
  * 优化点：
  * 1. 3D 交互: 使用 Aceternity CometCard 提供 perspective tilt 浮起效果。
- * 2. 样式复用: 内部保留 glass-card 质感，所有颜色走项目 token。
+ * 2. 样式复用: 内部使用标准卡片样式，所有颜色走项目 token。
  * 3. 和谐动效: 入场 reveal 交由上层列表容器统一编排，组件内部保留 hover 微反馈。
  * 4. 视觉呼吸感: 合理调配内联间距与文本层级。
  */
@@ -46,7 +46,7 @@ export function AssessmentCard({
 }: AssessmentCardProps) {
   return (
     <CometCard className={cn('h-full', className)}>
-      <div className="glass-card rounded-[var(--radius-xl)] p-6 flex flex-col h-full group">
+      <div className="rounded-[var(--radius-xl)] border bg-card p-6 flex flex-col h-full group">
         {/* 顶部：分类图标和标题 */}
         <header className="flex items-start gap-4 mb-4">
           {categoryIcon && (

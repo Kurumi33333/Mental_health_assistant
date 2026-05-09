@@ -1,6 +1,5 @@
 import { type FC } from 'react';
 import { ThreadPrimitive } from '@assistant-ui/react';
-import { useGlassCardSpotlight } from '@/hooks/useGlassCardSpotlight';
 
 interface WelcomeBubbleItemProps {
   question: string;
@@ -25,9 +24,9 @@ export const WelcomeBubbleItem: FC<WelcomeBubbleItemProps> = ({
   setBubbleNodeRef,
 }) => {
   const diameter = radius * 2;
-  const { handlePointerMove, handlePointerLeave } = useGlassCardSpotlight({ disabled: !animated });
+  const { handlePointerMove, handlePointerLeave } = { handlePointerMove: undefined, handlePointerLeave: undefined };
   const bubbleClassName =
-    'focus-ring-soft chat-message-text glass-card glass-card-spotlight glass-shadow-interactive glass-no-border relative inline-flex h-full w-full cursor-pointer items-center justify-center overflow-hidden rounded-full px-4 text-center font-normal leading-snug text-[color:var(--text-primary)] transition-[border-color,background-color,box-shadow,transform] motion-duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--background)]';
+    'focus-ring-soft chat-message-text relative inline-flex h-full w-full cursor-pointer items-center justify-center overflow-hidden rounded-full px-4 text-center font-normal leading-snug text-[color:var(--text-primary)] transition-[border-color,background-color,box-shadow,transform] motion-duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--background)]';
 
   if (!animated) {
     return (

@@ -125,7 +125,7 @@ export default function AdminPage() {
                           key={item.id}
                           type="button"
                           aria-pressed={isSelected}
-                          className={`glass-surface flex w-full items-center justify-between rounded-[var(--radius-lg)] border px-3 py-2 text-left transition-[border-color,background-color,box-shadow,transform] motion-duration-fast hover:border-[hsl(var(--primary)/0.45)] hover:bg-[var(--glass-bg-hover)] ${
+                          className={`flex w-full items-center justify-between rounded-[var(--radius-lg)] border bg-card px-3 py-2 text-left transition-[border-color,background-color,box-shadow,transform] motion-duration-fast hover:border-[hsl(var(--primary)/0.45)] hover:bg-accent/20 ${
                             isSelected
                               ? 'border-[hsl(var(--primary)/0.72)] bg-primary/10 shadow-[0_0_0_1px_hsl(var(--primary)/0.35),0_var(--space-2)_var(--space-4)_hsl(var(--primary)/0.14)] translate-x-1'
                               : 'border-border/70'

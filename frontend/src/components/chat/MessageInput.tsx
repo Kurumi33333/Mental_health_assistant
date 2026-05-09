@@ -33,8 +33,8 @@ export const MessageInput: FC = () => {
     : 'warn';
 
   return (
-    <div className={`input-capsule-shell input-capsule-shell-interactive ${styles.shadowShell}`}>
-      <ComposerPrimitive.Root className={`glass-card glass-no-border rounded-[var(--radius-pill)] glass-pill-clip input-capsule input-capsule-interactive ${styles.root}`}>
+    <div className={styles.shadowShell}>
+      <ComposerPrimitive.Root className={`rounded-[var(--radius-pill)] border bg-background ${styles.root}`}>
         <div className={styles.inputWrap}>
           <ComposerPrimitive.Input
             ref={inputRef}

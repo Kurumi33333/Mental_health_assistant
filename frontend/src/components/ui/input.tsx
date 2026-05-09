@@ -19,8 +19,8 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
         className={cn(
           // 基础样式：44px高度 + 12px圆角
           "flex h-[var(--interaction-button-height-md)] w-full rounded-[var(--radius-md)]",
-          // 玻璃协议：统一复用 index.css 的 .glass 语义类
-          "glass glass-field",
+          // 标准输入框样式
+          "border border-input/80 bg-background",
           // 内边距与字体
           "px-[var(--space-4)] py-[var(--space-2)] text-token-body-sm text-foreground",
           // 温和的过渡效果
@@ -32,7 +32,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           // 焦点状态：柔和的主色边框 + 轻微背景变亮
           "focus-visible:outline-none",
           "focus-visible:border-primary/55",
-          "focus-visible:bg-[var(--glass-bg-hover)]",
+          "focus-visible:bg-accent/20",
           "focus-visible:ring-2 focus-visible:ring-ring/35",
           // 禁用状态
           "disabled:cursor-not-allowed disabled:opacity-45 disabled:bg-muted/40",

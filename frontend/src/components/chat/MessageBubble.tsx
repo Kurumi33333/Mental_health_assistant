@@ -107,7 +107,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
             </div>
 
             <AuiIf condition={(s) => !s.thread.isRunning}>
-              <ActionBar.Root placement="inline" variant="glass-pill" mode="group" className={cn('mt-2 self-start opacity-80', MOTION_FOUNDATION.css.hover.messageActions.className, MOTION_FOUNDATION.css.hover.messageActions.hover)}>
+              <ActionBar.Root placement="inline" mode="group" className={cn('mt-2 self-start opacity-80', MOTION_FOUNDATION.css.hover.messageActions.className, MOTION_FOUNDATION.css.hover.messageActions.hover)}>
                 <ActionBarPrimitive.Copy asChild>
                   <ActionBar.Item
                     label="复制消息"
@@ -178,7 +178,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
             ) : null}
 
             <AuiIf condition={(s) => !s.thread.isRunning}>
-              <ActionBar.Root variant="glass-pill" mode="group" className={cn('top-2 right-2 opacity-75', MOTION_FOUNDATION.css.hover.messageActions.className, MOTION_FOUNDATION.css.hover.messageActions.hover)}>
+              <ActionBar.Root mode="group" className={cn('top-2 right-2 opacity-75', MOTION_FOUNDATION.css.hover.messageActions.className, MOTION_FOUNDATION.css.hover.messageActions.hover)}>
                 <ActionBarPrimitive.Copy asChild>
                   <ActionBar.Item
                     label="复制消息"

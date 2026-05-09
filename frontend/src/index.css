@@ -2,7 +2,6 @@
 @import './generated/tokens.css';
 @import './styles/tailwind.css';
 @import './styles/theme.css';
-@import './styles/components-glass.css';
 @import './styles/utilities-typography.css';
 @import './styles/components-markdown.css';
 @import './styles/utilities-motion.css';

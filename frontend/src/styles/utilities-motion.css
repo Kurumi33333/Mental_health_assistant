@@ -1,12 +1,12 @@
 @layer utilities {
-  /* 统一按压反馈：用于 glass-card-spotlight 类卡片，保留 spotlight tilt 链路。 */
+  /* 统一按压反馈 */
   .pressable-card {
     transform-origin: center;
   }
 
   .pressable-card:active,
   .pressable-card:focus-within:active {
-    transform: perspective(var(--glass-card-tilt-perspective)) rotateX(var(--glass-tilt-rotate-x, 0deg)) rotateY(var(--glass-tilt-rotate-y, 0deg)) translateY(0) scale(0.994);
+    transform: scale(0.994);
   }
 
   .pressable-card-content {
