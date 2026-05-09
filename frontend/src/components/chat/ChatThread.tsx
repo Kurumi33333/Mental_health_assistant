@@ -116,7 +116,13 @@ interface ChatThreadProps {
   suggestedQuestions?: string[];
 }
 
+const MESSAGE_COMPONENTS = {
+  UserMessage: AnimatedUserMessageBubble,
+  AssistantMessage: AnimatedAssistantMessageBubble,
+} as const;
+
 export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
+  const threadId = useThread((state) => state.threadId);
   const visibleSuggestedQuestions = suggestedQuestions.slice(0, CHAT_UX.runtime.maxSuggestedQuestions);
 
   return (
@@ -140,7 +146,9 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
 
         {/* 3. 消息列表 — 当有消息时平滑淡入显示 */}
         <AuiIf condition={(s) => !s.thread.isEmpty}>
+          {/* key 强制在切换会话时卸载旧消息树，避免 assistant-ui 内部索引越界 */}
           <motion.div
+            key={threadId ?? 'empty'}
             initial={CHAT_UX.threadMotion.messages.initial}
             animate={CHAT_UX.threadMotion.messages.animate}
             transition={CHAT_UX.threadMotion.messages.transition}
@@ -149,12 +157,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
             <div>
               <div className="mx-auto w-full max-w-[var(--chat-input-max-width)]">
                 <div className="h-28 md:h-32" aria-hidden="true" />
-                <ThreadPrimitive.Messages
-                  components={{
-                    UserMessage: AnimatedUserMessageBubble,
-                    AssistantMessage: AnimatedAssistantMessageBubble,
-                  }}
-                />
+                <ThreadPrimitive.Messages components={MESSAGE_COMPONENTS} />
               </div>
 
               {suggestedQuestions.length > 0 && (

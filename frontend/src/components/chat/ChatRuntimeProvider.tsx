@@ -13,6 +13,7 @@ import {
   useCallback,
   useRef,
   useEffect,
+  useMemo,
 } from 'react';
 import {
   useExternalStoreRuntime,
@@ -114,15 +115,19 @@ export function ChatRuntimeProvider({
   // ★ 并发创建会话保护：复用同一个 Promise 防止重复创建
   const creatingConversationRef = useRef<Promise<Conversation> | null>(null);
 
-  // ★ 用 ref 持有最新值，避免回调中的闭包过期问题
+  // ★ 用 ref 持有最新值，避免回调中的闭包过期问题。
+  // 关键路径（onNew / onSwitchToThread / onSwitchToNewThread）
+  // 在事件处理中同步更新 ref，无需在 render 中写入。
   const currentConvRef = useRef(currentConversation);
-  // 必须在 render 阶段同步写入，而不是等 useEffect。
-  // 用户点击「新建聊天」后如果立刻发送消息，effect 可能尚未执行，
-  // onNew 会读到旧会话 ID，导致新消息被发送进旧会话。
-  currentConvRef.current = currentConversation;
-
   const conversationsRef = useRef(conversations);
-  conversationsRef.current = conversations;
+
+  useEffect(() => {
+    currentConvRef.current = currentConversation;
+  }, [currentConversation]);
+
+  useEffect(() => {
+    conversationsRef.current = conversations;
+  }, [conversations]);
 
   useEffect(() => {
     if (!clearSuggestionsOnConversationSwitch) return;
@@ -146,16 +151,22 @@ export function ChatRuntimeProvider({
   }, [conversations]);
 
   /* ---------- 当前会话消息 ---------- */
-  const currentMsgs: Message[] =
-    currentConversation && Array.isArray(allMessages[currentConversation.id])
-      ? allMessages[currentConversation.id]
-      : [];
+  const currentMsgs: Message[] = useMemo(
+    () =>
+      currentConversation && Array.isArray(allMessages[currentConversation.id])
+        ? allMessages[currentConversation.id]
+        : [],
+    [allMessages, currentConversation?.id],
+  );
 
   const isRunning = currentMsgs.some(
     (m) => m.sender === 'assistant' && (m.status === 'pending' || m.status === 'in_progress'),
   );
 
-  const threadMessages: ThreadMessageLike[] = currentMsgs.map(convertMessage);
+  const threadMessages: ThreadMessageLike[] = useMemo(
+    () => currentMsgs.map(convertMessage),
+    [currentMsgs],
+  );
 
   const appendMessagePair = useCallback((cid: number, userMsg: Message, assistantMsg: Message) => {
     setAllMessages((prev) => ({
