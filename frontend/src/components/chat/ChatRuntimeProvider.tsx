@@ -740,8 +740,11 @@ export function ChatRuntimeProvider({
   }, [onRegenerateLastAssistant]);
 
   /* ---------- 线程列表适配 ---------- */
-  const threadListAdapter: ExternalStoreThreadListAdapter = {
-    threadId: currentConversation ? String(currentConversation.id) : undefined,
+  const threadConvId = currentConversation?.id;
+
+  // refs 在 useMemo 工厂内定义但仅在事件回调中执行，不违反 render 期访问原则
+  const threadListAdapter: ExternalStoreThreadListAdapter = useMemo(() => ({
+    threadId: threadConvId != null ? String(threadConvId) : undefined,
     threads: conversations.map((c) => ({
       threadId: String(c.id),
       title: c.title || `会话 ${c.id}`,
@@ -762,29 +765,33 @@ export function ChatRuntimeProvider({
       }
     },
     onDelete: (threadId) => cleanupDeletedConversation(Number(threadId)),
-  };
+  }), [threadConvId, conversations, onCancel, onConversationChange, cleanupDeletedConversation]);
 
   /* ---------- 反馈适配（避免未配置时报错） ---------- */
-  const feedbackAdapter = {
+  const feedbackAdapter = useMemo(() => ({
     submit: async (feedback: unknown) => {
       if (enableDebugLogs) {
         console.debug('消息反馈已提交（本地）:', feedback);
       }
     },
-  };
+  }), [enableDebugLogs]);
 
   /* ---------- Runtime ---------- */
-  const runtime = useExternalStoreRuntime({
+  const identityConverter = useCallback((m: ThreadMessageLike) => m, []);
+
+  const store = useMemo(() => ({
     messages: threadMessages,
     isRunning,
-    convertMessage: (m: ThreadMessageLike) => m,
+    convertMessage: identityConverter,
     onNew,
     onCancel,
     adapters: {
       threadList: threadListAdapter,
       feedback: feedbackAdapter,
     },
-  });
+  }), [threadMessages, isRunning, identityConverter, onNew, onCancel, threadListAdapter, feedbackAdapter]);
+
+  const runtime = useExternalStoreRuntime(store);
 
   /* ---------- 卸载清理 ---------- */
   useEffect(() => {
