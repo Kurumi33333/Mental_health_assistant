@@ -13,7 +13,7 @@ import {
   useThread,
 } from '@assistant-ui/react';
 import { AssistantMessageBubble, UserMessageBubble } from '@/components/chat/MessageBubble';
-import { MessageInput } from '@/components/chat/MessageInput';
+import { GrokComposer } from '@/components/chat/GrokComposer';
 import { WelcomeScreen } from '@/components/chat/WelcomeScreen';
 import { AnimatedMount } from '@/components/ui/AnimatedMount';
 import { Button } from '@/components/ui/button';
@@ -212,7 +212,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
             </Button>
           </ThreadPrimitive.ScrollToBottom>
 
-          <MessageInput />
+          <GrokComposer />
         </ThreadPrimitive.ViewportFooter>
       </ThreadPrimitive.Viewport>
     </ThreadPrimitive.Root>
