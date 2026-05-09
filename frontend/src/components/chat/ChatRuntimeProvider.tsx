@@ -151,12 +151,14 @@ export function ChatRuntimeProvider({
   }, [conversations]);
 
   /* ---------- 当前会话消息 ---------- */
+  const currentConvId = currentConversation?.id;
+
   const currentMsgs: Message[] = useMemo(
     () =>
-      currentConversation && Array.isArray(allMessages[currentConversation.id])
-        ? allMessages[currentConversation.id]
+      currentConvId != null && Array.isArray(allMessages[currentConvId])
+        ? allMessages[currentConvId]
         : [],
-    [allMessages, currentConversation?.id],
+    [allMessages, currentConvId],
   );
 
   const isRunning = currentMsgs.some(
