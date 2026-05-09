@@ -49,7 +49,7 @@ export default function PageTransition({ children, routeKey }: PageTransitionPro
 
   return (
     <div className="h-full w-full overflow-hidden">
-      <AnimatePresence initial={false} mode="wait">
+      <AnimatePresence initial={false} mode="popLayout">
         <motion.div
           key={routeKey}
           variants={routeStates}

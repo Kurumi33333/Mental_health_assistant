@@ -3,6 +3,13 @@ FastAPI 主应用入口
 """
 import sys
 import os
+
+# 支持从项目根目录直接运行: python backend/app/main.py
+_current_file_dir = os.path.dirname(os.path.abspath(__file__))
+_backend_dir = os.path.dirname(_current_file_dir)
+if _backend_dir not in sys.path:
+    sys.path.insert(0, _backend_dir)
+
 import locale
 from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
@@ -178,6 +185,9 @@ def health_check():
 
 if __name__ == "__main__":
     import uvicorn
+    
+    # 确保 uvicorn 子进程也能找到 app 包
+    os.chdir(_backend_dir)
     
     # 开发模式运行
     uvicorn.run(
