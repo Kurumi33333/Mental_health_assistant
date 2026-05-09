@@ -2,14 +2,31 @@
 
 import { useCallback, useEffect, useRef } from "react";
 import { ComposerPrimitive, useThread, useThreadComposer } from "@assistant-ui/react";
-import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
+import { motion, AnimatePresence, useReducedMotion, type MotionProps } from "framer-motion";
 import { ArrowUp, Square } from "lucide-react";
+import { FRAMER_MOTION } from "@/lib/motion-config";
 import { TOKENS } from "@/generated/tokens";
 
 const MAX_HEIGHT = Number.parseFloat(TOKENS.shared["space-10"]) * 5;
 
 const CHAR_SHOW = 200;
 const CHAR_WARN = 240;
+
+/* ---------- 复用 ShinyButton 动画参数 ---------- */
+
+const shinyScaleSpring = {
+  type: "spring" as const,
+  stiffness: 200,
+  damping: 15,
+  mass: 1,
+};
+
+const shinyAnimation: MotionProps = {
+  initial: { "--x": "100%", scale: 0.8, opacity: 0 },
+  animate: { "--x": "-100%", scale: 1, opacity: 1 },
+  whileTap: { scale: 0.95 },
+  transition: { ...shinyScaleSpring },
+};
 
 export function GrokComposer() {
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
@@ -33,19 +50,13 @@ export function GrokComposer() {
   const counterPhase =
     text.length <= CHAR_SHOW ? "hidden" : text.length < CHAR_WARN ? "normal" : "warn";
 
-  const springTransition = prefersReducedMotion
-    ? { duration: 0 }
-    : { type: "spring" as const, stiffness: 300, damping: 28, mass: 0.5 };
+  const motionProps: MotionProps = prefersReducedMotion
+    ? { initial: false, animate: undefined, whileTap: undefined, transition: { duration: FRAMER_MOTION.reducedMotion.duration } }
+    : shinyAnimation;
 
-  const gestureProps = prefersReducedMotion
-    ? {}
-    : {
-        whileHover: { scale: 1.06 },
-        whileTap: { scale: 0.94 },
-      };
-
-  const springInitial = prefersReducedMotion ? false : { scale: 0, opacity: 0 };
-  const springExit = prefersReducedMotion ? undefined : { scale: 0, opacity: 0 };
+  const exitProps = prefersReducedMotion
+    ? undefined
+    : { scale: 0.8, opacity: 0, transition: { ...shinyScaleSpring } };
 
   return (
     <div className="w-full">
@@ -77,20 +88,27 @@ export function GrokComposer() {
               {counterPhase !== "hidden" ? `${text.length} 字` : ""}
             </span>
 
-            <div className="relative h-9 w-9 rounded-full bg-primary shadow-[0_2px_8px_hsl(var(--primary)/0.25)]">
+            <div className="relative h-9 w-9">
               <AnimatePresence>
                 {isRunning ? (
                   <motion.div
                     key="cancel"
-                    initial={springInitial}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={springExit}
-                    transition={springTransition}
-                    {...gestureProps}
-                    className="absolute inset-0"
+                    {...motionProps}
+                    exit={exitProps}
+                    className="absolute inset-0 rounded-full bg-destructive shadow-[0_2px_8px_hsl(var(--destructive)/0.3)]"
                   >
+                    <span
+                      className="absolute inset-0 block rounded-[inherit]"
+                      style={{
+                        mask: "linear-gradient(rgb(0,0,0), rgb(0,0,0)) content-box exclude, linear-gradient(rgb(0,0,0), rgb(0,0,0))",
+                        WebkitMask:
+                          "linear-gradient(rgb(0,0,0), rgb(0,0,0)) content-box exclude, linear-gradient(rgb(0,0,0), rgb(0,0,0))",
+                        backgroundImage:
+                          "linear-gradient(-75deg, hsl(var(--destructive-foreground)/8%) calc(var(--x)+20%), hsl(var(--destructive-foreground)/30%) calc(var(--x)+25%), hsl(var(--destructive-foreground)/8%) calc(var(--x)+100%))",
+                      }}
+                    />
                     <ComposerPrimitive.Cancel
-                      className="flex h-full w-full items-center justify-center text-primary-foreground"
+                      className="relative z-10 flex h-full w-full items-center justify-center text-destructive-foreground"
                       aria-label="停止生成"
                     >
                       <Square size={14} />
@@ -99,15 +117,22 @@ export function GrokComposer() {
                 ) : !isEmpty ? (
                   <motion.div
                     key="send"
-                    initial={springInitial}
-                    animate={{ scale: 1, opacity: 1 }}
-                    exit={springExit}
-                    transition={springTransition}
-                    {...gestureProps}
-                    className="absolute inset-0"
+                    {...motionProps}
+                    exit={exitProps}
+                    className="absolute inset-0 rounded-full bg-primary shadow-[0_2px_8px_hsl(var(--primary)/0.25)]"
                   >
+                    <span
+                      className="absolute inset-0 block rounded-[inherit]"
+                      style={{
+                        mask: "linear-gradient(rgb(0,0,0), rgb(0,0,0)) content-box exclude, linear-gradient(rgb(0,0,0), rgb(0,0,0))",
+                        WebkitMask:
+                          "linear-gradient(rgb(0,0,0), rgb(0,0,0)) content-box exclude, linear-gradient(rgb(0,0,0), rgb(0,0,0))",
+                        backgroundImage:
+                          "linear-gradient(-75deg, hsl(var(--primary-foreground)/8%) calc(var(--x)+20%), hsl(var(--primary-foreground)/30%) calc(var(--x)+25%), hsl(var(--primary-foreground)/8%) calc(var(--x)+100%))",
+                      }}
+                    />
                     <ComposerPrimitive.Send
-                      className="flex h-full w-full items-center justify-center text-primary-foreground"
+                      className="relative z-10 flex h-full w-full items-center justify-center text-primary-foreground"
                       aria-label="发送消息"
                     >
                       <ArrowUp size={18} />
