@@ -170,8 +170,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
         <div
           ref={mainContentRef}
           className={cn(
-            'relative z-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden overflow-x-hidden',
-            'fade-in-page' // 新增淡入动画类
+            'relative z-0 flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden overflow-x-hidden'
           )}
           tabIndex={-1}
         >
