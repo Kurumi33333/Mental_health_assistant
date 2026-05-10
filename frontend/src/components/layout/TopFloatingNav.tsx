@@ -60,7 +60,7 @@ export default function TopFloatingNav() {
           const isHovered = hoveredPath === item.path;
 
           return (
-            <button
+            <motion.button
               key={item.path}
               type="button"
               onClick={() => navigate(item.path)}
@@ -73,6 +73,7 @@ export default function TopFloatingNav() {
                 'relative flex shrink-0 items-center gap-2 rounded-[var(--radius-pill)] px-3.5 py-2 text-token-body-sm font-medium transition-[color,transform] motion-duration-normal motion-ease-out',
                 isActive ? 'text-[color:var(--text-primary)]' : 'text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)]',
               )}
+              initial={false}
             >
               {isActive ? (
                 <motion.span
@@ -95,7 +96,7 @@ export default function TopFloatingNav() {
 
               <item.icon className="relative z-[1] h-4 w-4" />
               <span className="relative z-[1] whitespace-nowrap">{item.label}</span>
-            </button>
+            </motion.button>
           );
         })}
       </nav>
