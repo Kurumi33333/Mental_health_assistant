@@ -1,11 +1,9 @@
 import { type FC } from 'react';
 import { ActionBarPrimitive, AuiIf, MessagePrimitive, useMessage } from '@assistant-ui/react';
-import { Copy, RefreshCw, ThumbsDown, ThumbsUp } from 'lucide-react';
+import { Check, Copy, RefreshCw, ThumbsDown, ThumbsUp } from 'lucide-react';
 import { toast } from 'sonner';
-import { MessageTime, Prose } from '@/components/ui/Typography';
-import { ActionBar } from '@/components/common/ActionBar';
+import { Prose } from '@/components/ui/Typography';
 import ThinkingIndicator from '@/components/chat/ThinkingIndicator';
-import { MOTION_FOUNDATION } from '@/lib/motion-config';
 import { cn } from '@/lib/utils';
 import styles from './MessageBubble.module.css';
 
@@ -37,8 +35,27 @@ const resolveCrisisLevel = (input: unknown): CrisisLevel => {
 const AssistantThinkingInline: FC<{ status?: { type: string } }> = ({ status }) =>
   status?.type === 'running' ? <ThinkingIndicator /> : null;
 
+const ACTION_BAR_ROOT_CLASS_NAME = cn(
+  'z-30 flex gap-0.5',
+  styles.actionBar,
+);
+
+const ACTION_BAR_BUTTON_CLASS_NAME = cn(
+  'flex size-8 items-center justify-center rounded-lg text-muted-foreground',
+  'hover:bg-muted hover:text-foreground disabled:pointer-events-none disabled:opacity-40',
+);
+
+const FEEDBACK_POSITIVE_BUTTON_CLASS_NAME = cn(
+  ACTION_BAR_BUTTON_CLASS_NAME,
+  'data-[submitted]:text-[color:var(--severity-low)]',
+);
+
+const FEEDBACK_NEGATIVE_BUTTON_CLASS_NAME = cn(
+  ACTION_BAR_BUTTON_CLASS_NAME,
+  'data-[submitted]:text-destructive',
+);
+
 const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
-  const createdAt = useMessage((state) => state.createdAt);
   const isLast = useMessage((state) => state.isLast);
   const messageStatus = useMessage((state) => state.status?.type);
   const messagePartCount = useMessage((state) => state.content.length);
@@ -48,11 +65,6 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
   const isAssistant = role === 'assistant';
   const isStreaming = isAssistant && messageStatus === 'running';
   const hasRenderedAssistantContent = isAssistant && messagePartCount > 0;
-  const timeValue = createdAt instanceof Date
-    ? createdAt.toISOString()
-    : typeof createdAt === 'string' && createdAt
-      ? createdAt
-      : new Date().toISOString();
 
   const rowClassName = [
     styles.row,
@@ -65,6 +77,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
   const bubbleClassName = [
     styles.bubble,
     'group',
+    styles.actionBarScope,
     isAssistant ? styles.assistantBubble : styles.userBubble,
     crisisLevel === 'high' ? styles.crisisHigh : '',
     crisisLevel === 'medium' ? styles.crisisMedium : '',
@@ -74,18 +87,15 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
 
   const contentColClassName = [
     styles.contentCol,
+    isAssistant ? 'group' : '',
+    isAssistant ? styles.actionBarScope : '',
     isAssistant ? styles.assistantContentCol : styles.userContentCol,
   ].join(' ');
-  const metaRowClassName = [
-    styles.metaRow,
-    isAssistant ? styles.assistantMetaRow : styles.userMetaRow,
-  ].join(' ');
-
   return (
     <MessagePrimitive.Root className={rowClassName}>
       <div className={contentColClassName}>
         {isAssistant ? (
-          <div className="group flex w-full min-w-0 flex-col items-start">
+          <div className="relative flex w-full min-w-0 flex-col items-start">
             <div className={bubbleClassName}>
               <MessagePrimitive.Content
                 components={{
@@ -106,64 +116,6 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
               ) : null}
             </div>
 
-            <AuiIf condition={(s) => !s.thread.isRunning}>
-              <ActionBar.Root placement="inline" mode="group" className={cn('mt-2 self-start opacity-80', MOTION_FOUNDATION.css.hover.messageActions.className, MOTION_FOUNDATION.css.hover.messageActions.hover)}>
-                <ActionBarPrimitive.Copy asChild>
-                  <ActionBar.Item
-                    label="复制消息"
-                    tooltip="复制消息"
-                    tooltipSide="bottom"
-                    tooltipSideOffset={6}
-                    tooltipDelayDuration={360}
-                    onClick={() => showActionToast('已复制消息')}
-                  >
-                    <Copy size={14} />
-                  </ActionBar.Item>
-                </ActionBarPrimitive.Copy>
-
-                <>
-                  <ActionBar.Item
-                    label="重新生成"
-                    tooltip="重新生成"
-                    tooltipSide="bottom"
-                    tooltipSideOffset={6}
-                    tooltipDelayDuration={360}
-                    onClick={() => {
-                      window.dispatchEvent(new CustomEvent('chat:regenerate-last-assistant'));
-                      showActionToast('正在重新生成回答...');
-                    }}
-                  >
-                      <RefreshCw size={14} />
-                  </ActionBar.Item>
-
-                  <ActionBarPrimitive.FeedbackPositive asChild>
-                    <ActionBar.Item
-                      label="有帮助"
-                      tooltip="有帮助"
-                      tooltipSide="bottom"
-                      tooltipSideOffset={6}
-                      tooltipDelayDuration={360}
-                      onClick={() => showActionToast('已收到你的正向反馈')}
-                    >
-                      <ThumbsUp size={14} />
-                    </ActionBar.Item>
-                  </ActionBarPrimitive.FeedbackPositive>
-
-                  <ActionBarPrimitive.FeedbackNegative asChild>
-                    <ActionBar.Item
-                      label="需要改进"
-                      tooltip="需要改进"
-                      tooltipSide="bottom"
-                      tooltipSideOffset={6}
-                      tooltipDelayDuration={360}
-                      onClick={() => showActionToast('感谢反馈，我会继续优化回答')}
-                    >
-                      <ThumbsDown size={14} />
-                    </ActionBar.Item>
-                  </ActionBarPrimitive.FeedbackNegative>
-                </>
-              </ActionBar.Root>
-            </AuiIf>
           </div>
         ) : (
           <div className={bubbleClassName}>
@@ -177,30 +129,66 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
               </span>
             ) : null}
 
-            <AuiIf condition={(s) => !s.thread.isRunning}>
-              <ActionBar.Root mode="group" className={cn('top-2 right-2 opacity-75', MOTION_FOUNDATION.css.hover.messageActions.className, MOTION_FOUNDATION.css.hover.messageActions.hover)}>
-                <ActionBarPrimitive.Copy asChild>
-                  <ActionBar.Item
-                    label="复制消息"
-                    tooltip="复制消息"
-                    tooltipSide="left"
-                    tooltipAlign="start"
-                    tooltipSideOffset={6}
-                    tooltipDelayDuration={260}
-                    onClick={() => showActionToast('已复制消息')}
-                  >
-                    <Copy size={14} />
-                  </ActionBar.Item>
-                </ActionBarPrimitive.Copy>
-              </ActionBar.Root>
-            </AuiIf>
+            <ActionBarPrimitive.Root
+              hideWhenRunning
+              className={cn('absolute right-2 top-2', ACTION_BAR_ROOT_CLASS_NAME)}
+            >
+              <ActionBarPrimitive.Copy
+                copiedDuration={2200}
+                aria-label="复制消息"
+                className={cn(ACTION_BAR_BUTTON_CLASS_NAME, 'group/copy')}
+                onClick={() => showActionToast('已复制消息')}
+              >
+                <Copy size={14} className="group-data-[copied]/copy:hidden" />
+                <Check size={14} className="hidden group-data-[copied]/copy:block" />
+              </ActionBarPrimitive.Copy>
+            </ActionBarPrimitive.Root>
           </div>
         )}
 
         {isAssistant ? (
-          <div className={metaRowClassName}>
-            <MessageTime time={timeValue} className={styles.time} />
-          </div>
+          <ActionBarPrimitive.Root
+            hideWhenRunning
+            className={cn('absolute left-0 top-full', ACTION_BAR_ROOT_CLASS_NAME)}
+          >
+            <ActionBarPrimitive.Copy
+              copiedDuration={2200}
+              aria-label="复制消息"
+              className={cn(ACTION_BAR_BUTTON_CLASS_NAME, 'group/copy')}
+              onClick={() => showActionToast('已复制消息')}
+            >
+              <Copy size={14} className="group-data-[copied]/copy:hidden" />
+              <Check size={14} className="hidden group-data-[copied]/copy:block" />
+            </ActionBarPrimitive.Copy>
+
+            <AuiIf condition={(s) => !s.thread.isRunning}>
+              <>
+                <ActionBarPrimitive.Reload
+                  aria-label="重新生成"
+                  className={ACTION_BAR_BUTTON_CLASS_NAME}
+                  onClick={() => showActionToast('正在重新生成回答...')}
+                >
+                  <RefreshCw size={14} />
+                </ActionBarPrimitive.Reload>
+
+                <ActionBarPrimitive.FeedbackPositive
+                  aria-label="有帮助"
+                  className={FEEDBACK_POSITIVE_BUTTON_CLASS_NAME}
+                  onClick={() => showActionToast('已收到你的正向反馈')}
+                >
+                  <ThumbsUp size={14} />
+                </ActionBarPrimitive.FeedbackPositive>
+
+                <ActionBarPrimitive.FeedbackNegative
+                  aria-label="需要改进"
+                  className={FEEDBACK_NEGATIVE_BUTTON_CLASS_NAME}
+                  onClick={() => showActionToast('感谢反馈，我会继续优化回答')}
+                >
+                  <ThumbsDown size={14} />
+                </ActionBarPrimitive.FeedbackNegative>
+              </>
+            </AuiIf>
+          </ActionBarPrimitive.Root>
         ) : null}
       </div>
     </MessagePrimitive.Root>
