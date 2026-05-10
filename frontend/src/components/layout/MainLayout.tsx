@@ -1,7 +1,6 @@
 import { useRef, useLayoutEffect, useEffect } from 'react';
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
-import VerticalNav from './VerticalNav';
 import { Button } from '@/components/ui/button';
 import { ChevronLeft } from 'lucide-react';
 
@@ -116,11 +115,8 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
   return (
     <div className="relative h-screen w-full overflow-hidden bg-background">
       <div className="relative z-10 flex h-full">
-        {/* 最左侧：竖向导航栏 */}
-        <VerticalNav />
-
         <div
-          className="relative grid h-full min-w-0 flex-1 gap-0 overflow-hidden bg-transparent pl-0 transition-[grid-template-columns] motion-duration-normal ease-out"
+          className="relative grid h-full min-w-0 flex-1 gap-0 overflow-hidden bg-transparent transition-[grid-template-columns] motion-duration-normal ease-out"
           style={{ gridTemplateColumns: showSidebar ? `${SIDEBAR_WIDTH} 1fr` : '0px 1fr' }}
         >
           {/* 侧边栏外壳：占据 grid track，提供背景与裁切边界，自身不参与动画 */}
@@ -152,7 +148,7 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
               left: showSidebar ? `calc(${SIDEBAR_WIDTH} - ${SIDEBAR_TOGGLE_OFFSET})` : SIDEBAR_TOGGLE_COLLAPSED_LEFT,
             }}
             tooltip={showSidebar ? '收起侧栏' : '展开侧栏'}
-            tooltipSide="right"
+            tooltipSide="bottom"
             tooltipSideOffset={8}
             tooltipDelayDuration={280}
             aria-label={showSidebar ? '收起侧栏' : '展开侧栏'}
@@ -181,4 +177,3 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
   </div>
   );
 }
-

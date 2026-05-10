@@ -7,6 +7,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import { LoadingState } from './components/common';
 import { AppToaster } from './components/common/AppToaster';
 import { AppTooltipProvider } from './components/ui/tooltip';
+import TopFloatingNav from './components/layout/TopFloatingNav';
 
 // TanStack Query 全局配置
 const queryClient = new QueryClient({
@@ -83,9 +84,11 @@ function RoleRoute({
 
 function AppRoutes() {
   const location = useLocation();
+  const showTopNav = location.pathname !== '/auth';
 
   return (
     <div className="h-full w-full">
+      {showTopNav ? <TopFloatingNav /> : null}
       <PageTransition routeKey={location.pathname}>
         <Suspense fallback={<LazyFallback />}>
           <Routes location={location}>

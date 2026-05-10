@@ -26,7 +26,7 @@ export const WelcomeBubbleItem: FC<WelcomeBubbleItemProps> = ({
   const diameter = radius * 2;
   const { handlePointerMove, handlePointerLeave } = { handlePointerMove: undefined, handlePointerLeave: undefined };
   const bubbleClassName =
-    'focus-ring-soft chat-message-text relative inline-flex h-full w-full cursor-pointer items-center justify-center overflow-hidden rounded-full px-4 text-center font-normal leading-snug text-[color:var(--text-primary)] transition-[border-color,background-color,box-shadow,transform] motion-duration-fast focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--background)]';
+    'focus-ring-soft chat-message-text relative inline-flex h-full w-full cursor-pointer items-center justify-center overflow-hidden rounded-full border border-[color:var(--border-default)] bg-[color:var(--bg-elevated)]/72 px-4 text-center font-normal leading-snug text-[color:var(--text-primary)] shadow-[var(--shadow-card)] backdrop-blur-sm transition-[border-color,background-color,box-shadow,transform] motion-duration-fast hover:border-[color:var(--border-emphasis)] hover:bg-[color:var(--bg-elevated)]/88 hover:shadow-[var(--shadow-card-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--ring)] focus-visible:ring-offset-2 focus-visible:ring-offset-[color:var(--background)]';
 
   if (!animated) {
     return (
