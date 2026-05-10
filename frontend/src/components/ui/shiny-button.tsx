@@ -40,17 +40,17 @@ export const ShinyButton = React.forwardRef<
     <motion.button
       ref={ref}
       className={cn(
-        "relative cursor-pointer rounded-lg border px-6 py-2 font-medium backdrop-blur-xl transition-shadow duration-300 ease-in-out hover:shadow",
+        "relative cursor-pointer overflow-hidden rounded-lg border border-[color:var(--sidebar-active)] bg-[color:var(--sidebar-active)] px-6 py-2 font-medium text-[color:var(--text-primary)] shadow-sm backdrop-blur-xl transition-[background-color,border-color,box-shadow,transform] motion-duration-normal ease-in-out hover:border-[color:var(--accent-hover)] hover:bg-[color:var(--accent-hover)] hover:shadow active:scale-[0.98]",
         className
       )}
       {...animationProps}
       {...props}
     >
       <span
-        className="relative block size-full text-sm tracking-wide text-[color:var(--text-primary)]"
+        className="relative z-10 block size-full text-sm tracking-wide text-[color:var(--text-primary)]"
         style={{
           maskImage:
-            "linear-gradient(-75deg,var(--primary) calc(var(--x) + 20%),transparent calc(var(--x) + 30%),var(--primary) calc(var(--x) + 100%))",
+            "linear-gradient(-75deg,var(--text-primary) calc(var(--x) + 20%),transparent calc(var(--x) + 30%),var(--text-primary) calc(var(--x) + 100%))",
         }}
       >
         {children}
@@ -61,9 +61,9 @@ export const ShinyButton = React.forwardRef<
           WebkitMask:
             "linear-gradient(rgb(0,0,0), rgb(0,0,0)) content-box exclude,linear-gradient(rgb(0,0,0), rgb(0,0,0))",
           backgroundImage:
-            "linear-gradient(-75deg,var(--primary)/10% calc(var(--x)+20%),var(--primary)/50% calc(var(--x)+25%),var(--primary)/10% calc(var(--x)+100%))",
+            "linear-gradient(-75deg,hsl(var(--primary-foreground)/0.08) calc(var(--x)+20%),hsl(var(--primary-foreground)/0.24) calc(var(--x)+25%),hsl(var(--primary-foreground)/0.08) calc(var(--x)+100%))",
         }}
-        className="absolute inset-0 z-10 block rounded-[inherit] p-px"
+        className="absolute inset-0 z-0 block rounded-[inherit] p-px"
       />
     </motion.button>
   )
