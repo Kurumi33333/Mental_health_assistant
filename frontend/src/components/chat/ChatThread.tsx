@@ -152,10 +152,10 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
             initial={CHAT_UX.threadMotion.messages.initial}
             animate={CHAT_UX.threadMotion.messages.animate}
             transition={CHAT_UX.threadMotion.messages.transition}
-            className="mx-auto w-full max-w-[min(720px,var(--chat-input-max-width))] px-4 md:px-8"
+            className="mx-auto w-full max-w-[660px] px-4 md:px-8"
           >
             <div>
-              <div className="mx-auto w-full max-w-[min(720px,var(--chat-input-max-width))]">
+              <div className="mx-auto w-full max-w-[1040px]">
                 <div className="h-28 md:h-32" aria-hidden="true" />
                 <ThreadPrimitive.Messages components={MESSAGE_COMPONENTS} />
               </div>
@@ -194,17 +194,17 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
       <ThreadPrimitive.ViewportFooter className="mx-auto flex w-full max-w-[min(720px,var(--chat-input-max-width))] shrink-0 flex-col items-center px-4 pb-12 md:px-8">
         <div className="relative flex w-full flex-col items-center">
           {/* 滚动到底部 — 库自动在非底部时显示 */}
-          <ThreadPrimitive.ScrollToBottom asChild>
-            <Button
-              type="button"
-              variant="outline"
-              size="icon"
-              className={cn(
-                'absolute -top-14 right-0 h-10 w-10 rounded-[var(--radius-pill)] border-border/70 bg-card/80 text-foreground shadow-[var(--shadow-card)] disabled:invisible md:right-0',
-                MOTION_FOUNDATION.css.hover.floatingButton.className,
-                MOTION_FOUNDATION.css.hover.floatingButton.hover,
-                MOTION_FOUNDATION.css.hover.floatingButton.active,
-              )}
+            <ThreadPrimitive.ScrollToBottom asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className={cn(
+                  'absolute -top-14 left-1/2 h-10 w-10 -translate-x-1/2 rounded-[var(--radius-pill)] border-border/70 bg-card/80 text-foreground shadow-[var(--shadow-card)] disabled:invisible',
+                  MOTION_FOUNDATION.css.hover.floatingButton.className,
+                  MOTION_FOUNDATION.css.hover.floatingButton.hover,
+                  MOTION_FOUNDATION.css.hover.floatingButton.active,
+                )}
             >
               <ArrowDown className="w-4 h-4" />
             </Button>

@@ -62,7 +62,7 @@ export function GrokComposer() {
     <div className="w-full">
       <ComposerPrimitive.Root className="mx-auto w-full max-w-[min(720px,var(--chat-input-max-width))]">
         <div
-          className="flex w-full items-center gap-2 rounded-[var(--radius-pill)] border border-border/60 bg-[color:var(--bg-elevated)] px-4 py-2"
+          className="flex w-full items-center gap-2 rounded-[var(--radius-pill)] border border-border/60 bg-[color:var(--palette-warm-surface)] px-4 py-2 shadow-[0_14px_40px_rgba(0,0,0,0.18)]"
           style={{ minHeight: "calc(var(--interaction-button-height-md) + var(--space-5))" }}
         >
           <ComposerPrimitive.Input
