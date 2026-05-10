@@ -53,7 +53,7 @@ export default function TopFloatingNav() {
     <div className="pointer-events-none fixed left-1/2 top-4 z-40 w-full max-w-[calc(100vw-var(--space-8))] -translate-x-1/2 px-4">
       <nav
         aria-label="主导航"
-        className="pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-[calc(var(--radius-pill)+var(--space-1))] border border-border/60 bg-background/82 p-1.5 shadow-[var(--shadow-card)] backdrop-blur-xl"
+        className="pointer-events-auto mx-auto flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-[calc(var(--radius-pill)+var(--space-1))] border border-border/60 bg-[color:var(--palette-warm-surface)]/92 p-1.5 shadow-[0_14px_40px_rgba(0,0,0,0.18)] backdrop-blur-xl"
       >
         {navItems.map((item) => {
           const isActive = isActivePath(item.path);
@@ -75,13 +75,13 @@ export default function TopFloatingNav() {
               )}
               initial={false}
             >
-              {isActive ? (
-                <motion.span
-                  layoutId={ACTIVE_TAB_LAYOUT_ID}
-                  className="absolute inset-0 rounded-[var(--radius-pill)] border border-border/80 bg-[color:var(--bg-elevated)] shadow-[var(--shadow-sm)]"
-                  transition={{ type: 'spring', stiffness: 380, damping: 32, mass: 0.7 }}
-                />
-              ) : null}
+                {isActive ? (
+                  <motion.span
+                    layoutId={ACTIVE_TAB_LAYOUT_ID}
+                    className="absolute inset-0 rounded-[var(--radius-pill)] border border-border/80 bg-[color:var(--palette-warm-surface)] shadow-[0_10px_24px_rgba(0,0,0,0.10)]"
+                    transition={{ type: 'spring', stiffness: 380, damping: 32, mass: 0.7 }}
+                  />
+                ) : null}
 
               <AnimatePresence>
                 {!isActive && isHovered ? (
@@ -89,7 +89,7 @@ export default function TopFloatingNav() {
                     initial={{ opacity: 0 }}
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
-                    className="absolute inset-0 rounded-[var(--radius-pill)] bg-[color:var(--bg-elevated)]/72"
+                    className="absolute inset-0 rounded-[var(--radius-pill)] bg-[color:var(--palette-warm-surface)]/72"
                   />
                 ) : null}
               </AnimatePresence>
