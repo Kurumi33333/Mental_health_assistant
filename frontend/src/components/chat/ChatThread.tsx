@@ -126,9 +126,9 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
   const visibleSuggestedQuestions = suggestedQuestions.slice(0, CHAT_UX.runtime.maxSuggestedQuestions);
 
   return (
-    <ThreadPrimitive.Root className="flex h-full min-w-0 flex-1 flex-col self-stretch">
+    <ThreadPrimitive.Root className="flex h-full min-h-0 min-w-0 flex-1 flex-col self-stretch">
       {/* 可滚动区域 — 库自动管理 autoScroll / scrollToBottom */}
-      <ThreadPrimitive.Viewport className="flex flex-1 flex-col overflow-y-auto overflow-x-hidden scroll-smooth bg-[var(--bg)]" style={{ scrollbarGutter: 'stable' }}>
+      <ThreadPrimitive.Viewport className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden scroll-smooth bg-[var(--bg)] pb-3 md:pb-4" style={{ scrollbarGutter: 'stable' }}>
         {/* 1. 欢迎界面 — 仅当消息为空时显示（无论对话是否存在） */}
         <AuiIf condition={(s) => s.thread.isEmpty}>
           <motion.div
@@ -152,10 +152,10 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
             initial={CHAT_UX.threadMotion.messages.initial}
             animate={CHAT_UX.threadMotion.messages.animate}
             transition={CHAT_UX.threadMotion.messages.transition}
-            className="mx-auto w-full max-w-[1040px] px-4 pb-8 md:px-8"
+            className="mx-auto w-full max-w-[min(720px,var(--chat-input-max-width))] px-4 md:px-8"
           >
             <div>
-              <div className="mx-auto w-full max-w-[var(--chat-input-max-width)]">
+              <div className="mx-auto w-full max-w-[min(720px,var(--chat-input-max-width))]">
                 <div className="h-28 md:h-32" aria-hidden="true" />
                 <ThreadPrimitive.Messages components={MESSAGE_COMPONENTS} />
               </div>
@@ -189,12 +189,10 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
           </motion.div>
         </AuiIf>
 
-        {/* grow 占位 — 为非空对话提供底部间距弹性 */}
-        <AuiIf condition={(s) => !s.thread.isEmpty}>
-          <div className="min-h-8 grow" />
-        </AuiIf>
+      </ThreadPrimitive.Viewport>
 
-        <ThreadPrimitive.ViewportFooter className="sticky bottom-0 mx-auto mt-auto flex w-full max-w-[1040px] flex-col items-center gap-4 px-4 pb-12 md:px-8">
+      <ThreadPrimitive.ViewportFooter className="mx-auto flex w-full max-w-[min(720px,var(--chat-input-max-width))] shrink-0 flex-col items-center px-4 pb-12 md:px-8">
+        <div className="relative flex w-full flex-col items-center">
           {/* 滚动到底部 — 库自动在非底部时显示 */}
           <ThreadPrimitive.ScrollToBottom asChild>
             <Button
@@ -202,7 +200,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
               variant="outline"
               size="icon"
               className={cn(
-                'h-10 w-10 rounded-[var(--radius-pill)] border-border/70 bg-card/80 text-foreground shadow-[var(--shadow-card)] disabled:invisible',
+                'absolute -top-14 right-0 h-10 w-10 rounded-[var(--radius-pill)] border-border/70 bg-card/80 text-foreground shadow-[var(--shadow-card)] disabled:invisible md:right-0',
                 MOTION_FOUNDATION.css.hover.floatingButton.className,
                 MOTION_FOUNDATION.css.hover.floatingButton.hover,
                 MOTION_FOUNDATION.css.hover.floatingButton.active,
@@ -213,9 +211,8 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
           </ThreadPrimitive.ScrollToBottom>
 
           <GrokComposer />
-        </ThreadPrimitive.ViewportFooter>
-      </ThreadPrimitive.Viewport>
+        </div>
+      </ThreadPrimitive.ViewportFooter>
     </ThreadPrimitive.Root>
   );
 }
-

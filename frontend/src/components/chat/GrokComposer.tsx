@@ -60,9 +60,9 @@ export function GrokComposer() {
 
   return (
     <div className="w-full">
-      <ComposerPrimitive.Root className="mx-auto w-full max-w-[var(--chat-input-max-width)]">
+      <ComposerPrimitive.Root className="mx-auto w-full max-w-[min(720px,var(--chat-input-max-width))]">
         <div
-          className="flex items-center gap-2 rounded-[var(--radius-pill)] border border-border/60 bg-[color:var(--bg-elevated)] px-4 py-2"
+          className="flex w-full items-center gap-2 rounded-[var(--radius-pill)] border border-border/60 bg-[color:var(--bg-elevated)] px-4 py-2"
           style={{ minHeight: "calc(var(--interaction-button-height-md) + var(--space-5))" }}
         >
           <ComposerPrimitive.Input
@@ -71,7 +71,7 @@ export function GrokComposer() {
             rows={1}
             onInput={resizeInput}
             placeholder="和我聊聊你的心情..."
-            className="min-h-[var(--space-2)] flex-1 resize-none bg-transparent py-0.5 text-sm leading-relaxed text-[color:var(--text-primary)] outline-none placeholder:text-[color:var(--text-tertiary)]"
+            className="min-h-[var(--space-2)] w-full min-w-0 flex-1 resize-none bg-transparent py-0.5 text-sm leading-relaxed text-[color:var(--text-primary)] outline-none placeholder:text-[color:var(--text-tertiary)]"
           />
 
           <div className="flex shrink-0 items-center gap-2">
