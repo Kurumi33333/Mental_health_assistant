@@ -342,7 +342,7 @@ export default function ProfilePage() {
                                 </div>
                                 <div className="text-right ml-4">
                                   <div className={cn(
-                                    'text-xl font-semibold text-foreground group-hover:text-primary transition-colors',
+                                    'text-xl font-semibold text-foreground transition-colors',
                                     MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
                                   )}>{record.total_score}</div>
                                   <div

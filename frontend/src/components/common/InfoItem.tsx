@@ -15,7 +15,7 @@ export function InfoItem({ icon: Icon, label, value, className = '' }: InfoItemP
   return (
     <div className={`flex items-center gap-3 ${className}`}>
       <div className="flex h-8 w-8 flex-none items-center justify-center rounded-[var(--radius-lg)] border border-border/55 bg-accent/35 transition-colors group-hover:bg-primary/10">
-        <Icon className="w-5 h-5 text-muted-foreground group-hover:text-primary transition-colors" />
+        <Icon className="w-5 h-5 text-muted-foreground transition-colors" />
       </div>
       <div className="flex-1 min-w-0">
         <div className="text-token-meta text-muted-foreground uppercase tracking-wider font-medium mb-0.5">{label}</div>

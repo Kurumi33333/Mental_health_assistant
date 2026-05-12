@@ -71,7 +71,7 @@ export default function TopFloatingNav() {
               aria-current={isActive ? 'page' : undefined}
               className={cn(
                 'relative flex shrink-0 items-center gap-2 rounded-[var(--radius-pill)] px-3.5 py-2 text-token-body-sm font-medium transition-[color,transform] motion-duration-normal motion-ease-out',
-                isActive ? 'text-[color:var(--text-primary)]' : 'text-[color:var(--text-secondary)] hover:text-[color:var(--text-primary)]',
+                isActive ? 'text-[color:var(--text-primary)]' : 'text-[color:var(--text-secondary)]',
               )}
               initial={false}
             >

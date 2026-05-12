@@ -175,7 +175,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
                             <SuggestionItemMotion
                               className="group chat-message-text inline-flex items-start gap-3 w-auto max-w-[94%] md:max-w-[82%] px-0 py-0 text-left whitespace-normal text-muted-foreground hover:text-foreground transition-colors outline-none focus-visible:text-foreground focus-visible:underline focus-visible:underline-offset-4"
                             >
-                              <span className="pt-[1px] text-muted-foreground transition-colors group-hover:text-foreground group-focus-visible:text-foreground">-</span>
+                              <span className="pt-[1px] text-muted-foreground transition-colors group-focus-visible:text-foreground">-</span>
                               <span>{question}</span>
                             </SuggestionItemMotion>
                           </ThreadPrimitive.Suggestion>

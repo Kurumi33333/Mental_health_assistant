@@ -73,7 +73,7 @@ export function ActionCard({
               )}
               {label && (
                 <span className={cn(
-                  'text-token-body-sm font-medium text-foreground group-hover:text-primary transition-[color,transform,opacity] motion-duration-fast motion-ease-out leading-tight group-hover:-translate-y-px',
+                  'text-token-body-sm font-medium text-foreground transition-[transform,opacity] motion-duration-fast motion-ease-out leading-tight group-hover:-translate-y-px',
                   MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
                 )}>
                   {label}
