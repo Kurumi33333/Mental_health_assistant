@@ -66,9 +66,15 @@ try {
   await studentPage.getByText('心理自测量表', { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
   await capture(studentPage, '03_assessment_list');
 
+  // The capture database is recreated for every run; the primary student's first
+  // result is therefore deterministic and represents the real product result state.
+  await studentPage.goto(`${origin}/assessment/result/1`, { waitUntil: 'domcontentloaded' });
+  await studentPage.getByText('测评结果', { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
+  await capture(studentPage, '04_assessment_result');
+
   await studentPage.goto(`${origin}/mood`, { waitUntil: 'domcontentloaded' });
   await studentPage.getByText('此刻的心情更像哪一种？', { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
-  await capture(studentPage, '04_mood_checkin');
+  await capture(studentPage, '05_mood_checkin');
   await studentContext.close();
 
   const teacherContext = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -77,11 +83,11 @@ try {
   await signIn(teacherPage, 'teacher.capture@example.com');
   await teacherPage.goto(`${origin}/teacher`, { waitUntil: 'domcontentloaded' });
   await teacherPage.getByText('教师看板', { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
-  await capture(teacherPage, '05_teacher_aggregate');
+  await capture(teacherPage, '06_teacher_aggregate');
 
   await teacherPage.getByRole('button', { name: '查看脱敏明细' }).click();
   await teacherPage.getByText('当前级别：脱敏明细', { exact: true }).waitFor({ state: 'visible', timeout: 15000 });
-  await capture(teacherPage, '06_teacher_masked');
+  await capture(teacherPage, '07_teacher_masked');
   await teacherContext.close();
 } finally {
   await browser.close();
