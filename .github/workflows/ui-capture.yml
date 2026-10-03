@@ -1,0 +1,10 @@
+name: Real UI Capture
+on:
+  push:
+    branches: [agent/ui-capture-20261003]
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: echo ui-capture
