@@ -1,10 +1,70 @@
 name: Real UI Capture
+
 on:
   push:
     branches: [agent/ui-capture-20261003]
+
+permissions:
+  contents: read
+
 jobs:
   capture:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-      - run: echo ui-capture
+
+      - name: Start backend
+        run: |
+          docker compose up -d --build db backend
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:8000/health >/dev/null && break
+            sleep 2
+          done
+          curl -fsS http://127.0.0.1:8000/health
+
+      - name: Initialize and seed data
+        run: |
+          docker compose exec -T backend python database/manage.py init-db
+          docker compose exec -T backend python database/manage.py init-data --clear
+          docker compose exec -T backend python scripts/seed_ui_capture.py
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+
+      - name: Start frontend
+        working-directory: frontend
+        env:
+          VITE_API_BASE_URL: http://127.0.0.1:8000/api/v1
+        run: |
+          nohup npm run dev -- --host 0.0.0.0 > /tmp/mental-health-vite.log 2>&1 &
+          for i in $(seq 1 60); do
+            curl -fsS http://127.0.0.1:5173 >/dev/null && exit 0
+            sleep 2
+          done
+          cat /tmp/mental-health-vite.log
+          exit 1
+
+      - name: Capture real UI
+        working-directory: frontend
+        env:
+          CAPTURE_PASSWORD: DemoPass123!
+        run: node scripts/capture-real-ui.mjs
+
+      - name: Upload captures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: mental-health-real-ui-captures
+          path: ui-captures/*.png
+          if-no-files-found: warn
+          retention-days: 7
