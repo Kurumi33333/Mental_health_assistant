@@ -25,7 +25,7 @@ jobs:
 
       - name: Initialize and seed data
         run: |
-          docker compose exec -T backend python database/manage.py init-db
+          docker compose exec -T backend python scripts/init_ui_capture_db.py
           docker compose exec -T backend python database/manage.py init-data --clear
           docker compose exec -T backend python scripts/seed_ui_capture.py
 
