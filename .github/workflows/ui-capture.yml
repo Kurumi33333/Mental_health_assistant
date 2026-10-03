@@ -25,9 +25,9 @@ jobs:
 
       - name: Initialize and seed data
         run: |
-          docker compose exec -T backend python scripts/init_ui_capture_db.py
+          docker compose exec -T -e PYTHONPATH=/app backend python scripts/init_ui_capture_db.py
           docker compose exec -T backend python database/manage.py init-data --clear
-          docker compose exec -T backend python scripts/seed_ui_capture.py
+          docker compose exec -T -e PYTHONPATH=/app backend python scripts/seed_ui_capture.py
 
       - uses: actions/setup-node@v4
         with:
