@@ -8,7 +8,6 @@ import type {
   SuggestedQuestionsResponse,
 } from '@/types/chat';
 import type {
-  AssessmentTemplate,
   AssessmentTemplateDetail,
   AssessmentSubmit,
   AssessmentResult,
