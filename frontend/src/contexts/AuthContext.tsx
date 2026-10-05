@@ -1,6 +1,9 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { api } from '@/services/api';
+import { DEMO_USER } from '@/services/demo-api';
 import type { User } from '@/services/api';
+
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 
 const AUTH_DEBUG = import.meta.env.DEV;
 
@@ -54,9 +57,9 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
 
 export function AuthProvider({ children }: { children: ReactNode }) {
-  const [user, setUser] = useState<User | null>(null);
+  const [user, setUser] = useState<User | null>(() => (DEMO_MODE ? DEMO_USER : null));
   const [isLoading, setIsLoading] = useState(
-    () => (typeof window !== 'undefined' ? Boolean(localStorage.getItem('token')) : false)
+    () => (DEMO_MODE ? false : (typeof window !== 'undefined' ? Boolean(localStorage.getItem('token')) : false))
   );
 
   useEffect(() => {
@@ -69,6 +72,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [isLoading, user]);
 
   useEffect(() => {
+    if (DEMO_MODE) return;
+
     let isMounted = true;
     const token = localStorage.getItem('token');
     if (AUTH_DEBUG) {
@@ -134,7 +139,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const logout = () => {
     localStorage.removeItem('token');
-    setUser(null);
+    setUser(DEMO_MODE ? DEMO_USER : null);
   };
 
   const updateUser = (updatedUser: User) => {
