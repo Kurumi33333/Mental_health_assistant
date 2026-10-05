@@ -1,6 +1,8 @@
 const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api/v1';
+const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 
 import { validateResponse, extractErrorMessage } from '@/lib/api-error';
+import { DEMO_AUTH_RESPONSE, demoRequest, demoSendMessageStream } from '@/services/demo-api';
 
 // 类型定义已拆分到 @/types，此处 re-export 以保持向后兼容
 export type {
@@ -126,6 +128,10 @@ class ApiClient {
     } = {}
   ): Promise<T> {
     const { method = 'GET', body, params, errorMsg = '请求失败', auth = true } = options;
+    if (DEMO_MODE) {
+      return demoRequest<T>(path, { method, body, params });
+    }
+
     const headers: Record<string, string> = auth ? this.getAuthHeader() : {};
     if (body !== undefined) headers['Content-Type'] = 'application/json';
 
@@ -150,6 +156,8 @@ class ApiClient {
   // ============== 认证相关 ==============
 
   async login(data: LoginRequest): Promise<AuthResponse> {
+    if (DEMO_MODE) return DEMO_AUTH_RESPONSE;
+
     // OAuth2 标准的表单格式（特殊：非 JSON）
     const formData = new URLSearchParams();
     formData.append('username', data.email);
@@ -217,6 +225,10 @@ class ApiClient {
     onError?: (error: string) => void,
     signal?: AbortSignal
   ): Promise<void> {
+    if (DEMO_MODE) {
+      return demoSendMessageStream(data, onMessage, signal);
+    }
+
     let response: Response;
 
     try {
