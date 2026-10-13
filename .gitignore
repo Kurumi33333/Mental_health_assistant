@@ -60,12 +60,30 @@ frontend/playwright-report/
 frontend/test-results/
 .roo/
 .cursor/
-.github/
-.claude/
 .kilo/
-CLAUDE.md
 /redmeplus.md
 /.roomodes
+
+# ===== 本地验收产物（Playwright 脚本 + 截图）=====
+# 这些是「照着本机 127.0.0.1:5273 跑的一次性验收/排查脚本 + 截图」，
+# 不入仓的理由：
+#   ① 体积（两个目录合计 40MB+，几乎全是 PNG）；
+#   ② 强依赖本机 dev server 端口与本地 Chrome，换台机器就跑不起来；
+#   ③ 多数是一次性探针（cursor-sweep2、_probe-shot 这类），不是产品代码。
+# 结论/规则已沉淀进 `.claude/COMMON_MISTAKES.md` 与组件注释，随仓库分发的是**结论**。
+frontend/.verify-landing/
+frontend/.verify-glasscard/
+
+# ===== AI Agent 记忆与本地配置 =====
+.workbuddy-ai/
+
+# ===== AI 工具配置 =====
+# 个人本地配置不入仓，但项目级组件规则 / 常见错误清单需随仓库分发
+# （AGENTS.md 要求开工前必须先读这两份文件）
+.claude/*
+!.claude/Componen_Rules.md
+!.claude/COMMON_MISTAKES.md
+CLAUDE.md
 
 # ===== OS =====
 .DS_Store

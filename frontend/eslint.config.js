@@ -20,6 +20,17 @@ export default defineConfig([
       globals: globals.browser,
     },
     rules: {
+      // 沿用仓库既有约定：以 `_` 前缀显式标记「有意不使用」的变量/参数
+      // （典型场景：对象解构 rest 语法剔除某个字段时的占位变量）。
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        {
+          argsIgnorePattern: '^_',
+          varsIgnorePattern: '^_',
+          caughtErrorsIgnorePattern: '^_',
+          destructuredArrayIgnorePattern: '^_',
+        },
+      ],
       'react-refresh/only-export-components': [
         'error',
         {

@@ -50,9 +50,28 @@ export default {
         xl: "var(--radius-xl)",
         full: "var(--radius-pill)",
       },
+      // 阴影必须走主题映射，不要用「方括号内联 CSS 变量」的写法。
+      // 原因：方括号写法会被 Tailwind 判定为阴影**颜色**，生成的选择器只赋值阴影颜色变量，
+      // 而占位变量从未被定义，最终 box-shadow 渲染为空 —— 浏览器不报错，肉眼极易忽略。
+      // 用 shadow-card-hover 这类语义类名，才能拿到真正的 box-shadow 值。
+      boxShadow: {
+        soft: "var(--shadow-soft)",
+        card: "var(--shadow-card)",
+        "card-hover": "var(--shadow-card-hover)",
+        "action-card-hover": "var(--shadow-action-card-hover)",
+        "button-hover-glow": "var(--shadow-button-hover-glow)",
+        "cta-hover-glow": "var(--shadow-cta-hover-glow)",
+        "hover-glow": "var(--shadow-hover-glow)",
+        "message-user": "var(--shadow-message-user)",
+        "stat-indicator": "var(--shadow-stat-indicator)",
+        toast: "var(--shadow-toast)",
+        tooltip: "var(--shadow-tooltip)",
+      },
       fontFamily: {
         sans: ['var(--font-ui)'],
+        ui: ['var(--font-ui)'],
         content: ['var(--font-content)'],
+        chat: ['var(--font-chat)'],
         mono: ['JetBrains Mono', 'Menlo', 'Monaco', 'monospace'],
       },
     },

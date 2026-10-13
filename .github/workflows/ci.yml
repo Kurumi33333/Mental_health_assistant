@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: 后端（全新库建表 + 测试）
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    env:
+      # CI 中不存在 backend/.env（已被 .gitignore 排除），
+      # 而 Settings 会校验 SECRET_KEY 强度，因此必须显式注入。
+      SECRET_KEY: ci-secret-key-for-tests-must-be-at-least-32-chars
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/requirements.txt
+
+      - name: 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 校验全新数据库可以建表
+        run: python database/manage.py init-db
+        env:
+          DATABASE_URL: sqlite:///./ci_fresh.db
+
+      - name: 运行测试
+        run: python -m pytest tests/ -q
+
+  frontend:
+    name: 前端（token 门禁 + lint + 构建）
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: 安装依赖
+        run: npm ci
+
+      - name: 设计 token / 样式门禁
+        run: npm run token:check
+
+      - name: ESLint
+        run: npm run lint
+
+      - name: 生产构建
+        run: npm run build

@@ -1,7 +1,7 @@
 # ============================================
 # 第一阶段：构建 React 应用
 # ============================================
-FROM node:20-alpine AS builder
+FROM node:22-alpine AS builder
 
 # 设置工作目录
 WORKDIR /app
@@ -9,8 +9,10 @@ WORKDIR /app
 # 复制 package.json 和 lock 文件
 COPY package*.json ./
 
-# 安装依赖
-RUN npm ci --only=production && npm cache clean --force
+# 必须安装 devDependencies：构建工具链（typescript / vite / @vitejs/plugin-react-swc /
+# tailwindcss / postcss / autoprefixer）全部声明在 devDependencies 中，
+# 若使用 --omit=dev（旧写法 --only=production）会导致 `npm run build` 直接失败。
+RUN npm ci && npm cache clean --force
 
 # 复制源代码
 COPY . .

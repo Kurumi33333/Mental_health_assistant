@@ -1,5 +1,5 @@
-@.Codex/Componen_Rules.md
-@.Codex/COMMON_MISTAKES.md
+@.claude/Componen_Rules.md
+@.claude/COMMON_MISTAKES.md
 # AGENTS.md
 
 Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-specific instructions as needed.
@@ -8,12 +8,12 @@ Behavioral guidelines to reduce common LLM coding mistakes. Merge with project-s
 
 ## 0. Read Project Rules
 
-**MUST read all files under `.Codex/rules/` before any coding task.**
+**MUST read the project rule files before any coding task.**
 
 Before starting work:
-- Read every `.md` file in `.Codex/rules/` directory.
+- 阅读 `.claude/Componen_Rules.md`（组件规则：目录、样式 token、动效、可访问性）与 `.claude/COMMON_MISTAKES.md`（历史常见错误清单）。
 - Follow all constraints and patterns defined in those rule files.
-- If a rule conflicts with this file, the `.Codex/rules/` file takes precedence for its specific domain.
+- If a rule conflicts with this file, the rule file takes precedence for its specific domain.
 
 ## 1. Think Before Coding
 

@@ -19,6 +19,7 @@ build/
 
 # 测试覆盖率
 coverage/
+.pytest_cache/
 
 # 环境变量文件
 .env
@@ -39,10 +40,10 @@ docs/
 README.md
 
 # 开发配置
+# 注意：tsconfig*.json 与 vite.config.ts 是 `npm run build`（tsc -b && vite build）
+# 的必需输入（vite.config.ts 还定义了 @ 路径别名与 React 插件），禁止排除。
 .eslintrc.*
 .prettierrc
-tsconfig.json
-vite.config.ts
 
 # Docker 文件
 .dockerignore

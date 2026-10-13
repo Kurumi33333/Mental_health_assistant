@@ -177,9 +177,12 @@ cp .env.example .env
 npm run dev
 ```
 
-前端默认开发地址通常为：
+前端开发地址固定为（`frontend/vite.config.ts` 里写了 `port` + `strictPort`，不会自动顺延）：
 
-- `http://localhost:5173`
+- `http://localhost:5273`
+
+> 端口为何是 5273：本机 517x 段已被其它项目占用（5173 = lumisle-gallery，5175 = ai-course-kg），
+> 故本项目固定使用 5273。改端口需同步 `frontend/vite.config.ts`、`start-dev.ps1` 与后端 `CORS_ORIGINS`。
 
 ## 环境变量说明
 

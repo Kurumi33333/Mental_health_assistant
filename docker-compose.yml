@@ -1,5 +1,5 @@
-version: '3.8'
-
+# 说明：Compose 规范已废弃顶层 `version` 字段，声明它只会产生
+# “the attribute `version` is obsolete” 警告，故此处不再声明。
 services:
   # PostgreSQL 数据库服务
   db:
@@ -22,11 +22,30 @@ services:
     networks:
       - mental_health_network
 
+  # 数据库表结构初始化（一次性任务）
+  # 应用启动时不会自动建表，若跳过此步骤，后端会因表不存在而全部 500，
+  # 而 /health 只做 SELECT 1 仍会返回 healthy，导致“容器健康但服务不可用”。
+  db-init:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    image: mental_health_backend:latest
+    restart: "no"
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-postgres}:${POSTGRES_PASSWORD:-postgres}@db:5432/${POSTGRES_DB:-mental_health}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["python", "database/manage.py", "init-db"]
+    networks:
+      - mental_health_network
+
   # FastAPI 后端服务
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
+    image: mental_health_backend:latest
     container_name: mental_health_backend
     restart: always
     environment:
@@ -43,11 +62,13 @@ services:
       DIFY_BASE_URL: ${DIFY_BASE_URL:-https://api.dify.ai}
       DIFY_TIMEOUT: ${DIFY_TIMEOUT:-60}
       
-      # CORS 配置
-      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost","http://localhost:80","http://localhost:5173"]}
+      # CORS 配置（前端端口固定为 5273，见 frontend/vite.config.ts）
+      CORS_ORIGINS: ${CORS_ORIGINS:-["http://localhost","http://localhost:80","http://localhost:5273"]}
     depends_on:
       db:
         condition: service_healthy
+      db-init:
+        condition: service_completed_successfully
     ports:
       - "8000:8000"
     networks:
@@ -65,7 +86,9 @@ services:
       context: ./frontend
       dockerfile: Dockerfile
       args:
-        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000}
+        # 必须包含 /api/v1 前缀，否则前端所有请求会打到 /auth/login 而非
+        # /api/v1/auth/login 并返回 404（根 .env.example 中已注明该要求）。
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8000/api/v1}
     container_name: mental_health_frontend
     restart: always
     ports:
