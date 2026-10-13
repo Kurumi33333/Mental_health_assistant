@@ -233,6 +233,7 @@ class AssessmentService:
             'answers': json.dumps(answers_detail, ensure_ascii=False),
             'total_score': total_score,
             'result_level': result_level,
+            'severity': severity,
             'interpretation': interpretation
         }
         
@@ -416,6 +417,7 @@ class AssessmentService:
                 category=template.category if template else None,
                 total_score=result.total_score,
                 result_level=result.result_level,
+                severity=result.severity,
                 completed_at=result.completed_at
             ))
         
@@ -457,8 +459,8 @@ class AssessmentService:
         # 获取建议
         interpretation_rules = template.parsed_interpretation_rules if template else {}
         scoring_rules = template.parsed_scoring_rules if template else {}
-        _, severity = AssessmentService._determine_level(result.total_score, scoring_rules)
-        interpretation_data = AssessmentService._get_interpretation(severity, interpretation_rules)
+        _, computed_severity = AssessmentService._determine_level(result.total_score, scoring_rules)
+        interpretation_data = AssessmentService._get_interpretation(computed_severity, interpretation_rules)
         recommendations = interpretation_data.get("recommendations", [])
         
         return AssessmentResultDetail(
@@ -469,6 +471,8 @@ class AssessmentService:
             category=template.category if template else None,
             total_score=result.total_score,
             result_level=result.result_level,
+            # 存量行可能没有 severity（迁移前的历史数据且模板已删），退回实时计算值。
+            severity=result.severity or computed_severity,
             interpretation=result.interpretation,
             recommendations=recommendations,
             completed_at=result.completed_at,
@@ -661,13 +665,17 @@ class AssessmentService:
         }
 
         # ============ 2. 等级分布（SQL GROUP BY） ============
+        # ⚠️ 同时 GROUP BY `severity`：`result_level` 是各量表自定义文案（开放集合，
+        # 「低风险」/「无明显失眠」/「幸福感较低」…），前端拿它上色必然落空；
+        # 上色必须走闭集枚举 `severity`。两者一起下发，文案与配色各取所需。
         level_rows = (
             db.query(
                 AssessmentResult.result_level,
+                AssessmentResult.severity,
                 sa_func.count(AssessmentResult.id).label("cnt"),
             )
             .filter(*base_filters, AssessmentResult.result_level.isnot(None))
-            .group_by(AssessmentResult.result_level)
+            .group_by(AssessmentResult.result_level, AssessmentResult.severity)
             .order_by(sa_func.count(AssessmentResult.id).desc())
             .all()
         )
@@ -675,10 +683,11 @@ class AssessmentService:
         level_distribution = [
             {
                 "level": level,
+                "severity": severity,
                 "count": cnt,
                 "percentage": round((cnt / total_count) * 100, 1),
             }
-            for level, cnt in level_rows
+            for level, severity, cnt in level_rows
         ]
 
         # ============ 3. 类别对比（SQL GROUP BY + JOIN） ============

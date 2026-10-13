@@ -28,7 +28,19 @@ class BaseTimestampSchema(BaseModel):
     @model_validator(mode='before')
     @classmethod
     def _ensure_utc_timestamps(cls, data: Any) -> Any:
-        """将所有 *_at 时间戳字段中的 naive datetime 统一标记为 UTC"""
+        """将所有 *_at 时间戳字段中的 naive datetime 统一标记为 UTC
+
+        ⚠️ 副作用（已知，2026-10-09 评估后决定保留）：
+        ORM 实例分支用 `object.__setattr__` **原地修改**传入对象，实测会把该实例
+        标记为 dirty（`sqlalchemy.inspect(obj).modified` 由 False 变 True，history
+        出现 added/deleted）。也就是说「序列化一个响应」会顺带污染 ORM 会话状态。
+
+        当前无实际危害：`app/core/deps.py::get_db` 只 `close()` 不 `commit`，
+        脏状态随事务回滚，不会产生多余的 UPDATE。
+
+        风险点：若将来出现「先序列化、后在同一 session 内 commit」的路径，
+        就会触发意料之外的写库。届时应改为不改原对象（例如先转成 dict 再校验）。
+        """
         if isinstance(data, dict):
             for field_name, value in data.items():
                 if field_name.endswith('_at') and isinstance(value, datetime) and value.tzinfo is None:

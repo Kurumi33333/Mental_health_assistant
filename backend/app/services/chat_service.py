@@ -450,6 +450,8 @@ class ChatService:
             db.add(user_message)
             db.flush()
             db.refresh(user_message)
+            # commit 后属性会过期，先把本地自增 ID 取出来备用（下发给前端做 ID 对齐）
+            user_message_id = user_message.id
 
             # 3. 如果是新会话或标题为空/默认值，生成标题
             if is_new_conversation or not conversation.title or conversation.title == "新对话":
@@ -465,7 +467,8 @@ class ChatService:
 
             try:
                 # 先发送会话 ID 和标题给前端
-                yield f"data: {json.dumps({'event': 'conversation_id', 'conversation_id': conversation.id, 'title': conversation.title})}\n\n"
+                # 同时下发本地用户消息 ID：前端用它把乐观插入的临时消息 ID 换成真实 ID
+                yield f"data: {json.dumps({'event': 'conversation_id', 'conversation_id': conversation.id, 'title': conversation.title, 'user_message_id': user_message_id})}\n\n"
 
                 async for event_data in _get_llm().stream_chat(
                     user_id=str(user.id),
@@ -575,6 +578,8 @@ class ChatService:
                 yield f"data: {json.dumps({'event': 'message_end', 'conversation_id': conversation.id, 'task_id': dify_task_id, 'message_id': dify_message_id})}\n\n"
 
             # 6. 统一 commit（用户消息 + AI 回复 + 会话元数据）
+            assistant_message: Message | None = None
+            assistant_message_id: int | None = None
             try:
                 if assistant_reply_text:
                     assistant_message = Message(
@@ -593,6 +598,12 @@ class ChatService:
                     )
                     db.add(assistant_message)
 
+                # 先 flush 取得本地自增 ID（commit 后属性会过期，必须在 commit 前取好），
+                # 供流末尾下发给前端做「临时消息 ID → 真实消息 ID」的对齐。
+                if assistant_message is not None:
+                    db.flush()
+                    assistant_message_id = assistant_message.id
+
                 provider_conversation_id = dify_conversation_id or conversation.dify_conversation_id
                 if dify_conversation_id and not conversation.dify_conversation_id:
                     conversation.dify_conversation_id = dify_conversation_id
@@ -608,6 +619,13 @@ class ChatService:
                         yield f"data: {json.dumps({'event': 'conversation_title', 'conversation_id': conversation.id, 'title': provider_title})}\n\n"
 
                 db.commit()
+
+                # 下发真实消息 ID（本地 DB 自增 ID，注意不是 Dify 的 message_id）：
+                # 前端据此把乐观插入的临时消息 ID 替换为服务端 ID，从而在
+                # 「历史消息尚未加载完就发送消息」的场景下能按 ID 正确合并、
+                # 既不会丢失服务端历史，也不会产生重复气泡。
+                yield f"data: {json.dumps({'event': 'message_ids', 'conversation_id': conversation.id, 'user_message_id': user_message_id, 'assistant_message_id': assistant_message_id})}\n\n"
+
                 logger.info(
                     "stream commit: user_id=%s conversation_id=%s task_id=%s message_id=%s reply_chars=%s",
                     user.id,

@@ -75,8 +75,13 @@ class UserPermissionUpdate(BaseModel):
     teacher_scopes: list[TeacherScopeItem] = Field(default_factory=list, description="教师可见班级列表")
 
 
-class UserListResponse(BaseModel):
-    """后台用户列表项"""
+class UserListResponse(BaseTimestampSchema):
+    """后台用户列表项
+
+    必须继承 BaseTimestampSchema：否则 naive datetime 会原样序列化、
+    丢掉时区标记（实测同一 ORM 值经 UserResponse 输出 `...Z`、
+    经本类输出无时区串），前端按本地时间解析会偏差 8 小时。
+    """
     model_config = ConfigDict(from_attributes=True)
 
     id: int

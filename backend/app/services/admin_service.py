@@ -209,7 +209,8 @@ class AdminService:
             latest = latest_result_map.get(student.id)
             if latest is not None:
                 covered_students += 1
-            risk = risk_bucket_from_level(latest.result_level if latest else None)
+            # 优先用归一化 severity；存量行没有时退回 result_level（老口径，可能落 unknown）。
+            risk = risk_bucket_from_level(latest.severity or latest.result_level if latest else None)
             if risk == "high":
                 high += 1
             elif risk == "medium":

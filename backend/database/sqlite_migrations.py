@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sqlite3
+import json
 from pathlib import Path
 from collections.abc import Callable
 
@@ -24,6 +25,7 @@ def run_sqlite_migrations(db_file: Path, echo: EchoFn, secho: SechoFn) -> None:
         _migrate_teacher_class_scopes(cursor, conn, echo, secho)
         _migrate_authorization_audit_logs(cursor, conn, echo, secho)
         _migrate_mood_checkins(cursor, conn, echo, secho)
+        _migrate_assessment_results_severity(cursor, conn, echo, secho)
     except sqlite3.Error:
         conn.rollback()
         raise
@@ -258,3 +260,88 @@ def _migrate_mood_checkins(cursor: sqlite3.Cursor, conn: sqlite3.Connection, ech
     )
     conn.commit()
     secho("✅ mood_checkins 迁移成功！")
+
+
+def _migrate_assessment_results_severity(
+    cursor: sqlite3.Cursor, conn: sqlite3.Connection, echo: EchoFn, secho: SechoFn
+) -> None:
+    """为 assessment_results 增加归一化严重度字段，并回填历史数据。
+
+    背景：`result_level` 存的是**各量表自定义的中文文案**（「轻度抑郁」「低风险」
+    「无明显失眠」「幸福感较低」…），是个**开放集合**；而配色 / 风险分档需要的是
+    **闭集枚举**（minimal / mild / moderate / moderately_severe / severe）。
+    拿中文文案反查枚举必然落空 —— 于是历史上等级配色全部走了兜底（所有徽章同一个中性色），
+    教师端 `risk_bucket_from_level` 也全部落到 unknown。这里把枚举单独存一列。
+    """
+    cursor.execute("PRAGMA table_info(assessment_results)")
+    columns = [col[1] for col in cursor.fetchall()]
+
+    if "severity" not in columns:
+        echo("🔧 开始迁移：为 'assessment_results' 表添加 'severity' 字段...")
+        cursor.execute("ALTER TABLE assessment_results ADD COLUMN severity VARCHAR(32)")
+    else:
+        secho("✅ 'assessment_results.severity' 已存在，跳过建列。")
+
+    # 回填：按各模板的 scoring_rules.levels 反查。**幂等** —— 只补 severity 仍为空的行，
+    # 所以重复执行安全，也能在补了兜底规则后自动修复上次没填上的历史行。
+    cursor.execute("SELECT id, scoring_rules FROM assessment_templates")
+    rules_by_template: dict[int, list[dict]] = {}
+    label_index: dict[str, str] = {}
+    for template_id, raw_rules in cursor.fetchall():
+        if not raw_rules:
+            continue
+        try:
+            parsed = json.loads(raw_rules)
+        except (TypeError, ValueError):
+            continue
+        levels = parsed.get("levels") if isinstance(parsed, dict) else None
+        if not isinstance(levels, list):
+            continue
+        rules_by_template[template_id] = levels
+        # 全量表共享的「文案 → 枚举」索引，用于兜底：历史脏数据的 template_id 可能
+        # 与文案对不上（例如 template_id 指向 PHQ-2 却存着 PHQ-9 的「重度抑郁」），
+        # 此时区间匹配必然落空，但文案本身仍能表达严重度。
+        for level_info in levels:
+            label = level_info.get("level")
+            severity_code = level_info.get("severity")
+            if label and severity_code:
+                label_index.setdefault(label, severity_code)
+
+    cursor.execute(
+        "SELECT id, template_id, total_score, result_level FROM assessment_results "
+        "WHERE severity IS NULL"
+    )
+    pending: list[tuple[str, int]] = []
+    for result_id, template_id, total_score, result_level in cursor.fetchall():
+        levels = rules_by_template.get(template_id) or []
+        severity = None
+
+        # ① 用 total_score 命中区间（与 AssessmentService._determine_level 同口径）
+        if isinstance(total_score, int):
+            for level_info in levels:
+                rng = level_info.get("range") or []
+                if len(rng) == 2 and rng[0] <= total_score <= rng[1]:
+                    severity = level_info.get("severity")
+                    break
+
+        # ② 本量表内按 level 文案精确匹配
+        if not severity and result_level:
+            for level_info in levels:
+                if level_info.get("level") == result_level:
+                    severity = level_info.get("severity")
+                    break
+
+        # ③ 兜底：跨量表按文案匹配（修 template_id 与文案对不上的脏数据）
+        if not severity and result_level:
+            severity = label_index.get(result_level)
+
+        if severity:
+            pending.append((str(severity), result_id))
+
+    if pending:
+        cursor.executemany(
+            "UPDATE assessment_results SET severity = ? WHERE id = ?", pending
+        )
+
+    conn.commit()
+    secho(f"✅ assessment_results.severity 迁移成功！（本次回填 {len(pending)} 条）")

@@ -100,7 +100,11 @@ class AssessmentResultResponse(BaseTimestampSchema):
     template_name: str = Field(..., description="量表名称")
     category: str | None = Field(None, description="量表分类")
     total_score: int = Field(..., description="总分")
-    result_level: str | None = Field(None, description="结果等级")
+    result_level: str | None = Field(None, description="结果等级文案（各量表自定义）")
+    severity: str | None = Field(
+        None,
+        description="归一化严重度代码：minimal/mild/moderate/moderately_severe/severe（用于配色与风险分档）",
+    )
     interpretation: str | None = Field(None, description="结果解释")
     recommendations: list[str] | None = Field(default_factory=list, description="建议")
     completed_at: datetime
@@ -121,6 +125,10 @@ class AssessmentHistoryResponse(BaseTimestampSchema):
     category: str | None
     total_score: int
     result_level: str | None
+    severity: str | None = Field(
+        None,
+        description="归一化严重度代码：minimal/mild/moderate/moderately_severe/severe",
+    )
     completed_at: datetime
 
 
@@ -169,7 +177,11 @@ class UnifiedTrendMeta(BaseModel):
 
 class LevelDistribution(BaseModel):
     """等级分布"""
-    level: str = Field(..., description="等级")
+    level: str = Field(..., description="等级（给人看的文案，各量表措辞不一）")
+    severity: str | None = Field(
+        None,
+        description="等级对应的闭集枚举（minimal/mild/moderate/moderately_severe/severe），供前端上色",
+    )
     count: int = Field(..., description="数量")
     percentage: float = Field(..., description="百分比")
 

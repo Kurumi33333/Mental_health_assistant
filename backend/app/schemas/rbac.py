@@ -6,6 +6,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.base import BaseTimestampSchema
+
 
 RiskBucket = Literal["high", "medium", "low", "unknown"]
 
@@ -59,7 +61,12 @@ class DepartmentSummary(BaseModel):
     unknown_risk_count: int = Field(..., description="未知风险人数")
 
 
-class StudentRiskRecord(BaseModel):
+class StudentRiskRecord(BaseTimestampSchema):
+    """学生风险记录
+
+    继承 BaseTimestampSchema 以保证 latest_completed_at 带时区标记
+    （DB 中为 naive UTC，不标记会让前端按本地时间解析、偏差 8 小时）。
+    """
     user_id: int | None = Field(None, description="学生ID（实名级别可见）")
     name: str | None = Field(None, description="学生姓名")
     email: str | None = Field(None, description="学生邮箱（实名/脱敏级别可见）")

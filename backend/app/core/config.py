@@ -29,12 +29,11 @@ class Settings(BaseSettings):
     DIFY_TIMEOUT: int = 60  # 超时时间（秒）
     
     # CORS 配置（允许的前端域名）
+    # ⚠️ 前端端口固定为 5273（见 frontend/vite.config.ts 的 port + strictPort）。
+    # 517x 是其它项目的端口（5173 = lumisle-gallery，5175 = ai-course-kg），不要加回来。
     CORS_ORIGINS: list[str] = [
-        "http://localhost:5173",
-        "http://localhost:5174",
-        "http://localhost:5175",
-        "http://127.0.0.1:5173",
-        "http://127.0.0.1:5175",
+        "http://localhost:5273",
+        "http://127.0.0.1:5273",
         "http://localhost:3000",
         "http://127.0.0.1:3000",
     ]
@@ -68,7 +67,7 @@ class Settings(BaseSettings):
                 return [origin.strip() for origin in v.split(',') if origin.strip()]
         elif isinstance(v, list):
             return v
-        return ["http://localhost:5173", "http://localhost:3000", "http://127.0.0.1:5173", "http://127.0.0.1:3000", "http://127.0.0.1:5175"]
+        return ["http://localhost:5273", "http://127.0.0.1:5273", "http://localhost:3000", "http://127.0.0.1:3000"]
     
     @field_validator('SECRET_KEY')
     @classmethod

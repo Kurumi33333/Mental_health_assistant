@@ -28,7 +28,9 @@ class MoodCheckin(Base):
     __table_args__ = (
         UniqueConstraint("user_id", "checkin_date", name="uq_mood_checkins_user_date"),
         Index("ix_mood_checkins_user_date_desc", "user_id", checkin_date.desc()),
-        Index("ix_mood_checkins_checkin_date", "checkin_date"),
+        # 注意：checkin_date 列上已有 index=True，会自动生成同名索引
+        # ix_mood_checkins_checkin_date，此处不可再显式声明，否则 create_all
+        # 在全新库上会重复执行同名 CREATE INDEX 而报错。
     )
 
     def __repr__(self):

@@ -84,7 +84,12 @@ class AssessmentResult(Base):
     template_id = Column(Integer, ForeignKey("assessment_templates.id", ondelete="SET NULL"), nullable=True, index=True)
     answers = Column(Text, nullable=False)  # 用户答案（JSON格式）
     total_score = Column(Integer, nullable=False)  # 总分
-    result_level = Column(String(50), nullable=True)  # 结果等级（轻度/中度/重度等）
+    result_level = Column(String(50), nullable=True)  # 结果等级文案（各量表自定义，如「轻度抑郁」「低风险」）
+    # 归一化严重度代码（minimal/mild/moderate/moderately_severe/severe）。
+    # ⚠️ 与 result_level 分工不同：result_level 是**给人看的文案**（各量表措辞不一），
+    # severity 是**给程序用的枚举**（配色、风险分档、统计）。二者不可互相推导——
+    # 中文文案是开放集合（「无明显失眠」「幸福感较低」…），拿它反查枚举必然落空。
+    severity = Column(String(32), nullable=True)
     interpretation = Column(Text, nullable=True)  # 结果解释
     completed_at = Column(DateTime(timezone=True), server_default=func.now(), nullable=False)
     
