@@ -87,29 +87,20 @@ export const COLORS = {
 
 // ============ 字体层级系统 ============
 /**
- * 标题：18-22px (主标题)
- * 正文：14-16px (正文、按钮)
- * 辅助：12-13px (标签、提示、时间)
- * 行高：正文 1.5-1.7，标题 1.2-1.4
+ * 字体层级不在本文件定义。
+ *
+ * 这里曾有一份硬编码的 TYPOGRAPHY 常量（heading/body/caption），它从未被任何代码引用，
+ * 且与真实来源自相矛盾：它声明 body.default = 14px，而 tokens.json 的 body 是 16px；
+ * 它声明 caption.default = 13px，而 meta token 是 14px。属于典型的「第二真相源」，
+ * 已于本次排版层级治理中删除。
+ *
+ * 字号与行高的唯一来源：
+ *   tokens/tokens.json → shared.typography.{size,line-height}
+ *   → src/generated/tokens.css（CSS 变量）
+ *   → src/styles/utilities-typography.css（.text-token-* 语义工具类）
+ *
+ * 需要新增字号时，改 tokens.json，不要在本文件里写死数值。
  */
-export const TYPOGRAPHY = {
-  // 标题层级
-  heading: {
-    h1: { size: '22px', weight: '600', lineHeight: '1.3' },
-    h2: { size: '20px', weight: '600', lineHeight: '1.3' },
-    h3: { size: '18px', weight: '600', lineHeight: '1.4' },
-  },
-  // 正文层级
-  body: {
-    large: { size: '16px', weight: '400', lineHeight: '1.6' },
-    default: { size: '14px', weight: '400', lineHeight: '1.6' },
-  },
-  // 辅助信息层级
-  caption: {
-    default: { size: '13px', weight: '400', lineHeight: '1.5' },
-    small: { size: '12px', weight: '400', lineHeight: '1.4' },
-  },
-} as const;
 
 // ============ 间距系统 (基于4px网格) ============
 export const SPACING = {
@@ -125,21 +116,54 @@ export const SPACING = {
 
 // ============ 阴影层级 (克制柔和) ============
 /**
- * 避免强阴影，使用轻盈、柔和的层次感
+ * 避免强阴影，使用轻盈、柔和的层次感。
+ *
+ * 历史说明：这里曾经三个档位全部硬编码为 'none'，注释写着「避免依赖已删除的 shadow 分组」——
+ * 即 shadow 分组曾被从 tokens.json 中删掉，导致这层只能退化成 none。现已把完整的阴影协议
+ * （card / card-hover / action-card-hover / button-hover-glow / message-user / toast /
+ * stat-indicator / tooltip）迁回 tokens.json 的 shared.shadow，并受 token:check 保护，
+ * 因此这里恢复为真实 token 引用。
  */
 export const SHADOWS = {
-  // 卡片基础阴影（脱离 token，避免依赖已删除的 shadow 分组）
+  // 卡片基础阴影
   card: {
-    light: 'none',
+    light: 'var(--shadow-card)',
   },
   // 卡片悬浮阴影（交互）
   cardHover: {
-    light: 'none',
+    light: 'var(--shadow-card-hover)',
   },
   // Tooltip/弹窗阴影
   elevated: {
-    light: 'none',
+    light: 'var(--shadow-tooltip)',
   },
+} as const;
+
+// ============ 语义状态色 ============
+/**
+ * 通用 UI 反馈状态色（成功 / 警告 / 危险 / 信息）。
+ *
+ * 与 COLORS 里的 severity 分层是两个不同语义：
+ * - severity-* 表达「心理风险等级」（业务语义，来源于量表得分）
+ * - status-*   表达「界面反馈状态」（交互语义，用于提示、校验、Toast）
+ *
+ * 两者在 success/warning/danger 三个色相上刻意共用同一来源（shared.design-colors.crisis），
+ * 避免出现第二真相源；info 是本次新增的补充色相。
+ */
+export const STATUS_COLORS = {
+  success: { main: 'var(--status-success)', bg: 'var(--status-success-bg)' },
+  warning: { main: 'var(--status-warning)', bg: 'var(--status-warning-bg)' },
+  danger: { main: 'var(--status-danger)', bg: 'var(--status-danger-bg)' },
+  info: { main: 'var(--status-info)', bg: 'var(--status-info-bg)' },
+} as const;
+
+// ============ 头像尺寸 ============
+export const AVATAR_SIZE = {
+  xs: SHARED['avatar-size-xs'],
+  sm: SHARED['avatar-size-sm'],
+  md: SHARED['avatar-size-md'],
+  lg: SHARED['avatar-size-lg'],
+  xl: SHARED['avatar-size-xl'],
 } as const;
 
 // ============ 过渡动画时长与动效体系 ============
@@ -177,4 +201,5 @@ export const INTERACTION = {
 // ============ 导出类型 ============
 export type BorderRadius = keyof typeof BORDER_RADIUS;
 export type ColorVariant = keyof typeof COLORS;
-export type TypographyLevel = keyof typeof TYPOGRAPHY;
+export type StatusVariant = keyof typeof STATUS_COLORS;
+export type AvatarSize = keyof typeof AVATAR_SIZE;

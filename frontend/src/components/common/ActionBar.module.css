@@ -14,8 +14,11 @@
               transform var(--duration-normal) var(--ease-out);
   z-index: 30;
   background: var(--bg-elevated);
-  border-color: var(--border);
-  box-shadow: var(--shadow-sm);
+  /* --border 是 HSL 三元组，必须包 hsl()：否则声明非法被丢弃，
+     border-color 会回退成 currentColor（文字色），边框明显偏深。
+     同理 --shadow-sm 全项目并未定义，改用实际存在的 --shadow-soft。 */
+  border-color: hsl(var(--border));
+  box-shadow: var(--shadow-soft);
 }
 
 .inlineFlow {

@@ -1,0 +1,86 @@
+.bounce-cards {
+  position: relative;
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.bounce-cards__card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--bounce-cards-size);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border: var(--bounce-cards-border) solid var(--bounce-cards-border-color);
+  border-radius: var(--bounce-cards-radius);
+  background: var(--bounce-cards-border-color);
+  box-shadow: var(--bounce-cards-shadow);
+  transform: translate(-50%, -50%) scale(0);
+  transition: box-shadow var(--duration-normal) var(--ease-out);
+  will-change: transform;
+}
+
+.bounce-cards__card[data-active] {
+  box-shadow: var(--bounce-cards-shadow-active);
+}
+
+.bounce-cards__card--clickable {
+  cursor: pointer;
+}
+
+.bounce-cards__card--clickable:focus-visible {
+  outline: 2px solid var(--text-brand);
+  outline-offset: 3px;
+}
+
+.bounce-cards__card img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── emoji 卡（心情卡） ────────────────────────────────────────────
+   用表情符号代替图片。底色从「卡边同色（白）」换成暖纸（--surface-bg-hover），
+   于是「白边 + 暖底」叠出拍立得的质感，而不是一张空白的白卡。
+   ⚠️ 必须定义在 .bounce-cards__card 之后：两者同优先级，靠源码顺序覆盖 background。 */
+.bounce-cards__card--emoji {
+  background: var(--surface-bg-hover);
+}
+
+.bounce-cards__emoji {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ⚠️ 字号用 calc 跟随 --bounce-cards-size（卡片宽度），不写死 px：
+   扇形有 sm/md/lg 三档尺寸，写死会在小档撑爆、大档发空。
+   （门禁 font-size-px-literal 只拦 px 字面量，calc(var(...) * N) 不触发。） */
+.bounce-cards__emoji-glyph {
+  font-size: calc(var(--bounce-cards-size) * 0.42);
+  line-height: 1;
+  /* emoji 是系统彩色字体，略降饱和让它贴住项目的克制调性 */
+  filter: saturate(0.92);
+}
+
+.bounce-cards__emoji-label {
+  font-size: var(--font-size-meta);
+  line-height: 1.15;
+  letter-spacing: 0.02em;
+  color: var(--text-tertiary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bounce-cards__card {
+    transition: none;
+  }
+}

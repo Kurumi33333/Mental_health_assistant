@@ -111,7 +111,6 @@ export function GooeyInput({
   const inputLayoutId = `gooey-input-field-${safeId}`;
 
   const inputRef = useRef<HTMLInputElement>(null);
-  const prevExpandedRef = useRef(false);
   const [isExpanded, setIsExpanded] = useState(false);
   const [uncontrolledValue, setUncontrolledValue] = useState(defaultValue);
 
@@ -133,19 +132,21 @@ export function GooeyInput({
   const setExpanded = useCallback(
     (next: boolean) => {
       setIsExpanded(next);
+      // 收起时清空搜索词：在状态变更处直接处理，避免在 effect 中同步 setState
+      // 触发级联渲染（react-hooks/set-state-in-effect）。
+      if (!next) {
+        setSearchText("");
+      }
       onOpenChange?.(next);
     },
-    [onOpenChange],
+    [onOpenChange, setSearchText],
   );
 
   useEffect(() => {
     if (isExpanded) {
       inputRef.current?.focus();
-    } else if (prevExpandedRef.current) {
-      setSearchText("");
     }
-    prevExpandedRef.current = isExpanded;
-  }, [isExpanded, setSearchText]);
+  }, [isExpanded]);
 
   const transition = useMemo(
     () =>
@@ -216,7 +217,7 @@ export function GooeyInput({
             disabled={disabled}
             onClick={handleExpand}
             className={cn(
-              "flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-sm font-medium outline-none transition-[color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
+              "flex h-10 w-full cursor-pointer items-center justify-center gap-2 rounded-full px-4 text-token-body-sm font-medium outline-none transition-[color,box-shadow] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50",
               surfaceClass,
               classNames?.trigger,
             )}
@@ -236,7 +237,7 @@ export function GooeyInput({
               disabled={disabled || !isExpanded}
               placeholder={placeholder}
               className={cn(
-                "h-full min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap bg-transparent text-sm text-background outline-none",
+                "h-full min-w-0 flex-1 overflow-hidden text-ellipsis whitespace-nowrap bg-transparent text-token-body-sm text-background outline-none",
                 isExpanded
                   ? "placeholder:text-background/50 dark:placeholder:text-background/45"
                   : "pointer-events-none placeholder:text-background/80 dark:placeholder:text-background/70",
@@ -263,7 +264,14 @@ export function GooeyInput({
               classNames?.bubbleSurface,
             )}
           >
-            <SearchIcon layoutId={iconLayoutId} />
+            {/* ⚠️ 必须与按钮内的图标「同一时刻只存在一个」。
+                两者共用同一个 layoutId 是为了做展开/收起的共享元素飞入动画，
+                但 framer-motion 的共享布局会为每个 layoutId 保留一个"宿主"元素：
+                若同一 layoutId 在 DOM 中同时存在两份，路由切换时该宿主不会被释放，
+                整棵页面子树就无法卸载（AnimatePresence 的退场永远不完成）——
+                表现是切走再切回该路由时页面永久空白（opacity 卡在 0）。
+                条件渲染即可：收起时只有按钮里的图标，展开时只有气泡里的图标。 */}
+            {isExpanded ? <SearchIcon layoutId={iconLayoutId} /> : null}
           </div>
         </motion.div>
       </div>

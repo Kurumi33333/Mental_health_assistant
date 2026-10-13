@@ -1,6 +1,6 @@
-import { AlertCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { EmptyState } from './EmptyState';
+import { WarmAlertIcon } from './EmptyStateIcons';
 
 interface ErrorFallbackProps {
   /** 错误对象 */
@@ -26,7 +26,7 @@ export function ErrorFallback({
 }: ErrorFallbackProps) {
   return (
     <EmptyState
-      icon={AlertCircle}
+      icon={WarmAlertIcon}
       title={title || error.message || '加载失败'}
       description={description || '请稍后重试或刷新页面'}
       action={reset && <Button onClick={reset}>重试</Button>}

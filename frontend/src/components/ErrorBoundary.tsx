@@ -37,7 +37,7 @@ class ErrorBoundary extends Component<Props, State> {
     render() {
         if (this.state.hasError) {
             return (
-                <div className="min-h-screen flex items-center justify-center bg-background p-4">
+                <div className="min-h-dvh flex items-center justify-center bg-background p-4">
                     <div className="max-w-md w-full bg-card border border-border rounded-[var(--radius-lg)] p-6 space-y-4">
                         <div className="flex items-center gap-3">
                             <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
@@ -55,7 +55,7 @@ class ErrorBoundary extends Component<Props, State> {
                                     />
                                 </svg>
                             </div>
-                            <h1 className="text-xl font-semibold text-foreground">
+                            <h1 className="text-token-title-page font-semibold text-foreground">
                                 出错了
                             </h1>
                         </div>

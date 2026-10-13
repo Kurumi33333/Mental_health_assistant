@@ -1,6 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { GlassCard } from '@/components/common/GlassCard';
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { MOTION_FOUNDATION } from '@/lib/motion-config';
 
 interface StatCardProps {
@@ -37,7 +38,7 @@ export function StatCard({
         {/* 顶部：图标与标题区域 */}
         <header className="flex items-start gap-4 mb-4">
           <div className={cn(
-            'flex-shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-[var(--radius-lg)] bg-primary/10 text-primary group-hover:bg-primary/20',
+            'flex-shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-[var(--radius-lg)] bg-primary/10 text-[color:var(--text-brand)] group-hover:bg-primary/20',
             MOTION_FOUNDATION.css.hover.cardSubtle.className,
             MOTION_FOUNDATION.css.hover.cardSubtle.hover,
             MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
@@ -50,12 +51,12 @@ export function StatCard({
 
           <div className="flex-1 min-w-0 mt-1">
             <h3 className={cn(
-              'truncate text-lg font-medium text-foreground/90 transition-transform motion-duration-normal motion-ease-out group-hover:-translate-y-px',
+              'truncate text-token-title-card font-medium text-foreground/90 transition-transform motion-duration-normal motion-ease-out group-hover:-translate-y-px',
               MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
             )}>
               {title}
             </h3>
-            <p className="text-token-body-sm leading-relaxed text-muted-foreground/80 mt-2 line-clamp-2">
+            <p className="text-token-body-sm leading-relaxed text-muted-foreground mt-2 line-clamp-2">
               {description}
             </p>
           </div>
@@ -63,11 +64,11 @@ export function StatCard({
 
         <div className="flex-1 mt-auto">
           <div className="text-[2.25rem] sm:text-[2.5rem] leading-none font-semibold tracking-tighter text-foreground tabular-nums">
-            {value}
+            {typeof value === 'number' ? <AnimatedNumber value={value} /> : value}
           </div>
 
-          <div className="mt-4 flex items-center gap-2 text-token-meta font-medium text-muted-foreground/70">
-            <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary/60 flex-shrink-0 shadow-[var(--shadow-stat-indicator)]" />
+          <div className="mt-4 flex items-center gap-2 text-token-meta font-medium text-muted-foreground">
+            <span className="inline-block w-1.5 h-1.5 rounded-full bg-primary/60 flex-shrink-0 shadow-stat-indicator" />
             <span className="truncate">{subtitle}</span>
           </div>
         </div>

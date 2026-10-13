@@ -28,7 +28,7 @@ const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
           // 温和的过渡效果
           "transition-[border-color,background-color,box-shadow] motion-duration-normal motion-ease-out",
           // 占位符：低对比度
-          "placeholder:text-muted-foreground/60",
+          "placeholder:text-muted-foreground",
           // 焦点状态：柔和的主色边框 + 轻微背景变亮
           "focus-visible:outline-none",
           "focus-visible:border-primary/55",

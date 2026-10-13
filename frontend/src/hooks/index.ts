@@ -44,12 +44,6 @@ export {
   type UseMessageCacheResult,
 } from './useMessageCache';
 
-export {
-  useWelcomeBubblePhysics,
-  type WelcomeBubblePhysicsConfig,
-  type UseWelcomeBubblePhysicsResult,
-} from './useWelcomeBubblePhysics';
-
 export { useMotionPreferences } from './useMotionPreferences';
 
 /**

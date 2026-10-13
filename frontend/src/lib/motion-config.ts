@@ -46,6 +46,15 @@ export const MOTION_FOUNDATION = {
     assessmentListCardDelayMs: 50,
     chatSuggestionChildrenSeconds: 0.04,
     chatSuggestionItemSeconds: 0.06,
+    /**
+     * 时间轴（ProfilePage 测评历史 / MoodPage 最近打卡）逐条入场的步长与**封顶步数**。
+     *
+     * ⚠️ 为什么需要封顶：`staggerChildren` 是「每项 +step」的线性叠加，测评历史条数没有上界，
+     * 30 条就会让最后一条等 30×0.06 ≈ 1.8s 才出现。封顶后「前 6 条依次进入、其余同时收尾」，
+     * 观感仍是逐条入场，但总时长恒定。
+     */
+    timelineItemStaggerSeconds: 0.06,
+    timelineItemStaggerMaxSteps: 6,
   },
     framer: {
       route: {
@@ -127,43 +136,6 @@ export const MOTION_FOUNDATION = {
         transition: {
           duration: msToSeconds(MOTION.duration.normal),
           ease: EASE_GENTLE,
-        },
-      },
-    },
-    cardList: {
-      container: {
-        hidden: { opacity: 0 },
-        visible: {
-          opacity: 1,
-          transition: {
-            when: 'beforeChildren' as const,
-            staggerChildren: 0.09,
-            delayChildren: 0.05,
-          },
-        },
-      },
-      item: {
-        hidden: { opacity: 0, y: 12, scale: 0.985 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          transition: {
-            duration: msToSeconds(MOTION.duration.slow),
-            ease: EASE_GENTLE,
-          },
-        },
-      },
-      emphasisItem: {
-        hidden: { opacity: 0, y: 14, scale: 0.982 },
-        visible: {
-          opacity: 1,
-          y: 0,
-          scale: 1,
-          transition: {
-            duration: msToSeconds(MOTION.duration.slow),
-            ease: EASE_STANDARD,
-          },
         },
       },
     },
@@ -336,42 +308,6 @@ export const MOTION_FOUNDATION = {
           ease: EASE_STANDARD,
         },
       },
-      fadeDown: {
-        initial: { opacity: 0, y: -8 },
-        animate: { opacity: 1, y: 0 },
-        exit: { opacity: 0, y: 8 },
-        transition: {
-          duration: msToSeconds(MOTION.duration.normal),
-          ease: EASE_STANDARD,
-        },
-      },
-      scaleIn: {
-        initial: { opacity: 0, scale: 0.98 },
-        animate: { opacity: 1, scale: 1 },
-        exit: { opacity: 0, scale: 0.98 },
-        transition: {
-          duration: msToSeconds(MOTION.duration.normal),
-          ease: EASE_STANDARD,
-        },
-      },
-      slideInRight: {
-        initial: { x: 12, opacity: 0 },
-        animate: { x: 0, opacity: 1 },
-        exit: { x: 12, opacity: 0 },
-        transition: {
-          duration: msToSeconds(MOTION.duration.slow),
-          ease: EASE_STANDARD,
-        },
-      },
-      slideInLeft: {
-        initial: { x: -12, opacity: 0 },
-        animate: { x: 0, opacity: 1 },
-        exit: { x: -12, opacity: 0 },
-        transition: {
-          duration: msToSeconds(MOTION.duration.slow),
-          ease: EASE_STANDARD,
-        },
-      },
     },
       feedback: {
         hoverShiftX: 2,
@@ -416,14 +352,11 @@ export const MOTION_FOUNDATION = {
             },
           },
         },
-        refresh: {
-          initial: { opacity: 0.86 },
-          animate: { opacity: 1 },
-          transition: {
-            duration: msToSeconds(MOTION.duration.fast),
-            ease: EASE_GENTLE,
-          },
-        },
+        // ⚠️ 这里曾有 `refresh: { initial/animate/transition }`，用于「同一路由内刷新时的
+        //    半透明降级」。**已删除**：降级现在完全由 RevealList 外层 div 的
+        //    `transition-opacity` + `opacity-50` 承担 —— framer 会把 opacity 写进行内样式，
+        //    和工具类的 `opacity-50` 抢同一个属性，两套并存只会互相覆盖（详见 Animations.tsx
+        //    里 RevealList 的注释）。留着它只会误导后来者。
       },
       reducedMotion: {
         duration: msToSeconds(MOTION.duration.fast),
@@ -501,7 +434,7 @@ export const MOTION_FOUNDATION = {
       },
       card: {
         className: 'transition-[transform,border-color,box-shadow] motion-duration-normal motion-ease-out',
-        hover: 'hover:-translate-y-1 hover:scale-[1.01] border-border shadow-[var(--shadow-card-hover)]',
+        hover: 'hover:-translate-y-1 hover:scale-[1.01] hover:border-border hover:shadow-card-hover',
         active: 'active:translate-y-0 active:scale-[0.992]',
         groupActive: 'group-active:translate-y-0 group-active:scale-[0.992]',
       },
@@ -513,12 +446,12 @@ export const MOTION_FOUNDATION = {
       },
       button: {
         className: 'transition-[transform,background-color,box-shadow,border-color,color] motion-duration-normal motion-ease-out',
-        hover: 'hover:-translate-y-px hover:shadow-[var(--shadow-card-hover)]',
+        hover: 'hover:-translate-y-px hover:shadow-card-hover',
         active: 'active:translate-y-0 active:scale-[0.99]',
       },
       floatingButton: {
         className: 'transition-[background-color,transform,box-shadow,border-color,color,opacity] motion-duration-fast motion-ease-out',
-        hover: 'hover:scale-[1.06] hover:bg-card/95 hover:shadow-[var(--shadow-card-hover)]',
+        hover: 'hover:scale-[1.06] hover:bg-card/95 hover:shadow-card-hover',
         active: 'active:scale-[0.96]',
       },
       heatmapCell: {
@@ -527,10 +460,6 @@ export const MOTION_FOUNDATION = {
         emptyHover: 'hover:border-primary/40 hover:bg-muted/55',
         active: 'active:scale-[0.98]',
         focus: 'focus-visible:ring-2 focus-visible:ring-primary/35 focus-visible:ring-offset-1 focus-visible:ring-offset-background focus-visible:z-10',
-      },
-      messageActions: {
-        className: 'transition-[transform,opacity] motion-duration-fast motion-ease-out',
-        hover: 'group-hover:-translate-y-px group-hover:opacity-100',
       },
     },
   },
@@ -552,7 +481,6 @@ export const FRAMER_MOTION = {
   feedback: MOTION_FOUNDATION.framer.feedback,
   page: MOTION_FOUNDATION.framer.page,
   route: MOTION_FOUNDATION.framer.route,
-  cardList: MOTION_FOUNDATION.framer.cardList,
   listReveal: MOTION_FOUNDATION.framer.listReveal,
   reducedMotion: MOTION_FOUNDATION.framer.reducedMotion,
   chatMotion: MOTION_FOUNDATION.framer.chat,
@@ -574,29 +502,6 @@ export const FRAMER_MOTION = {
       enterDurationSeconds: msToSeconds(MOTION.duration.normal),
       loopDelayStepSeconds: 0.28,
     },
-    welcomePhysics: {
-      playfieldHeightPx: 340,// 迎新气泡运动场地高度，需配合组件内的绝对定位调整
-      safeInsetPx: 32,// 泡泡运动安全区，预留阴影空间，避免阴影贴到裁剪边界形成硬边
-      wallThicknessPx: 55,// 碰撞墙厚度，增大该值可避免气泡在边界处卡住
-      bubbleRadiiPx: [76, 72, 78, 74],// 气泡半径范围，随机取值增加运动多样性
-      restitution: 0.82,// 碰撞弹性，低于1可避免硬弹跳，让碰撞更柔和
-      friction: 0.02,// 摩擦力，增大后减少僵硬反复弹跳
-      frictionAir: 0.032,// 空气阻力，控制漂移速度，提升舒缓感
-      initialVelocity: 0.42,// 初始速度，降低起步冲击感
-      maxSpeed: 0.42,// 速度上限，限制泡泡快速横穿造成的机械感
-      wanderForce: 0.00016,// 基础游走推力，保持轻微持续漂移
-      wanderJitterForce: 0.00082,// 游走推力波动幅度，降低突发加速度
-      wanderFrequencyHz: 0.28,// 游走主频，降低后运动更慢更平滑
-      wanderEnvelopeHz: 0.035,// 推力包络频率，形成更长周期的呼吸式节奏
-      centerPullForce: 0.00018,// 轻微回中心力，避免泡泡长期贴边滑行
-      visualLerp: 0.12,// 视觉位置追踪物理目标的平滑系数，降低刚体修正带来的顿挫
-      softRepelDistancePx: 18,// 泡泡之间提前避让的距离，减少硬碰撞
-      softRepelForce: 0.00018,// 泡泡之间软排斥力，保持轻柔分离
-      edgeSoftZonePx: 48,// 接近边界时提前转向的软边界区域
-      edgeSoftForce: 0.00028,// 软边界回推力，减少撞墙反弹感
-      speedSoftLimitStartRatio: 0.72,// 速度接近上限前开始软阻尼，避免突然截断
-      speedSoftDamping: 0.24,// 速度软阻尼强度
-    },
     mount: {
       reducedDuration: 0.1,
       duration: msToSeconds(MOTION.duration.normal),
@@ -613,5 +518,7 @@ export const FRAMER_MOTION = {
   stagger: {
     analyticsCardDelayMs: MOTION_FOUNDATION.stagger.analyticsCardDelayMs,
     assessmentListCardDelayMs: MOTION_FOUNDATION.stagger.assessmentListCardDelayMs,
+    timelineItemStaggerSeconds: MOTION_FOUNDATION.stagger.timelineItemStaggerSeconds,
+    timelineItemStaggerMaxSteps: MOTION_FOUNDATION.stagger.timelineItemStaggerMaxSteps,
   },
 } as const;

@@ -47,7 +47,7 @@ export const ShinyButton = React.forwardRef<
       {...props}
     >
       <span
-        className="relative z-10 block size-full text-sm tracking-wide text-[color:var(--text-primary)]"
+        className="relative z-10 block size-full text-token-body-sm tracking-wide text-[color:var(--text-primary)]"
         style={{
           maskImage:
             "linear-gradient(-75deg,var(--text-primary) calc(var(--x) + 20%),transparent calc(var(--x) + 30%),var(--text-primary) calc(var(--x) + 100%))",

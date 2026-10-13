@@ -1,0 +1,73 @@
+@layer utilities {
+  /*
+   * Capsule 输入字段（胶囊输入框的内层字段）
+   *
+   * 契约：外层胶囊负责边框、底色与焦点反馈（focus-within），内层字段只负责「填满 + 全透明」。
+   * - 不设置宽度时会退回浏览器默认宽度（约 200px），导致占位符被截断；
+   * - 不重置背景时会露出 UA 默认白底，在暖色胶囊内形成内嵌白框；
+   * - 焦点环由外层胶囊承担，故移除字段自身 outline，避免胶囊内出现内嵌矩形描边。
+   */
+  .input-capsule-field {
+    flex: 1 1 auto;
+    width: 100%;
+    min-width: 0;
+    background-color: transparent;
+    border: 0;
+    outline: none;
+  }
+
+  .input-capsule-field::placeholder {
+    /* --muted-foreground 是 HSL 三元组，必须经 hsl() 包装才是合法颜色 */
+    color: hsl(var(--muted-foreground));
+    opacity: 1;
+  }
+
+  /*
+   * 浏览器自动填充（autofill）覆盖
+   *
+   * 现象：Chrome / Edge 记住账号后自动填充，会给字段强制写入自家的浅蓝底（旧版浅黄），
+   * 在暖色胶囊内形成一块突兀的着色矩形；文字色同样被强制改写。
+   *
+   * 处理：
+   * 1) 文字色与光标色显式对齐墨色 token，UA 的强制色不再生效；
+   * 2) 背景色**不直接声明**——UA 用的是 `!important`，作者声明根本压不住它；改用它压不住的
+   * 另一条路：CSS 级联里 transition 的优先级高于 UA 的 `!important`。把 background-color 的
+   * 过渡时长拉到 99999s（约 28 小时），UA 写入的底色变化被摊薄到肉眼不可见，视觉上永远停在
+   * 字段自身声明的底色（胶囊内层即全透明）。
+   *
+   * 之所以不用「inset box-shadow 盖一层」这个常见写法：它会和 Tailwind 焦点环的 box-shadow
+   * 抢同一条声明，导致自动填充 + 聚焦时焦点环消失。过渡方案不碰 box-shadow，且对任何底色都
+   * 成立，无需硬编码颜色。
+   *
+   * 注意：`-webkit-` 前缀版与标准 `:autofill` 必须拆成两条规则——浏览器遇到不认识的选择器
+   * 会作废整条选择器列表，合在一起会让老内核整条失效。
+   */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  input:-webkit-autofill:active,
+  textarea:-webkit-autofill,
+  textarea:-webkit-autofill:hover,
+  textarea:-webkit-autofill:focus,
+  select:-webkit-autofill,
+  select:-webkit-autofill:hover,
+  select:-webkit-autofill:focus {
+    -webkit-text-fill-color: hsl(var(--foreground));
+    caret-color: hsl(var(--foreground));
+    transition: background-color 99999s linear 0s;
+  }
+
+  input:autofill,
+  input:autofill:hover,
+  input:autofill:focus,
+  textarea:autofill,
+  textarea:autofill:hover,
+  textarea:autofill:focus,
+  select:autofill,
+  select:autofill:hover,
+  select:autofill:focus {
+    -webkit-text-fill-color: hsl(var(--foreground));
+    caret-color: hsl(var(--foreground));
+    transition: background-color 99999s linear 0s;
+  }
+}

@@ -93,15 +93,18 @@ export function useForm<T extends object>(
         [name]: fieldValue,
       }));
 
-      // 清除该字段的错误
-      if (errors[name as keyof T]) {
-        setErrors(prev => ({
+      // 清除该字段的错误：判断放进 updater 内部，避免把 errors 放进依赖数组。
+      // 否则 errors 每次变化都会重建 handleChange，与本文件「回调引用保持稳定」
+      // 的设计目标相矛盾（依赖它的 effect 会被反复触发）。
+      setErrors(prev => {
+        if (!prev[name as keyof T]) return prev;
+        return {
           ...prev,
           [name]: undefined,
-        }));
-      }
+        };
+      });
     },
-    [errors]
+    []
   );
 
   const setFieldValue = useCallback((field: keyof T, value: T[keyof T]) => {

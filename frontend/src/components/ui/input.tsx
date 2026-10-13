@@ -28,7 +28,7 @@ const Input = React.forwardRef<HTMLInputElement, React.ComponentProps<"input">>(
           // 文件输入样式
           "file:border-0 file:bg-transparent file:text-token-body-sm file:font-medium file:text-foreground",
           // 占位符：低对比度
-          "placeholder:text-muted-foreground/60",
+          "placeholder:text-muted-foreground",
           // 焦点状态：柔和的主色边框 + 轻微背景变亮
           "focus-visible:outline-none",
           "focus-visible:border-primary/55",

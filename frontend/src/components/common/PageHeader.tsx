@@ -15,7 +15,7 @@ export function PageHeader({ title, description, action, className = '' }: PageH
   return (
     <div className={`mb-8 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between ${className}`}>
       <div className="min-w-0">
-        <h1 className="mb-2 text-[length:var(--font-size-chat-message)] font-semibold tracking-tight text-[color:var(--text-primary)]">{title}</h1>
+        <h1 className="mb-2 text-token-title-page font-semibold tracking-tight text-[color:var(--text-primary)]">{title}</h1>
         {description && (
           <p className="text-token-body-sm leading-relaxed text-[color:var(--text-secondary)]">{description}</p>
         )}

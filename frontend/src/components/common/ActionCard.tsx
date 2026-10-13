@@ -44,9 +44,9 @@ export function ActionCard({
         'border-border/65 bg-card',
         // 过渡效果
         MOTION_FOUNDATION.css.hover.cardSubtle.className,
-        // 悬浮效果：背景升亮、边框主色高亮、阴影加深、轻微上浮
+        // 悬浮效果：背景升亮、边框主色高亮、阴影抬升、轻微上浮
         'hover:bg-accent/30 hover:border-[color:var(--border-emphasis)]',
-        'hover:shadow-none',
+        'hover:shadow-card-hover',
         MOTION_FOUNDATION.css.hover.cardSubtle.hover,
         MOTION_FOUNDATION.css.hover.cardSubtle.active,
         // 禁用态
@@ -65,7 +65,7 @@ export function ActionCard({
             <div className="relative z-10 flex flex-col items-center gap-2">
               {icon && (
                 <span className={cn(
-                  'text-2xl flex-shrink-0 transition-[transform,color] motion-duration-normal motion-ease-out group-hover:text-primary/90 group-hover:scale-[1.04]',
+                  'text-token-icon-md flex-shrink-0 transition-[transform,color] motion-duration-normal motion-ease-out group-hover:text-[color:var(--text-brand)] group-hover:scale-[1.04]',
                   MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
                 )}>
                   {icon}

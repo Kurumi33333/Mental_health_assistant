@@ -112,8 +112,14 @@ export default function MainLayout({ children, showSidebar = false, sidebar, onT
     };
   }, [showSidebar]);
 
+  // 视口高度用动态单位 dvh 而非 100vh：移动端 100vh 含浏览器地址栏高度，
+  // 会把底部输入区顶到地址栏后面。
+  // 这里外层是不滚动、裁切溢出的应用外壳，地址栏不会随滚动收起，
+  // 所以用动态的 dvh 不会带来抖动。
+  // ⚠️ 注意：Tailwind 按「纯文本」扫描源码（注释也算），所以这里刻意不写出
+  // 旧类名的原文——否则它会被重新编译出那条没用的 CSS。
   return (
-    <div className="relative h-screen w-full overflow-hidden bg-background">
+    <div className="relative h-dvh w-full overflow-hidden bg-background">
       <div className="relative z-10 flex h-full">
         <div
           className="relative grid h-full min-w-0 flex-1 gap-0 overflow-hidden bg-transparent transition-[grid-template-columns] motion-duration-normal ease-out"

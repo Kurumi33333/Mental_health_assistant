@@ -27,6 +27,121 @@
     font-size: var(--font-size-chat-time);
   }
 
+  /*
+   * 标题 / 展示 / 图标层级
+   *
+   * 背景：本文件此前只覆盖到 body / body-sm / meta，标题层完全缺失。结果是页面标题
+   * 只能借用聊天 token（PageHeader 里的 text-[length:var(--font-size-chat-message)]），
+   * 其余标题直接落回 Tailwind 默认字号（text-lg/xl/2xl/4xl），而这些类既不受 token 链
+   * 约束、也未被门禁拦截。
+   *
+   * 阶梯取值依据（不发明数字）：
+   *   - title-page 22px  —— 与 PageHeader 现状（--font-size-chat-message）一致
+   *   - title-section 20px / title-card 18px —— 与项目早已声明却从未接线的
+   *     design-system.ts TYPOGRAPHY.heading（h2 20 / h3 18）一致
+   *   - display-metric 24px / display-metric-sm 20px —— 指标数字
+   *     （Admin/Teacher 概览、连续打卡天数、历史列表分数）
+   *   - display-score 44px —— 测评结果页主分数（原为 calc(--font-size-chat-message × 2)）
+   *   - icon-* —— 装饰性 emoji / 图标字形
+   *
+   * 行高取值 = 迁移前实测的 computed line-height，保证替换后视觉零位移：
+   *   title-page 1.65 (继承 body)          title-section 1.4    (Tailwind text-xl)
+   *   title-card 1.5556 (Tailwind text-lg) display-metric 1.3333 (Tailwind text-2xl)
+   *   display-metric-sm 1.4 (text-xl)      display-score 1.65   (继承 body)
+   *   icon 1 —— 与站内既有 emoji 渲染（/mood 的 36px/36px）一致
+   *
+   * 与 .text-token-body 系列的区别：这些类同时声明 line-height。原因是 Tailwind 的
+   * text-* 工具类自带行高，若只覆盖 font-size 会让行高回落到继承值而改变排版。
+   */
+  .text-token-title-page {
+    font-size: var(--font-size-title-page);
+    line-height: var(--line-height-title-page);
+  }
+
+  .text-token-title-section {
+    font-size: var(--font-size-title-section);
+    line-height: var(--line-height-title-section);
+  }
+
+  .text-token-title-card {
+    font-size: var(--font-size-title-card);
+    line-height: var(--line-height-title-card);
+  }
+
+  .text-token-display-metric {
+    font-size: var(--font-size-display-metric);
+    line-height: var(--line-height-display-metric);
+  }
+
+  .text-token-display-metric-sm {
+    font-size: var(--font-size-display-metric-sm);
+    line-height: var(--line-height-display-metric-sm);
+  }
+
+  .text-token-display-score {
+    font-size: var(--font-size-display-score);
+    line-height: var(--line-height-display-score);
+  }
+
+  /*
+   * display-hero —— 落地页 Hero 主标题专用档位。
+   *
+   * Hero 的标题远超站内任何既有标题（title-page 仅 22px），需要一个「超大展示级」档位，
+   * 否则只能写死字号、绕开 token 链。取值 clamp(2.25rem, 6vw, 3.25rem)：
+   *   - 下限 36px   —— 与 display-score(44px) 同量级但更小，保证移动端不溢出
+   *   - 上限 52px   —— 桌面端上限，与「极简诗意型」概念稿的 52px 主标题一致
+   *   - 中间 6vw    —— 视口自适应，介于两者之间平滑过渡
+   * 行高 1.3 —— 大字号需要更紧的行高才有「块面感」，但保留中英文混排的呼吸空间。
+   */
+  .text-token-display-hero {
+    font-size: var(--font-size-display-hero);
+    line-height: var(--line-height-display-hero);
+  }
+
+  /*
+   * display-step / display-step-body —— 落地页「三步」整屏叙事专用档位。
+   *
+   * 背景：这一段的每个概念点独占**一整屏**（GSAP pin + scrub），左右分栏，
+   * 左栏只有「序号 + 一句标题 + 一段描述」—— 内容量极小、可用面积极大。
+   * 沿用站内最大的既有档位 title-section(20px) 会显得「标题和正文一样大」，
+   * 撑不住整屏的气势（用户 2026-10-13 反馈「step pages 应该字体大一点」）。
+   *
+   * 取值（不发明数字，沿用 display-hero 的 clamp 手法）：
+   *   - display-step      clamp(1.875rem, 3.4vw, 3rem) = 30px … 48px
+   *     上限 48px 略低于 display-hero(52px)：它是**单屏内的主句**，要比站内任何正文
+   *     都强势，但不能压过首屏 H1。7 个汉字 × 48px ≈ 336px，左栏（1440 视口下 579px）
+   *     一行放得下，不会折行 —— 折行会让「逐字滑入」变成两段错位。
+   *     行高 1.26 —— 大字号要收紧才有「块面感」（display-hero 是 1.3，同族稍紧）。
+   *   - display-step-body clamp(1.0625rem, 1.3vw, 1.1875rem) = 17px … 19px
+   *     跟着标题一起「变大」而不是「变小」，但停在 19px：再大就要和标题抢注意力，
+   *     且 24em 宽下会从 2 行掉到 3 行，把左栏撑得比右侧面板还高。
+   *     行高 1.9 —— 与站内正文的 1.65/1.9 呼吸一致，大字号下更松。
+   */
+  .text-token-display-step {
+    font-size: var(--font-size-display-step);
+    line-height: var(--line-height-display-step);
+  }
+
+  .text-token-display-step-body {
+    font-size: var(--font-size-display-step-body);
+    line-height: var(--line-height-display-step-body);
+  }
+
+  .text-token-icon-sm {
+    font-size: var(--font-size-icon-sm);
+    line-height: var(--line-height-icon);
+  }
+
+  .text-token-icon-md {
+    font-size: var(--font-size-icon-md);
+    line-height: var(--line-height-icon);
+  }
+
+  .text-token-icon-lg {
+    font-size: var(--font-size-icon-lg);
+    line-height: var(--line-height-icon);
+  }
+
   .text-xs {
     font-size: var(--font-size-meta);
   }

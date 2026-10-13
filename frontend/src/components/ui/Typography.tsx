@@ -3,7 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { cn } from '@/lib/utils';
 import { AppTooltip } from '@/components/ui/tooltip';
-import { formatFull, formatRelative } from '@/utils/formatTime';
+import { formatDate, formatFullDateTime } from '@/lib/helpers';
 
 type ProseCodeProps = ComponentPropsWithoutRef<'code'> & {
   inline?: boolean;
@@ -75,8 +75,8 @@ export interface MessageTimeProps {
 }
 
 export function MessageTime({ time, className }: MessageTimeProps) {
-  const full = formatFull(time);
-  const relative = formatRelative(time);
+  const full = formatFullDateTime(time);
+  const relative = formatDate(time, 'relative');
 
   return (
     <AppTooltip content={full}>

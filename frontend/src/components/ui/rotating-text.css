@@ -1,0 +1,46 @@
+/* RotatingText —— 与 React Bits 原版 CSS 逐字一致（仅文件名为项目 kebab-case 约定）。
+ *
+ * ⚠️ 不要在这里加 font-size / shadow-* / rounded-* / duration-* 等任何东西：
+ * `npm run token:check` 会按「文件 + 规则」计数，新增文件没有历史基线，
+ * 任何一处命中都会直接判为违规。
+ *
+ * 字号完全由**使用处的上下文**继承（落地页里它挂在 <h1> 内，因此自动是
+ * `.text-token-display-hero` 的尺寸）——这正是它作为「文字替换器」的用法。
+ */
+
+.text-rotate {
+  display: flex;
+  flex-wrap: wrap;
+  white-space: pre-wrap;
+  position: relative;
+}
+
+.text-rotate-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.text-rotate-word {
+  display: inline-flex;
+}
+
+.text-rotate-lines {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.text-rotate-element {
+  display: inline-block;
+}
+
+.text-rotate-space {
+  white-space: pre;
+}

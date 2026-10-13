@@ -1,0 +1,318 @@
+/**
+ * MagicBento —— React Bits `MagicBento` 的**外壳**移植（2026-10-13）。
+ *
+ * ── 与上游的差异（改前必读）────────────────────────────────────────────────
+ * 上游是一个「自带 6 套内置视觉 + 自带深/浅主题 + 依赖 @hugeicons」的整段组件。
+ * 这里只保留**外壳与交互引擎**，其余全部剥离：
+ *   ① **颜色不再走 JS 主题对象**。上游用 `THEMES[palette]` 往行内 style 里灌一堆
+ *      硬编码 hex，再由 JS 把 `glowColor` 解析成 `r, g, b` 三元组，配合
+ *      `rgba(var(--mb-glow-rgb), …)` 用。本移植把这一整套换成**一条 CSS 变量 +
+ *      `color-mix()`**：`color-mix(in srgb, var(--mb-glow) calc(α * 100%), transparent)`。
+ *      好处是辉光色直接就是 token（`--severity-low-ink`），改主题不用碰 JS。
+ *   ② **去掉 `@hugeicons` 依赖**与 6 个内置 visual（analytics/dashboard/…）。`visual`
+ *      现在只接受 ReactNode，图表由调用方提供（见 `landing/LandingFeatureCharts.tsx`）。
+ *   ③ **去掉星星粒子**（`enableStars` / canvas / `drawStars`）与 `replay`/`FLOW`
+ *      回放机制 —— 它们只服务于内置视觉。
+ *   ④ 字号/圆角/阴影/内边距全部改走 token 链。
+ *
+ * ⚠️ **不要为了「更浓」把 `--mb-spot-alpha` 调高**：聚光是叠在**暖纸卡片**上的，
+ *    值一大就会把正文泡进一层绿雾里。0.16 是「看得见但读不出颜色」的平衡点。
+ *
+ * ⚠️ 卡片之间的「共享光源」靠 `--mb-near`：指针在**卡片外**时 JS 也会继续算距离，
+ *    所以相邻卡片的边缘会一起亮起来。这是上游最有辨识度的一点，别当成 bug 去掉。
+ */
+
+.magic-bento {
+  /* ── 令牌映射：颜色/圆角/阴影/字号一律从 token 链取 ─────────────────── */
+  --mb-glow: var(--severity-low-ink);
+  --mb-surface: hsl(var(--card));
+  --mb-edge: hsl(var(--border));
+  --mb-highlight: color-mix(in srgb, var(--palette-warm-surface) 72%, transparent);
+  --mb-shadow: var(--shadow-soft);
+  --mb-shadow-hover: var(--shadow-card-hover);
+  --mb-ink: var(--text-primary);
+  --mb-muted: var(--text-secondary);
+  --mb-focus: var(--text-brand);
+  --mb-radius: var(--radius-lg);
+  --mb-inner-radius: var(--radius-md);
+  --mb-pad: var(--space-5);
+
+  /* ── 交互强度（数字，不是颜色）────────────────────────────────────── */
+  --mb-spot-alpha: 0.16;
+  --mb-glow-alpha: 0.5;
+  --mb-spot-size: 300px;
+  --mb-border-size: 225px;
+
+  --mb-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
+
+  position: relative;
+  box-sizing: border-box;
+  display: grid;
+  grid-auto-flow: row dense;
+  width: 100%;
+  color: var(--mb-ink);
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* 有 `linear()` 的浏览器用一条真正带过冲的弹簧曲线，否则退化为上面的 cubic-bezier。 */
+@supports (transition-timing-function: linear(0, 1)) {
+  .magic-bento {
+    --mb-spring: linear(
+      0,
+      0.0603,
+      0.2033,
+      0.3821,
+      0.5633,
+      0.7258,
+      0.8584,
+      0.9574,
+      1.0242,
+      1.0634,
+      1.0809,
+      1.0828,
+      1.0747,
+      1.0613,
+      1.046,
+      1.0313,
+      1.0186,
+      1.0085,
+      1.0012,
+      0.9965,
+      0.994,
+      0.9931,
+      0.9933,
+      0.9941,
+      0.9953,
+      0.9966,
+      0.9978,
+      0.9988,
+      1
+    );
+  }
+}
+
+.magic-bento__cell {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  --mb-delay: 0ms;
+}
+
+/* 入场：错落抬升。`--mb-delay` 由 JS 按 DOM 顺序写，`data-state` 切到 `in` 才播。 */
+.magic-bento[data-intro] .magic-bento__cell {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0) scale(0.97);
+}
+
+.magic-bento[data-intro] .magic-bento__cell[data-state='in'] {
+  opacity: 1;
+  transform: none;
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1) var(--mb-delay),
+    transform 760ms var(--mb-spring) var(--mb-delay);
+}
+
+.magic-bento__card {
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  width: 100%;
+  height: 100%;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: var(--mb-radius);
+  background: var(--mb-surface);
+  box-shadow: var(--mb-shadow);
+  color: var(--mb-ink);
+  text-decoration: none;
+  isolation: isolate;
+  outline: none;
+  transform: perspective(900px) translate3d(var(--mb-tx, 0px), var(--mb-ty, 0px), 0) rotateX(var(--mb-rx, 0deg))
+    rotateY(var(--mb-ry, 0deg)) scale(var(--mb-press, 1));
+  transition: box-shadow 240ms var(--mb-spring);
+}
+
+.magic-bento__card[data-clickable] {
+  cursor: pointer;
+}
+
+.magic-bento__card:focus-visible {
+  box-shadow:
+    var(--mb-shadow-hover),
+    0 0 0 2px var(--mb-focus);
+}
+
+/* 指针在卡上（`data-active`）或卡片被键盘聚焦时抬阴影 —— 与全站「容器卡只抬阴影」一致。 */
+.magic-bento__card[data-active],
+.magic-bento__card:focus-visible {
+  box-shadow: var(--mb-shadow-hover);
+}
+
+/* ── 聚光：跟随指针的柔光，强度由 JS 写的 `--mb-hot` 控制 ─────────────── */
+.magic-bento__light {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: inherit;
+  background: radial-gradient(
+    var(--mb-spot-size) circle at var(--mb-x, -999px) var(--mb-y, -999px),
+    color-mix(in srgb, var(--mb-glow) calc(var(--mb-spot-alpha) * var(--mb-hot, 0) * 100%), transparent) 0%,
+    color-mix(in srgb, var(--mb-glow) calc(var(--mb-spot-alpha) * var(--mb-hot, 0) * 97.3%), transparent) 15%,
+    color-mix(in srgb, var(--mb-glow) calc(var(--mb-spot-alpha) * var(--mb-hot, 0) * 83.7%), transparent) 30%,
+    color-mix(in srgb, var(--mb-glow) calc(var(--mb-spot-alpha) * var(--mb-hot, 0) * 59.3%), transparent) 45%,
+    color-mix(in srgb, var(--mb-glow) calc(var(--mb-spot-alpha) * var(--mb-hot, 0) * 31.7%), transparent) 60%,
+    color-mix(in srgb, var(--mb-glow) calc(var(--mb-spot-alpha) * var(--mb-hot, 0) * 10.4%), transparent) 75%,
+    color-mix(in srgb, var(--mb-glow) calc(var(--mb-spot-alpha) * var(--mb-hot, 0) * 0.9%), transparent) 90%,
+    color-mix(in srgb, var(--mb-glow) 0%, transparent) 100%
+  );
+  pointer-events: none;
+}
+
+/* ── 内沿：一条发丝边 + 顶部一道暖高光，让卡片有「厚度」 ───────────────── */
+.magic-bento__rim {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  box-shadow:
+    inset 0 0 0 1px var(--mb-edge),
+    inset 0 1px 0 var(--mb-highlight);
+  pointer-events: none;
+}
+
+/* ── 边缘辉光 + 点击涟漪：两层径向叠加，用遮罩挖成 1px 描边 ────────────── */
+.magic-bento__border {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  box-sizing: border-box;
+  padding: 1px;
+  border-radius: inherit;
+  background:
+    radial-gradient(
+      var(--mb-border-size) circle at var(--mb-x, -999px) var(--mb-y, -999px),
+      color-mix(in srgb, var(--mb-glow) calc(var(--mb-glow-alpha) * var(--mb-near, 0) * 100%), transparent) 0%,
+      color-mix(in srgb, var(--mb-glow) calc(var(--mb-glow-alpha) * var(--mb-near, 0) * 97.3%), transparent) 15%,
+      color-mix(in srgb, var(--mb-glow) calc(var(--mb-glow-alpha) * var(--mb-near, 0) * 83.7%), transparent) 30%,
+      color-mix(in srgb, var(--mb-glow) calc(var(--mb-glow-alpha) * var(--mb-near, 0) * 59.3%), transparent) 45%,
+      color-mix(in srgb, var(--mb-glow) calc(var(--mb-glow-alpha) * var(--mb-near, 0) * 31.7%), transparent) 60%,
+      color-mix(in srgb, var(--mb-glow) calc(var(--mb-glow-alpha) * var(--mb-near, 0) * 10.4%), transparent) 75%,
+      color-mix(in srgb, var(--mb-glow) calc(var(--mb-glow-alpha) * var(--mb-near, 0) * 0.9%), transparent) 90%,
+      color-mix(in srgb, var(--mb-glow) 0%, transparent) 100%
+    ),
+    radial-gradient(
+      circle at var(--mb-wx, -999px) var(--mb-wy, -999px),
+      color-mix(in srgb, var(--mb-glow) 0%, transparent) calc(var(--mb-wr, 0px) - 110px),
+      color-mix(in srgb, var(--mb-glow) calc(var(--mb-glow-alpha) * var(--mb-wa, 0) * 10%), transparent)
+        calc(var(--mb-wr, 0px) - 80px),
+      color-mix(in srgb, var(--mb-glow) calc(var(--mb-glow-alpha) * var(--mb-wa, 0) * 32%), transparent)
+        calc(var(--mb-wr, 0px) - 52px),
+      color-mix(in srgb, var(--mb-glow) calc(var(--mb-glow-alpha) * var(--mb-wa, 0) * 68%), transparent)
+        calc(var(--mb-wr, 0px) - 28px),
+      color-mix(in srgb, var(--mb-glow) calc(var(--mb-glow-alpha) * var(--mb-wa, 0) * 94%), transparent)
+        calc(var(--mb-wr, 0px) - 10px),
+      color-mix(in srgb, var(--mb-glow) calc(var(--mb-glow-alpha) * var(--mb-wa, 0) * 100%), transparent)
+        calc(var(--mb-wr, 0px) - 3px),
+      color-mix(in srgb, var(--mb-glow) 0%, transparent) var(--mb-wr, 0px)
+    );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* ── 内容骨架 ─────────────────────────────────────────────────────────── */
+.magic-bento__content {
+  position: relative;
+  z-index: 2;
+  box-sizing: border-box;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--mb-pad);
+}
+
+.magic-bento__header {
+  display: flex;
+  min-width: 0;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--mb-muted);
+  font-size: var(--font-size-meta);
+  line-height: var(--line-height-icon);
+}
+
+.magic-bento__icon {
+  display: grid;
+  width: var(--font-size-icon-sm);
+  height: var(--font-size-icon-sm);
+  flex: none;
+  place-items: center;
+  color: var(--mb-ink);
+}
+
+.magic-bento__label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 图表区：占满剩余高度、垂直居中。`container-type: size` 让图内可以用容器查询。 */
+.magic-bento__visual {
+  position: relative;
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  container-type: size;
+}
+
+.magic-bento__text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-top: auto;
+}
+
+.magic-bento__title {
+  margin: 0;
+  color: var(--mb-ink);
+  font-size: var(--font-size-title-card);
+  font-weight: 400;
+  line-height: var(--line-height-title-card);
+}
+
+.magic-bento__description {
+  margin: 0;
+  color: var(--mb-muted);
+  font-size: var(--font-size-body-sm);
+  line-height: 1.7;
+}
+
+/* ── 内嵌面板：图表自己在卡片里再分层的容器 ───────────────────────────── */
+.magic-bento__well {
+  position: relative;
+  box-sizing: border-box;
+  border-radius: var(--mb-inner-radius);
+  background: color-mix(in srgb, var(--palette-warm-active) 26%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--mb-edge) 70%, transparent);
+}
+
+/* ── reduced-motion：只留阴影与描边的**静态**反馈，位置/缩放全部钉死 ────── */
+@media (prefers-reduced-motion: reduce) {
+  .magic-bento__card {
+    transform: none;
+  }
+
+  .magic-bento[data-intro] .magic-bento__cell {
+    opacity: 1;
+    transform: none;
+  }
+}

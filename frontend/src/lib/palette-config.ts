@@ -14,6 +14,7 @@ export interface PaletteConfig {
   textPrimary: string;
   textSecondary: string;
   textTertiary: string;
+  textBrand: string;
   hoverSurface: string;
   brandPrimary: string;
   brandSubtle: string;
@@ -32,6 +33,7 @@ export const DEFAULT_PALETTE_CONFIG: PaletteConfig = {
   textPrimary: TOKENS.light['text-primary'],
   textSecondary: TOKENS.light['text-secondary'],
   textTertiary: TOKENS.light['text-tertiary'],
+  textBrand: TOKENS.light['text-brand'],
   hoverSurface: TOKENS.light['surface-bg-hover'],
   brandPrimary: TOKENS.light['chat-brand-primary'],
   brandSubtle: TOKENS.light['chat-brand-subtle'],
@@ -58,6 +60,7 @@ export const PALETTE_FIELDS: PaletteFieldDefinition[] = [
   { key: 'textPrimary', label: '主文字', description: '正文主文字', cssVariable: '--text-primary', kind: 'color' },
   { key: 'textSecondary', label: '次文字', description: '说明与辅助文案', cssVariable: '--text-secondary', kind: 'color' },
   { key: 'textTertiary', label: '弱文字', description: 'meta 与更弱提示', cssVariable: '--text-tertiary', kind: 'color' },
+  { key: 'textBrand', label: '品牌文字', description: '品牌强调文字与图标', cssVariable: '--text-brand', kind: 'color' },
   { key: 'hoverSurface', label: '悬浮表面', description: 'surface hover 背景', cssVariable: '--bg-hover', kind: 'color' },
   { key: 'brandPrimary', label: '品牌色', description: '品牌 alias 与聊天强调', cssVariable: '--brand-primary', kind: 'color' },
   { key: 'brandSubtle', label: '品牌弱化色', description: '轻量品牌背景', cssVariable: '--brand-subtle', kind: 'color' },
@@ -149,6 +152,7 @@ export function palettePreviewStyle(config: PaletteConfig): Record<string, strin
     '--text-primary': config.textPrimary,
     '--text-secondary': config.textSecondary,
     '--text-tertiary': config.textTertiary,
+    '--text-brand': config.textBrand,
     '--bg-hover': config.hoverSurface,
     '--brand-primary': config.brandPrimary,
     '--brand-subtle': config.brandSubtle,
