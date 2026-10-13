@@ -1,0 +1,255 @@
+/**
+ * 落地页 · 「三步」段落（整屏滚动叙事）样式。
+ *
+ * ── 结构（改前必读）────────────────────────────────────────────────────────
+ * `.process-stage` 是**被 GSAP pin 住的一整屏**：桌面滚动时它不动，
+ * 内部的三个概念点按滚动进度依次交叉淡入淡出，滚过 3 屏才走完。
+ *
+ * ⚠️ **默认（无 `--animated`）是「静态流式」布局，`--animated` 才切成叠放 + pin。**
+ *    这是刻意的渐进增强：reduced-motion 下 GSAP 根本不会创建时间轴，
+ *    此时必须退回「三个概念点顺着往下排」的可读版式，而不是三张卡叠在一起只看见一张。
+ *    所以「初始隐藏」的规则也只能写在 `.process-stage--animated` 下面 ——
+ *    GSAP 一旦接管，它写的行内 `opacity/visibility` 会盖过这些类（行内 > 类）。
+ *
+ * ⚠️ 叠放用的是 **CSS Grid 同格叠加**（`grid-area: 1 / 1`）而不是 `position: absolute`：
+ *    绝对定位的元素不参与父级高度计算，容器高度会塌成 0；
+ *    同格叠加则让容器高度自动等于**最高的那一层**。
+ */
+
+.process-stage {
+  position: relative;
+  display: flex;
+  width: 100%;
+  flex-direction: column;
+  /* ⚠️ 刻意不铺背景：body 底色就是 --surface-bg，这里再铺一层会把 SplashCursor 的墨迹
+     整段挡住（它现在是 z-index: 0，垫在 section 之下）。见 LandingHero 顶部说明。 */
+  padding-inline: var(--space-6);
+}
+
+.process-stage__inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  width: 100%;
+  max-width: 72rem;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  margin-inline: auto;
+}
+
+/* ── 底纹与光晕（纯装饰）───────────────────────────────────────────────── */
+.process-stage__texture {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.45;
+  background-image: radial-gradient(circle at 1px 1px, rgba(90, 60, 30, 0.055) 1px, transparent 0);
+  background-size: 20px 20px;
+}
+
+.process-stage__glow {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.process-stage__glow--a {
+  top: -6rem;
+  right: -6rem;
+  width: 22rem;
+  height: 22rem;
+  background: radial-gradient(circle, rgba(63, 107, 85, 0.1) 0%, transparent 68%);
+}
+
+.process-stage__glow--b {
+  bottom: -4rem;
+  left: -5rem;
+  width: 18rem;
+  height: 18rem;
+  background: radial-gradient(circle, rgba(237, 225, 211, 0.75) 0%, transparent 70%);
+}
+
+/* ── 标题 ─────────────────────────────────────────────────────────────── */
+.process-stage__title {
+  padding-top: var(--space-8);
+}
+
+/*
+  引导语。
+  ⚠️ 这不是装饰：舞台是固定一屏高的，正文块若只有「标题 + 描述」两行，
+  竖向会剩下 500 多 px 的空白，读起来像「没做完」而不是「留白」。
+  引导语把标题区撑成一个有分量的「段首」，空白才回到两侧。
+*/
+.process-stage__lead {
+  max-width: 30em;
+  padding-top: var(--space-4);
+  padding-bottom: var(--space-6);
+  color: var(--text-secondary);
+}
+
+/* ── 主体：三个概念点 ─────────────────────────────────────────────────── */
+.process-stage__body {
+  display: flex;
+  min-height: 0;
+  flex: 1;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--space-10);
+}
+
+.process-step {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: center;
+}
+
+@media (min-width: 1024px) {
+  .process-step {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.92fr);
+    gap: var(--space-10);
+  }
+}
+
+/*
+  序号 `01 / 02 / 03`。
+  ⚠️ 字号是**标题的 0.42 倍**（不是独立档位）：它和标题在同一行 `items-baseline` 对齐，
+  标题是 clamp(28px…44px) 的流式字号，序号若用固定档位就会在窄屏显得过大、宽屏过小。
+  用 `calc(var(--font-size-display-step) * 0.42)` 才能永远跟着标题等比走。
+  （门禁只拦 px 字面量，纯比例 calc 不触发。）
+*/
+.process-step__index {
+  font-size: calc(var(--font-size-display-step) * 0.42);
+  line-height: var(--line-height-icon);
+  font-variant-numeric: tabular-nums;
+  color: var(--severity-low-ink);
+}
+
+/*
+  ⚠️ 关于 `.process-step__char` / `.process-step__char-mask`（SplitText 产物）：
+  **本文件刻意不给它们写任何样式。** GSAP 会自己给拆出来的字写 `display: inline-block`、
+  给 `mask: 'chars'` 的遮罩写 `overflow: clip`（见 `node_modules/gsap/SplitText.js`）。
+  在这里补 `display` / `line-height` / `overflow` 只会和它抢：
+    · 写死 `line-height` → 遮罩高度对不上字号，字被切半截；
+    · 加 `overflow: hidden` → 与 GSAP 的 `clip` 冲突；
+    · 加 `transition` → 滚动 scrub 的每帧由 GSAP 驱动，再叠 CSS 过渡会「拖影」。
+  需要改观感请改 GSAP 的 tween 参数，不要改这里。
+*/
+
+/* 视觉面板：图表 / 气泡 / 折线坐在卡纸上，右下角一个巨大的序号水印 */
+.process-visual-panel {
+  position: relative;
+  display: flex;
+  /* ⚠️ 桌面必须给足高度：面板是这一屏的「配重」，太矮会让整屏飘在半空。 */
+  min-height: 240px;
+  flex-direction: column;
+  justify-content: center;
+  overflow: hidden;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-xl);
+  background: hsl(var(--card));
+  box-shadow: var(--shadow-card);
+  padding: var(--space-6);
+}
+
+@media (min-width: 1024px) {
+  .process-visual-panel {
+    min-height: 420px;
+    padding: var(--space-10);
+  }
+}
+
+.process-visual-panel__ghost {
+  position: absolute;
+  right: var(--space-4);
+  bottom: var(--space-3);
+  transform: scale(1.6);
+  transform-origin: right bottom;
+  font-size: var(--font-size-display-score);
+  line-height: var(--line-height-icon);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--severity-low-ink) 13%, transparent);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* ── 底部进度轨 ───────────────────────────────────────────────────────── */
+.process-rail {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding-top: var(--space-6);
+  padding-bottom: var(--space-6);
+}
+
+.process-rail__track {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  gap: var(--space-2);
+}
+
+.process-rail__seg {
+  position: relative;
+  height: 3px;
+  flex: 1;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--border-emphasis);
+}
+
+.process-rail__fill {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--severity-low-ink);
+  transform-origin: left center;
+}
+
+.process-rail__counter {
+  flex: none;
+  font-size: var(--font-size-meta);
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+}
+
+/* ══ 动画态（`--animated`）：整屏 pin + 三层叠放 ═══════════════════════════ */
+
+.process-stage--animated {
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.process-stage--animated .process-stage__body {
+  display: grid;
+  align-items: center;
+}
+
+.process-stage--animated .process-step {
+  grid-area: 1 / 1;
+  align-self: center;
+}
+
+/*
+  ⚠️ 初始隐藏只作用于第 2 个之后的概念点，且只在动画态生效。
+  GSAP 之后写的行内 `opacity` / `visibility` 会盖过它（行内样式优先级高于类），
+  所以这里不需要 `!important`。
+*/
+.process-stage--animated .process-stage__body > .process-step:not(:first-child) {
+  opacity: 0;
+  visibility: hidden;
+}
+
+/* 静态流式版式（reduced-motion）下，进度轨没有意义 —— 隐藏。 */
+.process-stage:not(.process-stage--animated) .process-rail {
+  display: none;
+}
+
+/* 静态版式给整段留出正常的上下呼吸，不撑满一屏 */
+.process-stage:not(.process-stage--animated) {
+  padding-top: var(--space-10);
+  padding-bottom: var(--space-10);
+}

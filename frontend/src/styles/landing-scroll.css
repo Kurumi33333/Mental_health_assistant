@@ -1,0 +1,34 @@
+/**
+ * Lenis 必需的基础样式。
+ *
+ * ⚠️ 这里**手抄**而不是 `import 'lenis/dist/lenis.css'`：
+ * 包内 CSS 用的是 `!important` 与裸元素选择器，混在项目 token 链里不好追踪；
+ * 真正必需的只有下面这几条（见 Lenis 文档「Required CSS」）。
+ *
+ * 逐条理由：
+ * · `height: auto` —— Lenis 滚动时不能有固定高度的滚动容器，否则 `scrollHeight` 算错。
+ * · `scroll-behavior: auto` —— 必须盖掉全局的 `scroll-behavior: smooth`，
+ *   否则浏览器自带的平滑会和 Lenis 的插值叠加成「双重缓动」，观感像卡顿。
+ * · `[data-lenis-prevent]` —— 内嵌可滚动区域（如代码块、抽屉）自己吃掉滚轮，不冒泡给 Lenis。
+ * · `iframe { pointer-events: none }` —— 平滑滚动期间鼠标经过 iframe 会丢事件。
+ */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
+}
+
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
+}
