@@ -1,11 +1,12 @@
 import { useMemo, useState, useCallback, useEffect, useRef } from 'react';
-import type { TrendDataPoint } from '@/services/api';
+import type { TrendDataPoint } from '@/types/analytics';
 import { BaseChart } from './BaseChart';
 import { HeatmapCell } from './HeatmapCell';
 import { HeatmapLegend } from './HeatmapLegend';
 import { HeatmapTooltip } from './HeatmapTooltip';
 import { HEATMAP_CONFIG, getHeatmapLevelByScore } from '@/lib/analytics-config';
 import { Button } from '@/components/ui/button';
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { ChevronLeft, ChevronRight, Calendar } from 'lucide-react';
 import { BORDER_RADIUS, SHADOWS } from '@/lib/design-system';
 import { cn } from '@/lib/utils';
@@ -234,11 +235,11 @@ export function EmotionHeatmap({ data, days = HEATMAP_CONFIG.defaultDays, isLoad
 
           <div className="flex flex-col items-center gap-1">
             <div className="flex items-center gap-2 text-token-body-sm font-semibold text-foreground tracking-tight">
-              <Calendar className="h-4 w-4 text-primary opacity-70" />
+              <Calendar className="h-4 w-4 text-[color:var(--text-brand)] opacity-70" />
               {selectedMonth?.label ?? '-'}
             </div>
-            <div className="text-token-meta font-medium text-muted-foreground/70 uppercase tracking-widest leading-none">
-              {activeDays} 日有效记录
+            <div className="text-token-meta font-medium text-muted-foreground uppercase tracking-widest leading-none">
+              <AnimatedNumber value={activeDays} /> 日有效记录
             </div>
           </div>
 

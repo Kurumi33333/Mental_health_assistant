@@ -1,12 +1,14 @@
 import { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { useForm, validators } from '@/hooks/useForm';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { StatefulButton } from '@/components/ui/stateful-button';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Loader2 } from 'lucide-react';
+import { PageEntrance, StateSwap } from '@/components/common';
+import { ArrowLeft } from 'lucide-react';
 
 interface AuthFormValues {
   email: string;
@@ -87,10 +89,28 @@ export default function AuthPage() {
   }, [isLogin, reset]);
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 relative bg-background">
+    <div className="min-h-dvh flex items-center justify-center p-4 relative bg-background">
+      {/* 返回落地页入口：登录页与落地页平级，必须给用户留退路，
+          否则从落地页点「登录」进来后无路可退（无浏览器后退习惯的用户会卡死）。 */}
+      <Link
+        to="/landing"
+        className="group absolute left-4 top-4 z-10 inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] px-3 py-2 text-token-meta text-[color:var(--text-tertiary)] transition-[background-color,color] motion-duration-normal motion-ease-out hover:bg-[color:var(--surface-bg-hover)] hover:text-[color:var(--text-primary)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--text-brand)]/40 sm:left-6 sm:top-6"
+      >
+        <ArrowLeft
+          className="h-4 w-4 transition-transform motion-duration-normal motion-ease-out group-hover:-translate-x-0.5 motion-reduce:group-hover:translate-x-0"
+          strokeWidth={1.75}
+          aria-hidden
+        />
+        返回首页
+      </Link>
+
+      {/* 登录页是全站唯一不在 MainLayout 壳里的页面。PageEntrance 渲染的是 w-full
+          块级容器，这里显式用 flex + justify-center 让它继续承担水平居中，
+          否则 Card 会贴左。 */}
+      <PageEntrance className="flex justify-center">
       <Card className="w-full max-w-md relative z-10 shadow-lg">
         <CardHeader className="space-y-1">
-          <CardTitle className="text-2xl font-semibold">
+          <CardTitle className="text-token-title-page font-semibold">
             {isLogin ? '欢迎回来' : '创建账号'}
           </CardTitle>
           <CardDescription className="text-token-body-sm">
@@ -99,7 +119,15 @@ export default function AuthPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
-            {!isLogin && (
+            {/* 「姓名」字段只在注册态出现，登录/注册切换时走 StateSwap 淡入淡出而不是硬切。
+                ⚠️ `empty:hidden` 是必需的，不是装饰：
+                StateSwap 的容器 div **始终存在**，登录态下它是空的；而 form 用的是
+                `space-y-4`（给「后面的兄弟」加 margin-top），这个空 div 会被算作一个子节点，
+                于是邮箱字段白拿 16px 上边距、整张卡片被顶下去一截。
+                容器为空时 `display:none` 就直接不参与布局了。
+                `speed="fast"`：登录/注册是个高频轻量切换，不需要 220ms。 */}
+            <StateSwap stateKey={isLogin ? 'auth-no-name' : 'auth-name'} speed="fast" className="empty:hidden">
+              {!isLogin ? (
               <div className="space-y-2">
                 <Label htmlFor="name" className="text-token-body-sm">姓名</Label>
                 <AuthGlassInput
@@ -112,7 +140,8 @@ export default function AuthPage() {
                   required
                 />
               </div>
-            )}
+              ) : null}
+            </StateSwap>
 
             <div className="space-y-2">
               <Label htmlFor="email" className="text-token-body-sm">邮箱</Label>
@@ -144,16 +173,15 @@ export default function AuthPage() {
               )}
             </div>
 
-            <Button variant="cta" type="submit" className="w-full" disabled={isSubmitting}>
-              {isSubmitting ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  处理中...
-                </>
-              ) : (
-                isLogin ? '登录' : '注册'
-              )}
-            </Button>
+            <StatefulButton
+              variant="cta"
+              type="submit"
+              className="w-full"
+              status={isSubmitting ? 'loading' : 'idle'}
+              loadingText="处理中…"
+            >
+              {isLogin ? '登录' : '注册'}
+            </StatefulButton>
 
             <div className="text-center text-token-body-sm text-muted-foreground">
               {isLogin ? '还没有账号？' : '已有账号？'}
@@ -172,6 +200,7 @@ export default function AuthPage() {
           </form>
         </CardContent>
       </Card>
+      </PageEntrance>
     </div>
   );
 }

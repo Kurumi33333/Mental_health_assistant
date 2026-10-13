@@ -1,17 +1,22 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { Check, ChevronDown, ChevronLeft, ChevronUp, Info, RotateCcw } from 'lucide-react';
+import { Check, ChevronDown, ChevronLeft, Info, RotateCcw } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import MainLayout from '@/components/layout/MainLayout';
-import { EmptyState, EntrancePart, ErrorFallback, GlassCard, LoadingState, PageEntrance, PageHeader, RevealList, RevealListItem } from '@/components/common';
+import { EmptyState, EntrancePart, ErrorFallback, GlassCard, LoadingState, PageEntrance, PageHeader, PageScroll, StateSwap } from '@/components/common';
 import { QuestionFlowCard } from '@/components/common';
 import { Button } from '@/components/ui/button';
+import { StatefulButton } from '@/components/ui/stateful-button';
 import { Card, CardContent } from '@/components/ui/card';
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { Textarea } from '@/components/ui/textarea';
 import { AppTooltip } from '@/components/ui/tooltip';
+import { Timeline } from '@/components/ui/timeline';
 import { useMotionPreferences, useStepQuestionFlow } from '@/hooks';
+import { celebrateCheckin } from '@/lib/celebrate';
+import { cn } from '@/lib/utils';
 import { FRAMER_MOTION } from '@/lib/motion-config';
 import { api } from '@/services/api';
 import type { MoodCheckinCreate, MoodCheckin } from '@/types/mood';
@@ -100,6 +105,9 @@ export default function MoodPage() {
   const [isRestartConfirmOpen, setIsRestartConfirmOpen] = useState(false);
   const [isRecheckMode, setIsRecheckMode] = useState(false);
 
+  // 最近打卡时间轴的进度线需要 PageScroll 的内部滚动容器（window 不滚动）。
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   const { allowStaggerMotion } = useMotionPreferences();
 
   const stepFlow = useStepQuestionFlow<(typeof MOOD_STEPS)[number], MoodFlowValue, MoodStepId>({
@@ -122,6 +130,11 @@ export default function MoodPage() {
     mutationFn: (payload: MoodCheckinCreate) => api.upsertMoodCheckin(payload),
     onSuccess: async (saved: MoodCheckin) => {
       setSubmitHint(`已保存 ${saved.checkin_date} 的情绪打卡`);
+      // 「重新打卡」是覆盖当天的记录，属于修正动作，不撒彩带
+      // —— 一天庆祝两次会让这个反馈迅速贬值。
+      if (!isRecheckMode) {
+        celebrateCheckin();
+      }
       stepFlow.resetFlow();
       setIsRecheckMode(false);
       await Promise.all([
@@ -186,11 +199,11 @@ export default function MoodPage() {
   if (isPageLoading) {
     return (
       <MainLayout>
-        <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+        <PageScroll>
           <div className="mx-auto w-full max-w-3xl px-4 py-6">
-            <LoadingState text="正在加载今日打卡状态..." />
+            <LoadingState text="正在加载今日打卡状态…" />
           </div>
-        </div>
+        </PageScroll>
       </MainLayout>
     );
   }
@@ -198,11 +211,11 @@ export default function MoodPage() {
   if (pageError) {
     return (
       <MainLayout>
-        <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+        <PageScroll>
           <div className="mx-auto w-full max-w-3xl px-4 py-6">
             <ErrorFallback error={pageError} />
           </div>
-        </div>
+        </PageScroll>
       </MainLayout>
     );
   }
@@ -211,7 +224,7 @@ export default function MoodPage() {
 
   return (
     <MainLayout>
-      <div className="h-full w-full overflow-x-hidden overflow-y-auto [scrollbar-gutter:stable]">
+      <PageScroll scrollRef={scrollRef}>
         <div className="mx-auto w-full max-w-3xl px-4 py-6">
 
           <PageEntrance>
@@ -271,20 +284,20 @@ export default function MoodPage() {
                             animate={allowStaggerMotion ? { scale: [1, 1.08, 1] } : {}}
                             transition={allowStaggerMotion ? { duration: 0.6, ease: 'easeOut', times: [0, 0.6, 1] } : {}}
                           >
-                            <div className="flex h-20 w-20 items-center justify-center rounded-[var(--radius-xl)] border border-primary/20 bg-primary/10 text-4xl shadow-[var(--shadow-card)]">
+                            <div className="flex h-20 w-20 items-center justify-center rounded-[var(--radius-xl)] border border-primary/20 bg-primary/10 text-token-icon-lg shadow-card">
                               <span aria-hidden="true">{completionEmoji}</span>
                             </div>
                             <span className="absolute -top-2 -right-2 inline-flex h-8 w-8 items-center justify-center rounded-full border border-primary/25 bg-background/95 shadow-sm backdrop-blur-sm">
-                              <Check className="h-4 w-4 text-primary" />
+                              <Check className="h-4 w-4 text-[color:var(--text-brand)]" />
                             </span>
                           </motion.div>
 
                           <div className="space-y-3 text-center sm:text-left">
-                            <span className="inline-flex items-center justify-center rounded-[var(--radius-pill)] border border-primary/20 bg-primary/10 px-3 py-1 text-token-body-sm font-medium text-primary sm:justify-start">
+                            <span className="inline-flex items-center justify-center rounded-[var(--radius-pill)] border border-primary/20 bg-primary/10 px-3 py-1 text-token-body-sm font-medium text-[color:var(--text-secondary)] sm:justify-start">
                               今日已打卡
                             </span>
                             <div className="space-y-1.5">
-                              <h2 className="text-xl font-semibold text-foreground">今天的情绪已经记录完成</h2>
+                              <h2 className="text-token-title-section font-semibold text-foreground">今天的情绪已经记录完成</h2>
                               <p className="text-token-body-sm leading-relaxed text-muted-foreground">
                                 已连续打卡 {currentStreakDays} 天，继续保持这个温柔稳定的节奏。
                               </p>
@@ -294,7 +307,9 @@ export default function MoodPage() {
 
                         <div className="rounded-[var(--radius-xl)] border border-primary/15 bg-primary/8 px-4 py-3 text-center sm:min-w-[140px] sm:text-right">
                           <p className="text-token-meta text-muted-foreground">连续打卡</p>
-                          <p className="mt-1 text-2xl font-semibold text-primary">{currentStreakDays}</p>
+                          <p className="mt-1 text-token-display-metric font-semibold text-[color:var(--text-secondary)]">
+                            <AnimatedNumber value={currentStreakDays} />
+                          </p>
                           <p className="text-token-meta text-muted-foreground">天</p>
                         </div>
                       </motion.div>
@@ -354,7 +369,7 @@ export default function MoodPage() {
                     <Card className="mb-8 border-border">
                       <CardContent className="pt-6 pb-6 space-y-4">
                         <div className="space-y-1.5">
-                          <p className="text-lg font-semibold text-foreground">{currentStep.title}</p>
+                          <p className="text-token-title-card font-semibold text-foreground">{currentStep.title}</p>
                           <p className="text-token-body-sm text-muted-foreground">{currentStep.description}</p>
                         </div>
                         <Textarea
@@ -388,9 +403,16 @@ export default function MoodPage() {
                             <span className="text-token-meta text-muted-foreground">
                               {submitHint || privacyNotice}
                             </span>
-                            <Button type="button" variant="cta" onClick={handleSubmit} disabled={!canSubmit}>
-                              {submitDisabled ? '保存中...' : '提交打卡'}
-                            </Button>
+                            <StatefulButton
+                              type="button"
+                              variant="cta"
+                              onClick={handleSubmit}
+                              disabled={!canSubmit}
+                              status={submitDisabled ? 'loading' : 'idle'}
+                              loadingText="保存中…"
+                            >
+                              提交打卡
+                            </StatefulButton>
                           </div>
                         </div>
 
@@ -421,18 +443,33 @@ export default function MoodPage() {
             <button
               type="button"
               onClick={() => setShowRecentCheckins((v) => !v)}
-              className="flex w-full items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-border/50 bg-card/40 px-5 py-4 text-left transition-[border-color,background-color,transform,box-shadow] motion-duration-normal motion-ease-out hover:-translate-y-0.5 hover:border-primary/25 hover:bg-card/70 hover:shadow-[var(--shadow-card-hover)] active:translate-y-0 active:scale-[0.995]"
+              className="flex w-full items-center justify-between gap-4 rounded-[var(--radius-lg)] border border-border/50 bg-card/40 px-5 py-4 text-left transition-[border-color,background-color,transform,box-shadow] motion-duration-normal motion-ease-out hover:-translate-y-0.5 hover:border-primary/25 hover:bg-card/70 hover:shadow-card-hover active:translate-y-0 active:scale-[0.995]"
               aria-expanded={showRecentCheckins}
             >
               <div>
-                <h3 className="text-base font-semibold text-foreground">最近打卡</h3>
+                <h3 className="text-token-body font-semibold text-foreground">最近打卡</h3>
                 <p className="mt-0.5 text-token-meta text-muted-foreground">
-                  {recentCheckins.length > 0 ? `共 ${recentCheckins.length} 条记录` : '暂无记录'}
+                  {recentCheckins.length > 0 ? (
+                    <>
+                      共 <AnimatedNumber value={recentCheckins.length} /> 条记录
+                    </>
+                  ) : (
+                    '暂无记录'
+                  )}
                 </p>
               </div>
               <span className="inline-flex items-center gap-1.5 text-token-body-sm text-muted-foreground">
                 {showRecentCheckins ? '收起' : '展开'}
-                {showRecentCheckins ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+                {/* 展开/收起指示：原本是 ChevronUp / ChevronDown 两个图标硬换，
+                    现在固定一个 ChevronDown 靠 CSS 旋转 —— 图标本身会「转过去」，
+                    而不是瞬间换成另一个字形。纯 CSS，不引入 framer。 */}
+                <ChevronDown
+                  aria-hidden="true"
+                  className={cn(
+                    'h-4 w-4 transition-transform motion-duration-normal motion-ease-out motion-reduce:transition-none',
+                    showRecentCheckins && 'rotate-180',
+                  )}
+                />
               </span>
             </button>
 
@@ -446,6 +483,10 @@ export default function MoodPage() {
                   className="overflow-hidden"
                 >
                   <div className="mt-3 space-y-3">
+                    {/* 最近打卡的「加载 / 空 / 列表」三态同位置切换，走 StateSwap 而不是硬切。
+                        刷新期间的半透明降级（shouldDimRecentCheckins）仍留在列表分支内部，
+                        两者互不冲突：StateSwap 管「换态」，降级管「同态刷新」。 */}
+                    <StateSwap stateKey={checkinQuery.isLoading ? 'mood-checkins-loading' : recentCheckins.length === 0 ? 'mood-checkins-empty' : 'mood-checkins-list'}>
                     {checkinQuery.isLoading ? (
                       <EmptyState title="正在加载记录" description="请稍候" />
                     ) : recentCheckins.length === 0 ? (
@@ -454,31 +495,42 @@ export default function MoodPage() {
                         description="完成一次提交后，这里会显示最近几条打卡内容。"
                       />
                     ) : (
-                      <RevealList className="space-y-3" isFetching={shouldDimRecentCheckins}>
-                        {recentCheckins.map((item) => (
-                          <RevealListItem key={item.id}>
-                            <div className="rounded-[var(--radius-lg)] border border-border/40 bg-card/40 p-4 transition-[border-color,transform,box-shadow] motion-duration-normal motion-ease-out hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-[var(--shadow-card-hover)]">
-                              <div className="flex items-start justify-between gap-3">
-                                <div>
-                                  <p className="font-medium text-foreground/90">{item.checkin_date}</p>
-                                  <p className="mt-1 text-token-meta text-muted-foreground">
-                                    心情 {formatScore(item.mood_score)} · 精力 {formatScore(item.energy_score)} · 压力 {formatScore(item.stress_score)}
-                                  </p>
+                      // 刷新时整条时间轴一起降透明度（原 RevealList 的 isFetching 降级）。
+                      <div
+                        className={cn(
+                          'transition-opacity motion-duration-normal motion-ease-out',
+                          shouldDimRecentCheckins ? 'pointer-events-none opacity-50' : 'opacity-100',
+                        )}
+                      >
+                        <Timeline
+                          scrollContainerRef={scrollRef}
+                          entries={recentCheckins.map((item) => ({
+                            id: item.id,
+                            content: (
+                              <div className="rounded-[var(--radius-lg)] border border-border/40 bg-card/40 p-4 transition-[border-color,transform,box-shadow] motion-duration-normal motion-ease-out hover:-translate-y-0.5 hover:border-primary/20 hover:shadow-card-hover">
+                                <div className="flex items-start justify-between gap-3">
+                                  <div>
+                                    <p className="font-medium text-foreground/90">{item.checkin_date}</p>
+                                    <p className="mt-1 text-token-meta text-muted-foreground">
+                                      心情 {formatScore(item.mood_score)} · 精力 {formatScore(item.energy_score)} · 压力 {formatScore(item.stress_score)}
+                                    </p>
+                                  </div>
+                                  <span className="shrink-0 rounded-[var(--radius-pill)] border border-border/40 bg-background/60 px-3 py-1 text-token-meta text-muted-foreground">
+                                    #{item.id}
+                                  </span>
                                 </div>
-                                <span className="shrink-0 rounded-[var(--radius-pill)] border border-border/40 bg-background/60 px-3 py-1 text-token-meta text-muted-foreground">
-                                  #{item.id}
-                                </span>
+                                {item.note && (
+                                  <p className="mt-3 line-clamp-3 text-token-body-sm leading-relaxed text-muted-foreground">
+                                    {item.note}
+                                  </p>
+                                )}
                               </div>
-                              {item.note && (
-                                <p className="mt-3 line-clamp-3 text-token-body-sm leading-relaxed text-muted-foreground">
-                                  {item.note}
-                                </p>
-                              )}
-                            </div>
-                          </RevealListItem>
-                        ))}
-                      </RevealList>
+                            ),
+                          }))}
+                        />
+                      </div>
                     )}
+                    </StateSwap>
                   </div>
                 </motion.div>
               )}
@@ -521,7 +573,7 @@ export default function MoodPage() {
             onCancel={handleCancelRecheck}
           />
         </div>
-      </div>
+      </PageScroll>
     </MainLayout>
   );
 }

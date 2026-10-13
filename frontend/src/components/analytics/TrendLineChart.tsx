@@ -12,10 +12,13 @@ import {
   ResponsiveContainer,
 } from 'recharts';
 import { useMemo } from 'react';
-import type { TrendDataPoint, UnifiedTrendDataPoint } from '@/services/api';
+import type { TrendDataPoint, UnifiedTrendDataPoint } from '@/types/analytics';
 import { CHART_CONFIG, formatChartDate } from '@/lib/analytics-config';
+import { FRAMER_MOTION } from '@/lib/motion-config';
+import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import { BaseChart } from './BaseChart';
 import { TooltipBox, TooltipTitle, TooltipDataRow } from '@/components/common/TooltipBox';
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { ArrowDownRight, ArrowUpRight, Minus, TrendingUp } from 'lucide-react';
 
 interface AggregatedUnifiedPoint {
@@ -97,6 +100,7 @@ function UnifiedTooltip({ active, payload, detailByDateMap }: UnifiedTooltipProp
 }
 
 export function TrendLineChart({ data, unifiedData = [], isLoading = false, className }: TrendLineChartProps) {
+  const { prefersReducedMotion } = useMotionPreferences();
   const chartData = useMemo<ChartDataPoint[]>(
     () =>
       unifiedData
@@ -184,7 +188,7 @@ export function TrendLineChart({ data, unifiedData = [], isLoading = false, clas
       direction: (isImproving ? 'improving' : 'worsening') as TrendDirection,
       sampleCount: windowPoints.length,
       text: `统一健康指数（近 ${windowPoints.length} 天）${scoreMovedUp ? '上升' : '下降'} ${Math.abs(delta).toFixed(1)} 分，呈${isImproving ? '改善' : '走弱'}趋势。`,
-      toneClassName: isImproving ? 'text-[color:var(--severity-low)]' : 'text-[color:var(--severity-high)]',
+      toneClassName: isImproving ? 'text-[color:var(--severity-low-ink)]' : 'text-[color:var(--severity-high-ink)]',
       icon: scoreMovedUp ? ArrowUpRight : ArrowDownRight,
     };
   }, [chartData, latest]);
@@ -203,13 +207,13 @@ export function TrendLineChart({ data, unifiedData = [], isLoading = false, clas
       <div className="mb-5 rounded-[var(--radius-xl)] border border-transparent bg-muted/25 px-4 py-3">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-token-body-sm">
           <div className="flex items-center gap-2 text-muted-foreground">
-            <TrendingUp className="h-4 w-4 text-primary" />
-            <span>筛选范围样本数 {data.length}</span>
+            <TrendingUp className="h-4 w-4 text-[color:var(--text-brand)]" />
+            <span>筛选范围样本数 <AnimatedNumber value={data.length} /></span>
           </div>
-          <div className="text-muted-foreground">量表数 {uniqueTemplates}</div>
+          <div className="text-muted-foreground">量表数 <AnimatedNumber value={uniqueTemplates} /></div>
           {latest && (
             <div className="text-muted-foreground">
-              最近一天健康指数: <span className="font-medium text-foreground">{latest.healthIndex.toFixed(1)}</span>
+              最近一天健康指数: <span className="font-medium text-foreground"><AnimatedNumber value={latest.healthIndex} decimals={1} /></span>
             </div>
           )}
           {trendSummary && (
@@ -250,7 +254,13 @@ export function TrendLineChart({ data, unifiedData = [], isLoading = false, clas
             dot={{ r: 2.8, strokeWidth: 0, fill: CHART_CONFIG.colors.primary }}
             activeDot={{ r: 4.8, strokeWidth: 0, fill: CHART_CONFIG.colors.primary }}
             connectNulls
-            isAnimationActive={false}
+            // 折线入场/刷新过渡：原本这里是 `isAnimationActive={false}`（整条线直接跳到终点）。
+            // 打开后，recharts 会在 data 变化时把折线从旧值补间到新值 —— 配合
+            // BaseChart 的 StateSwap 淡入，就是「卡片淡入 + 折线自己长出来」。
+            // reduced motion 下关掉，回到瞬时切换。
+            // duration 从 token 链推导（slowSeconds × msPerSecond = 380ms），不写字面量。
+            isAnimationActive={!prefersReducedMotion}
+            animationDuration={FRAMER_MOTION.time.slowSeconds * FRAMER_MOTION.time.msPerSecond}
           />
         </LineChart>
       </ResponsiveContainer>

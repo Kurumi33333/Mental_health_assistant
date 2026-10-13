@@ -51,7 +51,7 @@
 
 .counter[data-phase="warn"] {
   opacity: 1;
-  color: var(--severity-mid);
+  color: var(--severity-mid-ink);
 }
 
 .actions {

@@ -44,7 +44,6 @@ export const CHAT_UX = {
     board: FRAMER_MOTION.chatMotion.welcome.board,
     suggestionDelayStepMs: FRAMER_MOTION.chat.welcome.suggestionDelayStepMs,
     bubble: FRAMER_MOTION.chat.welcomeBubble,
-    physics: FRAMER_MOTION.chat.welcomePhysics,
   },
   mountMotion: {
     delayDivisor: FRAMER_MOTION.time.msPerSecond,

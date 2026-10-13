@@ -1,9 +1,11 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
 import MainLayout from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
+import { StatefulButton } from '@/components/ui/stateful-button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import {
   Dialog,
   DialogContent,
@@ -11,35 +13,39 @@ import {
   DialogTitle,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { User, Mail, Calendar, MessageSquare, ClipboardList, Eye, EyeOff } from 'lucide-react';
+import { User, Calendar, MessageSquare, ClipboardList, Eye, EyeOff, ShieldCheck, Activity, Building2, GraduationCap, Users } from 'lucide-react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/services/api';
 import { toast } from 'sonner';
 import { useForm, validators } from '@/hooks/useForm';
 import { MOTION_FOUNDATION } from '@/lib/motion-config';
+import { getSeverityTone } from '@/lib/assessment-constants';
 import { cn } from '@/lib/utils';
+import type { User as AuthUser } from '@/types/auth';
 
-import { PageHeader, EmptyState, StatCard, InfoItem, PageEntrance, EntrancePart, GlassCard, RevealList, RevealListItem } from '@/components/common';
+import { PageHeader, EmptyState, StatCard, InfoItem, PageEntrance, EntrancePart, GlassCard, LoadingState, PageScroll, StateSwap, WarmNoteIcon } from '@/components/common';
+import { Avatar } from '@/components/ui/Avatar';
+import { Timeline } from '@/components/ui/timeline';
 import { formatDate } from '@/lib/helpers';
 
-const getResultLevelBadgeStyle = (level?: string | null): React.CSSProperties => {
-  const normalized = String(level || '').toLowerCase();
-  if (!normalized) {
-    return { backgroundColor: 'hsl(var(--primary) / 0.12)', color: 'hsl(var(--primary))' };
+/**
+ * 测评历史的风险等级徽章配色。
+ *
+ * ⚠️ 入参必须是 **`severity`（归一化枚举）**，不是 `result_level`。
+ * 这里以前传的是 `result_level`（各量表自定义中文文案），而下面按英文键分组，
+ * 于是**永远匹配不上**、所有徽章都落到同一个中性米色 —— 低风险和高风险长得一模一样。
+ * 映射已收敛到 `getSeverityTone`，勿在本文件再维护第二份。
+ */
+const getResultLevelBadgeStyle = (severity?: string | null): React.CSSProperties => {
+  const tone = getSeverityTone(severity);
+  if (!tone) {
+    // 底色可以用浅色底纹，文字必须用墨色：hsl(var(--primary)) 是 #EDE1D3，当文字约 1.2:1。
+    return { backgroundColor: 'hsl(var(--primary) / 0.12)', color: 'var(--text-brand)' };
   }
 
-  const lowLevels = ['minimal', 'mild'];
-  const midLevels = ['moderate'];
-  const highLevels = ['moderately_severe', 'severe'];
-
-  let toneVar = '--severity-mid';
-  if (lowLevels.includes(normalized)) toneVar = '--severity-low';
-  if (highLevels.includes(normalized)) toneVar = '--severity-high';
-  if (midLevels.includes(normalized)) toneVar = '--severity-mid';
-
   return {
-    backgroundColor: `color-mix(in oklab, var(${toneVar}) 18%, transparent)`,
-    color: `var(${toneVar})`,
+    backgroundColor: `color-mix(in oklab, var(${tone.tone}) 18%, transparent)`,
+    color: `var(${tone.ink})`,
   };
 };
 
@@ -146,9 +152,13 @@ function EditProfileDialog({ open, onClose }: { open: boolean; onClose: () => vo
             <Button type="button" variant="outline" onClick={onClose} disabled={isSubmitting}>
               取消
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? '保存中…' : '保存'}
-            </Button>
+            <StatefulButton
+              type="submit"
+              status={isSubmitting ? 'loading' : 'idle'}
+              loadingText="保存中…"
+            >
+              保存
+            </StatefulButton>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -247,9 +257,13 @@ function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose: () =>
             <Button type="button" variant="outline" onClick={handleClose} disabled={isSubmitting}>
               取消
             </Button>
-            <Button type="submit" disabled={isSubmitting}>
-              {isSubmitting ? '提交中…' : '确认修改'}
-            </Button>
+            <StatefulButton
+              type="submit"
+              status={isSubmitting ? 'loading' : 'idle'}
+              loadingText="提交中…"
+            >
+              确认修改
+            </StatefulButton>
           </DialogFooter>
         </form>
       </DialogContent>
@@ -258,45 +272,122 @@ function ChangePasswordDialog({ open, onClose }: { open: boolean; onClose: () =>
 }
 
 // ─── 个人中心页面 ──────────────────────────────────────────────────────────────
+
+/**
+ * 账号角色 / 账号状态的中文文案。
+ *
+ * `User` 类型里这两个字段是英文枚举（`student` / `active`…），
+ * 直接渲染会把 `student`、`active` 这类内部代码露给用户。
+ * 目前只有本页用到，故就近放置；若其它页面也要用，请提到 `lib/` 收敛为唯一来源。
+ */
+const ROLE_LABELS: Record<AuthUser['role'], string> = {
+  student: '学生',
+  teacher: '教师',
+  admin: '管理员',
+};
+
+const ACCOUNT_STATUS_LABELS: Record<AuthUser['account_status'], string> = {
+  active: '正常',
+  pending: '待激活',
+  disabled: '已停用',
+};
+
 export default function ProfilePage() {
   const { user } = useAuth();
   const [editOpen, setEditOpen] = useState(false);
   const [pwOpen, setPwOpen] = useState(false);
 
-  const { data: conversations } = useQuery({
+  const { data: conversations, isLoading: conversationsLoading } = useQuery({
     queryKey: ['conversations'],
     queryFn: () => api.getConversations(),
   });
-  const { data: assessmentStats } = useQuery({
+  const { data: assessmentStats, isLoading: statsLoading } = useQuery({
     queryKey: ['assessmentStats'],
     queryFn: () => api.getAssessmentStatistics(),
   });
-  const { data: assessmentHistory } = useQuery({
+  const { data: assessmentHistory, isLoading: historyLoading } = useQuery({
     queryKey: ['assessmentHistory'],
     queryFn: () => api.getAssessmentResults(),
   });
 
+  // 个人信息来自 useAuth（本地即时可得），统计与历史来自接口。
+  // 三处查询任一在加载中就只让数据区进入加载态，避免先闪一串 0 再跳成真实值。
+  const isDataLoading = conversationsLoading || statsLoading || historyLoading;
+
   const conversationCount = conversations?.length ?? 0;
   const assessmentCount = assessmentStats?.total_assessments ?? 0;
 
+  // 测评历史的时间轴进度线需要拿到 PageScroll 的内部滚动容器（window 不滚动）。
+  const scrollRef = useRef<HTMLDivElement>(null);
+
   return (
     <MainLayout>
-      <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+      <PageScroll scrollRef={scrollRef}>
         <div className="mx-auto w-full max-w-5xl px-4 py-6">
           <PageEntrance>
             <PageHeader title="个人中心" description="查看您的个人信息和使用记录" />
 
             <div className="space-y-6">
               <EntrancePart delay={100}>
+                {/*
+                  「个人信息」卡此前是单列左对齐：卡片宽 1120px，内容只占左侧约 500px，
+                  **右半整块是空白**。而 `User` 上的 `role` / `account_status` /
+                  `department` / `grade` / `class_name` 一直都有值，却从未展示。
+                  现在改成「左身份块 + 右资料格」，把空白换成真实信息。
+                */}
                 <GlassCard title="个人信息" hover={false} className="mb-6">
-                  <div className="space-y-4">
-                    <InfoItem icon={User} label="姓名" value={user?.name || '未设置'} />
-                    <InfoItem icon={Mail} label="邮箱" value={user?.email || '未知'} />
-                    <InfoItem icon={Calendar} label="注册时间" value={formatDate(user?.created_at, 'date') || '未知'} />
+                  <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.9fr)] lg:items-center lg:gap-8">
+                    {/* 左：身份块 */}
+                    <div className="flex items-center gap-4">
+                      <Avatar name={user?.name} size="lg" icon={<User />} />
+                      <div className="min-w-0">
+                        <div className="truncate text-token-title-card font-medium text-foreground">
+                          {user?.name || '未设置'}
+                        </div>
+                        <div className="truncate text-token-meta text-[color:var(--text-tertiary)]">
+                          {user?.email || '未知'}
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* 右：资料格（院系/年级/班级 为空时不占位） */}
+                    <div className="grid gap-4 border-border/60 sm:grid-cols-2 lg:grid-cols-3 lg:border-l lg:pl-8">
+                      <InfoItem
+                        icon={Calendar}
+                        label="注册时间"
+                        value={formatDate(user?.created_at, 'date') || '未知'}
+                      />
+                      <InfoItem
+                        icon={ShieldCheck}
+                        label="账号角色"
+                        value={user ? ROLE_LABELS[user.role] : '未知'}
+                      />
+                      <InfoItem
+                        icon={Activity}
+                        label="账号状态"
+                        value={user ? ACCOUNT_STATUS_LABELS[user.account_status] : '未知'}
+                      />
+                      {user?.department ? (
+                        <InfoItem icon={Building2} label="所属院系" value={user.department} />
+                      ) : null}
+                      {user?.grade ? (
+                        <InfoItem icon={GraduationCap} label="年级" value={user.grade} />
+                      ) : null}
+                      {user?.class_name ? (
+                        <InfoItem icon={Users} label="班级" value={user.class_name} />
+                      ) : null}
+                    </div>
                   </div>
                 </GlassCard>
               </EntrancePart>
 
+              {/* 「加载中 / 已加载」是同一位置的两态，走 StateSwap 而不是硬切：
+                  否则 LoadingState 会直接消失、统计卡整块砸出来。 */}
+              <StateSwap stateKey={isDataLoading ? 'profile-usage-loading' : 'profile-usage-content'}>
+              {isDataLoading ? (
+                <LoadingState text="正在加载使用记录…" />
+              ) : (
+                <>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
                 <EntrancePart delay={200}>
                   <StatCard
@@ -321,11 +412,13 @@ export default function ProfilePage() {
                   <EntrancePart delay={400}>
                     <GlassCard title="测评历史" hover={false}>
                       {(assessmentHistory?.length ?? 0) > 0 ? (
-                        <RevealList className="space-y-3">
-                          {(assessmentHistory ?? []).map((record) => (
-                            <RevealListItem key={record.id}>
+                        <Timeline
+                          scrollContainerRef={scrollRef}
+                          entries={(assessmentHistory ?? []).map((record) => ({
+                            id: record.id,
+                            content: (
                               <div className={cn(
-                                'group flex items-center justify-between rounded-[var(--radius-xl)] border border-border/60 bg-card/40 p-4 transition-[background-color,border-color,color,box-shadow,transform] motion-duration-normal motion-ease-out hover:bg-card/65 hover:border-border/80',
+                                'group flex items-center justify-between rounded-[var(--radius-xl)] border border-border/60 bg-card/40 p-4 transition-[background-color,border-color,color,box-shadow,transform] motion-duration-normal motion-ease-out hover:bg-card/65 hover:border-border/80 hover:shadow-card-hover',
                                 MOTION_FOUNDATION.css.hover.cardSubtle.className,
                                 MOTION_FOUNDATION.css.hover.cardSubtle.hover,
                                 MOTION_FOUNDATION.css.hover.cardSubtle.active,
@@ -333,34 +426,37 @@ export default function ProfilePage() {
                               )}>
                                 <div className="flex-1">
                                   <div className={cn(
-                                    'font-semibold text-token-body-sm mb-1 group-hover:text-primary transition-colors',
+                                    'font-semibold text-token-body-sm mb-1 group-hover:text-[color:var(--text-brand)] transition-colors',
                                     MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
                                   )}>{record.template_name}</div>
-                                  <div className="text-token-meta text-muted-foreground/60 uppercase tracking-wider font-medium">
+                                  <div className="text-token-meta text-muted-foreground uppercase tracking-wider font-medium">
                                     完成时间: {formatDate(record.completed_at, 'datetime')}
                                   </div>
                                 </div>
                                 <div className="text-right ml-4">
                                   <div className={cn(
-                                    'text-xl font-semibold text-foreground transition-colors',
+                                    'text-token-display-metric-sm font-semibold text-foreground transition-colors',
                                     MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
-                                  )}>{record.total_score}</div>
+                                  )}><AnimatedNumber value={record.total_score} /></div>
                                   <div
                                     className="text-token-meta px-2 py-0.5 rounded-full font-medium"
-                                    style={getResultLevelBadgeStyle(record.result_level)}
+                                    style={getResultLevelBadgeStyle(record.severity)}
                                   >
                                     {record.result_level || '已评估'}
                                   </div>
                                 </div>
                               </div>
-                            </RevealListItem>
-                          ))}
-                        </RevealList>
+                            ),
+                          }))}
+                        />
                       ) : (
-                        <EmptyState icon={ClipboardList} title="暂无测评记录" description="完成心理测评后记录将显示在这里" />
+                        <EmptyState icon={WarmNoteIcon} title="暂无测评记录" description="完成心理测评后记录将显示在这里" />
                       )}
                 </GlassCard>
               </EntrancePart>
+                </>
+              )}
+              </StateSwap>
 
               <EntrancePart delay={500}>
                 <div className="mt-8 flex gap-4">
@@ -393,7 +489,7 @@ export default function ProfilePage() {
             </div>
           </PageEntrance>
         </div>
-      </div>
+      </PageScroll>
 
       <EditProfileDialog open={editOpen} onClose={() => setEditOpen(false)} />
       <ChangePasswordDialog open={pwOpen} onClose={() => setPwOpen(false)} />

@@ -70,6 +70,8 @@ export interface AssessmentResult {
   category?: string | null;
   total_score: number;
   result_level: string | null;
+  /** 归一化严重度代码（minimal/mild/moderate/moderately_severe/severe），配色与风险分档用它 */
+  severity: string | null;
   interpretation: string | null;
   recommendations: string[];
   completed_at: string;
@@ -92,6 +94,8 @@ export interface AssessmentHistory {
   category: string | null;
   total_score: number;
   result_level: string | null;
+  /** 归一化严重度代码，配色用它（`result_level` 是各量表自定义文案，不能用来查配色表） */
+  severity: string | null;
   completed_at: string;
 }
 

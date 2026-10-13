@@ -44,6 +44,7 @@ export interface SuggestedQuestionsResponse {
 export type StreamEventType =
   | 'message'
   | 'message_end'
+  | 'message_ids'
   | 'error'
   | 'db_error'
   | 'conversation_id'
@@ -78,10 +79,15 @@ export interface StreamMetadata {
 export interface StreamMessageEvent {
   event: StreamEventType;
   task_id?: string;
+  /** Dify 侧的消息 ID（用于拉取建议问题），注意不是本地 DB 的消息 ID */
   message_id?: string;
   conversation_id?: number;
   title?: string;
   answer?: string;
   message?: string;
   metadata?: StreamMetadata;
+  /** 本地 DB 中用户消息的自增 ID（随 conversation_id 事件一起下发） */
+  user_message_id?: number;
+  /** 本地 DB 中助手消息的自增 ID（随 message_ids 事件下发） */
+  assistant_message_id?: number;
 }

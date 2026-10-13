@@ -35,7 +35,13 @@ export interface UnifiedTrendMeta {
 }
 
 export interface LevelDistribution {
+  /** 等级文案（各量表自定义，开放集合，**只用于展示**） */
   level: string;
+  /**
+   * 等级对应的闭集枚举，用于上色。
+   * ⚠️ 与 `level` 是两回事：拿中文标签反查枚举必然落空（见 assessment-constants.ts）。
+   */
+  severity: string | null;
   count: number;
   percentage: number;
 }

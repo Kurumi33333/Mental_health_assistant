@@ -113,10 +113,24 @@
   color: var(--text-tertiary);
 }
 
-.streamingCursor {
-  margin-left: calc(var(--space-1) / 2);
+/* 流式光标：挂在最后一段文字的末尾，而不是另起一行。
+   两个历史缺陷一并修掉：
+   1) 它原本是 markdown 块级容器之后的兄弟节点，块级流布局会让它掉到独立一行；
+   2) 它原本用 --brand-primary(#EDE1D3) 压在 --msg-ai-bg(#FCFAF7) 上，对比度约 1.23:1，
+      几乎不可见。现改为跟随正文色阶的 --text-secondary（约 6:1）。
+
+   注意：.prose-wrapper 是 Typography.tsx 里的**全局**类名，在 CSS Module 中必须用
+   :global() 转义，否则会被一并哈希成 _prose-wrapper_xxx 而永远匹配不上。 */
+.streamingBubble :global(.prose-wrapper) > *:last-child::after,
+.streamingBubble :global(.prose-wrapper) > ul:last-child > li:last-child::after,
+.streamingBubble :global(.prose-wrapper) > ol:last-child > li:last-child::after {
+  content: '';
   display: inline-block;
-  color: var(--brand-primary);
+  width: 2px;
+  height: 1em;
+  margin-left: calc(var(--space-1) / 2);
+  vertical-align: -0.15em;
+  background: var(--text-secondary);
   animation: blink 1s steps(2, start) infinite;
 }
 
@@ -132,8 +146,10 @@
     transition: none;
   }
 
-  .streamingCursor {
-    display: none;
+  .streamingBubble :global(.prose-wrapper) > *:last-child::after,
+  .streamingBubble :global(.prose-wrapper) > ul:last-child > li:last-child::after,
+  .streamingBubble :global(.prose-wrapper) > ol:last-child > li:last-child::after {
+    content: none;
     animation: none;
   }
 }

@@ -13,8 +13,9 @@ import { StatsCards } from '@/components/analytics/StatsCards';
 import { TrendLineChart } from '@/components/analytics/TrendLineChart';
 import { AssessmentCard } from '@/components/assessment/AssessmentCard';
 import { AssessmentInfoBadges } from '@/components/assessment/AssessmentInfoBadges';
-import { ActionCard, Dropdown, GlassCard, InfoItem, PageHeader, StatCard, TooltipBox, TooltipDataRow, TooltipTitle } from '@/components/common';
+import { ActionCard, Dropdown, GlassCard, GlassCardInteractive, InfoItem, PageEntrance, PageHeader, StatCard, TooltipBox, TooltipDataRow, TooltipTitle, PageScroll } from '@/components/common';
 import { Button } from '@/components/ui/button';
+import { StatefulButton, type StatefulButtonStatus } from '@/components/ui/stateful-button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -24,7 +25,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { AppTooltip } from '@/components/ui/tooltip';
 import { TOKENS } from '@/generated/tokens';
 import type { Conversation } from '@/types/chat';
-import type { StatisticsOverview, TrendDataPoint } from '@/types/analytics';
+import type { LevelDistribution, StatisticsOverview, TrendDataPoint } from '@/types/analytics';
 
 type TokenSectionKey = keyof typeof TOKENS;
 type PreviewPageKey = 'auth' | 'chat' | 'assessment' | 'analytics' | 'profile' | 'admin' | 'teacher' | 'shared';
@@ -140,7 +141,6 @@ const PAGE_SHARED_DEPENDENCIES: Record<Exclude<PreviewPageKey, 'shared'>, string
     '../../components/ui/button.tsx',
     '../../components/common/TooltipBox.tsx',
     '../../components/common/StatCard.tsx',
-    '../../components/common/Skeleton.tsx',
   ],
   profile: [
     '../../components/common/PageHeader.tsx',
@@ -236,6 +236,12 @@ const MOCK_OVERVIEW: StatisticsOverview = {
   latest_date: new Date().toISOString().slice(0, 10),
   frequency_per_week: 2.6,
 };
+const MOCK_LEVEL_DISTRIBUTION: LevelDistribution[] = [
+  { level: '低风险', severity: 'minimal', count: 18, percentage: 42.9 },
+  { level: '轻度焦虑', severity: 'mild', count: 14, percentage: 33.3 },
+  { level: '中度', severity: 'moderate', count: 7, percentage: 16.7 },
+  { level: '重度', severity: 'severe', count: 3, percentage: 7.1 },
+];
 
 function getTokenGroup(tokenName: string): string {
   const parts = tokenName.split('-');
@@ -374,6 +380,35 @@ class DemoBoundary extends Component<DemoBoundaryProps, DemoBoundaryState> {
   }
 }
 
+/**
+ * StatefulButton 的交互演示。
+ *
+ * ⚠️ 必须定义在**模块作用域**：若把这段 JSX 直接写进 `render: () => …` 里，
+ * 每次重渲染都会产生一个新的组件类型，React 会卸载重建、内部状态被清空。
+ */
+function StatefulButtonDemo() {
+  const [status, setStatus] = useState<StatefulButtonStatus>('idle');
+
+  return (
+    <div className="flex flex-wrap items-center gap-3">
+      <StatefulButton
+        variant="cta"
+        status={status}
+        loadingText="处理中…"
+        successText="已完成"
+        onClick={() => {
+          setStatus('loading');
+          window.setTimeout(() => setStatus('success'), 1200);
+          window.setTimeout(() => setStatus('idle'), 2800);
+        }}
+      >
+        点击体验
+      </StatefulButton>
+      <span className="text-token-meta text-[color:var(--text-tertiary)]">当前状态：{status}</span>
+    </div>
+  );
+}
+
 const COMPONENT_SHOWCASES: ComponentShowcase[] = [
   {
     id: 'AUTH-001',
@@ -429,7 +464,7 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     modulePath: '../../components/chat/MarkdownRenderer.tsx',
     relatedModules: ['../../components/chat/ChatItem.tsx'],
     annotation: '注释：预览聊天内容排版、链接与标题层级，以及会话条目的交互外观。',
-    tokens: ['text-primary', 'text-tertiary', 'radius-lg', 'motion-duration-normal'],
+    tokens: ['--text-primary', 'text-tertiary', 'radius-lg', 'motion-duration-normal'],
     render: () => (
       <div className="space-y-3">
         <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/32 p-3">
@@ -463,7 +498,7 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     modulePath: '../../components/assessment/AssessmentCard.tsx',
     relatedModules: ['../../components/assessment/AssessmentInfoBadges.tsx'],
     annotation: '注释：量表卡片、信息徽章和主操作按钮均按统一玻璃卡协议输出。',
-    tokens: ['radius-xl', 'shadow-card', 'interaction-button-height-md', 'text-secondary'],
+    tokens: ['radius-xl', 'shadow-card', 'interaction-button-height-md', '--text-secondary'],
     render: () => (
       <div className="grid gap-3 md:grid-cols-2">
         <AssessmentCard
@@ -495,11 +530,16 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     modulePath: '../../components/analytics/AnalyticsFilters.tsx',
     relatedModules: ['../../components/analytics/StatsCards.tsx', '../../components/analytics/TrendLineChart.tsx'],
     annotation: '注释：筛选控件、统计卡片与趋势图共享同一图表域样式契约。',
-    tokens: ['shadow-card', 'radius-lg', 'motion-duration-fast', 'text-primary'],
+    tokens: ['shadow-card', 'radius-lg', 'motion-duration-fast', '--text-primary'],
     render: () => (
       <div className="space-y-4">
         <AnalyticsFilters selectedDays={30} selectedCategory="all" onDaysChange={() => {}} onCategoryChange={() => {}} />
-        <StatsCards data={MOCK_OVERVIEW} trendData={MOCK_TREND_DATA} selectedDays={30} />
+        <StatsCards
+          data={MOCK_OVERVIEW}
+          trendData={MOCK_TREND_DATA}
+          selectedDays={30}
+          levelDistribution={MOCK_LEVEL_DISTRIBUTION}
+        />
         <TrendLineChart data={MOCK_TREND_DATA} />
       </div>
     ),
@@ -511,7 +551,7 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     modulePath: '../../components/common/InfoItem.tsx',
     relatedModules: ['../../components/common/StatCard.tsx'],
     annotation: '注释：信息项与统计卡组合是个人中心主视图的统一结构。',
-    tokens: ['radius-lg', 'shadow-card', 'text-primary', 'text-tertiary'],
+    tokens: ['radius-lg', 'shadow-card', '--text-primary', 'text-tertiary'],
     render: () => (
       <div className="grid gap-3 lg:grid-cols-2">
         <Card className="p-4">
@@ -571,7 +611,7 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     modulePath: '../../components/common/GlassCard.tsx',
     relatedModules: ['../../components/ui/select.tsx'],
     annotation: '注释：教师端常用筛选和概览容器与管理端共用同一视觉协议。',
-    tokens: ['glass-bg', 'radius-xl', 'shadow-card', 'text-secondary'],
+    tokens: ['glass-bg', 'radius-xl', 'shadow-card', '--text-secondary'],
     render: () => (
       <GlassCard title="班级风险概览" description="示例：教师端筛选与概览面板" hover={false}>
         <div className="space-y-3">
@@ -627,7 +667,7 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
     modulePath: '../../components/common/TooltipBox.tsx',
     relatedModules: ['../../components/layout/Header.tsx'],
     annotation: '注释：统一提示样式与页面头部结构，保证跨页面一致。',
-    tokens: ['shadow-tooltip', 'radius-md', 'text-primary', 'text-tertiary'],
+    tokens: ['shadow-tooltip', 'radius-md', '--text-primary', 'text-tertiary'],
     render: () => (
       <div className="space-y-3">
         <div className="rounded-[var(--radius-lg)] border border-border/70 bg-[color:var(--bg-elevated)]/32 p-2">
@@ -638,6 +678,65 @@ const COMPONENT_SHOWCASES: ComponentShowcase[] = [
           <TooltipDataRow label="高风险人数" value="3" highlight />
           <TooltipDataRow label="中风险人数" value="8" />
         </TooltipBox>
+      </div>
+    ),
+  },
+  {
+    id: 'SHARED-003',
+    page: 'shared',
+    title: '卡片交互升级对比',
+    modulePath: '../../components/common/GlassCardInteractive.tsx',
+    relatedModules: ['../../components/common/GlassCard.tsx'],
+    annotation:
+      '注释：卡片 hover 的两级规范。容器卡只抬阴影不位移；可点击卡才位移 + 边框提亮，避免暗示可点击。',
+    tokens: ['radius-xl', 'shadow-card-hover', 'border-emphasis', '--text-secondary'],
+    render: () => (
+      <div className="grid gap-4 md:grid-cols-2">
+        <GlassCard title="GlassCard（容器卡）" description="hover 只抬阴影，不位移">
+          <p className="text-token-body-sm leading-relaxed text-[color:var(--text-secondary)]">
+            适合展示型容器：鼠标移入只有阴影抬升，没有位移，不会误导用户以为可以点击。
+          </p>
+        </GlassCard>
+        <GlassCardInteractive
+          title="GlassCardInteractive（可点击卡）"
+          description="2px 位移 + 阴影抬升 + 边框提亮"
+          ariaLabel="交互增强卡片示例"
+          onClick={() => toast('交互增强卡片：点击反馈正常')}
+        >
+          <p className="text-token-body-sm leading-relaxed text-[color:var(--text-secondary)]">
+            适合可点击卡片：上移 2px + 阴影抬升 + 边框提亮；Tab 聚焦显示 inset 焦点环；减少动效偏好下位移被中和。
+          </p>
+        </GlassCardInteractive>
+      </div>
+    ),
+  },
+  {
+    id: 'SHARED-004',
+    page: 'shared',
+    title: '按钮异步状态机',
+    modulePath: '../../components/ui/stateful-button.tsx',
+    relatedModules: ['../../components/ui/button.tsx'],
+    annotation:
+      '注释：状态由外部驱动（idle / loading / success），不是点击后内部 await。busy 态保持不透明 —— 它不等于「不可用」，状态交给 spinner + 文案 + aria-busy 传达。',
+    tokens: ['radius-md', 'shadow-card-hover', '--text-tertiary'],
+    render: () => (
+      <div className="space-y-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <StatefulButton variant="cta" status="idle">
+            提交
+          </StatefulButton>
+          <StatefulButton variant="cta" status="loading" loadingText="提交中…">
+            提交
+          </StatefulButton>
+          <StatefulButton variant="cta" status="success" successText="已提交">
+            提交
+          </StatefulButton>
+        </div>
+        <StatefulButtonDemo />
+        <p className="text-token-body-sm leading-relaxed text-[color:var(--text-secondary)]">
+          三态从左到右依次为 idle / loading / success。图标继承按钮自身的 currentColor，
+          因此任意 variant 都能直接用；「减少动效」偏好下宽度补间被去掉，只保留透明度过渡。
+        </p>
       </div>
     ),
   },
@@ -740,8 +839,11 @@ export default function DesignSystemPreviewPage() {
 
   return (
     <MainLayout>
-      <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-6 px-4 py-6">
+      <PageScroll>
+        <div className="mx-auto w-full max-w-7xl px-4 py-6">
+          {/* flex/gap 放在 PageEntrance 上：它渲染的是 w-full 容器 div，
+              留在外层的话 gap 会因为多了一层而失效。 */}
+          <PageEntrance className="flex flex-col gap-6">
           <PageHeader
             title="Design System Preview"
             description="基于 Style Dictionary Token 的全组件加载、分页面分类预览与样式调试台（Admin）"
@@ -1055,8 +1157,9 @@ export default function DesignSystemPreviewPage() {
               </GlassCard>
             </div>
           )}
+          </PageEntrance>
         </div>
-      </div>
+      </PageScroll>
     </MainLayout>
   );
 }

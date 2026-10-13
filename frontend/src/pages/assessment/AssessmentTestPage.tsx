@@ -1,10 +1,11 @@
 import { Link, useParams } from 'react-router-dom';
 import MainLayout from '@/components/layout/MainLayout';
 import { Button } from '@/components/ui/button';
-import { ChevronLeft, FileQuestion } from 'lucide-react';
+import { StatefulButton } from '@/components/ui/stateful-button';
+import { ChevronLeft } from 'lucide-react';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { useAssessment } from '@/hooks';
-import { EmptyState, LoadingState, QuestionFlowCard } from '@/components/common';
+import { EmptyState, LoadingState, PageEntrance, QuestionFlowCard, PageScroll, WarmQuestionIcon } from '@/components/common';
 
 export default function AssessmentTestPage() {
   const { templateId } = useParams<{ templateId: string }>();
@@ -15,9 +16,7 @@ export default function AssessmentTestPage() {
   if (assessment.isLoading) {
     return (
       <MainLayout>
-        <div className="flex-1 flex items-center justify-center">
-          <LoadingState />
-        </div>
+        <LoadingState text="正在加载量表…" />
       </MainLayout>
     );
   }
@@ -27,7 +26,7 @@ export default function AssessmentTestPage() {
       <MainLayout>
         <div className="flex h-full items-center justify-center px-4 py-6">
           <EmptyState
-            icon={FileQuestion}
+            icon={WarmQuestionIcon}
             title="量表不存在或题目加载失败"
             description="请返回量表列表后重新选择测评。"
             action={(
@@ -45,8 +44,9 @@ export default function AssessmentTestPage() {
 
   return (
     <MainLayout>
-      <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+      <PageScroll>
         <div className="mx-auto w-full max-w-3xl px-4 py-6">
+          <PageEntrance>
           <div className="mb-6 flex items-center justify-between">
             <Button variant="ghost" onClick={assessment.handleNavigateBack} size="sm">
               <ChevronLeft className="w-4 h-4 mr-2" />
@@ -72,13 +72,15 @@ export default function AssessmentTestPage() {
             previousDisabled={assessment.currentQuestionIndex === 0}
             footerHint="选择后会自动进入下一题"
             footerAction={assessment.isLastQuestion ? (
-              <Button
+              <StatefulButton
                 variant="cta"
                 onClick={assessment.handleConfirmSubmit}
-                disabled={!assessment.allAnswered || assessment.isSubmitting}
+                disabled={!assessment.allAnswered}
+                status={assessment.isSubmitting ? 'loading' : 'idle'}
+                loadingText="提交中…"
               >
-                {assessment.isSubmitting ? '提交中...' : '提交测评'}
-              </Button>
+                提交测评
+              </StatefulButton>
             ) : undefined}
           />
 
@@ -94,8 +96,9 @@ export default function AssessmentTestPage() {
             onConfirm={assessment.handleConfirmAction}
             onCancel={assessment.handleCancelAction}
           />
+          </PageEntrance>
         </div>
-      </div>
+      </PageScroll>
     </MainLayout>
   );
 }

@@ -11,7 +11,7 @@
 
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { api } from '@/services/api';
-import type { Conversation } from '@/services/api';
+import type { Conversation } from '@/types/chat';
 
 const CHAT_STATE_DEBUG = import.meta.env.DEV;
 
@@ -141,19 +141,27 @@ export function useChatState(): UseChatStateResult {
   // 使用 Set 做幂等保护：防止同一 ID 的删除请求在 StrictMode 或并发场景下被重复提交
   const deletingIdsRef = useRef<Set<number>>(new Set());
 
+  // 同步持有最新会话列表，供 handleDeleteConversation 读取。
+  // 用 ref 而不是把 conversations 放进依赖数组，避免每次列表变动都重建回调。
+  const conversationsRef = useRef<Conversation[]>(conversations);
+  useEffect(() => {
+    conversationsRef.current = conversations;
+  }, [conversations]);
+
   const handleDeleteConversation = useCallback(async (conversationId: number) => {
     // 幂等保护：已在处理中则直接跳过
     if (deletingIdsRef.current.has(conversationId)) return;
     deletingIdsRef.current.add(conversationId);
 
-    // 乐观更新：立即从列表移除，保存备份用于失败回滚
-    let previousList: Conversation[] = [];
-    setConversations((prev) => {
-      previousList = prev;
-      // 如果已不在列表中（被先前的乐观更新移除），跳过重复操作
-      if (!prev.some((c) => c.id === conversationId)) return prev;
-      return prev.filter((c) => c.id !== conversationId);
-    });
+    // 记录被删会话及其位置，供失败时「原位插回」。
+    // 注意：不要保存整份旧快照再整体覆盖——删除请求进行期间用户可能新建/重命名/
+    // 置顶了其它会话，用旧快照覆盖会把这些改动一并抹掉（丢失更新）。
+    const snapshot = conversationsRef.current;
+    const removedIndex = snapshot.findIndex((c) => c.id === conversationId);
+    const removedConversation = removedIndex === -1 ? undefined : snapshot[removedIndex];
+
+    // 乐观更新：立即从列表移除
+    setConversations((prev) => prev.filter((c) => c.id !== conversationId));
 
     const previousCurrent = currentConversation;
     if (currentConversation?.id === conversationId) {
@@ -164,8 +172,15 @@ export function useChatState(): UseChatStateResult {
       await api.deleteConversation(conversationId);
     } catch (error) {
       console.error('删除会话失败:', error);
-      // API 失败 → 恢复本地列表和选中的会话
-      setConversations(previousList);
+      // 仅把这一条插回原位置，保留期间发生的其它改动
+      if (removedConversation) {
+        setConversations((prev) => {
+          if (prev.some((c) => c.id === conversationId)) return prev;
+          const next = [...prev];
+          next.splice(Math.min(removedIndex, next.length), 0, removedConversation);
+          return next;
+        });
+      }
       if (previousCurrent?.id === conversationId) {
         setCurrentConversationState(previousCurrent);
       }

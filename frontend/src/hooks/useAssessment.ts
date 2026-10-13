@@ -14,7 +14,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '@/services/api';
-import type { AssessmentTemplateDetail, AssessmentSubmit, AssessmentQuestion } from '@/services/api';
+import type { AssessmentTemplateDetail, AssessmentSubmit, AssessmentQuestion } from '@/types/assessment';
 import { toast } from 'sonner';
 import { useQuery } from '@tanstack/react-query';
 import { useStepQuestionFlow } from './useStepQuestionFlow';

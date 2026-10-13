@@ -6,9 +6,10 @@
  */
 
 import MainLayout from '@/components/layout/MainLayout';
+import { LoadingState, PageEntrance } from '@/components/common';
 import { useChatState } from '@/hooks';
 import { Component, lazy, Suspense, useCallback, useEffect, useState, type ReactNode } from 'react';
-import type { Conversation } from '@/services/api';
+import type { Conversation } from '@/types/chat';
 import { ChatRuntimeProvider } from '@/components/chat/ChatRuntimeProvider';
 
 const CHAT_PAGE_DEBUG = import.meta.env.DEV;
@@ -74,15 +75,13 @@ export default function ChatPage() {
     });
   }, [chat.conversations.length, chat.currentConversation?.id, chat.isLoadingConversations, suggestedQuestions.length, threadKey]);
 
-  const sidebarFallback = (
-    <div className="h-full w-full bg-muted/35 transition-opacity motion-duration-normal motion-ease-out opacity-100" />
-  );
+  // 侧栏分两段加载：① chunk 未到（本处 Suspense 兜底）② 数据未到（ConversationList 内部）。
+  // ② 段刻意不给形状占位（原骨架行高与真实会话卡对不上，数据到达时列表会「缩一下」），
+  // 改由内容自己淡入。因此这里只负责 ① 段，用 inline 档位的 LoadingState。
+  const sidebarFallback = <LoadingState fill="inline" />;
 
-  const threadFallback = (
-    <div className="text-token-body h-full w-full flex items-center justify-center text-muted-foreground">
-      正在加载聊天模块...
-    </div>
-  );
+  // 主区 fallback 也走统一的 LoadingState，不再是一段没有指示器的裸文字。
+  const threadFallback = <LoadingState text="正在加载聊天模块…" />;
 
   // 使用状态维护稳定 threadKey，避免在 render 期读写 ref 触发 lint。
   const handleSelectConversation = useCallback((conversation: Conversation | null) => {
@@ -123,7 +122,11 @@ export default function ChatPage() {
           </Suspense>
         }
       >
-        <div className="relative flex min-h-0 flex-1 overflow-hidden">
+        {/* 入场动画只包聊天主区，不包侧栏（侧栏有自己的 transform 滑入）。
+            className 必须原样保留 flex-1 / min-h-0 / relative：
+            PageEntrance 渲染的是 w-full 容器 div，它就是 MainLayout 内容区
+            （flex 列）的直接子元素，丢掉 flex-1 高度会塌。 */}
+        <PageEntrance className="relative flex min-h-0 flex-1 overflow-hidden">
           <div
             aria-hidden="true"
             className="pointer-events-none absolute inset-x-0 top-0 z-10 h-28 rounded-none border-b md:h-32 bg-gradient-to-b from-background to-transparent"
@@ -141,7 +144,7 @@ export default function ChatPage() {
               />
             </Suspense>
           </ChatThreadErrorBoundary>
-        </div>
+        </PageEntrance>
       </MainLayout>
     </ChatRuntimeProvider>
   );

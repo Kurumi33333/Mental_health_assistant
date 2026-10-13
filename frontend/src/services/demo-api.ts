@@ -189,11 +189,11 @@ const templates: AssessmentTemplateDetail[] = [
 ];
 
 let assessmentHistory: AssessmentHistory[] = [
-  { id: 505, template_id: 2, template_name: 'GAD-7 焦虑状态筛查', category: '焦虑', total_score: 7, result_level: '轻度', completed_at: timestamp(2, 19) },
-  { id: 504, template_id: 1, template_name: 'PHQ-9 抑郁情绪筛查', category: '情绪', total_score: 5, result_level: '轻度', completed_at: timestamp(7, 20) },
-  { id: 503, template_id: 3, template_name: '学习压力快速评估', category: '压力', total_score: 6, result_level: '中等', completed_at: timestamp(14, 18) },
-  { id: 502, template_id: 2, template_name: 'GAD-7 焦虑状态筛查', category: '焦虑', total_score: 4, result_level: '较低', completed_at: timestamp(22, 14) },
-  { id: 501, template_id: 1, template_name: 'PHQ-9 抑郁情绪筛查', category: '情绪', total_score: 3, result_level: '较低', completed_at: timestamp(30, 11) },
+  { id: 505, template_id: 2, template_name: 'GAD-7 焦虑状态筛查', category: '焦虑', total_score: 7, result_level: '轻度', severity: 'mild', completed_at: timestamp(2, 19) },
+  { id: 504, template_id: 1, template_name: 'PHQ-9 抑郁情绪筛查', category: '情绪', total_score: 5, result_level: '轻度', severity: 'mild', completed_at: timestamp(7, 20) },
+  { id: 503, template_id: 3, template_name: '学习压力快速评估', category: '压力', total_score: 6, result_level: '中等', severity: 'moderate', completed_at: timestamp(14, 18) },
+  { id: 502, template_id: 2, template_name: 'GAD-7 焦虑状态筛查', category: '焦虑', total_score: 4, result_level: '较低', severity: 'minimal', completed_at: timestamp(22, 14) },
+  { id: 501, template_id: 1, template_name: 'PHQ-9 抑郁情绪筛查', category: '情绪', total_score: 3, result_level: '较低', severity: 'minimal', completed_at: timestamp(30, 11) },
 ];
 
 let moodCheckins: MoodCheckin[] = [0, 1, 2, 4, 5, 6, 8].map((daysAgo, index) => ({
@@ -301,9 +301,9 @@ function getAnalytics(): AnalyticsData {
       score_formula: 'Demo normalized index',
     },
     level_distribution: [
-      { level: '较低', count: 2, percentage: 28.6 },
-      { level: '轻度', count: 4, percentage: 57.1 },
-      { level: '中等', count: 1, percentage: 14.3 },
+      { level: '较低', severity: 'minimal', count: 2, percentage: 28.6 },
+      { level: '轻度', severity: 'mild', count: 4, percentage: 57.1 },
+      { level: '中等', severity: 'moderate', count: 1, percentage: 14.3 },
     ],
     category_comparison: [
       { category: '情绪', template_name: 'PHQ-9', average_score: 4.3, count: 3, latest_score: 5 },
@@ -368,6 +368,8 @@ function makeAssessmentResult(data: AssessmentSubmit): AssessmentResult {
   const template = templates.find((item) => item.id === data.template_id) ?? templates[0];
   const total_score = data.answers.reduce((sum, item) => sum + item.answer_value, 0);
   const result_level = total_score <= 4 ? '较低' : total_score <= 9 ? '轻度' : total_score <= 14 ? '中度' : '偏高';
+  // 与 result_level 同门槛的归一化枚举（真实后端由 scoring_rules.levels 决定）。
+  const severity = total_score <= 4 ? 'minimal' : total_score <= 9 ? 'mild' : total_score <= 14 ? 'moderate' : 'severe';
   return {
     id: nextAssessmentId++,
     user_id: DEMO_USER.id,
@@ -376,6 +378,7 @@ function makeAssessmentResult(data: AssessmentSubmit): AssessmentResult {
     category: template.category,
     total_score,
     result_level,
+    severity,
     interpretation: '当前结果用于自我观察，不构成医学诊断。',
     recommendations: ['保持规律作息和稳定的日常节奏', '记录近期压力事件与情绪变化', '如持续影响学习生活，可主动寻求专业支持'],
     completed_at: nowIso(),
@@ -455,6 +458,7 @@ export async function demoRequest<T>(path: string, options: DemoRequestOptions =
       category: result.category ?? null,
       total_score: result.total_score,
       result_level: result.result_level,
+      severity: result.severity,
       completed_at: result.completed_at,
     }, ...assessmentHistory];
     return result as T;
@@ -600,6 +604,15 @@ export async function demoSendMessageStream(
     created_at: nowIso(),
   };
   messagesByConversation[conversationId] = [...(messagesByConversation[conversationId] ?? []), userMessage, assistantMessage];
+
+  // 与真实后端保持一致：流末尾下发本地消息 ID，
+  // 供前端把乐观插入的临时消息 ID 对齐为真实 ID（见 ChatRuntimeProvider.remapMessageId）
+  onMessage({
+    event: 'message_ids',
+    conversation_id: conversationId,
+    user_message_id: userMessage.id,
+    assistant_message_id: assistantMessage.id,
+  });
 }
 
 export const DEMO_STOP_RESPONSE: StopMessageResponse = { result: 'stopped' };

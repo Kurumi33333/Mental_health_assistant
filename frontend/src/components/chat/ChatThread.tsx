@@ -200,7 +200,7 @@ export function ChatThread({ suggestedQuestions = [] }: ChatThreadProps) {
                 variant="outline"
                 size="icon"
                 className={cn(
-                  'absolute -top-14 left-1/2 h-10 w-10 -translate-x-1/2 rounded-[var(--radius-pill)] border-border/70 bg-card/80 text-foreground shadow-[var(--shadow-card)] disabled:invisible',
+                  'absolute -top-14 left-1/2 h-10 w-10 -translate-x-1/2 rounded-[var(--radius-pill)] border-border/70 bg-card/80 text-foreground shadow-card disabled:invisible',
                   MOTION_FOUNDATION.css.hover.floatingButton.className,
                   MOTION_FOUNDATION.css.hover.floatingButton.hover,
                   MOTION_FOUNDATION.css.hover.floatingButton.active,

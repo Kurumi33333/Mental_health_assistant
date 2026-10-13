@@ -46,12 +46,12 @@ export function AssessmentCard({
 }: AssessmentCardProps) {
   return (
     <CometCard className={cn('h-full', className)}>
-      <div className="rounded-[var(--radius-xl)] border bg-card p-6 flex flex-col h-full group">
+      <div className="rounded-[var(--radius-xl)] border bg-card p-6 flex flex-col h-full group transition-[box-shadow,border-color] motion-duration-normal motion-ease-out hover:border-[color:var(--border-emphasis)] hover:shadow-card-hover">
         {/* 顶部：分类图标和标题 */}
         <header className="flex items-start gap-4 mb-4">
           {categoryIcon && (
             <div className={cn(
-              'flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-[var(--radius-lg)] bg-primary/10 text-2xl',
+              'flex-shrink-0 flex items-center justify-center w-10 h-10 rounded-[var(--radius-lg)] bg-primary/10 text-token-icon-md',
               MOTION_FOUNDATION.css.hover.cardSubtle.className,
               MOTION_FOUNDATION.css.hover.cardSubtle.hover,
               MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
@@ -61,7 +61,7 @@ export function AssessmentCard({
           )}
           <div className="flex-1 min-w-0 mt-1">
             <h3 className={cn(
-              'truncate text-lg font-semibold text-foreground/90 transition-transform motion-duration-normal motion-ease-out group-hover:-translate-y-px',
+              'truncate text-token-title-card font-semibold text-foreground/90 transition-transform motion-duration-normal motion-ease-out group-hover:-translate-y-px',
               MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
             )}>
               {title}
@@ -69,8 +69,14 @@ export function AssessmentCard({
           </div>
         </header>
 
-        {/* 描述 - 限制2行，保证高度一致性 */}
-        <p className="mb-6 line-clamp-2 text-token-body-sm leading-relaxed text-muted-foreground/80 flex-shrink-0">
+        {/*
+          描述限 3 行（原来是 2 行），并**固定预留 3 行高度**。
+          - 后端下发的描述是 26–52 个汉字，最小卡宽 320px、`p-6` 后正文可用约 272px，
+            14px 字号一行约 19 字 → 52 字的 PHQ-9 会被截成「…用于评估过去两周内…」。
+          - `min-h` 用 `em`（3 × `leading-relaxed` 1.625 = 4.875em）而不是 px，
+            这样它跟着字号 token 走；若不预留，同排卡片里描述 2 行 / 3 行的徽章行会错位。
+        */}
+        <p className="mb-6 line-clamp-3 min-h-[4.875em] text-token-body-sm leading-relaxed text-muted-foreground flex-shrink-0">
           {description}
         </p>
 

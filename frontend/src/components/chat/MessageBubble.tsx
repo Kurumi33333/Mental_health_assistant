@@ -47,7 +47,7 @@ const ACTION_BAR_BUTTON_CLASS_NAME = cn(
 
 const FEEDBACK_POSITIVE_BUTTON_CLASS_NAME = cn(
   ACTION_BAR_BUTTON_CLASS_NAME,
-  'data-[submitted]:text-[color:var(--severity-low)]',
+  'data-[submitted]:text-[color:var(--severity-low-ink)]',
 );
 
 const FEEDBACK_NEGATIVE_BUTTON_CLASS_NAME = cn(
@@ -65,6 +65,12 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
   const isAssistant = role === 'assistant';
   const isStreaming = isAssistant && messageStatus === 'running';
   const hasRenderedAssistantContent = isAssistant && messagePartCount > 0;
+  /**
+   * 流式光标只在「助手消息 + 正在运行 + 是最后一条 + 已有正文」时出现。
+   * 光标本体由 CSS 的 ::after 挂在最后一段文字末尾（见 MessageBubble.module.css），
+   * 这里只负责把标记类挂到气泡上。
+   */
+  const showStreamingCursor = isStreaming && isLast && hasRenderedAssistantContent;
 
   const rowClassName = [
     styles.row,
@@ -81,6 +87,7 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
     isAssistant ? styles.assistantBubble : styles.userBubble,
     crisisLevel === 'high' ? styles.crisisHigh : '',
     crisisLevel === 'medium' ? styles.crisisMedium : '',
+    showStreamingCursor ? styles.streamingBubble : '',
   ]
     .filter(Boolean)
     .join(' ');
@@ -108,12 +115,6 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
                   Empty: AssistantThinkingInline,
                 }}
               />
-
-              {isStreaming && isLast && hasRenderedAssistantContent ? (
-                <span className={styles.streamingCursor} aria-hidden>
-                  |
-                </span>
-              ) : null}
             </div>
 
           </div>
@@ -122,12 +123,6 @@ const MessageBubble: FC<MessageBubbleProps> = ({ role, className }) => {
             <div className={`${styles.userText} chat-message-text`}>
               <MessagePrimitive.Content />
             </div>
-
-            {isStreaming && isLast && hasRenderedAssistantContent ? (
-              <span className={styles.streamingCursor} aria-hidden>
-                |
-              </span>
-            ) : null}
 
             <ActionBarPrimitive.Root
               hideWhenRunning

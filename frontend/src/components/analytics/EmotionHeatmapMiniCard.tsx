@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react';
 import { CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react';
-import type { TrendDataPoint } from '@/services/api';
+import type { TrendDataPoint } from '@/types/analytics';
 import { cn } from '@/lib/utils';
 import { getHeatmapLevelByScore } from '@/lib/analytics-config';
 import { MOTION_FOUNDATION } from '@/lib/motion-config';
 import { GlassCard } from '@/components/common';
+import { HeatmapLegend } from './HeatmapLegend';
 
 interface EmotionHeatmapMiniCardProps {
   data: TrendDataPoint[];
@@ -122,7 +124,7 @@ export function EmotionHeatmapMiniCard({ data, days, className }: EmotionHeatmap
         <div className="mb-3 flex items-start justify-between gap-3">
           <div
             className={cn(
-              'inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-primary/15 text-primary group-hover:bg-primary/25',
+              'inline-flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-[var(--radius-lg)] bg-primary/15 text-[color:var(--text-brand)] group-hover:bg-primary/25',
               MOTION_FOUNDATION.css.hover.cardSubtle.className,
               MOTION_FOUNDATION.css.hover.cardSubtle.groupActive,
             )}
@@ -148,7 +150,15 @@ export function EmotionHeatmapMiniCard({ data, days, className }: EmotionHeatmap
           </Button>
           <div className="text-center">
             <div className="text-token-meta font-semibold text-foreground">{selectedMonth?.label ?? '-'}</div>
-            <div className="text-token-meta text-muted-foreground">{selectedMonth ? `${activeDays} 天有记录` : '-'}</div>
+            <div className="text-token-meta text-muted-foreground">
+              {selectedMonth ? (
+                <>
+                  <AnimatedNumber value={activeDays} /> 天有记录
+                </>
+              ) : (
+                '-'
+              )}
+            </div>
           </div>
           <Button
             type="button"
@@ -164,7 +174,7 @@ export function EmotionHeatmapMiniCard({ data, days, className }: EmotionHeatmap
 
         <div className="mb-1 grid grid-cols-7 justify-items-center gap-1">
           {WEEKDAY_LABELS.map((label) => (
-            <div key={label} className="w-4 text-center text-token-meta leading-none text-muted-foreground/85">
+            <div key={label} className="w-4 text-center text-token-meta leading-none text-muted-foreground">
               {label}
             </div>
           ))}
@@ -195,6 +205,15 @@ export function EmotionHeatmapMiniCard({ data, days, className }: EmotionHeatmap
               tooltip={`${cell.key} ${cell.score === null ? '无数据' : `${cell.score} 分`}`}
             />
           ))}
+        </div>
+
+        {/*
+          色阶说明。此前这张卡**完全没有图例** —— 一片浅色格子对用户毫无意义，
+          同时卡片底部还留着约 45px 空白。补上图例一举两得：
+          既解释了颜色含义，又让卡片内容触底（`mt-auto` 把它钉在底部）。
+        */}
+        <div className="mt-auto pt-4">
+          <HeatmapLegend compact />
         </div>
       </CardContent>
     </GlassCard>

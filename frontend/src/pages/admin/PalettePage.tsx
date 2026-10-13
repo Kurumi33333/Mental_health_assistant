@@ -3,7 +3,7 @@ import { ArrowLeft, Download, RotateCcw, Save } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import MainLayout from '@/components/layout/MainLayout';
-import { GlassCard, PageHeader } from '@/components/common';
+import { GlassCard, PageEntrance, PageHeader, PageScroll } from '@/components/common';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -37,8 +37,9 @@ export default function PalettePage() {
 
   return (
     <MainLayout>
-      <div className="h-full w-full overflow-y-auto overflow-x-hidden [scrollbar-gutter:stable]">
+      <PageScroll>
       <div className="mx-auto w-full max-w-6xl px-4 py-6">
+        <PageEntrance>
         <div className="mb-4">
           <Button asChild variant="ghost">
             <Link to="/chat">
@@ -115,8 +116,8 @@ export default function PalettePage() {
 
           <GlassCard title="实时预览" hover={false} contentClassName="space-y-4">
             <div className="rounded-[var(--radius-xl)] border border-border/60 bg-card p-5" style={previewStyle}>
-              <div className="rounded-[var(--radius-lg)] border px-4 py-4" style={{ backgroundColor: 'var(--card)', borderColor: 'var(--border-default)' }}>
-                <h3 className="text-lg font-semibold" style={{ color: 'var(--text-primary)' }}>预览卡片</h3>
+              <div className="rounded-[var(--radius-lg)] border px-4 py-4" style={{ backgroundColor: 'hsl(var(--card))', borderColor: 'var(--border-default)' }}>
+                <h3 className="text-token-title-card font-semibold" style={{ color: 'var(--text-primary)' }}>预览卡片</h3>
                 <p className="mt-2 text-token-body-sm" style={{ color: 'var(--text-secondary)' }}>
                   当前预览仅作用于本页，方便你快速比较主题色、次主题色与 hover 色。
                 </p>
@@ -152,13 +153,22 @@ export default function PalettePage() {
                 </div>
               </div>
 
-              <div className="rounded-[var(--radius-lg)] border px-4 py-4" style={{ backgroundColor: 'var(--background)', borderColor: 'var(--border-default)' }}>
+              <div className="rounded-[var(--radius-lg)] border px-4 py-4" style={{ backgroundColor: 'hsl(var(--background))', borderColor: 'var(--border-default)' }}>
                 <div className="text-token-meta" style={{ color: 'var(--text-tertiary)' }}>文字层级</div>
                 <div className="mt-2 text-token-body-sm" style={{ color: 'var(--text-primary)' }}>主文字用于标题与重点信息</div>
                 <div className="mt-1 text-token-body-sm" style={{ color: 'var(--text-secondary)' }}>次文字用于说明与辅助内容</div>
                 <div className="mt-1 text-token-meta" style={{ color: 'var(--text-tertiary)' }}>弱文字用于 meta 与提示</div>
                 <div className="mt-4 rounded-[var(--radius-md)] border px-3 py-3" style={{ borderColor: 'var(--border-default)', backgroundColor: 'var(--brand-subtle)' }}>
-                  <div className="text-token-body-sm font-medium" style={{ color: 'var(--brand-primary)' }}>品牌 / 边框 / 弱化背景预览</div>
+                  {/* --brand-primary(#EDE1D3) 是**底纹色**，当正文颜色用对比度只有 ~1.1:1。
+                      预览一个底纹色应该用色块，不能用它来渲染文字。 */}
+                  <div className="flex items-center gap-2">
+                    <span
+                      aria-hidden="true"
+                      className="inline-block h-4 w-4 flex-shrink-0 rounded-[var(--radius-xs)] border"
+                      style={{ backgroundColor: 'var(--brand-primary)', borderColor: 'var(--border-default)' }}
+                    />
+                    <span className="text-token-body-sm font-medium" style={{ color: 'var(--text-primary)' }}>品牌 / 边框 / 弱化背景预览</span>
+                  </div>
                   <div className="mt-1 text-token-meta" style={{ color: 'var(--text-secondary)' }}>用于品牌强调、hover 弱背景与边框观感检查</div>
                 </div>
               </div>
@@ -169,8 +179,9 @@ export default function PalettePage() {
             </div>
           </GlassCard>
         </div>
+        </PageEntrance>
       </div>
-      </div>
+      </PageScroll>
     </MainLayout>
   );
 }

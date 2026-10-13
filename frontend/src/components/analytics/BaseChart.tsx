@@ -10,7 +10,7 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/lib/utils';
 import { CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { LoadingState, EmptyState, GlassCard } from '@/components/common';
+import { LoadingState, EmptyState, GlassCard, StateSwap } from '@/components/common';
 import { CHART_CONFIG } from '@/lib/analytics-config';
 
 interface BaseChartProps {
@@ -38,7 +38,7 @@ export function BaseChart({
       hover={false}
     >
       <CardHeader className="pb-3">
-        <CardTitle className="text-lg font-semibold text-foreground">
+        <CardTitle className="text-token-title-card font-semibold text-foreground">
           {title}
         </CardTitle>
         {description && (
@@ -48,23 +48,28 @@ export function BaseChart({
         )}
       </CardHeader>
       <CardContent className="pt-2">
-        {isLoading ? (
-          <div 
-            className="flex items-center justify-center" 
-            style={{ minHeight: CHART_CONFIG.container.minHeight }}
-          >
-            <LoadingState text="加载图表数据..." size="sm" />
-          </div>
-        ) : isEmpty ? (
-          <div 
-            className="flex items-center justify-center" 
-            style={{ minHeight: CHART_CONFIG.container.minHeight }}
-          >
-            <EmptyState title={emptyText} description="完成测评后即可查看数据分析" />
-          </div>
-        ) : (
-          children
-        )}
+        {/* 图表卡片的「加载 / 空 / 有数据」三态同位置切换统一走 StateSwap。
+            所有用 BaseChart 的图表卡片（趋势折线、热力图…）自动获得一致的淡入淡出，
+            不再出现「转圈直接消失、图表直接砸出来」的硬切。 */}
+        <StateSwap stateKey={isLoading ? 'chart-loading' : isEmpty ? 'chart-empty' : 'chart-content'}>
+          {isLoading ? (
+            <div
+              className="flex items-center justify-center"
+              style={{ minHeight: CHART_CONFIG.container.minHeight }}
+            >
+              <LoadingState fill="inline" text="正在加载图表数据…" size="sm" />
+            </div>
+          ) : isEmpty ? (
+            <div
+              className="flex items-center justify-center"
+              style={{ minHeight: CHART_CONFIG.container.minHeight }}
+            >
+              <EmptyState title={emptyText} description="完成测评后即可查看数据分析" />
+            </div>
+          ) : (
+            children
+          )}
+        </StateSwap>
       </CardContent>
     </GlassCard>
   );

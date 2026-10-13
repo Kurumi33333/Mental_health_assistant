@@ -33,8 +33,9 @@ export const RESULT_LEVELS = {
   },
   moderately_severe: {
     label: '中重度',
-    color: 'var(--severity-mid)',
-    bgColor: 'color-mix(in srgb, var(--severity-mid) 16%, var(--background) 84%)',
+    color: COLORS.attention.main,
+    // --background 是 HSL 三元组，color-mix 里必须包 hsl()，否则整条颜色非法被丢弃
+    bgColor: 'color-mix(in srgb, var(--severity-mid) 16%, hsl(var(--background)) 84%)',
     description: '需要干预'
   },
   severe: {

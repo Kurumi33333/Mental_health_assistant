@@ -1,7 +1,9 @@
 import { createContext, useContext, useState, useEffect, type ReactNode } from 'react';
 import { api } from '@/services/api';
+// 演示用户是同步消费的（useState 初始化 + logout 回退），无法改成动态 import；
+// 而 DEMO_MODE 是构建期常量，正常构建里这些引用会被摇掉，不会把演示数据带进产物。
 import { DEMO_USER } from '@/services/demo-api';
-import type { User } from '@/services/api';
+import type { User } from '@/types/auth';
 
 const DEMO_MODE = import.meta.env.VITE_DEMO_MODE === 'true';
 
