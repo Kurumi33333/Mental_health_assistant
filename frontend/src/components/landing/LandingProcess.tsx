@@ -3,6 +3,8 @@ import { useRef, useState } from 'react';
 import { gsap, SCROLL_EASE, SplitText, useGSAP } from '@/lib/landing-scroll';
 import { cn } from '@/lib/utils';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
+import { ProcessVisual, type ProcessVisualKind } from './LandingProcessVisuals';
+import { enterProcessVisual } from './landing-process-visual-motion';
 
 import './landing-process.css';
 
@@ -48,115 +50,34 @@ import './landing-process.css';
  * ⚠️ 描述也拆 `chars` 而不是 `lines`：`lines` 的分割结果绑定当时的宽度，窗口一改宽度
  *    行就错位（要修得配 `autoSplit` 重建整条时间轴）；`chars` 是 inline 级别的元素，
  *    宽度变了自然重排，天然抗 resize。
+ *
+ * ── 右侧视觉（2026-10-13）──────────────────────────────────────────────────
+ * 三块示意（对话 / 量表结果 / 趋势）原来只是静态图，现在是「跟着滚动长出来」：
+ * 气泡按 `back.out` 弹出、长条 `scaleX` 长出去、折线描边画出来、圆点逐个弹出、
+ * 分数从 0 滚上去。**全部挂在本文件这条 scrub 轴上**（`enterProcessVisual`），
+ * 所以和左栏文字永远同步、往回滚一起倒放。
+ * 另外三块各带一个**常驻循环**（打字点跳动 / 高光扫过 / 光晕呼吸），
+ * 那是连续量、不能挂 scrub 轴，由 `LandingProcessVisuals.tsx` 的 `ProcessVisual`
+ * 靠 `live` 开关启停 —— 详见该文件顶部说明。
  */
 
-/* ── 步骤 01 的视觉：对话示意 ───────────────────────────────── */
-function ChatPreview() {
-  return (
-    <div className="space-y-2.5" aria-hidden>
-      <div className="ml-auto w-[80%] rounded-[var(--radius-bubble)] bg-[color:var(--surface-bg-hover)] px-3.5 py-2.5 text-token-chat-bubble leading-[1.65] text-[color:var(--text-primary)]">
-        最近总是睡不好，白天也没精神
-      </div>
-      <div className="w-[90%] rounded-[var(--radius-bubble-ai)] border border-border bg-card px-3.5 py-2.5 text-token-chat-bubble leading-[1.65] text-[color:var(--text-secondary)]">
-        听起来这段时间挺消耗的。这种状态大概持续多久了？
-      </div>
-      <div className="ml-auto w-[62%] rounded-[var(--radius-bubble)] bg-[color:var(--surface-bg-hover)] px-3.5 py-2.5 text-token-chat-bubble leading-[1.65] text-[color:var(--text-primary)]">
-        差不多两三周了
-      </div>
-    </div>
-  );
-}
+/* 三块右侧视觉示意（对话 / 量表结果 / 趋势）见 `LandingProcessVisuals.tsx`。
+   抽出去是因为它们各自带一整套入场 + 常驻循环，留在这里会把「滚动编排」淹掉。 */
 
-/* ── 步骤 02 的视觉：量表结果示意 ───────────────────────────── */
-function ScorePreview() {
-  return (
-    <div aria-hidden>
-      <div className="flex items-baseline gap-2">
-        <span className="font-content text-token-display-score font-medium leading-none tabular-nums text-[color:var(--text-primary)]">
-          6
-        </span>
-        <span className="text-token-meta text-[color:var(--text-tertiary)]">/ 27 分</span>
-      </div>
-
-      <div className="mt-5 h-2 w-full overflow-hidden rounded-[var(--radius-pill)] bg-[color:var(--surface-bg-hover)]">
-        <div className="h-full w-[22%] rounded-[var(--radius-pill)] bg-[color:var(--severity-low)]" />
-      </div>
-
-      <div className="mt-5 flex flex-wrap items-center gap-2">
-        <span
-          className="inline-flex items-center gap-1.5 rounded-[var(--radius-pill)] px-3 py-1.5 text-token-meta font-medium"
-          style={{
-            backgroundColor: 'color-mix(in oklab, var(--severity-low) 18%, transparent)',
-            color: 'var(--severity-low-ink)',
-          }}
-        >
-          <span className="h-1.5 w-1.5 rounded-full bg-current" />
-          低风险
-        </span>
-        <span className="text-token-meta text-[color:var(--text-tertiary)]">PHQ-9 · 抑郁筛查</span>
-      </div>
-    </div>
-  );
-}
-
-/* ── 步骤 03 的视觉：趋势示意 ───────────────────────────────── */
-const TREND_POINTS = '6,74 44,66 82,70 120,52 158,44 196,32 234,24';
-
-function TrendPreview() {
-  return (
-    <svg
-      viewBox="0 0 240 100"
-      className="w-full"
-      role="img"
-      aria-label="近七次情绪打卡的整体趋势示意：缓慢上行"
-    >
-      {[26, 50, 74].map((y) => (
-        <line
-          key={y}
-          x1="0"
-          y1={y}
-          x2="240"
-          y2={y}
-          stroke="var(--border-emphasis)"
-          strokeWidth="1"
-          strokeDasharray="3 5"
-          opacity="0.7"
-        />
-      ))}
-      <polyline
-        points={TREND_POINTS}
-        fill="none"
-        stroke="var(--severity-low-ink)"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      {TREND_POINTS.split(' ').map((pair) => {
-        const [x, y] = pair.split(',');
-        return (
-          <circle
-            key={pair}
-            cx={x}
-            cy={y}
-            r="3"
-            fill="var(--severity-low-ink)"
-            stroke="var(--card)"
-            strokeWidth="1.5"
-          />
-        );
-      })}
-    </svg>
-  );
-}
-
-const PROCESS_STEPS = [
+const PROCESS_STEPS: Array<{
+  id: string;
+  index: string;
+  title: string;
+  description: string;
+  kind: ProcessVisualKind;
+}> = [
   {
     id: 'talk',
     index: '01',
     title: '说出此刻的感受',
     description:
       '不用组织语言，也不用先想清楚。想到什么就说什么，它会顺着你的话往下问，而不是给你一份标准答案。',
-    visual: <ChatPreview />,
+    kind: 'talk',
   },
   {
     id: 'assess',
@@ -164,7 +85,7 @@ const PROCESS_STEPS = [
     title: '用专业量表看清自己',
     description:
       '12 个心理学量表，一次 5 分钟。结果给出的是风险分层和下一步建议，而不是一个孤立、吓人的分数。',
-    visual: <ScorePreview />,
+    kind: 'assess',
   },
   {
     id: 'track',
@@ -172,7 +93,7 @@ const PROCESS_STEPS = [
     title: '看见情绪的变化',
     description:
       '每次打卡和测评都会汇成趋势。你不需要记得三个月前的自己是什么样，图会替你记得。',
-    visual: <TrendPreview />,
+    kind: 'track',
   },
 ];
 
@@ -334,6 +255,10 @@ export function LandingProcess() {
         },
       });
 
+      // 右侧视觉的清理函数（数字滚动的 `textContent` 还原）。GSAP 的 revert
+      // 只还原它自己动过的属性值，管不到这里手动写的文本。
+      const visualCleanups: Array<() => void> = [];
+
       // 进度轨：第 i 段在第 i 屏的滚动区间内被填满（线性，与滚动严格同步）
       fills.forEach((fill, index) => {
         timeline.to(fill, { scaleX: 1, duration: 1, ease: SCROLL_EASE.linear }, index);
@@ -348,6 +273,9 @@ export function LandingProcess() {
         timeline.set(parts[k].root, { autoAlpha: 1 }, at);
         exitStep(timeline, parts[k - 1], at);
         enterStep(timeline, parts[k], at);
+        // 右侧视觉和左栏文字**共用这一条轴** —— 所以「字滑上来」和「图长出来」
+        // 永远同步，往回滚也会一起倒放。要拆成两条独立轴，就得自己对齐时间。
+        visualCleanups.push(enterProcessVisual(timeline, parts[k].panel, at + 0.06));
         timeline.set(parts[k - 1].root, { autoAlpha: 0 }, at + CROSS);
       }
 
@@ -371,6 +299,8 @@ export function LandingProcess() {
         },
       });
       enterStep(intro, parts[0], 0);
+      // 第 1 步的右侧视觉也跟着升上来的这一段走（和左栏文字同一根轴）。
+      visualCleanups.push(enterProcessVisual(intro, parts[0].panel, 0.06));
       // 尾巴：让入场在 `end` 之前收住，别把最后一帧压在钉住的那一刻。
       intro.to({}, { duration: 0.12 });
 
@@ -378,6 +308,7 @@ export function LandingProcess() {
         intro.scrollTrigger?.kill();
         intro.kill();
         splits.forEach((split) => split.revert());
+        visualCleanups.forEach((cleanup) => cleanup());
       };
     },
     { scope: rootRef, dependencies: [animated], revertOnUpdate: true },
@@ -406,7 +337,7 @@ export function LandingProcess() {
           </p>
 
           <div className="process-stage__body">
-            {PROCESS_STEPS.map((step) => (
+            {PROCESS_STEPS.map((step, index) => (
               <article className="process-step" key={step.id}>
                 <div className="process-step__text">
                   <div className="flex items-baseline gap-3.5">
@@ -424,10 +355,12 @@ export function LandingProcess() {
 
                 <div className="process-step__visual">
                   <div className="process-visual-panel">
-                    <span className="process-visual-panel__ghost" aria-hidden>
+                    <span data-vis="fade" className="process-visual-panel__ghost" aria-hidden>
                       {step.index}
                     </span>
-                    <div className="relative">{step.visual}</div>
+                    {/* `live` 只用来启停常驻循环（打字点 / 高光带 / 光晕）；
+                        入场由上面那条滚动时间轴驱动，不看这个布尔值。 */}
+                    <ProcessVisual kind={step.kind} live={active === index} />
                   </div>
                 </div>
               </article>

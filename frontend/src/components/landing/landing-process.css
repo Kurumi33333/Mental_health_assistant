@@ -176,6 +176,118 @@
   user-select: none;
 }
 
+/* ══ 右侧三块视觉示意的零件 ═══════════════════════════════════════════════
+   动效全在 `LandingProcessVisuals.tsx`（入场挂滚动轴、循环挂 `live` 开关），
+   这里只放**结构与静态观感**。
+   ⚠️ 别在这里写「初始隐藏」（`opacity: 0` / `transform`）：初始态一律由 GSAP 的
+   `from`/`fromTo` 给 —— reduced-motion 下时间轴不建，视觉必须原样完整呈现。
+   （唯一例外是 `.process-trend__halo`，它不承载信息，见下方。）
+*/
+
+/* ── 01 对话气泡 ──────────────────────────────────────────────────────── */
+/*
+  三个点要一起跳，所以用 `inline-flex` + `gap`；外面那层气泡用 `fit-content` 收窄，
+   不然 `<span>` 会被撑满整行、看着像一整条空气泡。
+*/
+.process-chat__typing {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 0.25rem;
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius-bubble-ai);
+  background: hsl(var(--card));
+  padding: 0.7rem 0.875rem;
+}
+
+.process-chat__dot {
+  width: 0.3125rem;
+  height: 0.3125rem;
+  border-radius: 50%;
+  background: var(--text-tertiary);
+}
+
+/* ── 02 分数长条 ──────────────────────────────────────────────────────── */
+/*
+  ⚠️ 长条用 `scaleX` 长出来（不是改 `width`）：`width` 每帧重排，`scaleX` 走合成层；
+  而且 `scaleX: 0` 的中间帧不会像 `width: 0` 那样把圆角压成一条竖线。
+  `overflow: hidden` 是给里面的高光带兜边的 —— 它按 `xPercent` 横穿，越界全靠这里裁。
+*/
+.process-score__fill {
+  position: relative;
+  width: 22%;
+  height: 100%;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+  background: var(--severity-low);
+}
+
+/*
+  常驻高光带。颜色取**纸白**（`--card`）而不是更亮的白 —— 它在轨道底色上是隐形的，
+  只在压过绿色长条时才显形，扫过去才像一道光泽而不是一条灰带子。
+*/
+.process-score__shimmer {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 42%;
+  background: linear-gradient(90deg, transparent, hsl(var(--card) / 0.9), transparent);
+  pointer-events: none;
+}
+
+/* 四等分刻度：给「6 / 27」一个参照，不然一根孤零零的短条读不出量感。
+   ⚠️ 颜色用 `--severity-low-ink` 的低透明度，**不要**用 `--border-emphasis` ——
+   后者在纸白卡面上算出来是 `srgb(0.84 0.78 0.72 / 0.50)`，实测几乎看不见。
+   点缀色只有鼠尾草墨绿一个，刻度也算它的一部分。 */
+.process-score__ticks {
+  height: 0.4375rem;
+  margin-top: 0.375rem;
+  /* 两层：`repeating` 铺 0/25/50/75，`linear-gradient(to left)` 补最右端那一根 ——
+     只靠 `repeating` 的话刻度到 75% 就断了，读起来像「尺子没到头」。 */
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      color-mix(in srgb, var(--severity-low-ink) 32%, transparent) 0 1px,
+      transparent 1px 25%
+    ),
+    linear-gradient(to left, color-mix(in srgb, var(--severity-low-ink) 32%, transparent) 0 1px, transparent 1px);
+}
+
+/* ── 03 趋势折线 ──────────────────────────────────────────────────────── */
+.process-trend__grid line {
+  stroke: var(--border-emphasis);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  opacity: 0.7;
+}
+
+.process-trend__line {
+  fill: none;
+  stroke: var(--severity-low-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.process-trend__dot {
+  fill: var(--severity-low-ink);
+  stroke: hsl(var(--card));
+  stroke-width: 1.5;
+}
+
+/*
+  末点的呼吸光晕（与末点同心、同半径）。
+  ⚠️ 初始 `opacity: 0` 在这里是**安全**的：它不承载信息，GSAP 不在时（reduced-motion）
+  就当它不存在 —— 这是本文件唯一一处允许写「初始隐藏」的地方。
+*/
+.process-trend__halo {
+  fill: none;
+  stroke: var(--severity-low-ink);
+  stroke-width: 1.25;
+  opacity: 0;
+}
+
 /* ── 底部进度轨 ───────────────────────────────────────────────────────── */
 .process-rail {
   display: flex;
