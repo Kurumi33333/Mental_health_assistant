@@ -6,7 +6,7 @@ import { Button } from '@/components/ui/button';
 import { BounceCards, type BounceCardItem } from '@/components/ui/bounce-cards';
 import RotatingText from '@/components/ui/rotating-text';
 import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
-import { gsap, SCROLL_EASE, useGSAP } from '@/lib/landing-scroll';
+import { gsap, SCROLL_EASE, SCRUB, useGSAP } from '@/lib/landing-scroll';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import { prefetchRoutes } from '@/lib/prefetch-routes';
 
@@ -226,7 +226,8 @@ export function LandingHero() {
             trigger: root,
             start: 'top top',
             end: 'bottom top',
-            scrub: 1,
+            // 视差是「与滚动严格同步」的量，用 `sync` 档 —— 1 秒的追赶会让画面追手指。
+            scrub: SCRUB.sync,
           },
         },
       );

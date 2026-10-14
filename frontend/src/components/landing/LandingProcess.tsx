@@ -1,10 +1,11 @@
 import { useRef, useState } from 'react';
 
-import { gsap, SCROLL_EASE, SplitText, useGSAP } from '@/lib/landing-scroll';
+import { gsap, SCROLL_EASE, SCRUB, SplitText, useGSAP } from '@/lib/landing-scroll';
 import { cn } from '@/lib/utils';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import { ProcessVisual, type ProcessVisualKind } from './LandingProcessVisuals';
 import { enterProcessVisual } from './landing-process-visual-motion';
+import { LANDING_SPAN } from './landing-motion';
 
 import './landing-process.css';
 
@@ -121,6 +122,11 @@ interface StepParts {
  * 滚动位置走的连续量（进度轨那种才用 `linear`）。out 型缓动让字「一进来就快到位、
  * 尾巴轻轻收住」，是「灵动」的来源；换成 `linear` 会变成匀速飘，反而呆。
  * 「错落」交给 `stagger`，「手感」交给 `ease`，两者不要混。
+ *
+ * ⚠️ 这里用 out 是**有前提**的：每段入场只占 0.34–0.46 屏，而它所在的交叉窗口是
+ *    `CROSS`(0.6) 屏 —— 窗口的另一半给了上一步的出场。没有独占窗口，所以不会有
+ *    「前半屏就长完、后半屏干等」的空白。page3 每张图独占半屏槽位，那边就必须用
+ *    对称的 `cross`。判据是**有没有独占窗口**，不是「在不在 scrub 上」。
  */
 function enterStep(timeline: gsap.core.Timeline, parts: StepParts, at: number) {
   const { index, titleChars, descChars, panel } = parts;
@@ -129,7 +135,7 @@ function enterStep(timeline: gsap.core.Timeline, parts: StepParts, at: number) {
     timeline.fromTo(
       index,
       { autoAlpha: 0, y: 16, scale: 0.84 },
-      { autoAlpha: 1, y: 0, scale: 1, duration: 0.3, ease: SCROLL_EASE.settle },
+      { autoAlpha: 1, y: 0, scale: 1, duration: LANDING_SPAN.short, ease: SCROLL_EASE.settle },
       at,
     );
   }
@@ -137,7 +143,7 @@ function enterStep(timeline: gsap.core.Timeline, parts: StepParts, at: number) {
     timeline.fromTo(
       titleChars,
       { yPercent: 118 },
-      { yPercent: 0, duration: 0.44, ease: SCROLL_EASE.settle, stagger: 0.018 },
+      { yPercent: 0, duration: LANDING_SPAN.base, ease: SCROLL_EASE.settle, stagger: 0.018 },
       at + 0.04,
     );
   }
@@ -145,7 +151,7 @@ function enterStep(timeline: gsap.core.Timeline, parts: StepParts, at: number) {
     timeline.fromTo(
       panel,
       { autoAlpha: 0, y: 28, scale: 0.975 },
-      { autoAlpha: 1, y: 0, scale: 1, duration: 0.46, ease: SCROLL_EASE.settle },
+      { autoAlpha: 1, y: 0, scale: 1, duration: LANDING_SPAN.base, ease: SCROLL_EASE.settle },
       at + 0.08,
     );
   }
@@ -153,7 +159,7 @@ function enterStep(timeline: gsap.core.Timeline, parts: StepParts, at: number) {
     timeline.fromTo(
       descChars,
       { autoAlpha: 0, y: 12 },
-      { autoAlpha: 1, y: 0, duration: 0.26, ease: SCROLL_EASE.settle, stagger: 0.0022 },
+      { autoAlpha: 1, y: 0, duration: LANDING_SPAN.micro, ease: SCROLL_EASE.settle, stagger: 0.0022 },
       at + 0.22,
     );
   }
@@ -164,24 +170,24 @@ function exitStep(timeline: gsap.core.Timeline, parts: StepParts, at: number) {
   const { index, titleChars, descChars, panel } = parts;
 
   if (index) {
-    timeline.to(index, { autoAlpha: 0, y: -14, duration: 0.24, ease: SCROLL_EASE.cross }, at);
+    timeline.to(index, { autoAlpha: 0, y: -14, duration: LANDING_SPAN.micro, ease: SCROLL_EASE.cross }, at);
   }
   if (titleChars.length) {
     timeline.to(
       titleChars,
-      { yPercent: -118, duration: 0.34, ease: SCROLL_EASE.cross, stagger: 0.012 },
+      { yPercent: -118, duration: LANDING_SPAN.short, ease: SCROLL_EASE.cross, stagger: 0.012 },
       at,
     );
   }
   if (descChars.length) {
     timeline.to(
       descChars,
-      { autoAlpha: 0, y: -10, duration: 0.2, ease: SCROLL_EASE.cross, stagger: 0.0012 },
+      { autoAlpha: 0, y: -10, duration: LANDING_SPAN.micro, ease: SCROLL_EASE.cross, stagger: 0.0012 },
       at,
     );
   }
   if (panel) {
-    timeline.to(panel, { autoAlpha: 0, y: -24, duration: 0.4, ease: SCROLL_EASE.cross }, at);
+    timeline.to(panel, { autoAlpha: 0, y: -24, duration: LANDING_SPAN.short, ease: SCROLL_EASE.cross }, at);
   }
 }
 
@@ -233,7 +239,7 @@ export function LandingProcess() {
       });
 
       const timeline = gsap.timeline({
-        defaults: { ease: SCROLL_EASE.cross, duration: 0.6 },
+        defaults: { ease: SCROLL_EASE.cross, duration: CROSS },
         scrollTrigger: {
           trigger: stage,
           start: 'top top',
@@ -242,7 +248,7 @@ export function LandingProcess() {
           pin: true,
           // scrub 给 1s 的追赶时间：滚动停下的瞬间动画还会「滑」一小段才落定，
           // 这正是「曲线流畅」的来源；给 0 会与手指严格同步，反而显得生硬。
-          scrub: 1,
+          scrub: SCRUB.pinned,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
@@ -294,7 +300,7 @@ export function LandingProcess() {
           trigger: stage,
           start: 'top bottom',
           end: 'top top',
-          scrub: 1,
+          scrub: SCRUB.pinned,
           invalidateOnRefresh: true,
         },
       });

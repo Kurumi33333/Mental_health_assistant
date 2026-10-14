@@ -1,4 +1,5 @@
-import { gsap } from '@/lib/landing-scroll';
+import { gsap, SCROLL_EASE } from '@/lib/landing-scroll';
+import { LANDING_SPAN } from './landing-motion';
 
 /**
  * 落地页 · 「三步」右侧视觉示意的**入场驱动**（2026-10-13）。
@@ -30,6 +31,18 @@ import { gsap } from '@/lib/landing-scroll';
  *
  * ⚠️ 一个元素可以同时属于多组，用空格分隔：`data-vis="count pop"` =
  *    「一边滚数字、一边弹出来」。所以选择器用的是 `~=`（按词匹配）而不是 `=`。
+ *
+ * ── 缓动为什么用 `settle`(power3.out) 而不是 page3 的 `cross`(power2.inOut) ──
+ * 两条轴都挂在 scrub 上，但**窗口的构成不同**，别照搬：
+ * · 这里的每组 tween 只有 `LANDING_SPAN.base`(0.46) 长，而它所在的交叉窗口是
+ *   `CROSS`(0.6) —— 窗口的**另一半**是上一步的出场（`cross`）。
+ *   所以「入场用 out 快速到位 + 出场用 inOut 平滑离场」是**一个窗口里两种运动**，
+ *   不存在「前半屏长完、后半屏干等」的空白。
+ * · page3 每张图的入场**独占**自己的半屏槽位，用 out 就会把后半槽位留空 →
+ *   那边必须用对称的 `cross`。
+ * 判据不是「在不在 scrub 上」，而是**这段 tween 有没有独占它的窗口**。
+ * 另外：这里必须和左栏文字的 `SCROLL_EASE.settle` 保持一致 —— 两者共用一条轴，
+ * 曲线不同步会表现为「字已经到位、图还在爬」。
  */
 
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -63,7 +76,7 @@ export function enterProcessVisual(
     timeline.fromTo(
       fades,
       { autoAlpha: 0 },
-      { autoAlpha: 1, duration: 0.42, ease: 'power2.out', stagger: 0.06 },
+      { autoAlpha: 1, duration: LANDING_SPAN.base, ease: SCROLL_EASE.settle, stagger: 0.06 },
       at,
     );
   }
@@ -74,7 +87,7 @@ export function enterProcessVisual(
     timeline.fromTo(
       rises,
       { autoAlpha: 0, scaleY: 0, transformOrigin: '50% 100%' },
-      { autoAlpha: 1, scaleY: 1, duration: 0.52, ease: 'power2.out' },
+      { autoAlpha: 1, scaleY: 1, duration: LANDING_SPAN.base, ease: SCROLL_EASE.settle },
       at + 0.12,
     );
   }
@@ -85,7 +98,7 @@ export function enterProcessVisual(
     timeline.fromTo(
       grows,
       { scaleX: 0, transformOrigin: '0% 50%' },
-      { scaleX: 1, duration: 0.55, ease: 'power3.out' },
+      { scaleX: 1, duration: LANDING_SPAN.base, ease: SCROLL_EASE.settle },
       at + 0.1,
     );
   }
@@ -100,7 +113,7 @@ export function enterProcessVisual(
     timeline.fromTo(
       element,
       { strokeDasharray: `${length}px`, strokeDashoffset: `${length}px` },
-      { strokeDashoffset: '0px', duration: 0.62, ease: 'power2.inOut' },
+      { strokeDashoffset: '0px', duration: LANDING_SPAN.long, ease: SCROLL_EASE.cross },
       at + 0.16 + index * 0.06,
     );
   });
@@ -122,7 +135,7 @@ export function enterProcessVisual(
     timeline.fromTo(
       element,
       { autoAlpha: 0, scale: 0.72, y: drop },
-      { autoAlpha: 1, scale: 1, y: 0, transformOrigin: origin, duration: 0.34, ease: 'back.out(2.4)' },
+      { autoAlpha: 1, scale: 1, y: 0, transformOrigin: origin, duration: LANDING_SPAN.short, ease: SCROLL_EASE.pop },
       at + 0.06 + index * POP_STAGGER,
     );
   });
@@ -156,8 +169,8 @@ export function enterProcessVisual(
       {
         textContent: to,
         snap: { textContent: decimals > 0 ? 0.1 : 1 },
-        duration: 0.55,
-        ease: 'power2.out',
+        duration: LANDING_SPAN.base,
+        ease: SCROLL_EASE.settle,
       },
       at + 0.04 + index * 0.05,
     );

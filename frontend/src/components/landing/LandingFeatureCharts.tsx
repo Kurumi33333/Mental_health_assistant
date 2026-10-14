@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, useState } from 'react';
 
-import { gsap } from '@/lib/landing-scroll';
+import { gsap, SCROLL_EASE } from '@/lib/landing-scroll';
 
 import { useChartAxisHandle } from './landing-chart-axis';
 import { useChartMotion } from './landing-chart-motion';
+import { LANDING_LOOP_SEC, LANDING_SPAN } from './landing-motion';
 import './landing-feature-charts.css';
 
 /**
@@ -210,16 +211,16 @@ export function MemoryChart({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
   useChartMotion(
     rootRef,
     ({ q, tl, draw, loop }) => {
-      tl.from(q('.feature-chart__grid line'), { scaleX: 0, transformOrigin: '0% 50%', duration: 0.5, stagger: 0.07 }, 0);
-      tl.from(q('.feature-chart__rule'), { scaleX: 0, transformOrigin: '0% 50%', duration: 0.6 }, 0.05);
-      tl.from(q('.feature-chart__reset'), { opacity: 0, duration: 0.55 }, 0.25);
-      draw(q('.feature-chart__line'), { duration: 1.15, at: 0.15 });
+      tl.from(q('.feature-chart__grid line'), { scaleX: 0, transformOrigin: '0% 50%', duration: LANDING_SPAN.base, stagger: 0.07 }, 0);
+      tl.from(q('.feature-chart__rule'), { scaleX: 0, transformOrigin: '0% 50%', duration: LANDING_SPAN.long }, 0.05);
+      tl.from(q('.feature-chart__reset'), { opacity: 0, duration: LANDING_SPAN.base }, 0.25);
+      draw(q('.feature-chart__line'), { duration: LANDING_SPAN.sweep, at: 0.15 });
       // ⚠️ 面积这条**不要**给 `power2.out`：入场现在是跟着滚动位置走的连续量，
       //    out 型缓动会让「前半段长完、后半段干等」。留空 = 用时间轴的默认缓动，
       //    而那个默认**随模式变**（独立模式 out / 轴模式 inOut，见 `landing-chart-motion.ts`）。
-      tl.from(q('.feature-chart__area'), { scaleY: 0, transformOrigin: '50% 100%', duration: 1.05 }, 0.35);
-      tl.from(q('.feature-chart__tip'), { scale: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(2.4)' }, 1.1);
-      tl.from([...q('.feature-chart__legend > *'), ...q('.feature-chart__axis > *')], { opacity: 0, y: 6, duration: 0.45, stagger: 0.05 }, 0.6);
+      tl.from(q('.feature-chart__area'), { scaleY: 0, transformOrigin: '50% 100%', duration: LANDING_SPAN.sweep }, 0.35);
+      tl.from(q('.feature-chart__tip'), { scale: 0, transformOrigin: '50% 50%', duration: LANDING_SPAN.base, ease: SCROLL_EASE.pop }, 1.1);
+      tl.from([...q('.feature-chart__legend > *'), ...q('.feature-chart__axis > *')], { opacity: 0, y: 6, duration: LANDING_SPAN.base, stagger: 0.05 }, 0.6);
 
       const halo = q('.feature-chart__tip-halo');
       if (halo.length) {
@@ -227,12 +228,14 @@ export function MemoryChart({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
           gsap.fromTo(
             halo,
             { scale: 0.7, opacity: 0.45, transformOrigin: '50% 50%' },
-            { scale: 2.6, opacity: 0, duration: 1.9, repeat: -1, ease: 'power2.out', immediateRender: false },
+            // 光晕是「呼吸」，所以用对称的 `drift` 而不是 `power2.out`：
+            // out 会让每次脉冲都是「猛一下胀开、然后干等」，连起来像抽搐。
+            { scale: 2.6, opacity: 0, duration: LANDING_LOOP_SEC.pulse, repeat: -1, ease: SCROLL_EASE.drift, immediateRender: false },
           ),
         );
       }
       // 虚线是 `2 3`（周期 5），走 10 = 整整两个周期，循环处看不出接缝。
-      loop(gsap.fromTo(q('.feature-chart__reset'), { strokeDashoffset: '0px' }, { strokeDashoffset: '-10px', duration: 2.6, repeat: -1, ease: 'none', immediateRender: false }));
+      loop(gsap.fromTo(q('.feature-chart__reset'), { strokeDashoffset: '0px' }, { strokeDashoffset: '-10px', duration: LANDING_LOOP_SEC.breathe, repeat: -1, ease: 'none', immediateRender: false }));
     },
     ready,
     // 轴模式下 `attach` 给到把手，`replayOnHover` 由 hook 强制关；独立模式保持默认（指针进卡重播）。
@@ -329,26 +332,27 @@ export function PrivacyGauge({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
   useChartMotion(
     rootRef,
     ({ q, tl, count, loop }) => {
-      tl.from(q('.feature-chart__ring-ticks line'), { opacity: 0, duration: 0.4, stagger: { each: 0.006, from: 'start' } }, 0);
-      tl.from(q('.feature-chart__ring-track'), { scale: 0.86, opacity: 0, transformOrigin: '50% 50%', duration: 0.7 }, 0.1);
+      tl.from(q('.feature-chart__ring-ticks line'), { opacity: 0, duration: LANDING_SPAN.base, stagger: { each: 0.006, from: 'start' } }, 0);
+      tl.from(q('.feature-chart__ring-track'), { scale: 0.86, opacity: 0, transformOrigin: '50% 50%', duration: LANDING_SPAN.long }, 0.1);
 
       const ring = q('.feature-chart__ring-value')[0];
       if (ring) {
         tl.fromTo(
           ring,
           { attr: { 'stroke-dashoffset': circumference } },
-          { attr: { 'stroke-dashoffset': circumference * 0.02 }, duration: 1.5, ease: 'power2.inOut' },
+          // 「扫过」和主线描边、数字滚动统一到 `sweep`：全页的「过程」看起来一样长。
+          { attr: { 'stroke-dashoffset': circumference * 0.02 }, duration: LANDING_SPAN.sweep, ease: SCROLL_EASE.cross },
           0.2,
         );
       }
 
-      tl.from(q('.feature-chart__ring-label'), { opacity: 0, scale: 0.84, transformOrigin: '50% 50%', duration: 0.6, ease: 'back.out(1.8)' }, 0.95);
-      count(q('.feature-chart__ring-figure')[0], 100, { suffix: '%', duration: 1.3, at: 0.5 });
-      tl.from(q('.feature-chart__ledger-row'), { opacity: 0, x: 12, duration: 0.5, stagger: 0.09 }, 0.55);
+      tl.from(q('.feature-chart__ring-label'), { opacity: 0, scale: 0.84, transformOrigin: '50% 50%', duration: LANDING_SPAN.long, ease: SCROLL_EASE.pop }, 0.95);
+      count(q('.feature-chart__ring-figure')[0], 100, { suffix: '%', duration: LANDING_SPAN.sweep, at: 0.5 });
+      tl.from(q('.feature-chart__ledger-row'), { opacity: 0, x: 12, duration: LANDING_SPAN.base, stagger: 0.09 }, 0.55);
 
       const pulse = q('.feature-chart__ring-pulse');
       if (pulse.length) {
-        loop(gsap.to(pulse, { rotation: 360, transformOrigin: '50% 50%', duration: 16, repeat: -1, ease: 'none' }));
+        loop(gsap.to(pulse, { rotation: 360, transformOrigin: '50% 50%', duration: LANDING_LOOP_SEC.orbit, repeat: -1, ease: 'none' }));
       }
     },
     Boolean(size && center > 10),
@@ -473,12 +477,12 @@ export function ScaleBars({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
   useChartMotion(
     rootRef,
     ({ q, tl, loop }) => {
-      tl.from(q('.feature-chart__grid line'), { scaleX: 0, transformOrigin: '0% 50%', duration: 0.5, stagger: 0.06 }, 0);
-      tl.from(q('.feature-chart__rule'), { scaleX: 0, transformOrigin: '0% 50%', duration: 0.6 }, 0.05);
-      tl.from(q('.feature-chart__bar-track'), { opacity: 0, duration: 0.5, stagger: 0.02 }, 0.05);
+      tl.from(q('.feature-chart__grid line'), { scaleX: 0, transformOrigin: '0% 50%', duration: LANDING_SPAN.base, stagger: 0.06 }, 0);
+      tl.from(q('.feature-chart__rule'), { scaleX: 0, transformOrigin: '0% 50%', duration: LANDING_SPAN.long }, 0.05);
+      tl.from(q('.feature-chart__bar-track'), { opacity: 0, duration: LANDING_SPAN.base, stagger: 0.02 }, 0.05);
       // ⚠️ 同上：柱子也不给 `power3.out`（原来的一次性播放手感）—— 留空走模式默认缓动。
-      tl.from(q('.feature-chart__bar'), { scaleY: 0, transformOrigin: '50% 100%', duration: 0.8, stagger: 0.05 }, 0.2);
-      tl.from(q('.feature-chart__legend > *'), { opacity: 0, y: 5, duration: 0.45, stagger: 0.07 }, 0.7);
+      tl.from(q('.feature-chart__bar'), { scaleY: 0, transformOrigin: '50% 100%', duration: LANDING_SPAN.sweep, stagger: 0.05 }, 0.2);
+      tl.from(q('.feature-chart__legend > *'), { opacity: 0, y: 5, duration: LANDING_SPAN.base, stagger: 0.07 }, 0.7);
 
       const shimmer = q('.feature-chart__shimmer')[0];
       if (shimmer && size) {
@@ -486,7 +490,9 @@ export function ScaleBars({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
           gsap.fromTo(
             shimmer,
             { attr: { x: -shimmerWidth } },
-            { attr: { x: size.w }, duration: 1.7, repeat: -1, repeatDelay: 2.4, ease: 'power1.inOut', immediateRender: false },
+            // 「扫过」是对称的来回，用 `drift` 而不是 `power1.inOut` —— 后者两端不对称，
+            // 扫过去快、扫回来慢，连看几轮会觉得在「赶」。
+            { attr: { x: size.w }, duration: LANDING_LOOP_SEC.pulse, repeat: -1, repeatDelay: 2.4, ease: SCROLL_EASE.drift, immediateRender: false },
           ),
         );
       }
@@ -616,19 +622,19 @@ export function TrendChart({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
   useChartMotion(
     rootRef,
     ({ q, tl, draw, count, loop }) => {
-      tl.from(q('.feature-chart__grid line'), { scaleX: 0, transformOrigin: '0% 50%', duration: 0.5, stagger: 0.06 }, 0);
+      tl.from(q('.feature-chart__grid line'), { scaleX: 0, transformOrigin: '0% 50%', duration: LANDING_SPAN.base, stagger: 0.06 }, 0);
 
       const sources = q('.feature-chart__source');
-      draw(sources, { duration: 0.7, at: 0.15, stagger: 0.12, handoffDash: true });
+      draw(sources, { duration: LANDING_SPAN.long, at: 0.15, stagger: 0.12, handoffDash: true });
 
-      draw(q('.feature-chart__line'), { duration: 1.35, at: 0.45 });
+      draw(q('.feature-chart__line'), { duration: LANDING_SPAN.sweep, at: 0.45 });
       // ⚠️ 同记忆图：面积不给 out 型缓动（入场是滚动驱动的连续量）。
-      tl.from(q('.feature-chart__area'), { scaleY: 0, transformOrigin: '50% 100%', duration: 1.15 }, 0.65);
-      tl.from(q('.feature-chart__merge'), { scaleY: 0, transformOrigin: '50% 0%', duration: 0.5 }, 0.95);
-      tl.from(q('.feature-chart__merge-label'), { opacity: 0, y: -4, duration: 0.4 }, 1.05);
-      tl.from(q('.feature-chart__tip'), { scale: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(2.4)' }, 1.6);
-      tl.from(q('.feature-chart__legend > *'), { opacity: 0, y: 5, duration: 0.4, stagger: 0.06 }, 0.8);
-      count(q('.feature-chart__readout-value')[0], TREND[TREND.length - 1], { decimals: 1, duration: 1.4, at: 0.6 });
+      tl.from(q('.feature-chart__area'), { scaleY: 0, transformOrigin: '50% 100%', duration: LANDING_SPAN.sweep }, 0.65);
+      tl.from(q('.feature-chart__merge'), { scaleY: 0, transformOrigin: '50% 0%', duration: LANDING_SPAN.base }, 0.95);
+      tl.from(q('.feature-chart__merge-label'), { opacity: 0, y: -4, duration: LANDING_SPAN.base }, 1.05);
+      tl.from(q('.feature-chart__tip'), { scale: 0, transformOrigin: '50% 50%', duration: LANDING_SPAN.base, ease: SCROLL_EASE.pop }, 1.6);
+      tl.from(q('.feature-chart__legend > *'), { opacity: 0, y: 5, duration: LANDING_SPAN.base, stagger: 0.06 }, 0.8);
+      count(q('.feature-chart__readout-value')[0], TREND[TREND.length - 1], { decimals: 1, duration: LANDING_SPAN.sweep, at: 0.6 });
 
       const halo = q('.feature-chart__tip-halo');
       if (halo.length) {
@@ -636,7 +642,7 @@ export function TrendChart({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
           gsap.fromTo(
             halo,
             { scale: 0.7, opacity: 0.45, transformOrigin: '50% 50%' },
-            { scale: 2.6, opacity: 0, duration: 1.9, repeat: -1, ease: 'power2.out', immediateRender: false },
+            { scale: 2.6, opacity: 0, duration: LANDING_LOOP_SEC.pulse, repeat: -1, ease: SCROLL_EASE.drift, immediateRender: false },
           ),
         );
       }
@@ -646,7 +652,7 @@ export function TrendChart({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
           gsap.fromTo(
             source,
             { strokeDashoffset: '0px' },
-            { strokeDashoffset: '-7px', duration: 1.2 + index * 0.25, repeat: -1, ease: 'none', immediateRender: false },
+            { strokeDashoffset: '-7px', duration: LANDING_LOOP_SEC.flow + index * 0.25, repeat: -1, ease: 'none', immediateRender: false },
           ),
         );
       });

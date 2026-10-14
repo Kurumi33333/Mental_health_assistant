@@ -41,15 +41,40 @@ export { gsap, ScrollTrigger, SplitText, useGSAP };
 /**
  * 滚动动效统一缓动。
  *
- * ⚠️ 别在调用点各写各的 `ease`：这三条各自对应一类运动，混用会让整页的「手感」散掉。
- * · `cross`  —— 交叉淡入淡出 / 位移。两端慢、中段快，是「顺」的来源。
- * · `linear` —— 与滚动位置**严格同步**的量（视差、进度条）。用缓动会与手指脱节。
- * · `settle` —— 单向入场落定。收尾长，有刹车感；只用于「一次性播完」的动画。
+ * ⚠️ 别在调用点各写各的 `ease`：这几条各自对应一类运动，混用会让整页的「手感」散掉。
+ * ⚠️ **`pop` / `settle` 这类 `out` 型曲线，不许用在 scrub 轴上。**
+ *    scrub 轴上的量是「跟着滚动位置走的连续量」，`out` 会让「前半屏就把 87% 走完、
+ *    后半屏几乎不动」，手感上就是「一下就长好了，然后干等下一张」。
+ *    连续量用对称的 `cross` / `linear`，只有**一次性播完**（独立触发器、循环）才用 `out`。
  */
 export const SCROLL_EASE = {
+  /** 交叉淡入淡出 / 位移。两端慢、中段快，是「顺」的来源。 */
   cross: 'power2.inOut',
+  /** 与滚动位置**严格同步**的量（视差、进度条）。用缓动会与手指脱节。 */
   linear: 'none',
+  /** 单向入场落定。收尾长，有刹车感；只用于「一次性播完」的动画。 */
   settle: 'power3.out',
+  /** 弹出（气泡 / 徽标 / 标签 / 提示点）：过冲一次再收住，就是那种「弹」的手感。 */
+  pop: 'back.out(2.4)',
+  /** 呼吸 / 流动（常驻循环）：两端对称、看不出「起点」，才像一直在呼吸而不是被触发。 */
+  drift: 'sine.inOut',
+} as const;
+
+/**
+ * `scrub` 的两档用法。
+ *
+ * ⚠️ **别全页都用 1。** `scrub` 是叠在 Lenis 之上的**第二条阻尼**：
+ * · 对 **`pin` 住的段落轴**它是需要的 —— 滚动停下后动画还滑一小段才落定，
+ *   这正是「一整段被推着走」的顺滑感来源，给 0 会与手指严格同步、显得生硬。
+ * · 对 **与滚动严格同步的量**（视差、逐字揭示、进度条）它就是多余的拖尾 ——
+ *   这些量本来就该「跟手」，再叠 1 秒会让人觉得**画面在追手指**。
+ *   而且 Lenis 那一层（`duration: 1.15`）已经在做平滑了，第二层只会加迟滞。
+ */
+export const SCRUB = {
+  /** 与滚动**严格同步**的量：视差、逐字揭示、进度条。跟手优先。 */
+  sync: 0.5,
+  /** `pin` 住的段落轴：需要阻尼。 */
+  pinned: 1,
 } as const;
 
 /**
@@ -64,12 +89,21 @@ export function useSmoothScroll(enabled: boolean) {
     const lenis = new Lenis({
       // ⚠️ 必须 `autoRaf: false`：自己 rAF 的话会和 `gsap.ticker` 错帧。
       autoRaf: false,
+      // ⚠️ `duration` 与 `easing` 是**成对**的：一旦同时给了，Lenis 就走「时间驱动」
+      //    分支（`Animate` 里 `if (duration && easing) {…} else if (lerp) {…}`），
+      //    **默认的 `lerp: 0.1` 会彻底失效**。想调惯性去改 `lerp` 不会有任何效果，
+      //    要动的是下面这两个。
       duration: 1.15,
-      // Lenis 自带的那条 expo-out：起步快、收尾长 —— 「顺滑但不飘」的经典手感。
+      // expo-out：115ms 走完 50% 路程、最后 1 秒只走 3% —— 前半「跟手」、后半「滑行」，
+      // 这就是「惯性」的来源。
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      // 滚轮不放大：原生一格的行程就是一格。
       wheelMultiplier: 1,
-      touchMultiplier: 1.6,
+      // ⚠️ 刻意**不设** `touchMultiplier`：`syncTouch` 默认 `false`，触摸端根本走不到
+      //    Lenis 的 `scrollTo`（`onVirtualScroll` 里 `syncTouch && isTouch` 不成立就提前
+      //    return，并标记 `isScrolling = 'native'`），用的是浏览器原生惯性。
+      //    设了也不生效，只会让后来的人误以为触摸被接管了。
     });
 
     const syncScrollTrigger = () => ScrollTrigger.update();

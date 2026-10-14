@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react';
 
 import { MagicBento } from '@/components/ui/magic-bento';
-import { gsap, SCROLL_EASE, SplitText, useGSAP } from '@/lib/landing-scroll';
+import { gsap, SCROLL_EASE, SCRUB, SplitText, useGSAP } from '@/lib/landing-scroll';
 import { cn } from '@/lib/utils';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 
@@ -133,7 +133,9 @@ export function LandingFeatures() {
                 trigger: root,
                 start: 'top 78%',
                 end: 'top 42%',
-                scrub: 1,
+                // 逐字揭示是「与滚动严格同步」的量（`ease: linear`），所以用 `sync` 档：
+                // 叠 1 秒的追赶会让「滚到哪亮到哪」变成「滚过去了才慢慢亮完」。
+                scrub: SCRUB.sync,
               },
             },
           ),
@@ -154,7 +156,7 @@ export function LandingFeatures() {
             {
               y: 0,
               ease: SCROLL_EASE.linear,
-              scrollTrigger: { trigger: root, start: 'top bottom', end: 'top top', scrub: 1 },
+              scrollTrigger: { trigger: root, start: 'top bottom', end: 'top top', scrub: SCRUB.sync },
             },
           ),
         );
@@ -170,7 +172,7 @@ export function LandingFeatures() {
           pin: true,
           // scrub 给 1s 的追赶时间：滚动停下的瞬间动画还会「滑」一小段才落定，
           // 这正是「流畅」的来源；给 0 会与手指严格同步，反而显得生硬。
-          scrub: 1,
+          scrub: SCRUB.pinned,
           anticipatePin: 1,
           onToggle: (self) => registry.setLive(self.isActive),
         },

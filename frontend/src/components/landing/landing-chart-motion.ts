@@ -2,6 +2,7 @@ import { type RefObject } from 'react';
 
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import { SCROLL_EASE, ScrollTrigger, gsap, useGSAP } from '@/lib/landing-scroll';
+import { LANDING_SPAN } from './landing-motion';
 import { type ChartAxisHandle } from './landing-chart-axis';
 
 /**
@@ -159,8 +160,11 @@ export function useChartMotion(
           proxy,
           {
             value: to,
-            duration: o.duration ?? 1.1,
-            ease: 'power2.out',
+            duration: o.duration ?? LANDING_SPAN.sweep,
+            // ⚠️ **不要**在这里写死 `ease`：那会绕过上面那条「模式相关默认缓动」，
+            //    于是轴模式下的数字滚动变成 `power2.out` —— 前半屏就滚到 87%、
+            //    后半屏干等（实测隐私环在轴半程已到 67%，对称曲线应当是 ~38%）。
+            //    留空即继承 `defaults`，两种模式各自拿到对的曲线。
             onUpdate: () => {
               if (state.alive) el.textContent = proxy.value.toFixed(decimals) + suffix;
             },
@@ -187,7 +191,7 @@ export function useChartMotion(
           tl.fromTo(
             element,
             { strokeDasharray: `${length}px`, strokeDashoffset: `${length}px` },
-            { strokeDashoffset: '0px', duration: o.duration, ease: o.ease ?? 'power2.inOut' },
+            { strokeDashoffset: '0px', duration: o.duration, ease: o.ease ?? SCROLL_EASE.cross },
             at,
           );
           if (o.handoffDash) {

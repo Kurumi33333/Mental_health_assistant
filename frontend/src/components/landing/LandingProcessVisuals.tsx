@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 
-import { gsap, useGSAP } from '@/lib/landing-scroll';
+import { gsap, SCROLL_EASE, useGSAP } from '@/lib/landing-scroll';
+import { LANDING_LOOP_SEC } from './landing-motion';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 
 /**
@@ -227,10 +228,10 @@ export function ProcessVisual({ kind, live }: { kind: ProcessVisualKind; live: b
           loops.push(
             gsap.to(dots, {
               y: -3,
-              duration: 0.4,
+              duration: LANDING_LOOP_SEC.bob,
               repeat: -1,
               yoyo: true,
-              ease: 'sine.inOut',
+              ease: SCROLL_EASE.drift,
               stagger: 0.13,
               paused: true,
             }),
@@ -247,10 +248,10 @@ export function ProcessVisual({ kind, live }: { kind: ProcessVisualKind; live: b
               { xPercent: -120 },
               {
                 xPercent: 380,
-                duration: 1.5,
+                duration: LANDING_LOOP_SEC.pulse,
                 repeat: -1,
                 repeatDelay: 1.7,
-                ease: 'power1.inOut',
+                ease: SCROLL_EASE.drift,
                 paused: true,
                 // ⚠️ 不带这句的话，循环建好的一瞬间就把 `xPercent` 写进 -120，
                 //    而入场那会儿长条还是 `scaleX: 0` —— 结果就是「高光带先在原地闪一下」。
@@ -271,9 +272,9 @@ export function ProcessVisual({ kind, live }: { kind: ProcessVisualKind; live: b
               {
                 scale: 2.8,
                 opacity: 0,
-                duration: 1.9,
+                duration: LANDING_LOOP_SEC.pulse,
                 repeat: -1,
-                ease: 'power2.out',
+                ease: SCROLL_EASE.drift,
                 paused: true,
                 immediateRender: false,
               },
