@@ -295,7 +295,7 @@ export function LandingHero() {
   };
 
   return (
-    <div ref={heroRootRef} className="relative min-h-dvh w-full overflow-hidden">
+    <div ref={heroRootRef} className="relative flex min-h-dvh w-full flex-col overflow-hidden">
       {/*
         ⚠️ 刻意**不铺背景**（2026-10-13 去掉 `bg-[color:var(--surface-bg)]`）：
         body 的底色本就是 `--surface-bg`（`--bg` 直接指向它），这里再铺一层不透明同色
@@ -329,7 +329,7 @@ export function LandingHero() {
 
       <div
         ref={heroContentRef}
-        className="landing-hero-content relative mx-auto w-full max-w-6xl px-6 py-16 sm:px-10 sm:py-20"
+        className="landing-hero-content relative mx-auto w-full max-w-6xl flex-1 px-6 py-16 sm:px-10 sm:py-20"
       >
         {/* 顶栏 */}
         <motion.header
@@ -489,13 +489,15 @@ export function LandingHero() {
                 />
               </Link>
             </motion.div>
-            <a
-              href="#landing-process"
-              className="mt-7 inline-flex items-center gap-2 rounded-[var(--radius-pill)] py-1 text-token-meta font-medium text-[color:var(--text-tertiary)] transition-colors motion-duration-normal motion-ease-out hover:text-[color:var(--text-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--text-brand)]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-            >
-              <span>继续向下探索</span>
-              <ChevronDown className="h-4 w-4" aria-hidden />
-            </a>
+            <div className="mt-7 flex justify-center lg:absolute lg:bottom-6 lg:left-1/2 lg:mt-0 lg:-translate-x-1/2">
+              <a
+                href="#landing-process"
+                className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] py-1 text-token-meta font-medium text-[color:var(--text-tertiary)] transition-colors motion-duration-normal motion-ease-out hover:text-[color:var(--text-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--text-brand)]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+              >
+                <span>继续向下探索</span>
+                <ChevronDown className="h-4 w-4" aria-hidden />
+              </a>
+            </div>
           </div>
 
           {/* 右侧：情绪卡片扇形 */}
