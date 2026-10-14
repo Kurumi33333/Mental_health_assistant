@@ -32,6 +32,44 @@ const IMMERSIVE_STATS = [
   { value: '24/7', label: '随时都在' },
 ];
 
+/**
+ * 票根条码的条宽序列（px）。
+ * 纯装饰（渲染时 `aria-hidden`），但必须是**固定序列**而不是 `Math.random()`——
+ * 否则每次 re-render 条码都在跳，而且会触发 react-hooks 的 purity 告警。
+ */
+const STUB_BAR_WIDTHS = [2, 1, 3, 1, 1, 2, 4, 1, 2, 1, 3, 1, 1, 2, 1, 3, 1, 2, 4, 1];
+
+/**
+ * 票根的印刷内容 —— 只画在票根那一块，撕下后随票根一起飞走。
+ *
+ * 全部用 `--text-primary` 的低透明度派生色，模拟「印在纸上的浅墨」，不新增 token。
+ * 竖排的 `ADMIT ONE` 走 `[writing-mode:vertical-rl]`（Tailwind 任意属性），
+ * 票根是窄长条，竖排比横排更贴合票券的版式习惯。
+ */
+function TicketStub() {
+  return (
+    <div className="flex h-full flex-col items-center justify-between py-7">
+      <span className="text-token-meta font-medium tracking-[0.34em] [writing-mode:vertical-rl] text-[color:color-mix(in_srgb,var(--text-primary)_46%,transparent)]">
+        ADMIT ONE
+      </span>
+      <div className="flex flex-col items-center gap-2.5">
+        <div className="flex h-8 items-stretch gap-[2px]" aria-hidden="true">
+          {STUB_BAR_WIDTHS.map((w, i) => (
+            <span
+              key={i}
+              className="bg-[color:color-mix(in_srgb,var(--text-primary)_52%,transparent)]"
+              style={{ width: `${w}px` }}
+            />
+          ))}
+        </div>
+        <span className="text-token-meta tracking-[0.14em] text-[color:color-mix(in_srgb,var(--text-primary)_46%,transparent)]">
+          No. 0001
+        </span>
+      </div>
+    </div>
+  );
+}
+
 export function LandingImmersive() {
   const navigate = useNavigate();
   const { prefersReducedMotion } = useMotionPreferences();
@@ -173,7 +211,9 @@ export function LandingImmersive() {
                   imageRadius={10}
                   holes={13}
                   holeSize={7}
-                  roughness={0}
+                  // 撕口毛边：让骑缝的「纸桥」带上纤维级的不规则（±1.8px 抖动），
+                  // 而不是一条激光切割般的直线。票身与票根共用同一批抖动点，仍能严丝合缝地咬合。
+                  roughness={1.8}
                   tearAngle={28}
                   stretch={32}
                   resistance={0.42}
@@ -185,6 +225,9 @@ export function LandingImmersive() {
                   borderWidth={1}
                   ariaLabel="撕下票根，开始对话"
                   onTear={startChat}
+                  // 票根的印刷细节：竖排 ADMIT ONE + 条码 + 编号。
+                  // 这些是「这是一张真票」最直接的视觉证据 —— 没有它们，票根只是一块空白纸片。
+                  stub={<TicketStub />}
                 >
                   <div className="flex h-full flex-col justify-between p-6">
                     <span className="text-token-meta font-medium tracking-[0.16em] text-[color:var(--severity-low-ink)]">

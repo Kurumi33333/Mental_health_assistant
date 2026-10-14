@@ -1,4 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+} from 'react';
 import { motion, useMotionTemplate, useReducedMotion, useSpring, useTransform } from 'framer-motion';
 
 import './tear-ticket.css';
@@ -271,6 +280,10 @@ export function TearTicket({
   className = '',
 }: TearTicketProps) {
   const reduce = useReducedMotion() ?? false;
+  // 纸张颗粒用的 SVG 滤镜 id 必须全局唯一（同一页面可能有多张票）。
+  // ⚠️ React 19 的 `useId()` 会产出带 « » 的 id，不能安全进 `url(#…)`，这里只保留安全字符。
+  const rawId = useId();
+  const grainId = `tt-grain-${rawId.replace(/[^a-zA-Z0-9_-]/g, '')}`;
   const controlled = torn !== undefined;
   const [inner, setInner] = useState(defaultTorn);
   const used = controlled ? (torn as boolean) : inner;
@@ -330,6 +343,11 @@ export function TearTicket({
   const inkX = useTransform(tiltY, (v) => v * depth * 0.22);
   const inkY = useTransform(tiltX, (v) => -v * depth * 0.22);
   const ink = useMotionTemplate`translate(${inkX}px, ${inkY}px)`;
+  // 纸面光泽：随 3D 倾斜反向滑过票面的一束高光 + 一条软阴影，用来表达「这是一张
+  // 会反光的实体纸」，而不是一块平涂色块。倍率比视差大，让光泽比内容移动得更明显。
+  const sheenX = useTransform(tiltY, (v) => v * 2.2);
+  const sheenY = useTransform(tiltX, (v) => -v * 2.2);
+  const sheen = useMotionTemplate`translate(${sheenX}px, ${sheenY}px)`;
 
   useLayoutEffect(() => {
     const el = rootRef.current;
@@ -703,6 +721,23 @@ export function TearTicket({
     >
       <div ref={stageRef} className="tear-ticket__stage">
         <motion.div className="tear-ticket__plane" style={{ transform: plane }}>
+          {/*
+            纸张纤维颗粒：用 feTurbulence 生成 fractalNoise，再去色成灰噪声，
+            由 `.tear-ticket__grain` 以 multiply 混合模式压在纸面上。
+            ⚠️ 滤镜定义单独放在一个 0×0 的 svg 里，票身与票根两张纸共用同一份定义。
+          */}
+          <svg className="tear-ticket__defs" aria-hidden="true" focusable="false">
+            <filter id={grainId} x="0%" y="0%" width="100%" height="100%">
+              <feTurbulence
+                type="fractalNoise"
+                baseFrequency="0.95 1.6"
+                numOctaves="3"
+                seed="7"
+                stitchTiles="stitch"
+              />
+              <feColorMatrix type="saturate" values="0" />
+            </filter>
+          </svg>
           <div ref={bodyRef} className="tear-ticket__piece">
             {border ? (
               <svg className="tear-ticket__edge" viewBox={`0 0 ${width} ${height}`} aria-hidden="true">
@@ -722,6 +757,16 @@ export function TearTicket({
                   {scrim ? <div className="tear-ticket__scrim" /> : null}
                 </div>
               ) : null}
+              {/* 纸面明暗（略微弯曲的纸）→ 纤维颗粒 → 随倾斜滑动的光泽，三层依次叠在纸上 */}
+              <div className="tear-ticket__shade" />
+              <svg className="tear-ticket__grain" aria-hidden="true" focusable="false">
+                <rect width="100%" height="100%" filter={`url(#${grainId})`} />
+              </svg>
+              <motion.div
+                className="tear-ticket__sheen"
+                aria-hidden="true"
+                style={reduce ? undefined : { transform: sheen }}
+              />
               <motion.div className="tear-ticket__content" style={reduce ? undefined : { transform: ink }}>
                 {children}
               </motion.div>
@@ -765,6 +810,10 @@ export function TearTicket({
               </svg>
             ) : null}
             <div className="tear-ticket__paper tear-ticket__paper--stub" style={{ clipPath: `path('${geo.stub}')` }}>
+              <div className="tear-ticket__shade" />
+              <svg className="tear-ticket__grain" aria-hidden="true" focusable="false">
+                <rect width="100%" height="100%" filter={`url(#${grainId})`} />
+              </svg>
               <div className="tear-ticket__stub">{stub}</div>
             </div>
           </div>

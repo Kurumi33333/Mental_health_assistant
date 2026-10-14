@@ -56,11 +56,21 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /*
+    纸张落影：让票看起来是「一张有厚度的纸压在深色底上」，而不是贴在同一平面上的色块。
+
+    ⚠️ 必须用 `filter: drop-shadow()` 而不是 `box-shadow`：票的轮廓是 `clip-path: path()`
+    切出来的（含骑缝孔与撕口毛边），`box-shadow` 只会跟着矩形盒子走，会露出一圈方框影。
+    `drop-shadow` 取的是**渲染结果的 alpha**，因此精确贴合票形。
+  */
+  filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.3));
 }
 
 .tear-ticket__piece--stub {
   outline: none;
   will-change: transform;
+  /* 票根的影更短更紧：它是从同一张纸上撕下来的，离底面的高度小于整张票 */
+  filter: drop-shadow(0 5px 11px rgba(0, 0, 0, 0.24));
 }
 
 .tear-ticket__edge {
@@ -91,12 +101,117 @@
   touch-action: none;
 }
 
+/*
+  骑缝压痕：真实票券在骑缝线两侧会有一道冲压/折叠造成的压暗。
+  - 票身侧（`--stub` 的左侧）的压痕锚在 `right: var(--tt-stub)`，正好落在撕口线上；
+  - 票根侧锚在 `left: calc(var(--tt-w) - var(--tt-stub))`（票根 paper 是满宽的，
+    靠 clip-path 裁出票根形状，所以不能写 `left: 0`）。
+  两侧超出票形的部分都会被各自的 clip-path 裁掉，不会溢出。
+*/
+.tear-ticket__paper::after,
+.tear-ticket__paper--stub::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18px;
+  pointer-events: none;
+}
+
+.tear-ticket__paper::after {
+  right: var(--tt-stub);
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0));
+}
+
+.tear-ticket__paper--stub::after {
+  left: calc(var(--tt-w) - var(--tt-stub));
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0));
+}
+
+.tear-ticket[data-orientation='vertical'] .tear-ticket__paper::after,
+.tear-ticket[data-orientation='vertical'] .tear-ticket__paper--stub::after {
+  top: auto;
+  bottom: auto;
+  right: 0;
+  left: 0;
+  width: auto;
+  height: 18px;
+}
+
+.tear-ticket[data-orientation='vertical'] .tear-ticket__paper::after {
+  bottom: var(--tt-stub);
+  background: linear-gradient(to top, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0));
+}
+
+.tear-ticket[data-orientation='vertical'] .tear-ticket__paper--stub::after {
+  top: calc(var(--tt-h) - var(--tt-stub));
+  background: linear-gradient(to bottom, rgba(0, 0, 0, 0.1), rgba(0, 0, 0, 0));
+}
+
 .tear-ticket[data-grabbing] .tear-ticket__paper--stub {
   cursor: grabbing;
 }
 
 .tear-ticket[data-disabled] .tear-ticket__paper--stub {
   cursor: default;
+}
+
+/* 颗粒滤镜的定义容器：只装 <filter>，不参与布局也不绘制 */
+.tear-ticket__defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/*
+  纸张纤维：feTurbulence 的灰噪声以 multiply 压在纸面上。
+  票身与票根各有一层，都被各自 paper 的 `clip-path` 裁到票形内。
+*/
+.tear-ticket__grain {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  mix-blend-mode: multiply;
+  opacity: 0.15;
+}
+
+/*
+  纸面不平整的静态明暗：让纸读起来是「一张略有弯曲的纸」。
+  纸底色已经是接近白的暖色（--palette-warm-surface #FCFAF7），所以只有右下那层压暗
+  是真正可见的；左上那层高光主要作用在照片区域上。
+*/
+.tear-ticket__shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    146deg,
+    rgba(255, 255, 255, 0.55) 0%,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(0, 0, 0, 0.07) 100%
+  );
+}
+
+/*
+  随 3D 倾斜滑动的光泽：一条高光带 + 紧随其后的一条软阴影。
+  `inset: -45%` 是为了让它在平移时不露边（超出部分由 paper 的 clip-path 裁掉）。
+*/
+.tear-ticket__sheen {
+  position: absolute;
+  inset: -45%;
+  pointer-events: none;
+  mix-blend-mode: soft-light;
+  background: linear-gradient(
+    104deg,
+    rgba(255, 255, 255, 0) 40%,
+    rgba(255, 255, 255, 0.55) 47%,
+    rgba(0, 0, 0, 0.09) 53%,
+    rgba(0, 0, 0, 0) 60%
+  );
 }
 
 .tear-ticket__art {
