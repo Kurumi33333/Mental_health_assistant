@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import { motion } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { Strands } from '@/components/ui/strands';
 import { TearTicket } from '@/components/ui/tear-ticket';
@@ -156,37 +157,40 @@ export function LandingImmersive() {
             </PageEntrance>
           </div>
 
-          <div className="w-full lg:w-auto lg:flex-shrink-0">
+          {/* ⚠️ 必须给列设 `lg:min-w-[540px]`：EntrancePart 内部是 `w-full` 的 motion.div，
+              与外层 `lg:w-auto` 形成循环依赖 → 没有固有宽度可撑开列，
+              ticket 的 `fit` 会被压到极小（实测 145/520）。显式 min-width 切断循环。 */}
+          <div className="w-full lg:w-auto lg:flex-shrink-0 lg:min-w-[540px]">
             <EntrancePart delay={150}>
               <div className="flex flex-col items-center">
                 <TearTicket
                   image="/landing/mood-hope.jpg"
                   imageAlt="窗光落在一片叶子上"
-                  width={420}
-                  height={240}
-                  stubSize={132}
-                  radius={16}
-                  imageRadius={8}
-                  holes={11}
-                  holeSize={6}
+                  width={520}
+                  height={300}
+                  stubSize={160}
+                  radius={18}
+                  imageRadius={10}
+                  holes={13}
+                  holeSize={7}
                   roughness={0}
                   tearAngle={28}
-                  stretch={28}
+                  stretch={32}
                   resistance={0.42}
                   rotate={3}
                   tiltMax={8}
-                  parallax={7}
+                  parallax={8}
                   background="var(--palette-warm-surface)"
                   color="var(--text-primary)"
                   borderWidth={1}
                   ariaLabel="撕下票根，开始对话"
                   onTear={startChat}
                 >
-                  <div className="flex h-full flex-col justify-between p-5">
+                  <div className="flex h-full flex-col justify-between p-6">
                     <span className="text-token-meta font-medium tracking-[0.16em] text-[color:var(--severity-low-ink)]">
                       入场券
                     </span>
-                    <p className="text-token-title-card font-content leading-[1.4] text-[color:var(--text-primary)]">
+                    <p className="text-token-title-section font-content leading-[1.35] text-[color:var(--text-primary)]">
                       开始你的
                       <br />
                       第一次对话
@@ -194,9 +198,31 @@ export function LandingImmersive() {
                   </div>
                 </TearTicket>
 
-                <p className="mt-4 max-w-[24ch] text-center text-token-meta leading-[1.7] text-[color:color-mix(in_srgb,var(--palette-warm-bg)_58%,transparent)]">
-                  按住票根向右拖，撕下它就能进去。
-                </p>
+                {/*
+                  引导动画：在提示文案旁加一个无限循环的右移脉冲箭头。
+                  - reduced-motion 下完全静止（无 x、无 opacity 变化），只保留静态箭头。
+                  - ⚠️ 动画参数走 framer-motion 的 `animate`/`transition` 而非 CSS keyframes，
+                    因为 `transition-[color,gap]` 类会与 CSS transition 抢动画通道。
+                */}
+                <div className="mt-5 flex items-center justify-center gap-2 text-token-meta leading-[1.7] text-[color:color-mix(in_srgb,var(--palette-warm-bg)_62%,transparent)]">
+                  <span>按住票根 · 向右拖动</span>
+                  <motion.span
+                    aria-hidden
+                    className="inline-flex text-[color:var(--palette-warm-active)]"
+                    animate={
+                      prefersReducedMotion
+                        ? undefined
+                        : { x: [0, 6, 0], opacity: [0.55, 1, 0.55] }
+                    }
+                    transition={
+                      prefersReducedMotion
+                        ? undefined
+                        : { duration: 1.5, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                  >
+                    <ArrowRight className="h-4 w-4" strokeWidth={1.75} />
+                  </motion.span>
+                </div>
               </div>
             </EntrancePart>
           </div>
