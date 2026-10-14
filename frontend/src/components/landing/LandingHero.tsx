@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BounceCards, type BounceCardItem } from '@/components/ui/bounce-cards';
@@ -9,6 +9,7 @@ import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
 import { gsap, SCROLL_EASE, SCRUB, useGSAP } from '@/lib/landing-scroll';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import { prefetchRoutes } from '@/lib/prefetch-routes';
+import { LANDING_LOOP_SEC } from './landing-motion';
 
 /**
  * 落地页 Hero。
@@ -197,6 +198,8 @@ export function LandingHero() {
 
   const heroRootRef = useRef<HTMLDivElement>(null);
   const heroContentRef = useRef<HTMLDivElement>(null);
+  const scrollCueRef = useRef<HTMLAnchorElement>(null);
+  const scrollCueInView = useInView(scrollCueRef, { amount: 0.5 });
 
   /**
    * 离场：把首屏「推远」。
@@ -491,11 +494,24 @@ export function LandingHero() {
             </motion.div>
             <div className="mt-7 flex justify-center lg:absolute lg:bottom-6 lg:left-1/2 lg:mt-0 lg:-translate-x-1/2">
               <a
+                ref={scrollCueRef}
                 href="#landing-process"
                 className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] py-1 text-token-meta font-medium text-[color:var(--text-tertiary)] transition-colors motion-duration-normal motion-ease-out hover:text-[color:var(--text-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--text-brand)]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <span>继续向下探索</span>
-                <ChevronDown className="h-4 w-4" aria-hidden />
+                <motion.span
+                  aria-hidden
+                  animate={
+                    scrollCueInView && !prefersReducedMotion ? { y: [0, 5, 0] } : { y: 0 }
+                  }
+                  transition={
+                    scrollCueInView && !prefersReducedMotion
+                      ? { duration: LANDING_LOOP_SEC.pulse, repeat: Infinity, ease: 'easeInOut' }
+                      : { duration: 0 }
+                  }
+                >
+                  <ChevronDown className="h-4 w-4" />
+                </motion.span>
               </a>
             </div>
           </div>
