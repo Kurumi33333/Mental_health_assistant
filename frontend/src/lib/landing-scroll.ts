@@ -68,7 +68,7 @@ export const SCROLL_EASE = {
  *   这正是「一整段被推着走」的顺滑感来源，给 0 会与手指严格同步、显得生硬。
  * · 对 **与滚动严格同步的量**（视差、逐字揭示、进度条）它就是多余的拖尾 ——
  *   这些量本来就该「跟手」，再叠 1 秒会让人觉得**画面在追手指**。
- *   而且 Lenis 那一层（`duration: 1.15`）已经在做平滑了，第二层只会加迟滞。
+ *   而且 Lenis 那一层（`duration: 1.2`）已经在做平滑了，第二层只会加迟滞。
  */
 export const SCRUB = {
   /** 与滚动**严格同步**的量：视差、逐字揭示、进度条。跟手优先。 */
@@ -93,10 +93,9 @@ export function useSmoothScroll(enabled: boolean) {
       //    分支（`Animate` 里 `if (duration && easing) {…} else if (lerp) {…}`），
       //    **默认的 `lerp: 0.1` 会彻底失效**。想调惯性去改 `lerp` 不会有任何效果，
       //    要动的是下面这两个。
-      duration: 1.15,
-      // expo-out：115ms 走完 50% 路程、最后 1 秒只走 3% —— 前半「跟手」、后半「滑行」，
-      // 这就是「惯性」的来源。
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      duration: 1.2,
+      // cubic-out：让滚动前段更柔和，后段平缓收住，保留惯性但缩短长尾。
+      easing: (t: number) => 1 - Math.pow(1 - t, 3),
       smoothWheel: true,
       // Same-page cues (for example Hero → Process) use Lenis instead of a native jump.
       anchors: true,
