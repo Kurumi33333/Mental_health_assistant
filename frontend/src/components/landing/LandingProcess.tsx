@@ -298,11 +298,23 @@ export function LandingProcess() {
           invalidateOnRefresh: true,
         },
       });
-      enterStep(intro, parts[0], 0);
+
+      // ⚠️ **先把总长显式钉成 1**（= 正好一屏滚动），再往里排东西 —— 别省这一步。
+      //    GSAP 时间轴的总长 = 最后一个 tween 的结束点，所以「谁最后结束」一变，
+      //    其它元素的**相对位置就跟着漂**：2026-10-14 的「还没完全吸附到 page2、
+      //    气泡就播完了」正是这么来的 —— 原来总长 0.805、气泡 0.685 收尾，
+      //    只占升场区间的 85%，最后 15%（≈135px 滚动）什么都不发生。
+      //    钉成 1 之后，下面每个 `at` 就直接等于「占升场区间的百分之几」，
+      //    加/删/挪任何一个 tween 都不会再悄悄动到别人。
+      //    （用「一个空对象 + 只给 duration」当占位 —— 这是 GSAP 官方给时间轴
+      //      补空白时长的写法，放在位置 0 就等于把总长撑到 1。）
+      intro.to({}, { duration: 1, ease: 'none' }, 0);
+
+      enterStep(intro, parts[0], 0.06);
       // 第 1 步的右侧视觉也跟着升上来的这一段走（和左栏文字同一根轴）。
-      visualCleanups.push(enterProcessVisual(intro, parts[0].panel, 0.06));
-      // 尾巴：让入场在 `end` 之前收住，别把最后一帧压在钉住的那一刻。
-      intro.to({}, { duration: 0.12 });
+      // 起点 0.36：气泡是最后结束的那一组（末位收到 0.985），于是「吸附的那一刻
+      // 最后两个气泡还在弹」，不会出现「还没吸附就播完了」。
+      visualCleanups.push(enterProcessVisual(intro, parts[0].panel, 0.36));
 
       return () => {
         intro.scrollTrigger?.kill();
