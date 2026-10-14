@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState } from 'react';
 
 import { gsap } from '@/lib/landing-scroll';
 
+import { useChartAxisHandle } from './landing-chart-axis';
 import { useChartMotion } from './landing-chart-motion';
 import './landing-feature-charts.css';
 
@@ -27,6 +28,22 @@ import './landing-feature-charts.css';
  */
 
 type Pt = [number, number];
+
+/**
+ * 四张图共用的「段落轴排期」入参（2026-10-14）。
+ *
+ * 不给时图表退回**独立模式**（自己建 ScrollTrigger、进视口播一次）；
+ * 在 `LandingFeatures` 里则由父组件显式传入 —— 排期归轴的主人管，
+ * 图表只负责「把我这段轴长映射成我的入场进度」。
+ *
+ * ⚠️ 这两个值只在挂载时被读一次（父组件建轴取的是快照），挂载后改无效。
+ */
+interface ChartAxisProps {
+  /** 在段落 scrub 轴上的起点（1 单位 = 1 屏滚动）。 */
+  axisAt?: number;
+  /** 入场占用的轴长度。 */
+  axisSpan?: number;
+}
 
 /** 读取容器实际像素尺寸。SVG 按真实尺寸绘制，不做非等比缩放（否则线宽会变形）。 */
 function useElementSize<T extends HTMLElement>() {
@@ -173,9 +190,10 @@ const MEMORY_KEEP = [0.16, 0.31, 0.45, 0.6, 0.77, 0.95];
 /** ⚠️ 两条序列共用这一个 domain —— 各自归一化会造出「假对比」。 */
 const MEMORY_DOMAIN = [0, 1] as const;
 
-export function MemoryChart() {
+export function MemoryChart({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
   const [ref, size] = useElementSize<HTMLDivElement>();
   const rootRef = useRef<HTMLDivElement>(null);
+  const handle = useChartAxisHandle(axisAt, axisSpan);
   const ready = Boolean(size && size.w > 16 && size.h > 16);
   const count = MEMORY_KEEP.length;
 
@@ -196,7 +214,10 @@ export function MemoryChart() {
       tl.from(q('.feature-chart__rule'), { scaleX: 0, transformOrigin: '0% 50%', duration: 0.6 }, 0.05);
       tl.from(q('.feature-chart__reset'), { opacity: 0, duration: 0.55 }, 0.25);
       draw(q('.feature-chart__line'), { duration: 1.15, at: 0.15 });
-      tl.from(q('.feature-chart__area'), { scaleY: 0, transformOrigin: '50% 100%', duration: 1.05, ease: 'power2.out' }, 0.35);
+      // ⚠️ 面积这条**不要**给 `power2.out`：入场现在是跟着滚动位置走的连续量，
+      //    out 型缓动会让「前半段长完、后半段干等」。留空 = 用时间轴的默认缓动，
+      //    而那个默认**随模式变**（独立模式 out / 轴模式 inOut，见 `landing-chart-motion.ts`）。
+      tl.from(q('.feature-chart__area'), { scaleY: 0, transformOrigin: '50% 100%', duration: 1.05 }, 0.35);
       tl.from(q('.feature-chart__tip'), { scale: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(2.4)' }, 1.1);
       tl.from([...q('.feature-chart__legend > *'), ...q('.feature-chart__axis > *')], { opacity: 0, y: 6, duration: 0.45, stagger: 0.05 }, 0.6);
 
@@ -214,6 +235,8 @@ export function MemoryChart() {
       loop(gsap.fromTo(q('.feature-chart__reset'), { strokeDashoffset: '0px' }, { strokeDashoffset: '-10px', duration: 2.6, repeat: -1, ease: 'none', immediateRender: false }));
     },
     ready,
+    // 轴模式下 `attach` 给到把手，`replayOnHover` 由 hook 强制关；独立模式保持默认（指针进卡重播）。
+    { attach: handle ?? undefined },
   );
 
   let body: React.ReactNode = null;
@@ -281,9 +304,10 @@ const LEDGER = [
 
 const RING_TICKS = 48;
 
-export function PrivacyGauge() {
+export function PrivacyGauge({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
   const [ref, size] = useElementSize<HTMLDivElement>();
   const rootRef = useRef<HTMLDivElement>(null);
+  const handle = useChartAxisHandle(axisAt, axisSpan);
   const center = size ? Math.min(size.w, size.h) / 2 : 0;
   // ⚠️ 环半径要**让出刻度圈的位置**：刻度画在 `radius + 6 … radius + 9`，
   //    留 10px 余量才不会被 SVG 视口裁掉（SVG 默认 `overflow: hidden`）。
@@ -328,6 +352,7 @@ export function PrivacyGauge() {
       }
     },
     Boolean(size && center > 10),
+    { attach: handle ?? undefined },
   );
 
   return (
@@ -427,9 +452,10 @@ const SCALES: { value: number; tier: Tier }[] = [
 
 const TIER_LABEL: Record<Tier, string> = { low: '低', mid: '中', high: '高' };
 
-export function ScaleBars() {
+export function ScaleBars({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
   const [ref, size] = useElementSize<HTMLDivElement>();
   const rootRef = useRef<HTMLDivElement>(null);
+  const handle = useChartAxisHandle(axisAt, axisSpan);
   const gap = 4;
   const barWidth = size ? (size.w - gap * (SCALES.length - 1)) / SCALES.length : 0;
   // 高光带的宽度：太窄像一道划痕，太宽就没有「扫过」的感觉。
@@ -450,7 +476,8 @@ export function ScaleBars() {
       tl.from(q('.feature-chart__grid line'), { scaleX: 0, transformOrigin: '0% 50%', duration: 0.5, stagger: 0.06 }, 0);
       tl.from(q('.feature-chart__rule'), { scaleX: 0, transformOrigin: '0% 50%', duration: 0.6 }, 0.05);
       tl.from(q('.feature-chart__bar-track'), { opacity: 0, duration: 0.5, stagger: 0.02 }, 0.05);
-      tl.from(q('.feature-chart__bar'), { scaleY: 0, transformOrigin: '50% 100%', duration: 0.8, ease: 'power3.out', stagger: 0.05 }, 0.2);
+      // ⚠️ 同上：柱子也不给 `power3.out`（原来的一次性播放手感）—— 留空走模式默认缓动。
+      tl.from(q('.feature-chart__bar'), { scaleY: 0, transformOrigin: '50% 100%', duration: 0.8, stagger: 0.05 }, 0.2);
       tl.from(q('.feature-chart__legend > *'), { opacity: 0, y: 5, duration: 0.45, stagger: 0.07 }, 0.7);
 
       const shimmer = q('.feature-chart__shimmer')[0];
@@ -465,6 +492,7 @@ export function ScaleBars() {
       }
     },
     Boolean(size && barWidth > 1),
+    { attach: handle ?? undefined },
   );
 
   return (
@@ -553,9 +581,10 @@ const MERGE_AT = 0.26;
 /** 轴标：只在头 / 中 / 尾标三处，避免 12 个数字把轴挤满。 */
 const TREND_TICKS = ['第 1 周', '第 6 周', '第 12 周'];
 
-export function TrendChart() {
+export function TrendChart({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
   const [ref, size] = useElementSize<HTMLDivElement>();
   const rootRef = useRef<HTMLDivElement>(null);
+  const handle = useChartAxisHandle(axisAt, axisSpan);
   const lineRef = useRef<SVGLineElement>(null);
   const dotRef = useRef<SVGCircleElement>(null);
   const valueRef = useRef<HTMLSpanElement>(null);
@@ -568,9 +597,18 @@ export function TrendChart() {
    * 入场：网格横铺 → **三路来源依次画进来** → 主线画出来 → 面积从基线长上来 →
    * 汇入竖线落下 → 末点弹一下；读数同步从 0.0 滚到 9.4。
    *
-   * ⚠️ 来源线画完必须 `clearProps` 清掉内联的 dasharray/dashoffset：
+   * ⚠️ 来源线画完必须把 `stroke-dasharray` **交还给 CSS**（`handoffDash`）：
    * 「画出来」要的是整条实线（dasharray = 全长），「常驻流动」要的是 CSS 里
    * 那串 `3 4` 的短虚线。两套 dasharray 不能共存，画完就得让 CSS 的值收回去。
+   *
+   * ⚠️ 这里**原本写的是 `tl.set(sources, { clearProps: … })`，那是个 GSAP 陷阱**：
+   *    `clearProps` 会在**建时间轴那一刻**就执行，位置参数、`immediateRender: false`、
+   *    甚至换成 `to()` 都拦不住（2026-10-14 三种写法逐一验过，行为一致）。
+   *    而 `strokeDasharray` 只出现在 `draw()` 的 `from` 里（`to` 只补间 dashoffset），
+   *    GSAP 对「只在 from 里出现的属性」只写一次、之后不再管理 —— 清掉就再也没写回来。
+   *    净效果：三路来源**从第一帧起就是可见的虚线**，「三路依次画进来」整个失效；
+   *    在 pin 住的段落里尤其刺眼（趋势图还没轮到，三条线已经挂在那儿了）。
+   *    改用 `handoffDash` 之后属性一直在 GSAP 手里，正着放、倒着放都成立。
    *
    * ⚠️ `replayOnHover: false` —— 这张图指针进去是要**读数**的（scrub），
    * 再叠一个重播会让人不敢把鼠标放上去。
@@ -581,11 +619,11 @@ export function TrendChart() {
       tl.from(q('.feature-chart__grid line'), { scaleX: 0, transformOrigin: '0% 50%', duration: 0.5, stagger: 0.06 }, 0);
 
       const sources = q('.feature-chart__source');
-      draw(sources, { duration: 0.7, at: 0.15, stagger: 0.12 });
-      tl.set(sources, { clearProps: 'strokeDasharray,strokeDashoffset' }, 1.25);
+      draw(sources, { duration: 0.7, at: 0.15, stagger: 0.12, handoffDash: true });
 
       draw(q('.feature-chart__line'), { duration: 1.35, at: 0.45 });
-      tl.from(q('.feature-chart__area'), { scaleY: 0, transformOrigin: '50% 100%', duration: 1.15, ease: 'power2.out' }, 0.65);
+      // ⚠️ 同记忆图：面积不给 out 型缓动（入场是滚动驱动的连续量）。
+      tl.from(q('.feature-chart__area'), { scaleY: 0, transformOrigin: '50% 100%', duration: 1.15 }, 0.65);
       tl.from(q('.feature-chart__merge'), { scaleY: 0, transformOrigin: '50% 0%', duration: 0.5 }, 0.95);
       tl.from(q('.feature-chart__merge-label'), { opacity: 0, y: -4, duration: 0.4 }, 1.05);
       tl.from(q('.feature-chart__tip'), { scale: 0, transformOrigin: '50% 50%', duration: 0.5, ease: 'back.out(2.4)' }, 1.6);
@@ -614,7 +652,9 @@ export function TrendChart() {
       });
     },
     ready,
-    { replayOnHover: false },
+    // 轴模式下 `attach` 给到把手（hook 会强制关掉指针重播）；
+    // 独立模式下这张图**依然**要 `replayOnHover: false` —— 指针进去是要读数的。
+    { attach: handle ?? undefined, replayOnHover: false },
   );
 
   const sampleAt = (samples: Pt[], x: number) => {
