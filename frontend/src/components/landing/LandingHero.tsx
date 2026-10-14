@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BounceCards, type BounceCardItem } from '@/components/ui/bounce-cards';
 import RotatingText from '@/components/ui/rotating-text';
@@ -489,6 +489,13 @@ export function LandingHero() {
                 />
               </Link>
             </motion.div>
+            <a
+              href="#landing-process"
+              className="mt-7 inline-flex items-center gap-2 rounded-[var(--radius-pill)] py-1 text-token-meta font-medium text-[color:var(--text-tertiary)] transition-colors motion-duration-normal motion-ease-out hover:text-[color:var(--text-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--text-brand)]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+            >
+              <span>继续向下探索</span>
+              <ChevronDown className="h-4 w-4" aria-hidden />
+            </a>
           </div>
 
           {/* 右侧：情绪卡片扇形 */}

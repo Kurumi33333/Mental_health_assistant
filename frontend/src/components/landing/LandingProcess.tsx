@@ -336,6 +336,7 @@ export function LandingProcess() {
 
   return (
     <section
+      id="landing-process"
       ref={rootRef}
       className="relative w-full"
       aria-labelledby="landing-process-title"

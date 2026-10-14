@@ -98,6 +98,8 @@ export function useSmoothScroll(enabled: boolean) {
       // 这就是「惯性」的来源。
       easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       smoothWheel: true,
+      // Same-page cues (for example Hero → Process) use Lenis instead of a native jump.
+      anchors: true,
       // 滚轮不放大：原生一格的行程就是一格。
       wheelMultiplier: 1,
       // ⚠️ 刻意**不设** `touchMultiplier`：`syncTouch` 默认 `false`，触摸端根本走不到
