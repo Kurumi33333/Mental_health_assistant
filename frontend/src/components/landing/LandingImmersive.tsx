@@ -45,7 +45,10 @@ export function LandingImmersive() {
   return (
     <section
       aria-labelledby="landing-immersive-title"
-      className="relative z-10 w-full overflow-hidden"
+      // ⚠️ 用 `w-screen` 而非 `w-full`：滚动条沟（`scrollbar-gutter: stable`）会占掉
+      // 右侧 6px，而 `w-full` 只等于 body 内容宽 → 深色段右侧会露出一条白边（html
+      // 默认画布色）。`w-screen` 让背景色铺满整个视口右边缘，同时不触发横向滚动。
+      className="relative z-10 w-screen overflow-hidden"
       style={{
         backgroundColor: 'color-mix(in srgb, var(--text-brand) 12%, var(--text-primary))',
       }}

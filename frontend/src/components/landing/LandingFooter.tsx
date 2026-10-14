@@ -22,7 +22,8 @@ const FOOTER_LINKS: Array<{ label: string; to: string; prefetch?: PrefetchKey }>
 export function LandingFooter() {
   return (
     <footer
-      className="relative z-10 w-full"
+      // ⚠️ `w-screen` 原因同 `LandingImmersive`：避免滚动条沟右侧露出白边。
+      className="relative z-10 w-screen"
       // 与 `LandingImmersive` 用**完全相同的色值**，两段拼成一块连续的深色底。
       // ⚠️ 这里必须自己再铺一次：页脚是兄弟节点，不会继承上一段的背景。
       style={{ backgroundColor: 'color-mix(in srgb, var(--text-brand) 12%, var(--text-primary))' }}
