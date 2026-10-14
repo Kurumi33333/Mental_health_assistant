@@ -32,11 +32,11 @@ import { MemoryChart, PrivacyGauge, ScaleBars, TrendChart } from './LandingFeatu
  *    v3.2 的问题是四张图各管各的 `ScrollTrigger`，而这一屏**永远不会滚出视口**
  *    （整屏一屏），所以「进视口播一次」在滚过这一屏时**四张图会同时播完**，
  *    读起来像「图版闪了一下」，没有 page2 那种「滚到哪、长到哪」的吸附感。
- *    现在整段 `pin` 住约 2 屏，四张图的入场挂在**同一条 scrub 轴**上：
- *      · MemoryChart  `0.0 → 0.5` 屏
- *      · PrivacyGauge `0.5 → 1.0`
- *      · ScaleBars    `1.0 → 1.5`
- *      · TrendChart   `1.5 → 1.92`（末张留 0.08 屏余量，让「四张都长好了」有一拍停留）
+ *    现在整段 `pin` 住约 2.4 屏，四张图的入场挂在**同一条 scrub 轴**上：
+ *      · MemoryChart  `0.0 → 0.6` 屏
+ *      · PrivacyGauge `0.6 → 1.2`
+ *      · ScaleBars    `1.2 → 1.8`
+ *      · TrendChart   `1.8 → 2.304`（末张留 0.096 屏余量，让「四张都长好了」有一拍停留）
  *    往回滚一起倒放，和 page2 完全同一套手感。
  *
  * ⚠️ 这条轴**刻意不写 `invalidateOnRefresh`** —— 环图的数字要带 `%` 后缀，
@@ -63,15 +63,17 @@ import { MemoryChart, PrivacyGauge, ScaleBars, TrendChart } from './LandingFeatu
  *
  * ⚠️ 这是**版面排期**，不是响应式状态：只在挂载时被图表读一次（父组件建轴取的是快照）。
  */
+const CHART_SCROLL_SCALE = 1.2;
+
 const CHART_AXIS = {
-  memory: { at: 0, span: 0.5 },
-  vault: { at: 0.5, span: 0.5 },
-  scales: { at: 1.0, span: 0.5 },
-  trend: { at: 1.5, span: 0.42 },
+  memory: { at: 0, span: 0.5 * CHART_SCROLL_SCALE },
+  vault: { at: 0.5 * CHART_SCROLL_SCALE, span: 0.5 * CHART_SCROLL_SCALE },
+  scales: { at: 1.0 * CHART_SCROLL_SCALE, span: 0.5 * CHART_SCROLL_SCALE },
+  trend: { at: 1.5 * CHART_SCROLL_SCALE, span: 0.42 * CHART_SCROLL_SCALE },
 } as const;
 
-/** 段落轴总长（屏）。约 2 屏 —— 和 page2「一屏一步」同量级。 */
-const TOTAL_SPAN = 2;
+/** 段落轴总长（屏）。约 2.4 屏 —— 在原有节奏上增加 20% 展示距离。 */
+const TOTAL_SPAN = 2 * CHART_SCROLL_SCALE;
 
 /**
  * 网格行高（CSS 长度，交给 `MagicBento` 塞进 `minmax()`）。

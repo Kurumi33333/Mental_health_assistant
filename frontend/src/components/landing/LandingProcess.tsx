@@ -16,8 +16,8 @@ import './landing-process.css';
  * v1（Aceternity `StickyScrollReveal`）：左列步骤走正常文档流、右列 `position: sticky`
  *    吸顶，每步 `min-h-[58vh]`。问题是**每个概念点的滚动区域只有半屏多一点** ——
  *    滚起来像「一眼扫过」，还没进入状态就翻到下一步了。
- * v2（当前）**一屏一个概念点**：用 GSAP `ScrollTrigger` 把整个舞台 `pin` 住，
- *    桌面滚动 3 屏，内部三个概念点按滚动进度依次交叉淡入淡出。
+ * v2（当前）**每个概念点约 1.2 屏**：用 GSAP `ScrollTrigger` 把整个舞台 `pin` 住，
+ *    桌面滚动约 3.6 屏，内部三个概念点按滚动进度依次交叉淡入淡出。
  *    对齐用户给的标准：「像最后那段深色页一样，一个概念点占一整个 page」。
  *
  * ── 为什么不用 CSS `sticky` 凑合（技术选型，别改回去）──────────────────────
@@ -101,10 +101,12 @@ const PROCESS_STEPS: Array<{
 /**
  * 一次交叉切换占用的时间轴长度。
  *
- * 时间轴 1 个单位 = 1 屏滚动距离（见下方 `end`），所以 `0.6` 表示
- * 「两个概念点的交接发生在 0.6 屏的滚动距离内」。
+ * 时间轴 1 个单位 = 1.2 屏滚动距离（见下方 `end`），所以 `0.6` 表示
+ * 「两个概念点的交接发生在约 0.72 屏的滚动距离内」。
  */
 const CROSS = 0.6;
+/** 每个概念点对应的滚动距离（视口倍数）；保留时间轴排期并增加 20% 展示距离。 */
+const STEP_SCROLL_VIEWPORTS = 1.2;
 
 /** 一个概念点里需要分别动起来的零件。 */
 interface StepParts {
@@ -243,8 +245,8 @@ export function LandingProcess() {
         scrollTrigger: {
           trigger: stage,
           start: 'top top',
-          // 一个概念点 = 一屏的滚动距离（用函数形式，视口变化时 refresh 会重算）
-          end: () => `+=${window.innerHeight * count}`,
+          // 每个概念点 = 1 个时间轴单位，对应 1.2 屏滚动距离（用函数形式，视口变化时 refresh 会重算）
+          end: () => `+=${window.innerHeight * count * STEP_SCROLL_VIEWPORTS}`,
           pin: true,
           // scrub 给 1s 的追赶时间：滚动停下的瞬间动画还会「滑」一小段才落定，
           // 这正是「曲线流畅」的来源；给 0 会与手指严格同步，反而显得生硬。
@@ -265,7 +267,7 @@ export function LandingProcess() {
       // 只还原它自己动过的属性值，管不到这里手动写的文本。
       const visualCleanups: Array<() => void> = [];
 
-      // 进度轨：第 i 段在第 i 屏的滚动区间内被填满（线性，与滚动严格同步）
+      // 进度轨：第 i 段在第 i 个概念点的滚动区间内被填满（线性，与滚动严格同步）
       fills.forEach((fill, index) => {
         timeline.to(fill, { scaleX: 1, duration: 1, ease: SCROLL_EASE.linear }, index);
       });
@@ -285,14 +287,14 @@ export function LandingProcess() {
         timeline.set(parts[k - 1].root, { autoAlpha: 0 }, at + CROSS);
       }
 
-      // 把时间轴补满到 count 个单位，让「一屏 = 一步」严格 1:1 对齐。
+      // 把时间轴补满到 count 个单位，让「一个单位 = 一个步骤」严格 1:1 对齐。
       // 不补的话时间轴只有 count-0.7，三个概念点的切换点会挤在前 77% 的滚动距离里。
       const lastEnd = count - 1 - 0.3 + CROSS;
       timeline.to({ progress: 0 }, { progress: 1, duration: count - lastEnd, ease: SCROLL_EASE.linear }, lastEnd);
 
       // ── 第 1 个概念点的入场 ──────────────────────────────────────────
       // 它不在上面那条时间轴里：钉住之后时间轴起点就是「已经钉稳」，
-      // 再往回 0.6 个单位就会挤掉「一屏 = 一步」的 1:1 对齐。
+      // 再往回 0.6 个单位就会挤掉「一个时间轴单位 = 一步」的 1:1 对齐。
       // 改成挂在**舞台升入视口**的那段滚动上（`top bottom` → `top top`），
       // 于是「舞台升满屏」的那一刻刚好播完，接上钉住时的稳定态。
       const intro = gsap.timeline({
