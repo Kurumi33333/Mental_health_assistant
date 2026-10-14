@@ -32,3 +32,27 @@ html.lenis body {
 .lenis.lenis-smooth iframe {
   pointer-events: none;
 }
+
+/**
+ * 落地页隐藏原生滚动条。
+ *
+ * 用户反馈末段深色背景右侧出现「白边」，实则是 `scrollbar-gutter: stable`
+ * 预留的滚动条沟 + 浅色滚动条 thumb。由于落地页使用 Lenis 平滑滚动，
+ * 原生滚动条的存在主要是视觉负担；隐藏后页面仍可通过滚轮/触控板正常滚动。
+ *
+ * 限制：仅在落地页生效（由 `LandingPage` 通过 `useEffect` 添加/移除 class），
+ * 不影响 /chat、/assessment 等需要可见滚动条的页面。
+ */
+html.landing-no-scrollbar {
+  /* 移除滚动条沟预留，让 body 占满整个视口宽 */
+  scrollbar-gutter: auto;
+  /* Firefox */
+  scrollbar-width: none;
+}
+
+html.landing-no-scrollbar::-webkit-scrollbar {
+  /* Chrome / Safari / Edge */
+  width: 0;
+  height: 0;
+  display: none;
+}

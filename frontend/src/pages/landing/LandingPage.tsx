@@ -4,6 +4,7 @@ import { LandingProcess } from '@/components/landing/LandingProcess';
 import { LandingFeatures } from '@/components/landing/LandingFeatures';
 import { LandingImmersive } from '@/components/landing/LandingImmersive';
 import { LandingFooter } from '@/components/landing/LandingFooter';
+import { useEffect } from 'react';
 import { useSmoothScroll } from '@/lib/landing-scroll';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 
@@ -73,6 +74,13 @@ export default function LandingPage() {
 
   // 平滑滚动只在这一页开；reduced-motion 下连 Lenis 都不创建。
   useSmoothScroll(!prefersReducedMotion);
+
+  // 落地页隐藏原生滚动条：用户反馈末段右侧滚动条沟像「白边」。
+  // 只在落地页生效，离开页面即恢复，避免影响 /chat 等需要滚动条的页面。
+  useEffect(() => {
+    document.documentElement.classList.add('landing-no-scrollbar');
+    return () => document.documentElement.classList.remove('landing-no-scrollbar');
+  }, []);
 
   return (
     <>
