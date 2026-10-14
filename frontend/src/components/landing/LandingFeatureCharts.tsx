@@ -492,7 +492,8 @@ export function ScaleBars({ axisAt = 0, axisSpan = 1 }: ChartAxisProps) {
             { attr: { x: -shimmerWidth } },
             // 「扫过」是对称的来回，用 `drift` 而不是 `power1.inOut` —— 后者两端不对称，
             // 扫过去快、扫回来慢，连看几轮会觉得在「赶」。
-            { attr: { x: size.w }, duration: LANDING_LOOP_SEC.pulse, repeat: -1, repeatDelay: 2.4, ease: SCROLL_EASE.drift, immediateRender: false },
+            // 扫 1.9s + 停 1.1s = **3.0s 周期**，与三步那张卡的高光带同拍。
+            { attr: { x: size.w }, duration: LANDING_LOOP_SEC.pulse, repeat: -1, repeatDelay: LANDING_LOOP_SEC.gap, ease: SCROLL_EASE.drift, immediateRender: false },
           ),
         );
       }

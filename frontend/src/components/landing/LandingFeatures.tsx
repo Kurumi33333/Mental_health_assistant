@@ -73,6 +73,22 @@ const CHART_AXIS = {
 /** 段落轴总长（屏）。约 2 屏 —— 和 page2「一屏一步」同量级。 */
 const TOTAL_SPAN = 2;
 
+/**
+ * 网格行高（CSS 长度，交给 `MagicBento` 塞进 `minmax()`）。
+ *
+ * ── 为什么必须随视口收缩（2026-10-14）────────────────────────────────────
+ * 本段被 `pin` 成**一屏高的舞台**。舞台高度 = `max(100dvh, 内容高)`，
+ * 而 pin 之后它是 `position: fixed` —— 视口比内容矮时，多出来的那截**掉到视口外且滚不到**。
+ *
+ * 实测（1440 宽）：内容高 = 标题 56 + `mt-14` 56 + 两行 640 + 缝 12 = **764px**。
+ * 所以视口矮于 764px 就会切底。预算反推：
+ *   内容高 = 124 + 2 × 行高 ≤ 视口高   →   行高 ≤ 50dvh − 62
+ * 每档再减 12px（两行合计 24px）呼吸 → `50dvh − 74`。
+ * 上限 320 是桌面基准（1440×900 下算出 376，被钳到 320，
+ * **所以桌面视口的版面与改动前完全一致**，验收基线不受影响）；下限 200 防止极矮视口压成纸片。
+ */
+const GRID_ROW_HEIGHT = 'clamp(200px, 50dvh - 74px, 320px)';
+
 export function LandingFeatures() {
   const rootRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
@@ -238,6 +254,8 @@ export function LandingFeatures() {
         'relative w-full px-6 sm:px-10',
         // 动效版：整段变成**一屏高的舞台**，内容垂直居中 —— pin 住之后
         // 「舞台」的观感和 page2 的 `.process-stage--animated` 一致。
+        // ⚠️ 舞台高度会被钉成 `max(100dvh, 内容高)`，所以内容必须矮于视口 ——
+        //    行高由 `GRID_ROW_HEIGHT` 随视口收缩来保证（见该常量的注释）。
         // 静态版（reduced-motion）退回原来的流式版式，用 padding 撑开。
         animated ? 'flex min-h-[100dvh] flex-col justify-center' : 'pb-24 sm:pb-32',
       )}
@@ -256,7 +274,7 @@ export function LandingFeatures() {
           <div className="mt-14" ref={gridRef}>
             <MagicBento
               columns={3}
-              rowHeight={320}
+              rowHeight={GRID_ROW_HEIGHT}
               items={[
                 {
                   id: 'memory',

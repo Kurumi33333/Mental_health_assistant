@@ -54,8 +54,14 @@ export interface MagicBentoProps {
   items: readonly MagicBentoItem[];
   /** 桌面列数。窄到这个数放不下时会自动塌成 2 列、再塌成 1 列。 */
   columns?: number;
-  /** 单行最小高度（px）。行高用 `minmax(rowHeight, auto)`，内容更高时行会长。 */
-  rowHeight?: number;
+  /**
+   * 单行最小高度。行高用 `minmax(rowHeight, auto)`，内容更高时行会长。
+   *
+   * 数字按 px 处理；也可以传**任意 CSS 长度字符串**（例如
+   * `'clamp(200px, 50dvh - 74px, 320px)'`）让行高随视口收缩 ——
+   * 落地页特性段被 `pin` 成一屏高的舞台，内容必须矮于视口，否则底部会被视口切掉。
+   */
+  rowHeight?: number | string;
   gap?: number;
   /** 圆角。接受任意 CSS 长度，默认走 `--radius-lg`。 */
   radius?: string;
@@ -531,7 +537,8 @@ export function MagicBento({
         '--mb-spot-size': `${Math.max(40, spotlightRadius)}px`,
         '--mb-border-size': `${Math.round(Math.max(40, spotlightRadius) * 0.75)}px`,
         gridTemplateColumns: `repeat(${span}, minmax(0, 1fr))`,
-        gridAutoRows: `minmax(${Math.max(1, rowHeight)}px, auto)`,
+        // 数字 → px；字符串原样用（允许 `clamp()` 之类的响应式轨道高度）。
+        gridAutoRows: `minmax(${typeof rowHeight === 'number' ? `${Math.max(1, rowHeight)}px` : rowHeight}, auto)`,
         gap: `${Math.max(0, gap)}px`,
         ...style,
       } as CSSProperties}

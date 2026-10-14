@@ -250,7 +250,10 @@ export function ProcessVisual({ kind, live }: { kind: ProcessVisualKind; live: b
                 xPercent: 380,
                 duration: LANDING_LOOP_SEC.pulse,
                 repeat: -1,
-                repeatDelay: 1.7,
+                // 扫 1.9s + 停 1.1s = **3.0s 周期**（占空比 63%）。
+                // 原来停 1.7s（周期 3.6s、占空比 53%）—— 空档几乎和扫的时间一样长，
+                // 读起来像「高光卡住了」而不是「在扫」。
+                repeatDelay: LANDING_LOOP_SEC.gap,
                 ease: SCROLL_EASE.drift,
                 paused: true,
                 // ⚠️ 不带这句的话，循环建好的一瞬间就把 `xPercent` 写进 -120，
