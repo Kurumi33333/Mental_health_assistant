@@ -98,7 +98,7 @@ export function TrueFocus({
             setPaused(true);
           }}
           onPointerLeave={() => setPaused(false)}
-          className={`relative cursor-default px-[0.3em] py-[0.1em] transition-[filter,opacity] duration-500 ${wordClassName ?? ''}`}
+          className={`relative cursor-default px-[0.3em] py-[0.1em] transition-[filter,opacity] motion-duration-slow ${wordClassName ?? ''}`}
           style={{
             filter: prefersReducedMotion || i === active ? 'blur(0px)' : `blur(${blur}px)`,
             opacity: prefersReducedMotion || i === active ? 1 : 0.55,

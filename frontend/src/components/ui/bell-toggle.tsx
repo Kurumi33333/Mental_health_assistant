@@ -3,6 +3,7 @@ import { motion } from 'framer-motion';
 import { Bell, BellOff } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
+import { FRAMER_MOTION } from '@/lib/motion-config';
 
 /**
  * BellToggle —— 开启时铃铛会摇一摇的开关（灵感来自 React Bits `BellToggle`）。
@@ -58,7 +59,7 @@ export function BellToggle({ checked, onChange, label, className, onToggle }: Be
           key={ring}
           style={{ transformOrigin: '50% 12%' }}
           animate={prefersReducedMotion || !checked ? { rotate: 0 } : { rotate: [0, -24, 20, -14, 9, -4, 0] }}
-          transition={{ duration: 0.9, ease: 'easeOut' }}
+          transition={{ duration: 0.9, ease: FRAMER_MOTION.easing.gentle }}
           className="inline-flex"
         >
           {checked ? <Bell className="h-4 w-4" strokeWidth={2} /> : <BellOff className="h-4 w-4" strokeWidth={2} />}
