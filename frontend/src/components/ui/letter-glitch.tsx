@@ -59,7 +59,8 @@ export function LetterGlitch({
 
     const build = () => {
       const rect = canvas.getBoundingClientRect();
-      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      // 背景纹理（22% 透明度）不需要高清：固定 1x，像素量和 fillText 开销都减半以上
+      const dpr = 1;
       canvas.width = Math.max(1, rect.width * dpr);
       canvas.height = Math.max(1, rect.height * dpr);
       g.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -85,9 +86,11 @@ export function LetterGlitch({
       });
     };
 
+    let lastDraw = 0;
     const frame = (now: number) => {
       raf = requestAnimationFrame(frame);
       if (!visible) return;
+      let changed = false;
       if (now - last > speedMs) {
         last = now;
         const n = Math.max(1, Math.floor(cells.length * 0.04));
@@ -98,11 +101,18 @@ export function LetterGlitch({
           cell.to = pick(palette);
           cell.t = 0;
         }
+        changed = true;
       }
+      // 重绘节流到约 20fps，且只在有格子在过渡时才画（原先每帧整屏 fillText，是滚到深色页卡顿的主因）
+      if (now - lastDraw < 50) return;
+      lastDraw = now;
       cells.forEach((c) => {
-        if (c.t < 1) c.t = Math.min(1, c.t + 0.08);
+        if (c.t < 1) {
+          c.t = Math.min(1, c.t + 0.2);
+          changed = true;
+        }
       });
-      draw();
+      if (changed) draw();
     };
 
     build();

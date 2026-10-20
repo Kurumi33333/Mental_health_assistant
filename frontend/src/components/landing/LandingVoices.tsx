@@ -51,7 +51,7 @@ export function LandingVoices() {
           renderItem={(text, row, i) => (
             <span
               onPointerEnter={() => landingAudio.tick(row * 2 + i)}
-              className="inline-block whitespace-nowrap rounded-[var(--radius-pill)] border border-[color:var(--border-default)] bg-[color-mix(in_srgb,var(--palette-warm-surface)_80%,transparent)] px-6 py-3.5 font-content text-token-body text-[color:var(--text-secondary)] backdrop-blur-sm transition-[color,border-color,transform] motion-duration-normal hover:-translate-y-0.5 hover:border-[color:var(--border-emphasis)] hover:text-[color:var(--text-primary)]"
+              className="inline-block whitespace-nowrap rounded-[var(--radius-pill)] border border-[color:var(--border-default)] bg-[color-mix(in_srgb,var(--palette-warm-surface)_92%,transparent)] px-6 py-3.5 font-content text-token-body text-[color:var(--text-secondary)] transition-[color,border-color,transform] motion-duration-normal hover:-translate-y-0.5 hover:border-[color:var(--border-emphasis)] hover:text-[color:var(--text-primary)]"
             >
               {text}
             </span>

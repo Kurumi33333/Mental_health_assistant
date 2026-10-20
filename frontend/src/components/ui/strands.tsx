@@ -21,6 +21,7 @@ import './strands.css';
  *    只会增加噪声，故对 GL 交互层做文件级 `no-explicit-any` 豁免（同 splash-cursor）。
  */
 
+const RENDER_SCALE = 0.6;
 const MAX_STRANDS = 12;
 const MAX_COLORS = 8;
 
@@ -198,7 +199,9 @@ export function Strands({
     const renderer = new Renderer({
       alpha: true,
       premultipliedAlpha: true,
-      antialias: true,
+      // 柔光带不需要抗锯齿，且按 0.6 倍分辨率渲染再由 CSS 放大 —— 像素量降到约 36%
+      antialias: false,
+      dpr: RENDER_SCALE,
     });
     const gl: any = renderer.gl;
     gl.clearColor(0, 0, 0, 0);
@@ -216,7 +219,7 @@ export function Strands({
       fragment: FRAG,
       uniforms: {
         uTime: { value: 0 },
-        uResolution: { value: [ctn.offsetWidth, ctn.offsetHeight] },
+        uResolution: { value: [ctn.offsetWidth * RENDER_SCALE, ctn.offsetHeight * RENDER_SCALE] },
         uColors: { value: buildPalette(propsRef.current.colors ?? []) },
         uColorCount: { value: Math.min((propsRef.current.colors ?? []).length, MAX_COLORS) },
         uStrandCount: { value: Math.min(propsRef.current.count ?? count, MAX_STRANDS) },
@@ -249,7 +252,7 @@ export function Strands({
       const width = ctn.offsetWidth;
       const height = ctn.offsetHeight;
       renderer.setSize(width, height);
-      program.uniforms.uResolution.value = [width, height];
+      program.uniforms.uResolution.value = [width * RENDER_SCALE, height * RENDER_SCALE];
       renderTarget.setSize(width, height);
     }
     window.addEventListener('resize', resize);
