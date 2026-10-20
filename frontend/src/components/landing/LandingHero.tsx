@@ -5,11 +5,15 @@ import { ArrowRight, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { BounceCards, type BounceCardItem } from '@/components/ui/bounce-cards';
 import RotatingText from '@/components/ui/rotating-text';
+import { SoftAurora } from '@/components/ui/soft-aurora';
 import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
 import { gsap, SCROLL_EASE, SCRUB, useGSAP } from '@/lib/landing-scroll';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import { prefetchRoutes } from '@/lib/prefetch-routes';
 import { LANDING_LOOP_SEC } from './landing-motion';
+
+/** 极光两层色：与 `LandingPage` 的 SplashCursor 绿色板同源（中绿 / 浅苔绿），保持全页一个色相 */
+const AURORA_COLORS = ['#3E9A6B', '#8FD3A8'] as const;
 
 /**
  * 落地页 Hero。
@@ -318,6 +322,13 @@ export function LandingHero() {
           backgroundSize: '20px 20px',
         }}
       />
+      {/* 极光氛围层：浅色模式、低不透明度，底部渐隐，给大面积留白一点呼吸感 */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 h-[78%] opacity-90 [mask-image:linear-gradient(to_bottom,black_30%,transparent)]"
+      >
+        <SoftAurora color1={AURORA_COLORS[0]} color2={AURORA_COLORS[1]} opacity={0.6} bandHeight={0.7} noiseAmplitude={3.2} noiseFrequency={1.6} />
+      </div>
       {/* 两处暖/绿光晕，纯装饰 */}
       <div
         aria-hidden
