@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
 import { ArrowRight, ChevronDown } from 'lucide-react';
@@ -10,10 +10,30 @@ import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
 import { gsap, SCROLL_EASE, SCRUB, useGSAP } from '@/lib/landing-scroll';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import { prefetchRoutes } from '@/lib/prefetch-routes';
+import { landingAudio } from '@/lib/landing-audio';
+import { BreathingOrb } from './BreathingOrb';
+import { LandingSoundToggle } from './LandingSoundToggle';
 import { LANDING_LOOP_SEC } from './landing-motion';
 
+/**
+ * 每种心情的「颜色 + 回应」。
+ *
+ * 选中一张卡 = 极光与呼吸球被染成这种心情的颜色，副文案换成一句回应，
+ * 而不是立刻跳走：先被「接住」，再决定要不要开始聊。
+ * `tint` 是呼吸球主色，`aurora` 是极光两层色；都在同一明度带内，保证文字对比度不受影响。
+ * 顺序与 `MOOD_CARDS` 一一对应。
+ */
+const MOOD_THEMES = [
+  { tint: '#6C8FB5', aurora: ['#6C8FB5', '#A9C3DD'], reply: '低落也值得被好好对待。我们慢慢来，不着急。' },
+  { tint: '#8F8FB8', aurora: ['#8F8FB8', '#C3C3DE'], reply: '有点闷的时候，说出来就会透一口气。' },
+  { tint: '#3E9A6B', aurora: ['#3E9A6B', '#8FD3A8'], reply: '平稳很珍贵。想聊聊是什么在托着你吗？' },
+  { tint: '#4FB59A', aurora: ['#4FB59A', '#A6E0CF'], reply: '真好。想把这份轻松多留一会儿吗？' },
+  { tint: '#E0A24A', aurora: ['#E0A24A', '#F3D49A'], reply: '愉快值得被记住，来说说发生了什么。' },
+] as const;
+const MOOD_LABELS = ['低落', '沉闷', '平稳', '轻松', '愉快'] as const;
+const DEFAULT_THEME = { tint: '#3E9A6B', aurora: ['#3E9A6B', '#8FD3A8'] } as const;
+
 /** 极光两层色：与 `LandingPage` 的 SplashCursor 绿色板同源（中绿 / 浅苔绿），保持全页一个色相 */
-const AURORA_COLORS = ['#3E9A6B', '#8FD3A8'] as const;
 
 /**
  * 落地页 Hero。
@@ -297,9 +317,30 @@ export function LandingHero() {
   });
 
   const openChat = () => {
+    landingAudio.confirm();
     prefetchRoutes(['chat']);
     navigate('/chat');
   };
+
+  // 选中的心情（下标）；null = 还没选
+  const [mood, setMood] = useState<number | null>(null);
+  const theme = mood === null ? DEFAULT_THEME : MOOD_THEMES[mood];
+  const selectMood = (index: number) => {
+    setMood(index);
+    prefetchRoutes(['chat']);
+    landingAudio.mood(index);
+  };
+
+  // 悬停音：扫过卡片 = 一小段音阶。事件委托到容器，按卡片在父节点里的序号取音高。
+  const lastHoverRef = useRef(-1);
+  const onCardsPointerOver = useCallback((event: PointerEvent<HTMLDivElement>) => {
+    const card = (event.target as HTMLElement).closest('.bounce-cards__card');
+    if (!card?.parentElement) return;
+    const index = Array.from(card.parentElement.children).indexOf(card);
+    if (index === lastHoverRef.current) return;
+    lastHoverRef.current = index;
+    landingAudio.tick(index);
+  }, []);
 
   return (
     <div ref={heroRootRef} className="relative flex min-h-dvh w-full flex-col overflow-hidden">
@@ -327,7 +368,7 @@ export function LandingHero() {
         aria-hidden
         className="pointer-events-none absolute inset-x-0 top-0 h-[78%] opacity-90 [mask-image:linear-gradient(to_bottom,black_30%,transparent)]"
       >
-        <SoftAurora color1={AURORA_COLORS[0]} color2={AURORA_COLORS[1]} opacity={0.6} bandHeight={0.7} noiseAmplitude={3.2} noiseFrequency={1.6} />
+        <SoftAurora color1={theme.aurora[0]} color2={theme.aurora[1]} opacity={0.6} bandHeight={0.7} noiseAmplitude={3.2} noiseFrequency={1.6} />
       </div>
       {/* 两处暖/绿光晕，纯装饰 */}
       <div
@@ -369,6 +410,7 @@ export function LandingHero() {
                 {item.label}
               </Link>
             ))}
+            <LandingSoundToggle />
             <Link
               to="/auth"
               onMouseEnter={warmAuthChunk}
@@ -534,6 +576,14 @@ export function LandingHero() {
             animate="visible"
             className="flex w-full flex-col items-center lg:w-auto lg:flex-shrink-0"
           >
+            <div
+              className="relative"
+              onPointerOver={onCardsPointerOver}
+              onPointerLeave={() => {
+                lastHoverRef.current = -1;
+              }}
+            >
+              <BreathingOrb tint={theme.tint} className="-inset-x-10 -inset-y-6" />
             <BounceCards
               images={MOOD_CARDS}
               containerWidth={cardLayout.containerWidth}
@@ -548,11 +598,31 @@ export function LandingHero() {
               animationStagger={0.07}
               borderWidth={6}
               radius={16}
-              onCardClick={openChat}
+              onCardClick={selectMood}
             />
-            <p className="mt-2 max-w-[22ch] text-center text-token-meta leading-[1.7] text-[color:var(--text-tertiary)]">
-              挑一张最接近此刻的，从它开始聊。
-            </p>
+            </div>
+            <div className="mt-2 flex min-h-[7.5rem] max-w-[30ch] flex-col items-center gap-3 text-center [text-wrap:balance]" aria-live="polite">
+              <p className="text-token-meta leading-[1.7] text-[color:var(--text-tertiary)]">
+                {mood === null ? '挑一张最接近此刻的，从它开始聊。' : MOOD_THEMES[mood].reply}
+              </p>
+              {mood !== null ? (
+                <motion.div
+                  key={mood}
+                  initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.4 }}
+                >
+                  <Button
+                    size="lg"
+                    className="rounded-[var(--radius-pill)] px-6"
+                    onClick={openChat}
+                    onMouseEnter={warmChatChunk}
+                  >
+                    带着「{MOOD_LABELS[mood]}」开始对话
+                  </Button>
+                </motion.div>
+              ) : null}
+            </div>
           </motion.div>
         </div>
       </div>

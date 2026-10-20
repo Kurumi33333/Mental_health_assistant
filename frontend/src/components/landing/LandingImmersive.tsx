@@ -8,6 +8,7 @@ import { TearTicket } from '@/components/ui/tear-ticket';
 import { EntrancePart, PageEntrance } from '@/components/common';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import { prefetchRoutes } from '@/lib/prefetch-routes';
+import { landingAudio } from '@/lib/landing-audio';
 
 /**
  * 落地页 · 沉浸段落（全页唯一的深色「电影感」章节）。
@@ -243,7 +244,10 @@ export function LandingImmersive() {
                   color="var(--text-primary)"
                   borderWidth={1}
                   ariaLabel="撕下票根，开始对话"
-                  onTear={startChat}
+                  onTear={() => {
+                    landingAudio.tear();
+                    startChat();
+                  }}
                   // 票根的印刷细节：竖排 ADMIT ONE + 条码 + 编号。
                   // 这些是「这是一张真票」最直接的视觉证据 —— 没有它们，票根只是一块空白纸片。
                   stub={<TicketStub />}

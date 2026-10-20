@@ -2,6 +2,7 @@ import { useRef, useState } from 'react';
 
 import { gsap, SCROLL_EASE, SCRUB, SplitText, useGSAP } from '@/lib/landing-scroll';
 import { cn } from '@/lib/utils';
+import { landingAudio } from '@/lib/landing-audio';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import { ProcessVisual, type ProcessVisualKind } from './LandingProcessVisuals';
 import { enterProcessVisual } from './landing-process-visual-motion';
@@ -259,6 +260,7 @@ export function LandingProcess() {
             if (next !== activeRef.current) {
               activeRef.current = next;
               setActive(next);
+              landingAudio.whoosh(next);
             }
           },
         },
