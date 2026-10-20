@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 
-import { gsap, SCROLL_EASE, SCRUB, SplitText, useGSAP } from '@/lib/landing-scroll';
+import { addPinCushion, gsap, SCROLL_EASE, SCRUB, SplitText, useGSAP } from '@/lib/landing-scroll';
 import { cn } from '@/lib/utils';
 import { landingAudio } from '@/lib/landing-audio';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
@@ -265,6 +265,10 @@ export function LandingProcess() {
           },
         },
       });
+
+      // 钉住前后的减速缓冲：消除「一下被抓住 / 一下被甩出」的速度阶跃
+      const innerEl = stage.querySelector('.process-stage__inner');
+      if (innerEl) addPinCushion(stage, innerEl, timeline.scrollTrigger);
 
       // 右侧视觉的清理函数（数字滚动的 `textContent` 还原）。GSAP 的 revert
       // 只还原它自己动过的属性值，管不到这里手动写的文本。

@@ -9,7 +9,9 @@ import { LandingLab } from '@/components/landing/LandingLab';
 import { LandingVoices } from '@/components/landing/LandingVoices';
 import { LandingSoundToggle } from '@/components/landing/LandingSoundToggle';
 import { landingAudio } from '@/lib/landing-audio';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { AnimatePresence } from 'framer-motion';
+import { LandingEntryGate } from '@/components/landing/LandingEntryGate';
 import { useSmoothScroll } from '@/lib/landing-scroll';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 
@@ -78,11 +80,24 @@ const CURSOR_PALETTE = [
 export default function LandingPage() {
   const { prefersReducedMotion } = useMotionPreferences();
 
+  // 入场门：先选声音，再进页面（Hero 在门关闭后才挂载，保证首屏入场动画被看见）
+  const [entered, setEntered] = useState(false);
+
   // 平滑滚动只在这一页开；reduced-motion 下连 Lenis 都不创建。
   useSmoothScroll(!prefersReducedMotion);
 
   // 落地页隐藏原生滚动条：用户反馈末段右侧滚动条沟像「白边」。
   // 只在落地页生效，离开页面即恢复，避免影响 /chat 等需要滚动条的页面。
+  useEffect(() => {
+    if (entered) return;
+    const root = document.documentElement;
+    const prev = root.style.overflow;
+    root.style.overflow = 'hidden';
+    return () => {
+      root.style.overflow = prev;
+    };
+  }, [entered]);
+
   useEffect(() => {
     document.documentElement.classList.add('landing-no-scrollbar');
     return () => document.documentElement.classList.remove('landing-no-scrollbar');
@@ -125,6 +140,7 @@ export default function LandingPage() {
 
   return (
     <>
+      <AnimatePresence>{entered ? null : <LandingEntryGate key="gate" onEnter={() => setEntered(true)} />}</AnimatePresence>
       <LandingSoundToggle />
       {/*
         `colorBoost` 0.85 → 0.65：染料叠加会累积，单次笔触越浓，核心越容易过曝。
@@ -134,7 +150,7 @@ export default function LandingPage() {
         再往上推，推高了浅苔绿那一段会先糊掉。
       */}
       <SplashCursor palette={CURSOR_PALETTE} intensity={0.85} colorBoost={0.65} opacity={0.85} />
-      <LandingHero />
+      {entered ? <LandingHero /> : <div className="min-h-dvh" aria-hidden />}
       <LandingStatement />
       <LandingProcess />
       <LandingLab />

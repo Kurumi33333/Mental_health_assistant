@@ -128,3 +128,53 @@ export function useSmoothScroll(enabled: boolean) {
     };
   }, [enabled]);
 }
+
+/**
+ * 钉住前后的「减速缓冲」。
+ *
+ * 问题：pin 的舞台以**滚动速度**匀速升上来，到顶的那一帧速度瞬间归零（然后被钉死）；
+ * 离开时又从 0 瞬间跳回滚动速度。视觉速度的这两次「阶跃」就是「一下被抓住 / 一下被甩出去」
+ * 的生硬感，几何上没有跳变，但**速度**有。
+ *
+ * 做法：给舞台里的内层容器叠一个与滚动进度绑定的位移，让合成后的视觉速度**平滑地降到 0**
+ * （进入）/ **从 0 平滑地升起**（离开）：
+ *   进入  p: 0→1，视觉位置 H·(1-p)^k，而原生是 H·(1-p) → 叠加 H·((1-p)^k − (1-p))
+ *   离开  q: 0→1，视觉位置 -H·q^k，  而原生是 -H·q   → 叠加 H·(q − q^k)
+ * k>1 时两端斜率都为 0（k=1.7，温和）。直接按滚动位置写，不走 scrub 追赶，不额外引入迟滞。
+ *
+ * ⚠️ 必须在 `useGSAP` 的 context 里调用（随它一起回收）；`pinTrigger` 是已建好的 pin 的触发器。
+ * ⚠️ 叠加在**内层**容器，不要叠在被 pin 的元素本身上（会和 pin 的 fixed 定位打架）。
+ */
+export function addPinCushion(
+  stage: Element,
+  inner: Element,
+  pinTrigger: ScrollTrigger | undefined,
+  power = 1.7,
+) {
+  if (!pinTrigger) return;
+  const H = () => window.innerHeight;
+  const reset = () => void gsap.set(inner, { y: 0 });
+
+  ScrollTrigger.create({
+    trigger: stage,
+    start: 'top bottom',
+    end: 'top top',
+    onUpdate: (self) => {
+      const r = 1 - self.progress;
+      gsap.set(inner, { y: H() * (Math.pow(r, power) - r) });
+    },
+    onLeave: reset,
+    onLeaveBack: reset,
+  });
+
+  ScrollTrigger.create({
+    start: () => pinTrigger.end,
+    end: () => pinTrigger.end + H(),
+    onUpdate: (self) => {
+      const q = self.progress;
+      gsap.set(inner, { y: H() * (q - Math.pow(q, power)) });
+    },
+    onLeave: reset,
+    onLeaveBack: reset,
+  });
+}

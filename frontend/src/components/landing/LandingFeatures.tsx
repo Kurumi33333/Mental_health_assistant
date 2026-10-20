@@ -2,9 +2,11 @@ import { useMemo, useRef } from 'react';
 import { landingAudio } from '@/lib/landing-audio';
 
 import { MagicBento } from '@/components/ui/magic-bento';
-import { gsap, SCROLL_EASE, SCRUB, SplitText, useGSAP } from '@/lib/landing-scroll';
+import { ShuffleText } from '@/components/ui/shuffle-text';
+import { addPinCushion, gsap, SCROLL_EASE, SCRUB, SplitText, useGSAP } from '@/lib/landing-scroll';
 import { cn } from '@/lib/utils';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
+import './landing-extras.css';
 
 import { ChartAxisContext, createChartAxisRegistry } from './landing-chart-axis';
 import { MemoryChart, PrivacyGauge, ScaleBars, TrendChart } from './LandingFeatureCharts';
@@ -90,7 +92,7 @@ const TOTAL_SPAN = 2 * CHART_SCROLL_SCALE;
  * 上限 320 是桌面基准（1440×900 下算出 376，被钳到 320，
  * **所以桌面视口的版面与改动前完全一致**，验收基线不受影响）；下限 200 防止极矮视口压成纸片。
  */
-const GRID_ROW_HEIGHT = 'clamp(200px, 50dvh - 74px, 320px)';
+const GRID_ROW_HEIGHT = 'clamp(190px, 50dvh - 96px, 320px)';
 
 export function LandingFeatures() {
   const rootRef = useRef<HTMLElement>(null);
@@ -251,6 +253,8 @@ export function LandingFeatures() {
       // 建轴时页面可能已经滚进 pin 区间（刷新停在半路），
       // 补一次广播，别让常驻循环等到下一次 onToggle 才醒。
       const pin = axis.scrollTrigger;
+      const innerEl = root.querySelector('.features-inner');
+      if (innerEl) addPinCushion(root, innerEl, pin);
       if (pin) registry.setLive(pin.isActive);
 
       return () => {
@@ -281,16 +285,29 @@ export function LandingFeatures() {
       aria-labelledby="landing-features-title"
     >
       <ChartAxisContext.Provider value={registry}>
-        <div className="mx-auto w-full max-w-6xl">
-          <h2
-            ref={titleRef}
-            id="landing-features-title"
-            className="max-w-[20em] text-token-display-hero font-content font-normal leading-[1.25] text-[color:var(--text-primary)]"
-          >
-            不是又一个聊天框
-          </h2>
+        <div className="features-inner mx-auto w-full max-w-6xl">
+          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between lg:gap-16">
+            <div>
+              <ShuffleText
+                text="BEYOND CHAT · 不止是聊天"
+                charset="ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+                className="text-token-meta font-medium tracking-[0.3em] text-[color:var(--severity-low-ink)]"
+                onScramble={() => landingAudio.scramble()}
+              />
+              <h2
+                ref={titleRef}
+                id="landing-features-title"
+                className="mt-4 max-w-[20em] text-token-display-hero font-content font-normal leading-[1.25] text-[color:var(--text-primary)]"
+              >
+                不是又一个聊天框
+              </h2>
+            </div>
+            <p className="text-token-body max-w-[22em] leading-[1.9] text-[color:var(--text-secondary)] lg:pb-2">
+              记得住、看得见、护得好 —— 四件事，让一次次倾诉真的沉淀成对自己的了解。
+            </p>
+          </div>
 
-          <div className="mt-14" ref={gridRef}>
+          <div className="features-bento mt-8" ref={gridRef}>
             <MagicBento
               columns={3}
               rowHeight={GRID_ROW_HEIGHT}

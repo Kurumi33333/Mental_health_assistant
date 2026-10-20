@@ -47,7 +47,7 @@ export function LandingVoices() {
       <div className="relative mt-14 [mask-image:linear-gradient(to_right,transparent,black_12%,black_88%,transparent)]">
         <DriftWall
           rows={VOICES}
-          baseSeconds={70}
+          baseSeconds={26}
           renderItem={(text, row, i) => (
             <span
               onPointerEnter={() => landingAudio.tick(row * 2 + i)}

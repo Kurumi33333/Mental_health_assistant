@@ -1,4 +1,5 @@
 import { gsap, SCROLL_EASE } from '@/lib/landing-scroll';
+import { landingAudio } from '@/lib/landing-audio';
 import { LANDING_SPAN } from './landing-motion';
 
 /**
@@ -135,7 +136,23 @@ export function enterProcessVisual(
     timeline.fromTo(
       element,
       { autoAlpha: 0, scale: 0.72, y: drop },
-      { autoAlpha: 1, scale: 1, y: 0, transformOrigin: origin, duration: LANDING_SPAN.short, ease: SCROLL_EASE.pop },
+      {
+        autoAlpha: 1,
+        scale: 1,
+        y: 0,
+        transformOrigin: origin,
+        duration: LANDING_SPAN.short,
+        ease: SCROLL_EASE.pop,
+        // 播放头向前越过起点时响一声：聊天气泡按发送 / 接收 / 输入中区分，其余走通用气泡音。
+        // 注意 scrub 倒放不会触发 onStart，只有「往下滚、新弹出」才有声。
+        onStart: () => {
+          const cls = (element as HTMLElement).className?.toString?.() ?? '';
+          if (cls.includes('process-chat__bubble--out')) landingAudio.chat('out');
+          else if (cls.includes('process-chat__bubble--in')) landingAudio.chat('in');
+          else if (cls.includes('process-chat__typing')) landingAudio.chat('typing');
+          else landingAudio.bubble(index);
+        },
+      },
       at + 0.06 + index * POP_STAGGER,
     );
   });

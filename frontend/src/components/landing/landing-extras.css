@@ -32,3 +32,14 @@
   color: var(--text-brand);
   -webkit-text-stroke-color: transparent;
 }
+
+/* 特性段：把「白卡片」降成画布上的一层薄玻璃 + 发丝边，与前后段的「直接铺在画布上」统一 */
+.features-bento .magic-bento {
+  --mb-surface: color-mix(in srgb, var(--palette-warm-surface) 42%, transparent);
+  --mb-shadow: inset 0 0 0 1px color-mix(in srgb, var(--text-brand) 13%, transparent);
+  --mb-shadow-hover: inset 0 0 0 1px color-mix(in srgb, var(--text-brand) 30%, transparent), 0 18px 50px -24px color-mix(in srgb, var(--text-brand) 40%, transparent);
+  --mb-radius: 28px;
+}
+.features-bento .magic-bento__card {
+  backdrop-filter: blur(6px);
+}

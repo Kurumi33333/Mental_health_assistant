@@ -477,6 +477,25 @@ export const landingAudio = {
     tone(f, { gain: 0.08, attack: 0.006, decay: 0.2, wet: 0.5, glideTo: f * 1.7, partials: [] });
   },
 
+  /**
+   * 聊天气泡（仿即时通讯的常规提示音）：
+   * - `out` 发送：一声干净上扬的「啵」+ 一缕轻微气流，短而利落；
+   * - `in` 接收：两个音符下行的「嘟噜」，柔和略带空间感；
+   * - `typing` 对方输入中：一颗很轻很高的点。
+   */
+  chat(kind: 'out' | 'in' | 'typing') {
+    if (!gate(`chat-${kind}`, 90)) return;
+    if (kind === 'out') {
+      tone(at(7), { gain: 0.11, attack: 0.004, decay: 0.16, wet: 0.25, glideTo: at(7) * 1.55, partials: [[2, 0.1]] });
+      noise({ from: 1800, to: 5200, q: 0.8, gain: 0.025, attack: 0.01, length: 0.11 });
+    } else if (kind === 'in') {
+      tone(at(10), { gain: 0.1, attack: 0.004, decay: 0.2, wet: 0.45, type: 'triangle', partials: [[2, 0.12]] });
+      tone(at(8), { gain: 0.1, attack: 0.004, decay: 0.34, wet: 0.5, type: 'triangle', delay: 0.11, partials: [[2, 0.12]] });
+    } else {
+      tone(at(12), { gain: 0.035, attack: 0.002, decay: 0.07, wet: 0.2, partials: [] });
+    }
+  },
+
   /** 弹簧：音高先冲高再回落并带颤音，像手指弹一根橡皮筋。 */
   boing() {
     tone(at(8), { gain: 0.13, attack: 0.006, decay: 0.7, wet: 0.5, glideTo: at(6), vibrato: [14, 26], partials: [[2, 0.18]] });

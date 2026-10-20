@@ -12,10 +12,10 @@ import { ScrollFloat } from '@/components/ui/scroll-float';
 import { ShuffleText } from '@/components/ui/shuffle-text';
 import { SloshGauge } from '@/components/ui/slosh-gauge';
 import { SpringCheck } from '@/components/ui/spring-check';
+import { gsap, useGSAP } from '@/lib/landing-scroll';
 import { landingAudio } from '@/lib/landing-audio';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import { prefetchRoutes } from '@/lib/prefetch-routes';
-import { FRAMER_MOTION } from '@/lib/motion-config';
 
 /**
  * 落地页 · 「试一试」互动段（全页最「玩」的一屏）。
@@ -23,6 +23,11 @@ import { FRAMER_MOTION } from '@/lib/motion-config';
  * 为什么新增它：产品的核心动作是「每天和自己打个招呼」，但前面几段都在**讲**。
  * 这一屏让访客**亲手做一遍**：晃一晃能量、给睡眠点几个月亮、选压力来源、勾几件小事、
  * 拨一个睡前提醒，最后「按住」收好今天 —— 右边那张全息卡实时反映你的选择。
+ *
+ * 版式（2026-10-20 重排）：桌面端控件**散落**在一张大画布上 —— 位置不对齐、大小不一、
+ * **不套卡片**（整张画布里只有全息小卡一张「卡」，且微微倾斜）；每个控件只有一行
+ * 「编号 + 名称」的图注。窄屏退回错落的单列。入场由 GSAP 编排：滚到这一屏后，控件
+ * 一个接一个落下（先左后右），每落一个响一声气泡（音高递增），而不是整块一起出现。
  *
  * 每个控件对应一个 React Bits 组件，**也各自占一种音色**（调用方接，组件本身不发声）：
  * ┌ SloshGauge   液体晃荡   → 灵动 `glug`（越满越低沉）
@@ -57,12 +62,19 @@ const MOODS = [
   { emoji: '😄', word: '相当愉快' },
 ];
 
-const tile =
-  'rounded-[var(--radius-lg)] border border-[color:var(--border-default)] bg-[color-mix(in_srgb,var(--palette-warm-surface)_75%,transparent)] p-5 backdrop-blur-sm';
-const tileTitle = 'text-token-meta font-medium tracking-[0.12em] text-[color:var(--text-tertiary)]';
+/** 控件的图注：编号 + 名称，像编辑排版里的小标，不带任何容器 */
+function Label({ no, children }: { no: string; children: string }) {
+  return (
+    <span className="flex items-baseline gap-2 text-token-meta font-medium tracking-[0.12em] text-[color:var(--text-tertiary)]">
+      <span className="font-content text-[color:var(--severity-low-ink)]">{no}</span>
+      {children}
+    </span>
+  );
+}
 
 export function LandingLab() {
   const { prefersReducedMotion } = useMotionPreferences();
+  const sectionRef = useRef<HTMLElement>(null);
   const [energy, setEnergy] = useState(0.55);
   const [sleep, setSleep] = useState(3);
   const [stress, setStress] = useState('work');
@@ -83,24 +95,56 @@ export function LandingLab() {
     return `${d.getMonth() + 1} 月 ${d.getDate()} 日`;
   }, []);
 
-  const rise = (delay = 0) =>
-    prefersReducedMotion
-      ? {}
-      : {
-          initial: { opacity: 0, y: 28 },
-          whileInView: { opacity: 1, y: 0 },
-          viewport: { once: true, amount: 0.25 },
-          transition: { duration: FRAMER_MOTION.duration.slow, delay, ease: [0.22, 1, 0.36, 1] as const },
-        };
+  /**
+   * 依次入场：滚到这一屏时，副标题先淡入，随后各控件按 DOM 顺序一个个落下，
+   * 每落一个响一声气泡。初始隐藏来自 `gsap.from`（reduced-motion 下不执行 → 全部原样可见）。
+   */
+  useGSAP(
+    () => {
+      const root = sectionRef.current;
+      if (!root || prefersReducedMotion) return;
+      const items = gsap.utils.toArray<HTMLElement>('.lab-item', root);
+      const lead = root.querySelector('.lab-lead');
+      const canvas = root.querySelector('.lab-canvas');
+      if (lead) {
+        gsap.from(lead, {
+          opacity: 0,
+          y: 20,
+          duration: 0.9,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: lead, start: 'top 90%', once: true },
+        });
+      }
+      if (canvas && items.length) {
+        gsap.from(items, {
+          opacity: 0,
+          y: 56,
+          scale: 0.92,
+          rotate: (i: number) => (i % 2 === 0 ? -3 : 3),
+          duration: 1,
+          ease: 'back.out(1.5)',
+          stagger: 0.16,
+          scrollTrigger: {
+            trigger: canvas,
+            start: 'top 75%',
+            once: true,
+            onEnter: () => items.forEach((_, i) => gsap.delayedCall(0.16 * i, () => landingAudio.bubble(i))),
+          },
+        });
+      }
+    },
+    { scope: sectionRef, dependencies: [prefersReducedMotion], revertOnUpdate: true },
+  );
 
   return (
     <section
+      ref={sectionRef}
       id="landing-lab"
       aria-labelledby="landing-lab-title"
       data-landing-section="light"
       className="relative mx-auto w-full max-w-6xl px-6 py-24 sm:px-10 sm:py-32"
     >
-      <div className="text-center">
+      <div className="max-w-[40rem]">
         <ShuffleText
           text="TRY IT · 试一试"
           className="text-token-meta font-medium tracking-[0.3em] text-[color:var(--severity-low-ink)]"
@@ -112,91 +156,72 @@ export function LandingLab() {
         >
           <ScrollFloat onChar={(i) => landingAudio.key(i)}>一分钟，和自己打个招呼</ScrollFloat>
         </h2>
-        <p className="text-token-body mx-auto mt-5 max-w-[30em] leading-[1.9] text-[color:var(--text-secondary)]">
+        <p className="lab-lead text-token-body mt-5 max-w-[30em] leading-[1.9] text-[color:var(--text-secondary)]">
           晃一晃、点一点、拨一拨 —— 右边的小卡会跟着你变。这只是演示，不会记录任何东西。
         </p>
       </div>
 
-      <div className="mt-14 grid items-start gap-6 lg:grid-cols-[1.2fr_0.8fr]">
-        {/* 左：控件拼贴 */}
-        <div className="grid gap-6 sm:grid-cols-2">
-          <motion.div {...rise(0)} className={`${tile} flex items-center gap-5 sm:row-span-2`}>
-            <div className="flex flex-col gap-3">
-              <span className={tileTitle}>此刻的能量</span>
-              <p className="text-token-meta leading-[1.7] text-[color:var(--text-secondary)]">
-                拖动罐子里的液面，
-                <br />
-                越快晃得越凶。
-              </p>
-              <span className="font-content text-token-display-score tabular-nums text-[color:var(--text-primary)]">
-                {Math.round(energy * 100)}
-                <span className="text-token-meta text-[color:var(--text-tertiary)]">%</span>
-              </span>
-            </div>
-            <SloshGauge
-              value={energy}
-              onChange={setEnergy}
-              label="此刻的能量"
-              onSlosh={(v) => landingAudio.glug(v)}
-              className="h-[13.5rem] w-[9rem] shrink-0 text-[color:var(--accent-positive)]"
-            />
-          </motion.div>
+      {/* 画布：桌面端控件散落在一张大画布上（不规则、无容器），窄屏退回错落的单列 */}
+      <div className="lab-canvas relative mt-16 flex flex-col gap-14 lg:mt-12 lg:block lg:h-[860px]">
+        {/* 01 能量：最大的一件，占左侧 */}
+        <div className="lab-item flex items-end gap-6 lg:absolute lg:left-0 lg:top-14">
+          <div className="flex flex-col gap-3 pb-2">
+            <Label no="01">此刻的能量</Label>
+            <span className="font-content text-token-display-hero leading-none tabular-nums text-[color:var(--text-primary)]">
+              {Math.round(energy * 100)}
+              <span className="text-token-meta text-[color:var(--text-tertiary)]">%</span>
+            </span>
+            <p className="text-token-meta leading-[1.7] text-[color:var(--text-secondary)]">
+              拖动罐子里的液面，
+              <br />
+              越快晃得越凶。
+            </p>
+          </div>
+          <SloshGauge
+            value={energy}
+            onChange={setEnergy}
+            label="此刻的能量"
+            onSlosh={(v) => landingAudio.glug(v)}
+            className="h-[17rem] w-[11rem] shrink-0 text-[color:var(--accent-positive)]"
+          />
+        </div>
 
-          <motion.div {...rise(0.08)} className={tile}>
-            <span className={tileTitle}>昨晚睡得如何</span>
-            <PeekRating
-              value={sleep}
-              onChange={(v) => {
-                setSleep(v);
-                landingAudio.bell(8 + v, 0.1);
-              }}
-              onPeek={(i) => landingAudio.bubble(i)}
-              icon={Moon}
-              ariaLabel="昨晚的睡眠质量"
-              className="mt-5 pt-3"
-              activeClassName="fill-[color:var(--severity-low-ink)] text-[color:var(--severity-low-ink)]"
-            />
-          </motion.div>
+        {/* 02 睡眠：悬在中上 */}
+        <div className="lab-item self-end lg:absolute lg:left-[40%] lg:top-0">
+          <Label no="02">昨晚睡得如何</Label>
+          <PeekRating
+            value={sleep}
+            onChange={(v) => {
+              setSleep(v);
+              landingAudio.bell(8 + v, 0.1);
+            }}
+            onPeek={(i) => landingAudio.bubble(i)}
+            icon={Moon}
+            ariaLabel="昨晚的睡眠质量"
+            className="mt-5 pt-3"
+            activeClassName="fill-[color:var(--severity-low-ink)] text-[color:var(--severity-low-ink)]"
+          />
+        </div>
 
-          <motion.div {...rise(0.14)} className={tile}>
-            <span className={tileTitle}>压力主要来自</span>
-            <JellyRadio
-              options={STRESS_OPTIONS}
-              value={stress}
-              onChange={setStress}
-              onSelect={() => landingAudio.jelly()}
-              ariaLabel="压力的主要来源"
-              className="mt-4"
-              optionClassName="text-[color:var(--text-secondary)] aria-checked:text-[color:var(--text-primary)]"
-              indicatorClassName="bg-[color-mix(in_srgb,var(--accent-positive)_45%,transparent)]"
-            />
-          </motion.div>
+        {/* 03 压力：往下、往左错开 */}
+        <div className="lab-item lg:absolute lg:left-[31%] lg:top-[215px] lg:w-[21rem]">
+          <Label no="03">压力主要来自</Label>
+          <JellyRadio
+            options={STRESS_OPTIONS}
+            value={stress}
+            onChange={setStress}
+            onSelect={() => landingAudio.jelly()}
+            ariaLabel="压力的主要来源"
+            className="mt-4"
+            optionClassName="border border-[color:var(--border-default)] text-[color:var(--text-secondary)] aria-checked:border-transparent aria-checked:text-[color:var(--text-primary)]"
+            indicatorClassName="bg-[color-mix(in_srgb,var(--accent-positive)_45%,transparent)]"
+          />
+        </div>
 
-          <motion.div {...rise(0.2)} className={tile}>
-            <span className={tileTitle}>今天做到了</span>
-            <div className="mt-3 flex flex-col">
-              {HABITS.map((label, i) => (
-                <SpringCheck
-                  key={label}
-                  label={label}
-                  checked={habits[i]}
-                  onChange={(v) => setHabits((prev) => prev.map((x, j) => (j === i ? v : x)))}
-                  onToggle={(v) => {
-                    landingAudio.pop();
-                    if (v) landingAudio.ding();
-                  }}
-                />
-              ))}
-            </div>
-          </motion.div>
-
-          <motion.div {...rise(0.26)} className={`${tile} flex items-center justify-between gap-4`}>
-            <div>
-              <span className={tileTitle}>睡前提醒</span>
-              <p className="mt-2 text-token-meta leading-[1.7] text-[color:var(--text-secondary)]">
-                {remind ? '好，22:30 轻轻叫你。' : '想让它在睡前叫你一声吗？'}
-              </p>
-            </div>
+        {/* 04 睡前提醒：贴左下，一行 */}
+        <div className="lab-item self-start lg:absolute lg:left-[2%] lg:top-[540px]">
+          <Label no="04">睡前提醒</Label>
+          <div className="mt-3 flex items-center gap-4">
             <BellToggle
               checked={remind}
               onChange={setRemind}
@@ -210,14 +235,36 @@ export function LandingLab() {
                 }
               }}
             />
-          </motion.div>
+            <p className="text-token-meta leading-[1.7] text-[color:var(--text-secondary)]">
+              {remind ? '好，22:30 轻轻叫你。' : '想让它在睡前叫你一声吗？'}
+            </p>
+          </div>
         </div>
 
-        {/* 右：全息小卡 + 心跳 + 长按收好 */}
-        <motion.div {...rise(0.12)} className="flex flex-col items-center gap-6 lg:sticky lg:top-24">
+        {/* 05 小事：中下 */}
+        <div className="lab-item self-end lg:absolute lg:left-[36%] lg:top-[430px]">
+          <Label no="05">今天做到了</Label>
+          <div className="mt-3 flex flex-col">
+            {HABITS.map((label, i) => (
+              <SpringCheck
+                key={label}
+                label={label}
+                checked={habits[i]}
+                onChange={(v) => setHabits((prev) => prev.map((x, j) => (j === i ? v : x)))}
+                onToggle={(v) => {
+                  landingAudio.pop();
+                  if (v) landingAudio.ding();
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* 全息小卡：整张画布里唯一一张「卡」，微微倾斜 */}
+        <div className="lab-item flex flex-col items-center lg:absolute lg:right-0 lg:top-6 lg:w-[22rem]">
           <HoloCard
             onEnter={() => landingAudio.tick(2)}
-            className="w-full max-w-[22rem] rounded-[var(--radius-xl)] border border-[color:var(--border-emphasis)] bg-[color:var(--palette-warm-surface)] p-7 shadow-soft"
+            className="w-full max-w-[22rem] rotate-[2deg] rounded-[var(--radius-xl)] border border-[color:var(--border-emphasis)] bg-[color:var(--palette-warm-surface)] p-7 shadow-soft"
           >
             <div className="flex items-center justify-between text-token-meta tracking-[0.14em] text-[color:var(--text-tertiary)]">
               <span>今日小卡</span>
@@ -257,20 +304,23 @@ export function LandingLab() {
               </div>
             </dl>
           </HoloCard>
+        </div>
 
-          <div className="flex w-full max-w-[22rem] items-center justify-between gap-4">
+        {/* 心跳 + 长按收好：卡片下方，同样直接放在画布上 */}
+        <div className="lab-item flex flex-col items-center gap-4 lg:absolute lg:right-0 lg:top-[470px] lg:w-[22rem]">
+          <div className="flex w-full items-center justify-between gap-4">
             <button
               type="button"
               data-sound="off"
               onClick={() => setHeart((v) => !v)}
               aria-pressed={heart}
-              className="group inline-flex items-center gap-3 rounded-[var(--radius-pill)] border border-[color:var(--border-default)] px-4 py-2 text-token-meta text-[color:var(--text-secondary)] transition-colors hover:bg-[color:var(--surface-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text-brand)_40%,transparent)]"
+              className="group inline-flex items-center gap-3 rounded-[var(--radius-pill)] px-3 py-2 text-token-meta text-[color:var(--text-secondary)] transition-colors hover:bg-[color:var(--surface-bg-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color-mix(in_srgb,var(--text-brand)_40%,transparent)]"
             >
               <PulseHeart
                 active={heart}
                 bpm={60}
                 onBeat={() => landingAudio.thump(0.7)}
-                iconClassName="h-6 w-6 text-[color:var(--severity-low-ink)]"
+                iconClassName="h-7 w-7 text-[color:var(--severity-low-ink)]"
               />
               {heart ? '跟着它慢下来' : '听听心跳'}
             </button>
@@ -310,7 +360,7 @@ export function LandingLab() {
               <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" strokeWidth={1.75} aria-hidden />
             </Link>
           ) : null}
-        </motion.div>
+        </div>
       </div>
     </section>
   );

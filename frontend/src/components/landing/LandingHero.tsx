@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { DriftWall } from '@/components/ui/drift-wall';
 import RotatingText from '@/components/ui/rotating-text';
 import { SoftAurora } from '@/components/ui/soft-aurora';
+import { CrystalizedBall } from '@/components/ui/crystalized-ball';
 import { ScrollFloat } from '@/components/ui/scroll-float';
 import { ShuffleText } from '@/components/ui/shuffle-text';
 import { StarBorder } from '@/components/ui/star-border';
@@ -14,7 +15,6 @@ import { gsap, SCROLL_EASE, SCRUB, useGSAP } from '@/lib/landing-scroll';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import { prefetchRoutes } from '@/lib/prefetch-routes';
 import { landingAudio } from '@/lib/landing-audio';
-import { BreathingOrb } from './BreathingOrb';
 import { LANDING_LOOP_SEC } from './landing-motion';
 
 /**
@@ -354,15 +354,16 @@ export function LandingHero() {
         <SoftAurora color1={theme.aurora[0]} color2={theme.aurora[1]} opacity={0.85} bandHeight={0.9} noiseAmplitude={3.6} noiseFrequency={1.5} />
       </div>
 
-      {/* 巨型呼吸球 + 缓缓反向旋转的光环：整屏的「心脏」，随指针做纵深视差 */}
-      <div aria-hidden data-depth="26" className="pointer-events-none absolute inset-0 flex items-center justify-center">
-        <div className="relative h-[min(88vmin,880px)] w-[min(88vmin,880px)]">
-          <BreathingOrb tint={theme.tint} showLabel={false} className="inset-[-8%]" />
-          <div className="hero-ring absolute inset-[6%] rounded-full border border-dashed border-[color-mix(in_srgb,var(--text-brand)_32%,transparent)] motion-safe:animate-[spin_90s_linear_infinite]" />
-          <div className="hero-ring absolute inset-[-4%] rounded-full border border-[color-mix(in_srgb,var(--text-brand)_18%,transparent)] motion-safe:animate-[spin_140s_linear_infinite_reverse]">
-            <span className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--accent-positive)] shadow-[0_0_24px_var(--accent-positive)]" />
-          </div>
-        </div>
+      {/* 水晶球（React Bits `CrystalizedBall`，WebGL）：玻璃球 + 电光边缘 + 随指针旋转的光尘，
+          取代原先手搓的呼吸球。颜色跟随所选心情，整屏的「心脏」。 */}
+      <div aria-hidden className="pointer-events-none absolute inset-0" data-depth="22">
+        <CrystalizedBall
+          preset="aurora"
+          theme="light"
+          color={theme.tint}
+          size={0.78}
+          paused={!!prefersReducedMotion}
+        />
       </div>
 
       <div
