@@ -268,7 +268,7 @@ export function LandingFeatures() {
           <h2
             ref={titleRef}
             id="landing-features-title"
-            className="max-w-[20em] text-token-display-metric font-content font-normal leading-[1.35] text-[color:var(--text-primary)]"
+            className="max-w-[20em] text-token-display-hero font-content font-normal leading-[1.25] text-[color:var(--text-primary)]"
           >
             不是又一个聊天框
           </h2>

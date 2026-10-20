@@ -138,15 +138,16 @@ function enterStep(timeline: gsap.core.Timeline, parts: StepParts, at: number) {
       index,
       { autoAlpha: 0, y: 16, scale: 0.84 },
       { autoAlpha: 1, y: 0, scale: 1, duration: LANDING_SPAN.short, ease: SCROLL_EASE.settle },
-      at,
+      at + 0.2,
     );
   }
   if (titleChars.length) {
     timeline.fromTo(
       titleChars,
       { yPercent: 118 },
-      { yPercent: 0, duration: LANDING_SPAN.base, ease: SCROLL_EASE.settle, stagger: 0.018 },
-      at + 0.04,
+      { yPercent: 0, duration: LANDING_SPAN.short, ease: SCROLL_EASE.settle, stagger: 0.018 },
+      // 等上一步的标题字退出遮罩后再进，否则两行字会在同一位置叠在一起
+      at + 0.26,
     );
   }
   if (panel) {
@@ -162,7 +163,7 @@ function enterStep(timeline: gsap.core.Timeline, parts: StepParts, at: number) {
       descChars,
       { autoAlpha: 0, y: 12 },
       { autoAlpha: 1, y: 0, duration: LANDING_SPAN.micro, ease: SCROLL_EASE.settle, stagger: 0.0022 },
-      at + 0.22,
+      at + 0.4,
     );
   }
 }
@@ -177,7 +178,7 @@ function exitStep(timeline: gsap.core.Timeline, parts: StepParts, at: number) {
   if (titleChars.length) {
     timeline.to(
       titleChars,
-      { yPercent: -118, duration: LANDING_SPAN.short, ease: SCROLL_EASE.cross, stagger: 0.012 },
+      { yPercent: -118, duration: LANDING_SPAN.micro, ease: SCROLL_EASE.cross, stagger: 0.008 },
       at,
     );
   }
@@ -349,7 +350,7 @@ export function LandingProcess() {
         <div className="process-stage__inner">
           <h2
             id="landing-process-title"
-            className="process-stage__title max-w-[18em] text-token-display-metric font-content font-normal leading-[1.35] text-[color:var(--text-primary)]"
+            className="process-stage__title max-w-[18em] text-token-display-hero font-content font-normal leading-[1.25] text-[color:var(--text-primary)]"
           >
             三步，开始和自己对话
           </h2>
