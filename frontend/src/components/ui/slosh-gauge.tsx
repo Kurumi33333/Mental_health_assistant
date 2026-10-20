@@ -105,7 +105,7 @@ export function SloshGauge({ value, onChange, label, className, onSlosh }: Slosh
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(value * 100)}
-      className={`touch-none cursor-ns-resize select-none ${className ?? ''}`}
+      className={`touch-none cursor-ns-resize select-none outline-none focus:outline-none [-webkit-tap-highlight-color:transparent] ${className ?? ''}`}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId);
         fromPointer(e.clientY);

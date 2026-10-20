@@ -213,8 +213,8 @@ export function LandingFeatures() {
       const gate = ScrollTrigger.create({
         trigger: grid ?? root,
         start: 'top 72%',
-        once: true,
         onEnter: () => axis.play(),
+        onLeaveBack: () => axis.reverse(),
       });
       // 常驻循环只在这一段靠近视口时运行
       const liveTrigger = ScrollTrigger.create({

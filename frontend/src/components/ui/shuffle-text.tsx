@@ -43,7 +43,7 @@ export function ShuffleText({
   const rootRef = useRef<HTMLElement>(null);
   const cellsRef = useRef<Array<HTMLSpanElement | null>>([]);
   const rafRef = useRef(0);
-  const inView = useInView(rootRef, { once: true, amount: 0.6 });
+  const inView = useInView(rootRef, { amount: 0.6 });
   const { prefersReducedMotion } = useMotionPreferences();
   const cbRef = useRef({ onScramble, onDone });
   useEffect(() => {
@@ -90,8 +90,16 @@ export function ShuffleText({
   useEffect(() => {
     if (!inView || prefersReducedMotion) return;
     run();
-    return () => cancelAnimationFrame(rafRef.current);
-  }, [inView, prefersReducedMotion, run]);
+    const cells = cellsRef.current;
+    return () => {
+      // 离开视口：打断乱码并落定到终值；再次进入会重新播放（可逆）
+      cancelAnimationFrame(rafRef.current);
+      Array.from(text).forEach((ch, i) => {
+        const cell = cells[i];
+        if (cell) cell.textContent = ch;
+      });
+    };
+  }, [inView, prefersReducedMotion, run, text]);
 
   return (
     <Tag

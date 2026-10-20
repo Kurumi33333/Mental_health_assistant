@@ -159,11 +159,12 @@ export function LandingProcess() {
           scrollTrigger: {
             trigger: step,
             start: 'top 68%',
-            once: true,
             onEnter: () => {
               landingAudio.whoosh(i);
               tl.play();
             },
+            // 可逆：滚回这一行上方就倒放，再次滚入重新播放
+            onLeaveBack: () => tl.reverse(),
           },
         });
         // 常驻循环（打字点 / 高光 / 光晕）只在该行靠近视口时运行

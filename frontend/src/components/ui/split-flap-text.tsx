@@ -40,7 +40,7 @@ export function SplitFlapText({
 }: SplitFlapTextProps) {
   const { prefersReducedMotion } = useMotionPreferences();
   const rootRef = useRef<HTMLSpanElement>(null);
-  const inView = useInView(rootRef, { once: true, amount: 0.8 });
+  const inView = useInView(rootRef, { amount: 0.8 });
   const target = Array.from(value);
   const [shown, setShown] = useState<string[]>(() => target.map(() => ' '));
   const [bump, setBump] = useState<number[]>(() => target.map(() => 0));
@@ -80,7 +80,11 @@ export function SplitFlapText({
         cbRef.current.onDone?.();
       }
     }, flipMs);
-    return () => window.clearInterval(id);
+    return () => {
+      window.clearInterval(id);
+      // 离开视口：翻牌复位为空白，再次进入重新翻（可逆）
+      setShown(Array.from(value).map(() => ' '));
+    };
   }, [inView, prefersReducedMotion, value, charset, minFlips, flipMs]);
 
   return (

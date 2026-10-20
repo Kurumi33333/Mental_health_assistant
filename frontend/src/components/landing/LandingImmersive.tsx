@@ -41,7 +41,7 @@ const IMMERSIVE_STATS: { count?: number; text?: string; unit?: string; label: st
 /** 进入视口才挂载 `AnimatedNumber`（它挂载即开始补间），先用终值占位避免布局抖动 */
 function StatCount({ value }: { value: number }) {
   const ref = useRef<HTMLSpanElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.8 });
+  const inView = useInView(ref, { amount: 0.8 });
   return (
     <span ref={ref} className="relative inline-block">
       <span className={inView ? 'invisible' : undefined}>{value}</span>

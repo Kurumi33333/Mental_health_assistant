@@ -256,12 +256,13 @@ export function useChartMotion(
         enter = ScrollTrigger.create({
           trigger: root,
           start: options.start ?? DEFAULT_START,
-          once: true,
           onEnter: () => {
             loopsOn = true;
-            tl.play(0);
-            loops.forEach((animation) => animation.play(0));
+            tl.play();
+            loops.forEach((animation) => animation.play());
           },
+          // 可逆：滚回触发点上方整张图倒放
+          onLeaveBack: () => tl.reverse(),
         });
 
         // 只管循环的生命周期；入场还没发生过就别提前放行。

@@ -44,7 +44,8 @@ export function ScrollFloat({
       const chars = split.chars as HTMLElement[];
       gsap.set(chars, { yPercent: 120, scaleY: 2.2, scaleX: 0.7, transformOrigin: '50% 0%', opacity: 0 });
       const tl = gsap.timeline({
-        scrollTrigger: { trigger: el, start, once: true },
+        // 可逆：滚回触发点上方时整段倒放，再次滚入重新播放
+        scrollTrigger: { trigger: el, start, toggleActions: 'play none none reverse' },
         onComplete: () => onDone?.(),
       });
       tl.to(chars, {
@@ -56,7 +57,7 @@ export function ScrollFloat({
         ease: 'back.out(1.6)',
         stagger,
       });
-      if (onChar) chars.forEach((_, i) => tl.call(() => onChar(i), [], i * stagger));
+      if (onChar) chars.forEach((_, i) => tl.call(() => !tl.reversed() && onChar(i), [], i * stagger));
       return () => split.revert();
     },
     { scope: ref, dependencies: [children, prefersReducedMotion], revertOnUpdate: true },

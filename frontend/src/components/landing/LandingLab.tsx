@@ -113,7 +113,11 @@ export function LandingLab() {
           y: 20,
           duration: 0.9,
           ease: "power3.out",
-          scrollTrigger: { trigger: lead, start: "top 90%", once: true },
+          scrollTrigger: {
+            trigger: lead,
+            start: "top 90%",
+            toggleActions: "play none none reverse",
+          },
         });
       }
       if (canvas && items.length) {
@@ -127,7 +131,7 @@ export function LandingLab() {
           scrollTrigger: {
             trigger: canvas,
             start: "top 75%",
-            once: true,
+            toggleActions: "play none none reverse",
             onEnter: () =>
               items.forEach((_, i) =>
                 gsap.delayedCall(0.16 * i, () => landingAudio.bubble(i)),
