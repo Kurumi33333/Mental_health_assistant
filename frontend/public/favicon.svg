@@ -1,12 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Mental Health Assistant Icon">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="心理健康助手">
   <defs>
     <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0%" stop-color="#14b8a6"/>
-      <stop offset="100%" stop-color="#0d9488"/>
+      <stop offset="0%" stop-color="#2dd4bf"/>
+      <stop offset="100%" stop-color="#0f766e"/>
     </linearGradient>
   </defs>
-  <rect width="64" height="64" rx="14" fill="#f1f5f9"/>
-  <path d="M32 54c-1.2 0-2.3-.5-3.1-1.4L15.7 39.9A11 11 0 0 1 32 25.2a11 11 0 0 1 16.3 14.7L35.1 52.6A4.4 4.4 0 0 1 32 54z" fill="url(#g)"/>
-  <circle cx="24" cy="29" r="2" fill="#ffffff"/>
-  <circle cx="40" cy="29" r="2" fill="#ffffff"/>
+  <rect width="64" height="64" rx="12" fill="#ffffff"/>
+  <path d="M32 57C30 57 28.600 56.300 27.300 55L9.500 37.200C4 31.700 4 22.700 9.500 17.200S23.300 12 29 17.500L32 20.500L35 17.500C40.700 12 49.500 11.700 54.500 17.200S60 31.700 54.500 37.200L36.700 55C35.400 56.300 34 57 32 57Z" fill="url(#g)"/>
+  <path d="M32 46C32 38 36 31 44 28C44 36 40 43 32 46Z" fill="#ffffff"/>
+  <path d="M32 46C32 40 30 36 26 33" fill="none" stroke="#ffffff" stroke-width="3.2" stroke-linecap="round"/>
 </svg>
