@@ -193,7 +193,7 @@ export function LandingFeatures() {
           // scrub 给 1s 的追赶时间：滚动停下的瞬间动画还会「滑」一小段才落定，
           // 这正是「流畅」的来源；给 0 会与手指严格同步，反而显得生硬。
           scrub: SCRUB.pinned,
-          anticipatePin: 1,
+          anticipatePin: 0,
           onToggle: (self) => registry.setLive(self.isActive),
           // 滚到哪张图，就给哪张图一个「亮」音：四张图四个音高，随进度爬升
           onUpdate: (self) => {

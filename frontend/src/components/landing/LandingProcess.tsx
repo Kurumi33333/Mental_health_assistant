@@ -253,7 +253,7 @@ export function LandingProcess() {
           // scrub 给 1s 的追赶时间：滚动停下的瞬间动画还会「滑」一小段才落定，
           // 这正是「曲线流畅」的来源；给 0 会与手指严格同步，反而显得生硬。
           scrub: SCRUB.pinned,
-          anticipatePin: 1,
+          anticipatePin: 0,
           invalidateOnRefresh: true,
           onUpdate: (self) => {
             const next = Math.min(count - 1, Math.floor(self.progress * count));

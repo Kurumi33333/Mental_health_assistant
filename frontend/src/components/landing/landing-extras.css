@@ -2,3 +2,33 @@
 .landing-wordmark {
   font-size: clamp(5rem, 22vw, 15rem);
 }
+
+/* 首屏巨幅标题：字号随视口缩放，超出 token 阶梯 */
+.landing-hero-title {
+  font-size: clamp(2.4rem, 7.2vw, 6.75rem);
+  line-height: 1.1;
+}
+
+/* 情绪泡尺寸 + emoji 字号 */
+.hero-mood__bubble {
+  width: clamp(3.25rem, 8vw, 5.75rem);
+  height: clamp(3.25rem, 8vw, 5.75rem);
+}
+.hero-mood__emoji {
+  font-size: clamp(1.9rem, 4.2vw, 3.25rem);
+  line-height: 1;
+}
+
+/* 底部情绪词带：描边空心字，悬停填色 */
+.landing-hero-word {
+  font-size: clamp(1.75rem, 4.2vw, 3.5rem);
+  line-height: 1.2;
+  padding: 0 0.6em;
+  color: transparent;
+  -webkit-text-stroke: 1px color-mix(in srgb, var(--text-brand) 65%, transparent);
+  transition: color 0.4s, -webkit-text-stroke-color 0.4s;
+}
+.landing-hero-word:hover {
+  color: var(--text-brand);
+  -webkit-text-stroke-color: transparent;
+}

@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent } from 'react';
+import { useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion, useInView } from 'framer-motion';
 import { ArrowRight, ChevronDown } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { BounceCards, type BounceCardItem } from '@/components/ui/bounce-cards';
+import { DriftWall } from '@/components/ui/drift-wall';
 import RotatingText from '@/components/ui/rotating-text';
 import { SoftAurora } from '@/components/ui/soft-aurora';
 import { ScrollFloat } from '@/components/ui/scroll-float';
@@ -80,7 +80,7 @@ const DEFAULT_THEME = { tint: '#3E9A6B', aurora: ['#3E9A6B', '#8FD3A8'] } as con
  *
  * 顺序从负向到正向排列：扇形从左到右恰好是一个情绪谱，点击任意一张都进对话。
  */
-const MOOD_CARDS: BounceCardItem[] = [
+const MOOD_CARDS = [
   { emoji: '😞', label: '低落' },
   { emoji: '😕', label: '沉闷' },
   { emoji: '😌', label: '平稳' },
@@ -172,58 +172,16 @@ const warmAuthChunk = () => prefetchRoutes(['auth']);
 const warmChatChunk = () => prefetchRoutes(['chat']);
 const warmAssessmentChunk = () => prefetchRoutes(['assessment']);
 
-/**
- * 卡片尺寸三档：窄屏 / 平板 / 桌面。
- *
- * ⚠️ **`spread` 不是随手调的** —— 它必须 ≥ `0.71 × cardSize`，否则相邻卡片会把
- * 前一张**正中间的 emoji 盖住**。
- *
- * 推导：卡片从右往左叠（z-index 递增），第 i 张的可见条带是
- * `[中心 - cardSize/2, 中心 + spread - cardSize/2]`，**宽度恰好 = spread**。
- * emoji 居中在卡片中心，半宽 = 0.21 × cardSize（字号取 0.42 倍）。
- * 要让 emoji 完整落在可见条带里：`0.21·cardSize ≤ spread - cardSize/2`
- * → **`spread ≥ 0.71 × cardSize`**。
- *
- * ⚠️ 照片时代这条约束不存在 —— 照片是连续画面，被遮一半不丢信息。
- * 换成 emoji 后它是硬约束：原先 `spread/cardSize = 70/158 = 0.44`，
- * 结果 5 张卡里**只有最右一张的 emoji 看得见**（2026-10-13 截图确认）。
- * 所以本次一并「卡片调小 + spread 调大」。
- *
- * 三档都满足 `spread / cardSize ≥ 0.71`：
- * `sm 58/78 = 0.74` ｜ `md 86/112 = 0.77` ｜ `lg 108/140 = 0.77`
- *
- * ⚠️ 桌面档断点定在 **1280**（不是 Tailwind 的 1024）：桌面档容器宽 572px，
- * 只有内容区满宽（`max-w-6xl` → 1072px）时才给左侧文案留得下 460px，
- * 否则 h1 的「让每一次 + 色块」那一行会被挤到换行。1024–1279 用 md 档（456px）。
- */
-function useCardLayout() {
-  const [layout, setLayout] = useState<'sm' | 'md' | 'lg'>('lg');
-
-  useEffect(() => {
-    const smQuery = window.matchMedia('(min-width: 640px)');
-    const lgQuery = window.matchMedia('(min-width: 1280px)');
-    const update = () => setLayout(lgQuery.matches ? 'lg' : smQuery.matches ? 'md' : 'sm');
-    update();
-    smQuery.addEventListener('change', update);
-    lgQuery.addEventListener('change', update);
-    return () => {
-      smQuery.removeEventListener('change', update);
-      lgQuery.removeEventListener('change', update);
-    };
-  }, []);
-
-  if (layout === 'sm') return { cardSize: 78, spread: 58, containerWidth: 310, containerHeight: 240 };
-  if (layout === 'md') return { cardSize: 112, spread: 86, containerWidth: 456, containerHeight: 300 };
-  return { cardSize: 140, spread: 108, containerWidth: 572, containerHeight: 350 };
-}
+/** 底部漂移的情绪词带：整屏最后一层「声势」，也是对下一段的预告 */
+const HERO_WORDS = [['倾诉', '疲惫', '不安', '自我怀疑', '睡不着', '想哭', '撑不住', '被理解', '慢一点', '喘口气', '被听见', '安心']];
 
 export function LandingHero() {
   const navigate = useNavigate();
   const { prefersReducedMotion, allowStaggerMotion } = useMotionPreferences();
-  const cardLayout = useCardLayout();
 
   const heroRootRef = useRef<HTMLDivElement>(null);
   const heroContentRef = useRef<HTMLDivElement>(null);
+  const stageRef = useRef<HTMLDivElement>(null);
   const scrollCueRef = useRef<HTMLAnchorElement>(null);
   const scrollCueInView = useInView(scrollCueRef, { amount: 0.5 });
 
@@ -232,11 +190,8 @@ export function LandingHero() {
    *
    * ⚠️ 动的是**包住整块内容的外层 div**，不是里面那些 `motion.*` ——
    * framer 的入场动画会把 `transform`/`opacity` 写进**行内样式**，
-   * GSAP 再往同一批元素上写就会互相覆盖（谁后写谁赢，表现为「动画突然跳一下」）。
-   * 套一层专属 wrapper，两套动画各写各的元素，天然不打架。
-   *
-   * ⚠️ `ease` 必须是 `linear`：这是与滚动位置**严格同步**的视差量，
-   * 用缓动会让画面与手指脱节（滚到哪停住，画面还在自己走）。
+   * GSAP 再往同一批元素上写就会互相覆盖。套一层专属 wrapper，两套动画各写各的元素。
+   * ⚠️ `ease` 必须是 `linear`：这是与滚动位置**严格同步**的视差量。
    */
   useGSAP(
     () => {
@@ -246,20 +201,73 @@ export function LandingHero() {
 
       gsap.fromTo(
         content,
-        { yPercent: 0, opacity: 1 },
+        { yPercent: 0, opacity: 1, scale: 1 },
         {
           yPercent: -9,
-          opacity: 0.2,
+          opacity: 0.15,
+          scale: 0.96,
           ease: SCROLL_EASE.linear,
-          scrollTrigger: {
-            trigger: root,
-            start: 'top top',
-            end: 'bottom top',
-            // 视差是「与滚动严格同步」的量，用 `sync` 档 —— 1 秒的追赶会让画面追手指。
-            scrub: SCRUB.sync,
-          },
+          scrollTrigger: { trigger: root, start: 'top top', end: 'bottom top', scrub: SCRUB.sync },
         },
       );
+    },
+    { scope: heroRootRef, dependencies: [prefersReducedMotion], revertOnUpdate: true },
+  );
+
+  /**
+   * 情绪泡：入场依次「弹」出 → 常驻缓慢漂浮（各自相位不同）→ 指针视差。
+   *
+   * 视差用 `quickTo` 写 stage 的 x/y，指针在 hero 里移动，整组泡与光环朝反方向偏一点，
+   * 有「悬浮在空气里」的纵深。reduced-motion：全部静止。
+   */
+  useGSAP(
+    () => {
+      const root = heroRootRef.current;
+      const stage = stageRef.current;
+      if (!root || !stage) return;
+      const bubbles = gsap.utils.toArray<HTMLElement>('.hero-mood', stage);
+      if (prefersReducedMotion) {
+        gsap.set(bubbles, { opacity: 1, scale: 1 });
+        return;
+      }
+      gsap.fromTo(
+        bubbles,
+        { scale: 0, opacity: 0, y: 40 },
+        { scale: 1, opacity: 1, y: 0, ease: SCROLL_EASE.pop, duration: 0.9, stagger: 0.09, delay: 0.9 },
+      );
+      bubbles.forEach((el, i) => {
+        gsap.to(el.querySelector('.hero-mood__float'), {
+          y: i % 2 === 0 ? -12 : 12,
+          duration: 2.4 + i * 0.35,
+          ease: SCROLL_EASE.drift,
+          repeat: -1,
+          yoyo: true,
+          delay: i * 0.2,
+        });
+      });
+      gsap.fromTo(
+        '.hero-ring',
+        { scale: 0.4, opacity: 0 },
+        { scale: 1, opacity: 1, duration: 1.6, ease: SCROLL_EASE.settle, stagger: 0.18, delay: 0.1 },
+      );
+
+      const layers = gsap.utils.toArray<HTMLElement>('[data-depth]', root);
+      const movers = layers.map((el) => ({
+        x: gsap.quickTo(el, 'x', { duration: 1.1, ease: 'power3.out' }),
+        y: gsap.quickTo(el, 'y', { duration: 1.1, ease: 'power3.out' }),
+        depth: Number(el.dataset.depth) || 0,
+      }));
+      const onMove = (e: globalThis.PointerEvent) => {
+        const r = root.getBoundingClientRect();
+        const nx = (e.clientX - r.left) / r.width - 0.5;
+        const ny = (e.clientY - r.top) / r.height - 0.5;
+        movers.forEach((m) => {
+          m.x(-nx * m.depth);
+          m.y(-ny * m.depth);
+        });
+      };
+      root.addEventListener('pointermove', onMove);
+      return () => root.removeEventListener('pointermove', onMove);
     },
     { scope: heroRootRef, dependencies: [prefersReducedMotion], revertOnUpdate: true },
   );
@@ -274,22 +282,17 @@ export function LandingHero() {
 
   /**
    * 量出每个词「色块应有的宽度」（含左右 padding）。
-   *
-   * 尺子是 `visibility: hidden` 的**在流内**元素（`display:none` 量不到），
-   * 字号/字体完全继承 h1，所以量到的就是真实宽度。
-   * 视口变化会改 h1 的 `clamp(2.25rem, 6vw, 3.25rem)` 字号 → 用 `ResizeObserver`
-   * 盯着「静态前缀 + 色块」那一行重测（该行的宽度随视口变化）。
+   * 尺子是 `visibility: hidden` 的**在流内**元素，字号/字体完全继承 h1；
+   * 视口变化会改 h1 字号 → `ResizeObserver` 盯着该行重测。
    */
   useLayoutEffect(() => {
     const host = chipRulerRef.current;
     if (!host) return;
     const measure = () => {
-      const next = Array.from(host.children).map(
-        (el) => Math.round(el.getBoundingClientRect().width * 100) / 100
-      );
+      const next = Array.from(host.children).map((el) => Math.round(el.getBoundingClientRect().width * 100) / 100);
       // 0.5px 抖动阈值：避免 ResizeObserver ↔ setState 互相触发成环
       setChipWidths((prev) =>
-        prev.length === next.length && prev.every((w, i) => Math.abs(w - next[i]) < 0.5) ? prev : next
+        prev.length === next.length && prev.every((w, i) => Math.abs(w - next[i]) < 0.5) ? prev : next,
       );
     };
     measure();
@@ -301,7 +304,6 @@ export function LandingHero() {
   const chipWidth = chipWidths[wordIndex];
 
   // 入场变体：复用 FRAMER_MOTION.entrance.fadeUp 的位移与缓动（不新造常量）。
-  // reduced-motion 下去掉位移，仅保留淡入。
   const fadeUp = (order: number) => ({
     variants: {
       hidden: prefersReducedMotion ? { opacity: 0, y: 0 } : FRAMER_MOTION.entrance.fadeUp.initial,
@@ -333,30 +335,9 @@ export function LandingHero() {
     landingAudio.mood(index);
   };
 
-  // 悬停音：扫过卡片 = 一小段音阶。事件委托到容器，按卡片在父节点里的序号取音高。
-  const lastHoverRef = useRef(-1);
-  const onCardsPointerOver = useCallback((event: PointerEvent<HTMLDivElement>) => {
-    const card = (event.target as HTMLElement).closest('.bounce-cards__card');
-    if (!card?.parentElement) return;
-    const index = Array.from(card.parentElement.children).indexOf(card);
-    if (index === lastHoverRef.current) return;
-    lastHoverRef.current = index;
-    landingAudio.tick(index);
-  }, []);
-
   return (
     <div ref={heroRootRef} className="relative flex min-h-dvh w-full flex-col overflow-hidden">
-      {/*
-        ⚠️ 刻意**不铺背景**（2026-10-13 去掉 `bg-[color:var(--surface-bg)]`）：
-        body 的底色本就是 `--surface-bg`（`--bg` 直接指向它），这里再铺一层不透明同色
-        没有任何视觉收益，却有两个代价 ——
-          ① 把 body 的**噪点纹理**盖掉了（下面那层「极淡网格底纹」的注释一直写着
-             「与 body 的噪点纹理叠合」，但此前其实叠不上）；
-          ② 把 `SplashCursor` 的墨迹整段挡在下面（它现在是 `z-index: 0`，
-             靠文档顺序垫在 section 之下，见 LandingPage 顶部的层级说明）。
-        透明之后噪点与网格才真的叠合，墨迹也能在段落空白处显影。
-      */}
-      {/* 极淡网格底纹：与 body 的噪点纹理叠合，克制到几乎不可见 */}
+      {/* 极淡网格底纹：与 body 的噪点纹理叠合 */}
       <div
         aria-hidden
         className="pointer-events-none absolute inset-0 opacity-[0.45]"
@@ -365,28 +346,28 @@ export function LandingHero() {
           backgroundSize: '20px 20px',
         }}
       />
-      {/* 极光氛围层：浅色模式、低不透明度，底部渐隐，给大面积留白一点呼吸感 */}
+      {/* 极光：铺满整屏、更浓，随心情换色 */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-x-0 top-0 h-[78%] opacity-90 [mask-image:linear-gradient(to_bottom,black_30%,transparent)]"
+        className="pointer-events-none absolute inset-0 [mask-image:linear-gradient(to_bottom,black_55%,transparent)]"
       >
-        <SoftAurora color1={theme.aurora[0]} color2={theme.aurora[1]} opacity={0.6} bandHeight={0.7} noiseAmplitude={3.2} noiseFrequency={1.6} />
+        <SoftAurora color1={theme.aurora[0]} color2={theme.aurora[1]} opacity={0.85} bandHeight={0.9} noiseAmplitude={3.6} noiseFrequency={1.5} />
       </div>
-      {/* 两处暖/绿光晕，纯装饰 */}
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -top-24 right-[-100px] h-[340px] w-[340px] rounded-full"
-        style={{ background: 'radial-gradient(circle, rgba(63,107,85,0.09) 0%, transparent 68%)' }}
-      />
-      <div
-        aria-hidden
-        className="pointer-events-none absolute -right-10 top-28 h-[200px] w-[200px] rounded-full"
-        style={{ background: 'radial-gradient(circle, rgba(237,225,211,0.7) 0%, transparent 70%)' }}
-      />
+
+      {/* 巨型呼吸球 + 缓缓反向旋转的光环：整屏的「心脏」，随指针做纵深视差 */}
+      <div aria-hidden data-depth="26" className="pointer-events-none absolute inset-0 flex items-center justify-center">
+        <div className="relative h-[min(88vmin,880px)] w-[min(88vmin,880px)]">
+          <BreathingOrb tint={theme.tint} showLabel={false} className="inset-[-8%]" />
+          <div className="hero-ring absolute inset-[6%] rounded-full border border-dashed border-[color-mix(in_srgb,var(--text-brand)_32%,transparent)] motion-safe:animate-[spin_90s_linear_infinite]" />
+          <div className="hero-ring absolute inset-[-4%] rounded-full border border-[color-mix(in_srgb,var(--text-brand)_18%,transparent)] motion-safe:animate-[spin_140s_linear_infinite_reverse]">
+            <span className="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-[color:var(--accent-positive)] shadow-[0_0_24px_var(--accent-positive)]" />
+          </div>
+        </div>
+      </div>
 
       <div
         ref={heroContentRef}
-        className="landing-hero-content relative mx-auto w-full max-w-6xl flex-1 px-6 py-16 sm:px-10 sm:py-20"
+        className="landing-hero-content relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 py-6 sm:px-10 sm:py-6"
       >
         {/* 顶栏 */}
         <motion.header
@@ -424,219 +405,219 @@ export function LandingHero() {
           </nav>
         </motion.header>
 
-        {/* 主体：左文案 + 右情绪卡片 */}
-        <div className="mt-16 flex flex-col items-center gap-14 lg:mt-24 lg:flex-row lg:items-center lg:gap-10">
-          <div className="min-w-0 flex-1">
-            <motion.div {...fadeUp(1)} initial="hidden" animate="visible" className="mb-6 inline-flex items-center gap-2">
-              <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--severity-low-ink)]" aria-hidden />
-              <ShuffleText
-                text="一个安全的角落"
-                charset="心安静柔缓暖光呼吸陪伴听见"
-                scrambleMs={700}
-                replayOnHover
-                onScramble={() => landingAudio.scramble()}
-                className="text-token-meta font-medium tracking-[0.14em] text-[color:var(--severity-low-ink)]"
-              />
-            </motion.div>
+        {/* 主体：居中的巨幅标题 + 副文案 + CTA */}
+        <div ref={stageRef} className="flex flex-1 flex-col items-center justify-center py-4 text-center">
+          <motion.div {...fadeUp(1)} initial="hidden" animate="visible" className="mb-7 inline-flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--severity-low-ink)]" aria-hidden />
+            <ShuffleText
+              text="一个安全的角落"
+              charset="心安静柔缓暖光呼吸陪伴听见"
+              scrambleMs={700}
+              replayOnHover
+              onScramble={() => landingAudio.scramble()}
+              className="text-token-meta font-medium tracking-[0.3em] text-[color:var(--severity-low-ink)]"
+            />
+          </motion.div>
 
-            <motion.h1
-              {...fadeUp(2)}
-              initial="hidden"
-              animate="visible"
-              className="text-token-display-hero max-w-[15em] font-content font-normal tracking-[0.01em] text-[color:var(--text-primary)]"
-            >
-              {/*
-                第一行 = 静态前缀「让每一次」+ 色块内的轮换词（对齐官方 demo 的
-                「静态前缀 + 有色块容器」结构）。⚠️ 用 `items-center` 而不是
-                `items-baseline`：色块那层带 `overflow: hidden`，按 CSS 规范它的基线
-                会退化成**下外边距边缘**，用 baseline 对齐会把整个色块顶飞。
-                改用居中，再靠上下 padding 微调视觉。
-              */}
-              <span className="relative flex flex-wrap items-center gap-x-[0.12em]">
-                <span>让每一次</span>
+          <motion.h1
+            {...fadeUp(2)}
+            initial="hidden"
+            animate="visible"
+            data-depth="-14"
+            className="landing-hero-title font-content font-normal tracking-[0.01em] text-[color:var(--text-primary)]"
+          >
+            {/*
+              第一行 = 静态前缀「让每一次」+ 色块内的轮换词。⚠️ 用 `items-center` 而不是
+              `items-baseline`：色块带 `overflow: hidden`，按 CSS 规范其基线退化为下外边距边缘，
+              baseline 对齐会把色块顶飞。
+            */}
+            <span className="relative flex flex-wrap items-center justify-center gap-x-[0.12em]">
+              <span>让每一次</span>
 
-                {/*
-                  色块本体 = 这一层 wrapper（**不是** `RotatingText` 的根节点）。
-                  宽度由 wrapper 自己 spring —— 原因见 `ROTATING_CHIP_SPRING`。
-                  `shrink-0`：宽度已经显式指定，别再让 flex 压它。
-                */}
-                <motion.span
-                  initial={false}
-                  animate={chipWidth === undefined ? undefined : { width: chipWidth }}
-                  transition={
-                    prefersReducedMotion
-                      ? { duration: FRAMER_MOTION.reducedMotion.duration }
-                      : ROTATING_CHIP_SPRING
-                  }
-                  style={ROTATING_CHIP_STYLE}
-                  className="inline-flex shrink-0 items-center"
-                >
-                  <RotatingText
-                    texts={HERO_ROTATING_WORDS}
-                    onNext={(i: number) => {
-                      setWordIndex(i);
-                      landingAudio.bubble(i);
-                    }}
-                    staggerFrom="last"
-                    initial={{ y: '100%' }}
-                    animate={{ y: 0 }}
-                    exit={{ y: '-120%' }}
-                    staggerDuration={0.025}
-                    // `mainClassName` 的 `shrink-0`：色块收窄时让文字保持原宽溢出，
-                    // 交给外层 `overflow: hidden` 裁切，而不是被压缩变形。
-                    mainClassName="shrink-0"
-                    splitLevelClassName="overflow-hidden shrink-0"
-                    transition={ROTATING_TEXT_SPRING}
-                    rotationInterval={2400}
-                    auto={!prefersReducedMotion}
-                  />
-                </motion.span>
-
-                {/*
-                  隐形尺子：为每个词量出「色块应有的宽度」。
-                  ⚠️ 必须 `invisible`（`visibility: hidden`）而不是 `hidden`（`display: none`）
-                  —— 前者仍参与布局，`getBoundingClientRect()` 才读得到；`absolute` 让它不占位。
-                */}
-                <span
-                  ref={chipRulerRef}
-                  aria-hidden
-                  className="pointer-events-none invisible absolute whitespace-nowrap"
-                >
-                  {HERO_ROTATING_WORDS.map((word) => (
-                    <span key={word} style={ROTATING_CHIP_STYLE} className="inline-block">
-                      {word}
-                    </span>
-                  ))}
-                </span>
-              </span>
-              <ScrollFloat as="span" className="block" start="top 100%" stagger={0.08} onChar={(i) => landingAudio.key(i)}>
-                都被温柔接住
-              </ScrollFloat>
-            </motion.h1>
-
-            <motion.p
-              {...fadeUp(3)}
-              initial="hidden"
-              animate="visible"
-              className="text-token-body mt-8 max-w-[22em] leading-[1.9] text-[color:var(--text-secondary)]"
-            >
-              基于专业心理学量表与对话模型，陪你梳理情绪、理解自己。不评判，不催促，按你的节奏来。
-            </motion.p>
-
-            <motion.div
-              {...fadeUp(4)}
-              initial="hidden"
-              animate="visible"
-              className="mt-11 flex flex-wrap items-center gap-6"
-            >
-              <StarBorder color="var(--accent-positive)" speed="5s">
-                <Button asChild size="lg" className="rounded-[var(--radius-pill)] px-8">
-                  <Link
-                    to="/chat"
-                    onMouseEnter={warmChatChunk}
-                    onFocus={warmChatChunk}
-                    onTouchStart={warmChatChunk}
-                  >
-                    开始对话
-                  </Link>
-                </Button>
-              </StarBorder>
-              <Link
-                to="/assessment"
-                onMouseEnter={warmAssessmentChunk}
-                onFocus={warmAssessmentChunk}
-                onTouchStart={warmAssessmentChunk}
-                className="group inline-flex items-center gap-1.5 text-token-button-md font-medium text-[color:var(--text-brand)] underline-offset-4 transition-[color,gap] motion-duration-normal motion-ease-out hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--text-brand)]/40"
+              {/* 色块本体 = 这一层 wrapper（**不是** `RotatingText` 的根节点），宽度由它自己 spring */}
+              <motion.span
+                initial={false}
+                animate={chipWidth === undefined ? undefined : { width: chipWidth }}
+                transition={
+                  prefersReducedMotion ? { duration: FRAMER_MOTION.reducedMotion.duration } : ROTATING_CHIP_SPRING
+                }
+                style={ROTATING_CHIP_STYLE}
+                className="inline-flex shrink-0 items-center"
               >
-                先做个情绪测评
-                <ArrowRight
-                  className={`h-4 w-4 ${MOTION_FOUNDATION.css.hover.iconButton.className} ${
-                    prefersReducedMotion ? '' : 'group-hover:translate-x-1'
-                  }`}
-                  strokeWidth={1.75}
-                  aria-hidden
+                <RotatingText
+                  texts={HERO_ROTATING_WORDS}
+                  onNext={(i: number) => {
+                    setWordIndex(i);
+                    landingAudio.bubble(i);
+                  }}
+                  staggerFrom="last"
+                  initial={{ y: '100%' }}
+                  animate={{ y: 0 }}
+                  exit={{ y: '-120%' }}
+                  staggerDuration={0.025}
+                  mainClassName="shrink-0"
+                  splitLevelClassName="overflow-hidden shrink-0"
+                  transition={ROTATING_TEXT_SPRING}
+                  rotationInterval={2400}
+                  auto={!prefersReducedMotion}
                 />
-              </Link>
-            </motion.div>
-            <div className="mt-7 flex justify-center lg:absolute lg:bottom-6 lg:left-1/2 lg:mt-0 lg:-translate-x-1/2">
-              <a
-                ref={scrollCueRef}
-                href="#landing-process"
-                className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] py-1 text-token-meta font-medium text-[color:var(--text-tertiary)] transition-colors motion-duration-normal motion-ease-out hover:text-[color:var(--text-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--text-brand)]/40 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
-              >
-                <span>继续向下探索</span>
-                <motion.span
-                  aria-hidden
-                  animate={
-                    scrollCueInView && !prefersReducedMotion ? { y: [0, 5, 0] } : { y: 0 }
-                  }
-                  transition={
-                    scrollCueInView && !prefersReducedMotion
-                      ? { duration: LANDING_LOOP_SEC.pulse, repeat: Infinity, ease: 'easeInOut' }
-                      : { duration: 0 }
-                  }
-                >
-                  <ChevronDown className="h-4 w-4" />
-                </motion.span>
-              </a>
-            </div>
-          </div>
+              </motion.span>
 
-          {/* 右侧：情绪卡片扇形 */}
-          <motion.div
+              {/* 隐形尺子：必须 `invisible`（仍参与布局）而不是 `hidden`，`absolute` 让它不占位 */}
+              <span ref={chipRulerRef} aria-hidden className="pointer-events-none invisible absolute whitespace-nowrap">
+                {HERO_ROTATING_WORDS.map((word) => (
+                  <span key={word} style={ROTATING_CHIP_STYLE} className="inline-block">
+                    {word}
+                  </span>
+                ))}
+              </span>
+            </span>
+            <ScrollFloat as="span" className="block" start="top 100%" stagger={0.08} onChar={(i) => landingAudio.key(i)}>
+              都被温柔接住
+            </ScrollFloat>
+          </motion.h1>
+
+          <motion.p
             {...fadeUp(3)}
             initial="hidden"
             animate="visible"
-            className="flex w-full flex-col items-center lg:w-auto lg:flex-shrink-0"
+            className="text-token-body mt-6 max-w-[26em] leading-[1.9] text-[color:var(--text-secondary)]"
           >
-            <div
-              className="relative"
-              onPointerOver={onCardsPointerOver}
-              onPointerLeave={() => {
-                lastHoverRef.current = -1;
-              }}
+            基于专业心理学量表与对话模型，陪你梳理情绪、理解自己。不评判，不催促，按你的节奏来。
+          </motion.p>
+
+          <motion.div
+            {...fadeUp(4)}
+            initial="hidden"
+            animate="visible"
+            className="mt-7 flex flex-wrap items-center justify-center gap-6"
+          >
+            <StarBorder color="var(--accent-positive)" speed="5s">
+              <Button asChild size="lg" className="rounded-[var(--radius-pill)] px-9">
+                <Link to="/chat" onMouseEnter={warmChatChunk} onFocus={warmChatChunk} onTouchStart={warmChatChunk}>
+                  开始对话
+                </Link>
+              </Button>
+            </StarBorder>
+            <Link
+              to="/assessment"
+              onMouseEnter={warmAssessmentChunk}
+              onFocus={warmAssessmentChunk}
+              onTouchStart={warmAssessmentChunk}
+              className="group inline-flex items-center gap-1.5 text-token-button-md font-medium text-[color:var(--text-brand)] underline-offset-4 transition-[color,gap] motion-duration-normal motion-ease-out hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--text-brand)]/40"
             >
-              <BreathingOrb tint={theme.tint} className="-inset-x-10 -inset-y-6" />
-            <BounceCards
-              images={MOOD_CARDS}
-              containerWidth={cardLayout.containerWidth}
-              containerHeight={cardLayout.containerHeight}
-              cardSize={cardLayout.cardSize}
-              spread={cardLayout.spread}
-              rotation={11}
-              pushDistance={cardLayout.cardSize * 0.62}
-              hoverScale={1.07}
-              bounciness={0.55}
-              animationDelay={0.35}
-              animationStagger={0.07}
-              borderWidth={6}
-              radius={16}
-              onCardClick={selectMood}
-            />
+              先做个情绪测评
+              <ArrowRight
+                className={`h-4 w-4 ${MOTION_FOUNDATION.css.hover.iconButton.className} ${
+                  prefersReducedMotion ? '' : 'group-hover:translate-x-1'
+                }`}
+                strokeWidth={1.75}
+                aria-hidden
+              />
+            </Link>
+          </motion.div>
+
+          {/* 情绪泡：一排在空气里漂浮的大泡，点哪个，整屏（极光 / 球 / 回应）就被染成那种心情 */}
+          <div data-depth="18" className="mt-6 w-full">
+            <div className="flex flex-nowrap items-end justify-center gap-2 sm:gap-6" role="group" aria-label="此刻的心情">
+              {MOOD_CARDS.map((card, i) => {
+                const active = mood === i;
+                return (
+                  <button
+                    key={card.label}
+                    type="button"
+                    data-sound="off"
+                    aria-pressed={active}
+                    aria-label={card.label}
+                    onPointerEnter={() => landingAudio.tick(i)}
+                    onClick={() => selectMood(i)}
+                    style={{ marginBottom: `${[0, 14, 26, 14, 0][i]}px`, opacity: prefersReducedMotion ? 1 : 0 }}
+                    className="hero-mood group relative focus-visible:outline-none"
+                  >
+                    <span className="hero-mood__float flex flex-col items-center gap-2">
+                      <span
+                        className="hero-mood__bubble flex items-center justify-center rounded-full border backdrop-blur-md transition-[transform,box-shadow,border-color,background-color] motion-duration-normal group-hover:-translate-y-1.5 group-hover:scale-110 group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-[color:var(--text-brand)]"
+                        style={{
+                          borderColor: active ? MOOD_THEMES[i].tint : 'var(--border-default)',
+                          backgroundColor: active
+                            ? `color-mix(in srgb, ${MOOD_THEMES[i].tint} 22%, white)`
+                            : 'color-mix(in srgb, white 55%, transparent)',
+                          boxShadow: active ? `0 12px 40px ${MOOD_THEMES[i].tint}66` : '0 8px 24px rgba(60,40,20,0.08)',
+                        }}
+                      >
+                        <span className="hero-mood__emoji" aria-hidden>
+                          {card.emoji}
+                        </span>
+                      </span>
+                      <span
+                        className={`text-token-meta tracking-[0.2em] transition-colors motion-duration-normal ${
+                          active ? 'text-[color:var(--text-primary)]' : 'text-[color:var(--text-tertiary)]'
+                        }`}
+                      >
+                        {card.label}
+                      </span>
+                    </span>
+                  </button>
+                );
+              })}
             </div>
-            <div className="mt-2 flex min-h-[7.5rem] max-w-[30ch] flex-col items-center gap-3 text-center [text-wrap:balance]" aria-live="polite">
+
+            <div className="mx-auto mt-4 flex min-h-[3.25rem] max-w-[34ch] flex-col items-center gap-3 text-center [text-wrap:balance]" aria-live="polite">
               <p className="text-token-meta leading-[1.7] text-[color:var(--text-tertiary)]">
-                {mood === null ? '挑一张最接近此刻的，从它开始聊。' : MOOD_THEMES[mood].reply}
+                {mood === null ? '挑一个最接近此刻的，从它开始聊。' : MOOD_THEMES[mood].reply}
               </p>
               {mood !== null ? (
                 <motion.div
                   key={mood}
                   initial={prefersReducedMotion ? false : { opacity: 0, y: 8 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.4 }}
+                  transition={{ duration: FRAMER_MOTION.duration.normal }}
                 >
-                  <Button
-                    size="lg"
-                    className="rounded-[var(--radius-pill)] px-6"
-                    onClick={openChat}
-                    onMouseEnter={warmChatChunk}
-                  >
+                  <Button size="lg" className="rounded-[var(--radius-pill)] px-6" onClick={openChat} onMouseEnter={warmChatChunk}>
                     带着「{MOOD_LABELS[mood]}」开始对话
                   </Button>
                 </motion.div>
               ) : null}
             </div>
-          </motion.div>
+          </div>
+        </div>
+
+        {/* 底部：漂移的情绪词带 + 继续探索 */}
+        <div className="-mx-6 sm:-mx-10">
+          <div className="[mask-image:linear-gradient(to_right,transparent,black_14%,black_86%,transparent)]">
+            <DriftWall
+              rows={HERO_WORDS}
+              baseSeconds={60}
+              renderItem={(text, _row, i) => (
+                <span
+                  onPointerEnter={() => landingAudio.tick(i)}
+                  className="landing-hero-word inline-block whitespace-nowrap font-content"
+                >
+                  {text}
+                </span>
+              )}
+            />
+          </div>
+          <div className="mt-4 flex justify-center">
+            <a
+              ref={scrollCueRef}
+              href="#landing-process"
+              className="inline-flex items-center gap-2 rounded-[var(--radius-pill)] py-1 text-token-meta font-medium text-[color:var(--text-tertiary)] transition-colors motion-duration-normal motion-ease-out hover:text-[color:var(--text-brand)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[color:var(--text-brand)]/40"
+            >
+              <span>继续向下探索</span>
+              <motion.span
+                aria-hidden
+                animate={scrollCueInView && !prefersReducedMotion ? { y: [0, 5, 0] } : { y: 0 }}
+                transition={
+                  scrollCueInView && !prefersReducedMotion
+                    ? { duration: LANDING_LOOP_SEC.pulse, repeat: Infinity, ease: 'easeInOut' }
+                    : { duration: 0 }
+                }
+              >
+                <ChevronDown className="h-4 w-4" />
+              </motion.span>
+            </a>
+          </div>
         </div>
       </div>
     </div>

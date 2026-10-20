@@ -72,9 +72,9 @@ export const SCROLL_EASE = {
  */
 export const SCRUB = {
   /** 与滚动**严格同步**的量：视差、逐字揭示、进度条。跟手优先。 */
-  sync: 0.5,
+  sync: 0.35,
   /** `pin` 住的段落轴：需要阻尼。 */
-  pinned: 1,
+  pinned: 0.6,
 } as const;
 
 /**
@@ -89,13 +89,10 @@ export function useSmoothScroll(enabled: boolean) {
     const lenis = new Lenis({
       // ⚠️ 必须 `autoRaf: false`：自己 rAF 的话会和 `gsap.ticker` 错帧。
       autoRaf: false,
-      // ⚠️ `duration` 与 `easing` 是**成对**的：一旦同时给了，Lenis 就走「时间驱动」
-      //    分支（`Animate` 里 `if (duration && easing) {…} else if (lerp) {…}`），
-      //    **默认的 `lerp: 0.1` 会彻底失效**。想调惯性去改 `lerp` 不会有任何效果，
-      //    要动的是下面这两个。
-      duration: 1.2,
-      // cubic-out：让滚动前段更柔和，后段平缓收住，保留惯性但缩短长尾。
-      easing: (t: number) => 1 - Math.pow(1 - t, 3),
+      // 惯性用 `lerp`（每帧向目标靠近一个比例）而不是 `duration + easing`：
+      // 时间驱动的固定曲线在连续滚轮输入下会反复重启，停手时尾段有「刹住」的顿挫；
+      // lerp 是指数衰减，停手后自然拖一条长而细的尾巴，pin 的钉住 / 松开都不会发硬。
+      lerp: 0.085,
       smoothWheel: true,
       // Same-page cues (for example Hero → Process) use Lenis instead of a native jump.
       anchors: true,
