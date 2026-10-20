@@ -1518,10 +1518,14 @@ const CrystalizedBall = ({
 
     const resizeObserver = new ResizeObserver(resize);
     resizeObserver.observe(container);
-    const intersectionObserver = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      start();
-    });
+    // 可见度过半才继续渲染：首屏被滚走一半后球已不是视觉重点，停掉能明显减轻下滑时的 GPU 压力
+    const intersectionObserver = new IntersectionObserver(
+      ([entry]) => {
+        visible = entry.isIntersecting && entry.intersectionRatio > 0.5;
+        start();
+      },
+      { threshold: [0, 0.5, 0.51, 1] },
+    );
     intersectionObserver.observe(container);
 
     wakeRef.current = start;

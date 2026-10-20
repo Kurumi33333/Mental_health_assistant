@@ -388,10 +388,13 @@ export function SoftAurora({
     });
     resizeObserver.observe(container);
 
-    const intersection = new IntersectionObserver((entries) => {
-      visible = entries.some((e) => e.isIntersecting);
-      wake();
-    });
+    const intersection = new IntersectionObserver(
+      (entries) => {
+        visible = entries.some((e) => e.isIntersecting && e.intersectionRatio > 0.4);
+        wake();
+      },
+      { threshold: [0, 0.4, 0.41, 1] },
+    );
     intersection.observe(container);
 
     const onVisibility = () => {

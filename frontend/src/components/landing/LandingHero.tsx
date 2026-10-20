@@ -373,7 +373,7 @@ export function LandingHero() {
 
       <div
         ref={heroContentRef}
-        className="landing-hero-content relative mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 py-6 sm:px-10 sm:py-6"
+        className="landing-hero-content relative will-change-transform mx-auto flex w-full max-w-7xl flex-1 flex-col px-6 py-6 sm:px-10 sm:py-6"
       >
         {/* 顶栏 */}
         <motion.header
@@ -542,12 +542,12 @@ export function LandingHero() {
                   >
                     <span className="hero-mood__float flex flex-col items-center gap-2">
                       <span
-                        className="hero-mood__bubble flex items-center justify-center rounded-full border backdrop-blur-md transition-[transform,box-shadow,border-color,background-color] motion-duration-normal group-hover:-translate-y-1.5 group-hover:scale-110 group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-[color:var(--text-brand)]"
+                        className="hero-mood__bubble flex items-center justify-center rounded-full border transition-[transform,box-shadow,border-color,background-color] motion-duration-normal group-hover:-translate-y-1.5 group-hover:scale-110 group-active:scale-95 group-focus-visible:ring-2 group-focus-visible:ring-[color:var(--text-brand)]"
                         style={{
                           borderColor: active ? MOOD_THEMES[i].tint : 'var(--border-default)',
                           backgroundColor: active
                             ? `color-mix(in srgb, ${MOOD_THEMES[i].tint} 22%, white)`
-                            : 'color-mix(in srgb, white 55%, transparent)',
+                            : 'color-mix(in srgb, white 78%, transparent)',
                           boxShadow: active ? `0 12px 40px ${MOOD_THEMES[i].tint}66` : '0 8px 24px rgba(60,40,20,0.08)',
                         }}
                       >

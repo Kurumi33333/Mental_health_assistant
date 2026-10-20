@@ -912,8 +912,29 @@ export function SplashCursor({
     let lastUpdateTime = Date.now();
     let colorUpdateTimer = 0.0;
 
+    // 空闲 / 滚动中跳过整帧流体模拟：墨迹散尽后继续每帧跑 6 个 pass 纯属浪费，
+    // 滚动时更是和页面合成抢 GPU（首屏下滑卡顿的主因之一）。
+    let lastActive = Date.now();
+    let lastScroll = 0;
+    const markActive = () => {
+      lastActive = Date.now();
+    };
+    const markScroll = () => {
+      lastScroll = Date.now();
+    };
+    window.addEventListener('pointermove', markActive, { passive: true });
+    window.addEventListener('pointerdown', markActive, { passive: true });
+    window.addEventListener('touchstart', markActive, { passive: true });
+    window.addEventListener('scroll', markScroll, { passive: true });
+
     function updateFrame() {
       if (!isActive) return;
+      const nowMs = Date.now();
+      if (nowMs - lastActive > 5000 || nowMs - lastScroll < 140) {
+        lastUpdateTime = nowMs;
+        animationFrameId.current = requestAnimationFrame(updateFrame);
+        return;
+      }
       const dt = calcDeltaTime();
       if (resizeCanvas()) initFramebuffers();
       updateColors(dt);
@@ -1300,6 +1321,10 @@ export function SplashCursor({
         animationFrameId.current = null;
       }
 
+      window.removeEventListener('pointermove', markActive);
+      window.removeEventListener('pointerdown', markActive);
+      window.removeEventListener('touchstart', markActive);
+      window.removeEventListener('scroll', markScroll);
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('touchstart', handleTouchStart);
