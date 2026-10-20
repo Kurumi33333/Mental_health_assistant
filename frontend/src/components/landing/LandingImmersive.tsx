@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion } from 'framer-motion';
+import { motion, useInView } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
+import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { Strands } from '@/components/ui/strands';
 import { TearTicket } from '@/components/ui/tear-ticket';
 import { EntrancePart, PageEntrance } from '@/components/common';
@@ -26,10 +28,11 @@ import { prefetchRoutes } from '@/lib/prefetch-routes';
  *    因此不再重复放「开始对话」按钮；次级入口是「先做个情绪测评」（→ `/assessment`）。
  */
 
-const IMMERSIVE_STATS = [
-  { value: '12', label: '专业心理量表' },
-  { value: '5', unit: '分钟', label: '完成一次自评' },
-  { value: '24/7', label: '随时都在' },
+/** `count` 有值的指标进入视口后从 0 滚到目标值；`text` 为不可滚动的文案（如 24/7）。 */
+const IMMERSIVE_STATS: { count?: number; text?: string; unit?: string; label: string }[] = [
+  { count: 12, label: '专业心理量表' },
+  { count: 5, unit: '分钟', label: '完成一次自评' },
+  { text: '24/7', label: '随时都在' },
 ];
 
 /**
@@ -67,6 +70,22 @@ function TicketStub() {
         </span>
       </div>
     </div>
+  );
+}
+
+/** 进入视口才挂载 `AnimatedNumber`（它挂载即开始补间），先用终值占位避免布局抖动 */
+function StatCount({ value }: { value: number }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.8 });
+  return (
+    <span ref={ref} className="relative inline-block">
+      <span className={inView ? 'invisible' : undefined}>{value}</span>
+      {inView && (
+        <span className="absolute inset-0">
+          <AnimatedNumber value={value} />
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -159,7 +178,7 @@ export function LandingImmersive() {
                   {IMMERSIVE_STATS.map((stat) => (
                     <div key={stat.label}>
                       <dd className="text-token-display-metric font-content font-medium leading-none tracking-[-0.02em] text-[color:var(--palette-warm-bg)] tabular-nums">
-                        {stat.value}
+                        {stat.count !== undefined ? <StatCount value={stat.count} /> : stat.text}
                         {stat.unit && (
                           <span className="ml-0.5 font-sans text-token-meta font-normal text-[color:color-mix(in_srgb,var(--palette-warm-bg)_62%,transparent)]">
                             {stat.unit}
