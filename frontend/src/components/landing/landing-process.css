@@ -328,40 +328,20 @@
   color: var(--text-tertiary);
 }
 
-/* ══ 动画态（`--animated`）：整屏 pin + 三层叠放 ═══════════════════════════ */
-
-.process-stage--animated {
-  height: 100dvh;
-  overflow: hidden;
+/* ══ 流式版式：三个概念点是三行，每行近一屏高，滚动全程不 pin ═════════════ */
+.process-stage__body {
+  gap: var(--space-4);
 }
 
-.process-stage--animated .process-stage__body {
-  display: grid;
-  align-items: center;
+.process-step {
+  min-height: min(72dvh, 620px);
 }
 
-.process-stage--animated .process-step {
-  grid-area: 1 / 1;
-  align-self: center;
-}
-
-/*
-  ⚠️ 初始隐藏只作用于第 2 个之后的概念点，且只在动画态生效。
-  GSAP 之后写的行内 `opacity` / `visibility` 会盖过它（行内样式优先级高于类），
-  所以这里不需要 `!important`。
-*/
-.process-stage--animated .process-stage__body > .process-step:not(:first-child) {
-  opacity: 0;
-  visibility: hidden;
-}
-
-/* 静态流式版式（reduced-motion）下，进度轨没有意义 —— 隐藏。 */
-.process-stage:not(.process-stage--animated) .process-rail {
+.process-rail {
   display: none;
 }
 
-/* 静态版式给整段留出正常的上下呼吸，不撑满一屏 */
-.process-stage:not(.process-stage--animated) {
+.process-stage {
   padding-top: var(--space-10);
   padding-bottom: var(--space-10);
 }

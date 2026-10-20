@@ -87,7 +87,7 @@ export interface SplashCursorProps {
 }
 
 const SIM_RESOLUTION = 96;
-const DYE_RESOLUTION = 1024;
+const DYE_RESOLUTION = 768;
 const CAPTURE_RESOLUTION = 512;
 
 /**
@@ -104,7 +104,7 @@ const CAPTURE_RESOLUTION = 512;
 const DENSITY_DISSIPATION = 3.0;
 const VELOCITY_DISSIPATION = 2;
 const PRESSURE = 0.1;
-const PRESSURE_ITERATIONS = 20;
+const PRESSURE_ITERATIONS = 14;
 const CURL = 3;
 const SPLAT_RADIUS = 0.2;
 const BASE_SPLAT_FORCE = 6000;

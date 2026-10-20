@@ -354,7 +354,7 @@ export function LandingHero() {
         <SoftAurora color1={theme.aurora[0]} color2={theme.aurora[1]} opacity={0.85} bandHeight={0.9} noiseAmplitude={3.6} noiseFrequency={1.5} />
       </div>
 
-      {/* 水晶球（React Bits `CrystalizedBall`，WebGL）：玻璃球 + 电光边缘 + 随指针旋转的光尘，
+      {/* 水晶球（React Bits `CrystalizedBall`，WebGL）：玻璃球（边缘闪电已关）+ 随指针旋转的光尘，
           取代原先手搓的呼吸球。颜色跟随所选心情，整屏的「心脏」。 */}
       <div aria-hidden className="pointer-events-none absolute inset-0" data-depth="22">
         <CrystalizedBall
@@ -362,6 +362,9 @@ export function LandingHero() {
           theme="light"
           color={theme.tint}
           size={0.78}
+          crackle={0.04}
+          flares={0}
+          sparks={0}
           paused={!!prefersReducedMotion}
         />
       </div>

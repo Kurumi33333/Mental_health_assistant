@@ -234,9 +234,10 @@ const MOTIONS: Record<string, number> = { rise: 0, fall: 1, drift: 2, orbit: 3 }
 const SHAPES: Record<string, number> = { square: 0, round: 1 };
 const MAX_STRANDS = 8;
 const MAX_ARCS = 4;
+const ARCS_ENABLED = false;
 const MAX_PARTICLES = 40000;
 const STATE_WIDTH = 256;
-const PIXEL_BUDGET = 4.5e6;
+const PIXEL_BUDGET = 1.7e6;
 const INTRO_SECONDS = 2.2;
 const SETTLE_SECONDS = 7;
 const WHITE: Rgb = [1, 1, 1];
@@ -1242,14 +1243,15 @@ const CrystalizedBall = ({
     const resize = () => {
       width = Math.max(1, container.clientWidth);
       height = Math.max(1, container.clientHeight);
-      renderer.dpr = Math.min(window.devicePixelRatio || 1, 2, Math.sqrt(PIXEL_BUDGET / (width * height)));
+      renderer.dpr = Math.min(window.devicePixelRatio || 1, 1.5, Math.sqrt(PIXEL_BUDGET / (width * height)));
       renderer.setSize(width, height);
       sceneTarget.setSize(gl.canvas.width, gl.canvas.height);
       start();
     };
 
     const spawnArc = (angle: number, strength: number) => {
-      if (arcs.length >= MAX_ARCS) return;
+      // 边缘闪电已按产品要求关闭（性能 + 观感）；shader 里 arc.w=0 时整段跳过。
+      if (!ARCS_ENABLED || arcs.length >= MAX_ARCS) return;
       arcs.push({
         start: angle,
         span: (0.05 + random() * 0.07) * (random() < 0.5 ? -1 : 1),

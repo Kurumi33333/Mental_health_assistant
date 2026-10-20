@@ -3,7 +3,7 @@ import { landingAudio } from '@/lib/landing-audio';
 
 import { MagicBento } from '@/components/ui/magic-bento';
 import { ShuffleText } from '@/components/ui/shuffle-text';
-import { addPinCushion, gsap, SCROLL_EASE, SCRUB, SplitText, useGSAP } from '@/lib/landing-scroll';
+import { gsap, ScrollTrigger, SCROLL_EASE, SCRUB, SplitText, useGSAP } from '@/lib/landing-scroll';
 import { cn } from '@/lib/utils';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import './landing-extras.css';
@@ -75,8 +75,6 @@ const CHART_AXIS = {
   trend: { at: 1.5 * CHART_SCROLL_SCALE, span: 0.42 * CHART_SCROLL_SCALE },
 } as const;
 
-/** 段落轴总长（屏）。约 2.4 屏 —— 在原有节奏上增加 20% 展示距离。 */
-const TOTAL_SPAN = 2 * CHART_SCROLL_SCALE;
 
 /**
  * 网格行高（CSS 长度，交给 `MagicBento` 塞进 `minmax()`）。
@@ -92,14 +90,13 @@ const TOTAL_SPAN = 2 * CHART_SCROLL_SCALE;
  * 上限 320 是桌面基准（1440×900 下算出 376，被钳到 320，
  * **所以桌面视口的版面与改动前完全一致**，验收基线不受影响）；下限 200 防止极矮视口压成纸片。
  */
-const GRID_ROW_HEIGHT = 'clamp(190px, 50dvh - 96px, 320px)';
+const GRID_ROW_HEIGHT = '300px';
 
 export function LandingFeatures() {
   const rootRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
-  const activeChartRef = useRef(-1);
-  const { prefersReducedMotion } = useMotionPreferences();
+    const { prefersReducedMotion } = useMotionPreferences();
   const animated = !prefersReducedMotion;
 
   // ⚠️ 必须 `useMemo`：登记表要在**渲染期**就存在 —— 四张图渲染时就得拿到同一个对象，
@@ -184,78 +181,49 @@ export function LandingFeatures() {
         );
       }
 
-      // ── ③ 段落轴：pin 住 + 四张图依次长出来 ───────────────────────────
-      // 1 单位 = 1 屏滚动（`end` 用函数形式，视口变化时 refresh 会重算）。
-      const axis = gsap.timeline({
-        scrollTrigger: {
-          trigger: root,
-          start: 'top top',
-          end: () => `+=${window.innerHeight * TOTAL_SPAN}`,
-          pin: true,
-          // scrub 给 1s 的追赶时间：滚动停下的瞬间动画还会「滑」一小段才落定，
-          // 这正是「流畅」的来源；给 0 会与手指严格同步，反而显得生硬。
-          scrub: SCRUB.pinned,
-          anticipatePin: 0,
-          onToggle: (self) => registry.setLive(self.isActive),
-          // 滚到哪张图，就给哪张图一个「亮」音：四张图四个音高，随进度爬升
-          onUpdate: (self) => {
-            const scaled = self.progress * TOTAL_SPAN;
-            const idx = [CHART_AXIS.memory, CHART_AXIS.vault, CHART_AXIS.scales, CHART_AXIS.trend].reduce(
-              (n, c, i) => (scaled >= c.at + 0.02 ? i : n),
-              -1,
-            );
-            if (idx !== activeChartRef.current) {
-              if (idx > activeChartRef.current) {
-                landingAudio.bell(8 + idx * 2, 0.1);
-                landingAudio.bubble(idx);
-              }
-              activeChartRef.current = idx;
-            }
-          },
-        },
-      });
-
-      // ⚠️ **先把总长显式钉成 TOTAL_SPAN**，再往里排东西 —— 别省这一步。
-      //    GSAP 时间轴的总长 = 最后一个 tween 的结束点，所以「谁最后结束」一变，
-      //    其它图的**相对位置就跟着漂**（page2 的气泡就栽在这上面，见 §AB.7）。
-      //    钉成 TOTAL_SPAN 之后，下面每个 `at` 就直接等于「第几屏」。
-      //    （用「一个空对象 + 只给 duration」当占位 —— GSAP 官方给时间轴补空白时长的写法。）
-      axis.to({}, { duration: TOTAL_SPAN, ease: 'none' }, 0);
-
-      // 每张图一条**代理 tween**：把 `q`（该图的入场进度 0→1）推给把手。
-      // 代理对象是本文件私有的 `{ q }`，图的把手只收到一个 0→1 的数 —— 图不知道
-      // 自己在段落轴上的位置，也不知道别人存在，耦合只有这一个数字。
-      registry.list().forEach((handle) => {
+      // ── ③ 四张图依次长出来（按时间播放，不 pin、不 scrub）─────────────
+      // 2026-10-20：原来整段 pin 住 + scrub，滚到这里会「被抓住」，用户反馈僵硬。
+      // 现在网格在正常文档流里，滚到约 72% 时四张图按 0.42s 间隔依次长出，播完即止。
+      // 每张图仍由登记表的「把手」驱动（只收一个 0→1 的进度），图本身不知道时间从哪来。
+      const axis = gsap.timeline({ paused: true });
+      const handles = [...registry.list()].sort((x, y) => x.at - y.at);
+      handles.forEach((handle, i) => {
         const proxy = { q: 0 };
         axis.fromTo(
           proxy,
           { q: 0 },
           {
             q: 1,
-            duration: handle.span,
-            ease: 'none',
-            // ⚠️ 必须 `immediateRender: false`：默认 `fromTo` 会**立刻**把起点写进代理，
-            //    于是轴一建好四张图就都被推到各自的 `q=0`（无害），
-            //    但更麻烦的是它会在建轴时就把后面的图「预热」一遍 ——
-            //    这里不需要，交给滚动去驱动。
+            duration: 1.3,
+            ease: 'power1.out',
             immediateRender: false,
+            onStart: () => {
+              landingAudio.bell(8 + i * 2, 0.1);
+              landingAudio.bubble(i);
+            },
             onUpdate: () => {
-              // `last` 是「重建后补位」用的：图会在父组件建轴**之后**重建一次
-              // （尺寸是异步测到的），那时轴不会重播，图靠这个值自己追上。
               handle.last = proxy.q;
               handle.apply(proxy.q);
             },
           },
-          handle.at,
+          i * 0.42,
         );
       });
 
-      // 建轴时页面可能已经滚进 pin 区间（刷新停在半路），
-      // 补一次广播，别让常驻循环等到下一次 onToggle 才醒。
-      const pin = axis.scrollTrigger;
-      const innerEl = root.querySelector('.features-inner');
-      if (innerEl) addPinCushion(root, innerEl, pin);
-      if (pin) registry.setLive(pin.isActive);
+      const gate = ScrollTrigger.create({
+        trigger: grid ?? root,
+        start: 'top 72%',
+        once: true,
+        onEnter: () => axis.play(),
+      });
+      // 常驻循环只在这一段靠近视口时运行
+      const liveTrigger = ScrollTrigger.create({
+        trigger: root,
+        start: 'top bottom',
+        end: 'bottom top',
+        onToggle: (self) => registry.setLive(self.isActive),
+      });
+      registry.setLive(liveTrigger.isActive);
 
       return () => {
         tweens.forEach((tween) => {
@@ -263,8 +231,9 @@ export function LandingFeatures() {
           tween.kill();
         });
         splits.forEach((split) => split.revert());
-        // `axis` 的 ScrollTrigger 由 `useGSAP` 的 context 回收（和 page2 那条主线一样），
-        // 这里不再手动 kill —— 手动 kill 反而会在 context 里留下悬空引用。
+        gate.kill();
+        liveTrigger.kill();
+        axis.kill();
       };
     },
     { scope: rootRef, dependencies: [animated], revertOnUpdate: true },
@@ -275,12 +244,7 @@ export function LandingFeatures() {
       ref={rootRef}
       className={cn(
         'relative w-full px-6 sm:px-10',
-        // 动效版：整段变成**一屏高的舞台**，内容垂直居中 —— pin 住之后
-        // 「舞台」的观感和 page2 的 `.process-stage--animated` 一致。
-        // ⚠️ 舞台高度会被钉成 `max(100dvh, 内容高)`，所以内容必须矮于视口 ——
-        //    行高由 `GRID_ROW_HEIGHT` 随视口收缩来保证（见该常量的注释）。
-        // 静态版（reduced-motion）退回原来的流式版式，用 padding 撑开。
-        animated ? 'flex min-h-[100dvh] flex-col justify-center' : 'pb-24 sm:pb-32',
+        'py-24 sm:py-32',
       )}
       aria-labelledby="landing-features-title"
     >
