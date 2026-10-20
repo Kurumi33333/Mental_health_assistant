@@ -364,6 +364,8 @@ export function LandingHero() {
           size={0.78}
           crackle={0.04}
           flares={0}
+          strands={0}
+          glow={0}
           sparks={0}
           paused={!!prefersReducedMotion}
         />

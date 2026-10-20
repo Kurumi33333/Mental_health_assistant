@@ -606,7 +606,7 @@ void main() {
   float halo = 1.0 - smoothstep(R * 0.05, R * 0.105, abs(dr - R * 0.0213));
   col += uRimDeep * 0.18 * halo * topDim * uGlow * uBloom;
   col += uRim * 0.12 * bell(dr + R * 0.0383, R * 0.032) * uGlow * uBloom;
-  col += uRim * 0.32 * bell(dr, max(R * 0.0117, uLine)) * uPresence * uUnfold;
+  // 外圈描边已移除（产品要求去掉球的边框）
 
   float delta = mod(theta - uHeat.x + PI, TAU) - PI;
   float heat = uHeat.z * uHeat.y * exp(-delta * delta / 0.3);
@@ -1364,7 +1364,7 @@ const CrystalizedBall = ({
       fieldUniforms.uTime.value = rimTime;
       fieldUniforms.uFrame.value = Math.floor(rimTime * 24) % 100000;
       fieldUniforms.uBins.value = clamp(Math.round((Math.PI * 2 * radius) / 2.6), 240, 900);
-      fieldUniforms.uStrands.value = Math.round(clamp(s.strands, 1, MAX_STRANDS));
+      fieldUniforms.uStrands.value = Math.round(clamp(s.strands, 0, MAX_STRANDS));
       fieldUniforms.uCrackle.value = clamp(s.crackle, 0, 1) + surge * 0.5 + charge;
       fieldUniforms.uFlares.value = clamp(s.flares, 0, 1);
       fieldUniforms.uGlow.value = clamp(s.glow, 0, 2) * (1 + surge * 0.5 + charge) * (s.light ? 0.35 : 1);
