@@ -1,4 +1,5 @@
 import { useMemo, useRef } from 'react';
+import { landingAudio } from '@/lib/landing-audio';
 
 import { MagicBento } from '@/components/ui/magic-bento';
 import { gsap, SCROLL_EASE, SCRUB, SplitText, useGSAP } from '@/lib/landing-scroll';
@@ -95,6 +96,7 @@ export function LandingFeatures() {
   const rootRef = useRef<HTMLElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const gridRef = useRef<HTMLDivElement>(null);
+  const activeChartRef = useRef(-1);
   const { prefersReducedMotion } = useMotionPreferences();
   const animated = !prefersReducedMotion;
 
@@ -193,6 +195,21 @@ export function LandingFeatures() {
           scrub: SCRUB.pinned,
           anticipatePin: 1,
           onToggle: (self) => registry.setLive(self.isActive),
+          // 滚到哪张图，就给哪张图一个「亮」音：四张图四个音高，随进度爬升
+          onUpdate: (self) => {
+            const scaled = self.progress * TOTAL_SPAN;
+            const idx = [CHART_AXIS.memory, CHART_AXIS.vault, CHART_AXIS.scales, CHART_AXIS.trend].reduce(
+              (n, c, i) => (scaled >= c.at + 0.02 ? i : n),
+              -1,
+            );
+            if (idx !== activeChartRef.current) {
+              if (idx > activeChartRef.current) {
+                landingAudio.bell(8 + idx * 2, 0.1);
+                landingAudio.bubble(idx);
+              }
+              activeChartRef.current = idx;
+            }
+          },
         },
       });
 

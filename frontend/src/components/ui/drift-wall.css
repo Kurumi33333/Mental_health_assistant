@@ -1,0 +1,27 @@
+.drift-wall__row {
+  display: flex;
+  width: max-content;
+  gap: 1rem;
+  animation: drift-wall-slide var(--drift-dur, 60s) linear infinite;
+  animation-direction: var(--drift-dir, normal);
+}
+
+.drift-wall.is-paused .drift-wall__row,
+.drift-wall:hover .drift-wall__row {
+  animation-play-state: paused;
+}
+
+@keyframes drift-wall-slide {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(calc(-50% - 0.5rem));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .drift-wall__row {
+    animation: none;
+  }
+}

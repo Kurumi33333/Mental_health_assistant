@@ -6,13 +6,15 @@ import { Button } from '@/components/ui/button';
 import { BounceCards, type BounceCardItem } from '@/components/ui/bounce-cards';
 import RotatingText from '@/components/ui/rotating-text';
 import { SoftAurora } from '@/components/ui/soft-aurora';
+import { ScrollFloat } from '@/components/ui/scroll-float';
+import { ShuffleText } from '@/components/ui/shuffle-text';
+import { StarBorder } from '@/components/ui/star-border';
 import { FRAMER_MOTION, MOTION_FOUNDATION } from '@/lib/motion-config';
 import { gsap, SCROLL_EASE, SCRUB, useGSAP } from '@/lib/landing-scroll';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
 import { prefetchRoutes } from '@/lib/prefetch-routes';
 import { landingAudio } from '@/lib/landing-audio';
 import { BreathingOrb } from './BreathingOrb';
-import { LandingSoundToggle } from './LandingSoundToggle';
 import { LANDING_LOOP_SEC } from './landing-motion';
 
 /**
@@ -410,7 +412,6 @@ export function LandingHero() {
                 {item.label}
               </Link>
             ))}
-            <LandingSoundToggle />
             <Link
               to="/auth"
               onMouseEnter={warmAuthChunk}
@@ -428,9 +429,14 @@ export function LandingHero() {
           <div className="min-w-0 flex-1">
             <motion.div {...fadeUp(1)} initial="hidden" animate="visible" className="mb-6 inline-flex items-center gap-2">
               <span className="h-1.5 w-1.5 rounded-full bg-[color:var(--severity-low-ink)]" aria-hidden />
-              <span className="text-token-meta font-medium tracking-[0.14em] text-[color:var(--severity-low-ink)]">
-                一个安全的角落
-              </span>
+              <ShuffleText
+                text="一个安全的角落"
+                charset="心安静柔缓暖光呼吸陪伴听见"
+                scrambleMs={700}
+                replayOnHover
+                onScramble={() => landingAudio.scramble()}
+                className="text-token-meta font-medium tracking-[0.14em] text-[color:var(--severity-low-ink)]"
+              />
             </motion.div>
 
             <motion.h1
@@ -467,7 +473,10 @@ export function LandingHero() {
                 >
                   <RotatingText
                     texts={HERO_ROTATING_WORDS}
-                    onNext={setWordIndex}
+                    onNext={(i: number) => {
+                      setWordIndex(i);
+                      landingAudio.bubble(i);
+                    }}
                     staggerFrom="last"
                     initial={{ y: '100%' }}
                     animate={{ y: 0 }}
@@ -500,7 +509,9 @@ export function LandingHero() {
                   ))}
                 </span>
               </span>
-              <span className="block">都被温柔接住</span>
+              <ScrollFloat as="span" className="block" start="top 100%" stagger={0.08} onChar={(i) => landingAudio.key(i)}>
+                都被温柔接住
+              </ScrollFloat>
             </motion.h1>
 
             <motion.p
@@ -518,16 +529,18 @@ export function LandingHero() {
               animate="visible"
               className="mt-11 flex flex-wrap items-center gap-6"
             >
-              <Button asChild size="lg" className="rounded-[var(--radius-pill)] px-8">
-                <Link
-                  to="/chat"
-                  onMouseEnter={warmChatChunk}
-                  onFocus={warmChatChunk}
-                  onTouchStart={warmChatChunk}
-                >
-                  开始对话
-                </Link>
-              </Button>
+              <StarBorder color="var(--accent-positive)" speed="5s">
+                <Button asChild size="lg" className="rounded-[var(--radius-pill)] px-8">
+                  <Link
+                    to="/chat"
+                    onMouseEnter={warmChatChunk}
+                    onFocus={warmChatChunk}
+                    onTouchStart={warmChatChunk}
+                  >
+                    开始对话
+                  </Link>
+                </Button>
+              </StarBorder>
               <Link
                 to="/assessment"
                 onMouseEnter={warmAssessmentChunk}

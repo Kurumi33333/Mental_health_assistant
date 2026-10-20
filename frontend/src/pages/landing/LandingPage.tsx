@@ -4,6 +4,11 @@ import { LandingProcess } from '@/components/landing/LandingProcess';
 import { LandingFeatures } from '@/components/landing/LandingFeatures';
 import { LandingImmersive } from '@/components/landing/LandingImmersive';
 import { LandingFooter } from '@/components/landing/LandingFooter';
+import { LandingStatement } from '@/components/landing/LandingStatement';
+import { LandingLab } from '@/components/landing/LandingLab';
+import { LandingVoices } from '@/components/landing/LandingVoices';
+import { LandingSoundToggle } from '@/components/landing/LandingSoundToggle';
+import { landingAudio } from '@/lib/landing-audio';
 import { useEffect } from 'react';
 import { useSmoothScroll } from '@/lib/landing-scroll';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
@@ -14,8 +19,9 @@ import { useMotionPreferences } from '@/hooks/useMotionPreferences';
  * 定位：产品对外门户，与登录/主应用壳分离，**不走鉴权**。
  *
  * ── 结构（改前必读）────────────────────────────────────────────────────────
- * 五段互为**兄弟**，不嵌套：
- *   Hero（暖纸）→ Process（暖纸）→ Features（暖纸）→ Immersive（深墨）→ Footer（深墨）
+ * 八段互为**兄弟**，不嵌套：
+ *   Hero → Statement（宣言）→ Process（钉住）→ Lab（互动）→ Features（钉住）→ Voices（心声墙）
+ *   均为暖纸；→ Immersive（深墨）→ Footer（深墨）
  * 整页只有「暖纸 → 深墨」**一次**主题切换，深色段是刻意的收尾高潮。
  *
  * ⚠️ `LandingHero` 根节点带 `overflow-hidden`（用于裁掉两处装饰光晕），而
@@ -82,8 +88,44 @@ export default function LandingPage() {
     return () => document.documentElement.classList.remove('landing-no-scrollbar');
   }, []);
 
+  // ── 全页音效的「通用层」──────────────────────────────────────────────
+  // 事件委托：任何 <a> / <button> 悬停 = 短促 tick，点击 = click；
+  // 带 `data-sound="off"` 的元素（自带专属音效的控件）跳过，避免两层声音叠在一起。
+  // 章节进入：带 `data-landing-section` 的段落进入视口过半时给一次转场音（深色段给低鸣）。
+  useEffect(() => {
+    const target = (e: Event) => (e.target as HTMLElement | null)?.closest<HTMLElement>('a, button');
+    const skip = (el: HTMLElement | null | undefined) => !el || el.closest('[data-sound="off"]');
+    const over = (e: PointerEvent) => {
+      const el = target(e);
+      if (skip(el) || e.pointerType === 'touch') return;
+      landingAudio.tick(Math.floor(Math.random() * 5));
+    };
+    const click = (e: MouseEvent) => {
+      const el = target(e);
+      if (!skip(el)) landingAudio.click();
+    };
+    document.addEventListener('pointerover', over);
+    document.addEventListener('click', click);
+
+    const sections = document.querySelectorAll<HTMLElement>('[data-landing-section]');
+    const io = new IntersectionObserver(
+      (entries) =>
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) landingAudio.section((entry.target as HTMLElement).dataset.landingSection === 'dark' ? 'dark' : 'light');
+        }),
+      { threshold: 0.45 },
+    );
+    sections.forEach((el) => io.observe(el));
+    return () => {
+      document.removeEventListener('pointerover', over);
+      document.removeEventListener('click', click);
+      io.disconnect();
+    };
+  }, []);
+
   return (
     <>
+      <LandingSoundToggle />
       {/*
         `colorBoost` 0.85 → 0.65：染料叠加会累积，单次笔触越浓，核心越容易过曝。
         过曝本身已由 `splash-cursor.tsx` 的归一化修正兜住（不再变纯白），
@@ -93,8 +135,11 @@ export default function LandingPage() {
       */}
       <SplashCursor palette={CURSOR_PALETTE} intensity={0.85} colorBoost={0.65} opacity={0.85} />
       <LandingHero />
+      <LandingStatement />
       <LandingProcess />
+      <LandingLab />
       <LandingFeatures />
+      <LandingVoices />
       <LandingImmersive />
       <LandingFooter />
     </>

@@ -1,4 +1,8 @@
 import { prefetchRoutes, type PrefetchKey } from '@/lib/prefetch-routes';
+import { ScrollFloat } from '@/components/ui/scroll-float';
+import { ShuffleText } from '@/components/ui/shuffle-text';
+import { landingAudio } from '@/lib/landing-audio';
+import './landing-extras.css';
 
 /**
  * 落地页 · 页脚。
@@ -29,6 +33,25 @@ export function LandingFooter() {
       style={{ backgroundColor: 'color-mix(in srgb, var(--text-brand) 12%, var(--text-primary))' }}
     >
       <div className="mx-auto w-full max-w-6xl px-6 pb-14 sm:px-10">
+        {/* 巨幅字标：逐字浮起，落地时一声低沉重击 + 钟声收尾 */}
+        <div className="pb-6 pt-10 text-center">
+          <ScrollFloat
+            as="p"
+            start="top 95%"
+            stagger={0.12}
+            className="landing-wordmark font-content font-normal leading-none tracking-[0.08em] text-[color:var(--palette-warm-bg)]"
+            onChar={(i) => landingAudio.bell(7 + i * 3, 0.1)}
+            onDone={() => landingAudio.thump(0.9)}
+          >
+            心屿
+          </ScrollFloat>
+          <ShuffleText
+            text="A QUIET CORNER FOR YOUR MIND"
+            replayOnHover
+            className="mt-6 block text-token-meta tracking-[0.34em] text-[color:color-mix(in_srgb,var(--palette-warm-bg)_52%,transparent)]"
+            onScramble={() => landingAudio.scramble()}
+          />
+        </div>
         <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-5 border-t border-[color:color-mix(in_srgb,var(--palette-warm-bg)_16%,transparent)] pt-8">
           <div className="flex items-center gap-2.5">
             <span className="h-2 w-2 rounded-full bg-[color:var(--palette-warm-active)]" aria-hidden />

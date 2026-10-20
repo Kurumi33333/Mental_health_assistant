@@ -101,8 +101,8 @@ export function BreathingOrb({ tint, showLabel = true, className }: BreathingOrb
       aria-hidden
       className={`pointer-events-none absolute inset-0 flex items-center justify-center ${className ?? ''}`}
     >
-      <div ref={ringRef} className="absolute h-full aspect-square rounded-full border" />
-      <div ref={bodyRef} className="absolute h-full aspect-square">
+      <div ref={ringRef} className="absolute h-[86%] aspect-square rounded-full border" />
+      <div ref={bodyRef} className="absolute h-[86%] aspect-square">
         <div
           ref={glowRef}
           className="h-full w-full rounded-full opacity-[0.5] blur-[48px]"

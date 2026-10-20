@@ -1,0 +1,67 @@
+.star-border {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  border-radius: var(--radius-pill);
+}
+
+.star-border__glow {
+  position: absolute;
+  width: 300%;
+  height: 50%;
+  opacity: 0.7;
+  border-radius: 50%;
+  z-index: 0;
+  background: radial-gradient(circle, var(--star-color, currentColor), transparent 10%);
+  animation-duration: var(--star-speed, 6s);
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+
+.star-border__glow--bottom {
+  right: -250%;
+  bottom: -11px;
+  animation-name: star-border-bottom;
+}
+
+.star-border__glow--top {
+  left: -250%;
+  top: -10px;
+  animation-name: star-border-top;
+}
+
+.star-border__inner {
+  position: relative;
+  z-index: 1;
+  margin: 1px;
+  border-radius: inherit;
+}
+
+@keyframes star-border-bottom {
+  0% {
+    transform: translate(0%, 0%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-100%, 0%);
+    opacity: 0;
+  }
+}
+
+@keyframes star-border-top {
+  0% {
+    transform: translate(0%, 0%);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(100%, 0%);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .star-border__glow {
+    animation: none;
+    opacity: 0;
+  }
+}

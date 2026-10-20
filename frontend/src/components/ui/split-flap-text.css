@@ -1,0 +1,15 @@
+@keyframes split-flap-drop {
+  from {
+    transform: perspective(240px) rotateX(-88deg);
+    opacity: 0.35;
+  }
+  to {
+    transform: perspective(240px) rotateX(0deg);
+    opacity: 1;
+  }
+}
+
+.split-flap__face {
+  transform-origin: 50% 0%;
+  backface-visibility: hidden;
+}

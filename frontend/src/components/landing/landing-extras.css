@@ -1,0 +1,4 @@
+/* 页脚巨幅字标：字号随视口缩放，超出 token 阶梯，故放在样式表而不是 Tailwind 类里 */
+.landing-wordmark {
+  font-size: clamp(5rem, 22vw, 15rem);
+}

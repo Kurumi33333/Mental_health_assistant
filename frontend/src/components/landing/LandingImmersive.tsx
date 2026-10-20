@@ -4,6 +4,9 @@ import { motion, useInView } from 'framer-motion';
 import { ArrowRight } from 'lucide-react';
 import { AnimatedNumber } from '@/components/ui/AnimatedNumber';
 import { Strands } from '@/components/ui/strands';
+import { LetterGlitch } from '@/components/ui/letter-glitch';
+import { ScrollFloat } from '@/components/ui/scroll-float';
+import { SplitFlapText } from '@/components/ui/split-flap-text';
 import { TearTicket } from '@/components/ui/tear-ticket';
 import { EntrancePart, PageEntrance } from '@/components/common';
 import { useMotionPreferences } from '@/hooks/useMotionPreferences';
@@ -83,7 +86,11 @@ function StatCount({ value }: { value: number }) {
       <span className={inView ? 'invisible' : undefined}>{value}</span>
       {inView && (
         <span className="absolute inset-0">
-          <AnimatedNumber value={value} />
+          <AnimatedNumber
+            value={value}
+            onTick={(p) => landingAudio.countTick(p)}
+            onDone={() => landingAudio.countDone()}
+          />
         </span>
       )}
     </span>
@@ -104,6 +111,7 @@ export function LandingImmersive() {
   return (
     <section
       aria-labelledby="landing-immersive-title"
+      data-landing-section="dark"
       // ⚠️ 用 `w-screen` 而非 `w-full`：滚动条沟（`scrollbar-gutter: stable`）会占掉
       // 右侧 6px，而 `w-full` 只等于 body 内容宽 → 深色段右侧会露出一条白边（html
       // 默认画布色）。`w-screen` 让背景色铺满整个视口右边缘，同时不触发横向滚动。
@@ -112,6 +120,13 @@ export function LandingImmersive() {
         backgroundColor: 'color-mix(in srgb, var(--text-brand) 12%, var(--text-primary))',
       }}
     >
+      {/* 字母矩阵底纹：压得很暗，只在边缘透出一点「数据在呼吸」的质感，中心被遮罩掉让给文案 */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-0 opacity-[0.22] [mask-image:radial-gradient(ellipse_at_70%_50%,black_10%,transparent_70%)]"
+      >
+        <LetterGlitch colors={['#2B4539', '#61B38A', '#D9B77C']} speedMs={90} />
+      </div>
       {/* 氛围层：流动光带 */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
         <Strands
@@ -151,6 +166,16 @@ export function LandingImmersive() {
         }}
       />
 
+      {/* 底部渐入页脚底色：消除氛围层压暗造成的接缝 */}
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-48"
+        style={{
+          background:
+            'linear-gradient(to bottom, transparent, color-mix(in srgb, var(--text-brand) 12%, var(--text-primary)))',
+        }}
+      />
+
       <div className="relative z-10 mx-auto w-full max-w-6xl px-6 py-28 sm:px-10 sm:py-36">
         <div className="flex flex-col items-center gap-16 lg:flex-row lg:items-center lg:gap-14">
           {/* ⚠️ `PageEntrance` / `EntrancePart` 内部渲染的是 `w-full` 的 div，
@@ -162,9 +187,12 @@ export function LandingImmersive() {
                   id="landing-immersive-title"
                   className="max-w-[13em] text-token-display-hero font-content font-normal leading-[1.25] text-[color:var(--palette-warm-bg)]"
                 >
-                  你不必独自
-                  <br />
-                  扛着这一切。
+                  <ScrollFloat as="span" className="block" onChar={(i) => landingAudio.key(i)}>
+                    你不必独自
+                  </ScrollFloat>
+                  <ScrollFloat as="span" className="block" start="top 82%" onChar={(i) => landingAudio.key(i + 5)}>
+                    扛着这一切。
+                  </ScrollFloat>
                 </h2>
               </EntrancePart>
 
@@ -179,7 +207,17 @@ export function LandingImmersive() {
                   {IMMERSIVE_STATS.map((stat) => (
                     <div key={stat.label}>
                       <dd className="text-token-display-metric font-content font-medium leading-none tracking-[-0.02em] text-[color:var(--palette-warm-bg)] tabular-nums">
-                        {stat.count !== undefined ? <StatCount value={stat.count} /> : stat.text}
+                        {stat.count !== undefined ? (
+                          <StatCount value={stat.count} />
+                        ) : (
+                          <SplitFlapText
+                            value={stat.text ?? ''}
+                            charset="0123456789/"
+                            tileClassName="bg-[color:color-mix(in_srgb,var(--palette-warm-bg)_10%,transparent)]"
+                            onFlap={() => landingAudio.flap()}
+                            onDone={() => landingAudio.countDone()}
+                          />
+                        )}
                         {stat.unit && (
                           <span className="ml-0.5 font-sans text-token-meta font-normal text-[color:color-mix(in_srgb,var(--palette-warm-bg)_62%,transparent)]">
                             {stat.unit}
