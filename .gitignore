@@ -99,3 +99,20 @@ Thumbs.db
 /skills-lock.json
 /.codebuffignore
 /.freebuffignore
+
+# Local credentials and authenticated browser state (never commit)
+.env.*
+!.env.example
+!.env.sample
+!.env.template
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.key
+id_rsa
+id_ed25519
+storage-state.json
+storage_state.json
+cookies.json
+*.har
